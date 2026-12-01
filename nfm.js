@@ -22,7 +22,8 @@
     s = s.replace(/\\\n/g, function () { return ph("<br>"); });
     s = s.replace(/\\([\\`*_{}\[\]()#+\-.!|~<>$&:"'=^])/g, function (_, c) { return ph(esc(c)); });
     s = s.replace(/<br\s*\/?>/g, function () { return ph("<br>"); });
-    s = s.replace(/<(\/?)(b|i|s|u)>/g, function (_, close, t) { var tag = { b: "strong", i: "em", s: "s", u: "u" }[t]; return ph("<" + close + tag + ">"); });
+    s = s.replace(/<code>([\s\S]*?)<\/code>/g, function (_, c) { return ph("<code>" + esc(c.replace(/\\(.)/g, "$1")) + "</code>"); });
+    s = s.replace(/<(\/?)(b|i|s|u|strong|em)>/g, function (_, close, t) { var tag = { b: "strong", i: "em", s: "s", u: "u", strong: "strong", em: "em" }[t]; return ph("<" + close + tag + ">"); });
     s = s.replace(/<span([^>]*)>/g, function (_, a) { return ph('<span class="' + colorClass(attrs(a).color).trim() + '">'); });
     s = s.replace(/<\/span>/g, function () { return ph("</span>"); });
     s = s.replace(/<mention([^>]*?)\/>/g, function (_, a) { var x = attrs(a); return ph(link(x.url, "mention") + "문서</a>"); });
@@ -43,7 +44,7 @@
   // ── 덩어리(블록) 나누기 ─────────────────────────────────────────
   var BOX = "toggle|callout|quote|columns|column|synced-block-reference|synced-block|ul|ol|li|tabs|tab|p|h1|h2|h3|h4|todo|table|meeting-notes|mail";
   var OPEN = new RegExp("^<(" + BOX + ")(\\s[^>]*)?>(.*)$");
-  var NOTITLE = { columns: 1, ul: 1, ol: 1, tabs: 1, "synced-block": 1, "synced-block-reference": 1, "meeting-notes": 1 };
+  var NOTITLE = { column: 1, callout: 1, quote: 1, columns: 1, ul: 1, ol: 1, tabs: 1, "synced-block": 1, "synced-block-reference": 1, "meeting-notes": 1 };
   var LIST = /^(\s*)(?:([-*+])|(\d+)[.)])\s+(.*)$/;
 
   function parse(lines) {
@@ -84,6 +85,13 @@
         var title = [], k = 0;
         if (!NOTITLE[tag]) { while (k < inner.length && inner[k].trim() !== "") title.push(inner[k++]); }
         out.push({ t: tag, a: a, title: title.join("\n"), kids: parse(inner.slice(k)) }); continue;
+      }
+      // 여러 줄에 걸친 이미지·DB 등(<image ...>설명</image>)
+      if ((m = /^<(image|embed|bookmark|file|video|audio|pdf|page|database|folder)(\s[^>]*?)?>(.*)$/.exec(l.trim())) && !/\/>$/.test(l.trim()) && m[3].indexOf("</" + m[1] + ">") < 0) {
+        var mt = m[1], ma = attrs(m[2]), mbuf = m[3] ? [m[3]] : []; i++;
+        var mc = "</" + mt + ">";
+        while (i < n) { var ml = lines[i++]; if (ml.trim() === mc) break; if (ml.slice(-mc.length) === mc) { mbuf.push(ml.slice(0, -mc.length)); break; } mbuf.push(ml); }
+        out.push({ t: "x-" + mt, a: ma, text: mbuf.join("\n").trim() }); continue;
       }
       // 한 줄 태그(이미지·임베드·하위 페이지 등)
       if ((m = /^<(image|embed|bookmark|file|video|audio|pdf|page|database|folder|unknown|table-of-contents|custom-block|equation|external_object_instance)(\s[^>]*?)?(?:\/>|>(.*?)<\/\1>)\s*$/.exec(l.trim()))) {
@@ -134,8 +142,8 @@
     if (pre && pre.hl) st.toc.push({ lv: +pre.hl.slice(1), id: pre.id, html: title });
     if (b.kids) kids = render(b.kids, opt, st);
     switch (b.t) {
-      case "para": return "<p>" + inline(b.text, opt) + "</p>";
-      case "p": return '<p class="' + colorClass(a.color).trim() + '">' + title + "</p>" + kids;
+      case "para": return opt.skipPara && opt.skipPara(b.text) ? "" : "<p>" + inline(b.text, opt) + "</p>";
+      case "p": if (opt.skipPara && opt.skipPara(b.title)) return ""; return '<p class="' + colorClass(a.color).trim() + '">' + title + "</p>" + kids;
       case "empty": return '<p class="gap"></p>';
       case "h": case "h1": case "h2": case "h3": case "h4":
         var lv = b.t === "h" ? b.lv : +b.t.slice(1), txt = b.t === "h" ? inline(b.text, opt) : title, id = "s" + (++st.n);
@@ -151,7 +159,8 @@
       case "quote": return '<blockquote class="' + colorClass(a.color).trim() + '">' + (title ? "<p>" + title + "</p>" : "") + kids + "</blockquote>";
       case "columns": return '<div class="cols">' + kids + "</div>";
       case "column": return '<div class="col"' + (a.ratio && /^\d+(\.\d+)?$/.test(a.ratio) ? ' style="flex:' + a.ratio + ' 1 0"' : "") + ">" + (title ? "<p>" + title + "</p>" : "") + kids + "</div>";
-      case "synced-block": case "synced-block-reference": case "meeting-notes": case "mail": case "tabs": return kids;
+      case "synced-block": case "synced-block-reference": return /^(<p class="gap"><\/p>|\s)*$/.test(kids) ? "" : kids;
+      case "meeting-notes": case "mail": case "tabs": return kids;
       case "tab": return '<div class="tabp">' + (title ? "<h4>" + title + "</h4>" : "") + kids + "</div>";
       case "ul": case "ol": return "<" + b.t + ">" + kids + "</" + b.t + ">";
       case "li": return '<li class="' + colorClass(a.color).trim() + '">' + title + kids + "</li>";
@@ -187,7 +196,7 @@
         return '<p><a class="card" href="' + esc(m.src) + '" target="_blank" rel="noopener">' + esc(m.src.replace(/^https?:\/\//, "").slice(0, 80)) + "</a></p>";
       case "x-page": case "x-database": case "x-folder":
         var u = safeUrl(a.url), r = opt && opt.link ? opt.link(u) : null;
-        return '<p><a class="card' + (r ? " in" : "") + '" href="' + esc(r || u || "#") + '"' + (r ? "" : ' target="_blank" rel="noopener"') + ">📄 " + (b.text ? inline(b.text, opt) : "하위 문서") + "</a></p>";
+        return '<p><a class="card' + (r ? " in" : "") + '" href="' + esc(r || u || "#") + '"' + (r ? "" : ' target="_blank" rel="noopener"') + ">" + (b.t === "x-database" ? "🗂 " : "📄 ") + (b.text ? inline(b.text, opt) : b.t === "x-database" ? "Notion 표 보기" : "하위 문서") + "</a></p>";
       case "x-table-of-contents": return '<div class="toc-here"></div>';
       case "x-equation": return "<pre><code>" + esc(b.text) + "</code></pre>";
       case "x-unknown": case "x-custom-block": case "x-external_object_instance":

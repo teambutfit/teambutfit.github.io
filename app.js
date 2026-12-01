@@ -50,7 +50,9 @@
     for (var i = 0; i < S.docs.length; i++) if (S.docs[i].id === h || hex(S.docs[i].src) === h) return "#/d/" + S.docs[i].id;
     return null;
   }
-  var NOPT = { link: linkTo, skipEmbed: function (u) { return /dan-butfit\.github\.io\/danhome/.test(u); } };
+  // 블로그(단 HOME)로 가는 줄·방문자 카운터는 위키에서 숨김
+  var NOPT = { link: linkTo, skipEmbed: function (u) { return /dan-butfit\.github\.io\/danhome/.test(u); },
+    skipPara: function (t) { return /4236c4cd1aa28167be3df7599acbf72b/.test(t || ""); } };
 
   // ── 화면 틀 ────────────────────────────────────────────────────
   var main = $("main"), q = $("q"), dd = $("dd"), sel = -1;
@@ -120,6 +122,18 @@
       main.innerHTML = '<article class="doc">' + note(e.kind === "not_found" ? (S.user ? "문서를 찾을 수 없거나 볼 권한이 없어요." : "문서를 찾을 수 없어요. 로그인하면 보이는 문서일 수 있어요.") : e.message, "bad") + "</article>";
     });
   }
+  // Notion 이미지 주소는 1시간이면 만료됨 → 깨지면 본문을 한 번 새로 받아 주소만 바꿔 끼움
+  var imgRetry = {};
+  main.addEventListener("error", function (e) {
+    var img = e.target; if (!img || img.tagName !== "IMG") return;
+    var m = /^#\/d\/(\w+)/.exec(location.hash), id = m && m[1], key = img.src.split("?")[0];
+    if (!id || imgRetry[id + key]) { img.closest("figure") && img.closest("figure").classList.add("broken"); return; }
+    imgRetry[id + key] = 1; delete S.docCache[id];
+    fetchDoc(id, true).then(function (j) {
+      var u = (String(j.md).match(/https:\/\/[^\s"')]+/g) || []).filter(function (x) { return x.split("?")[0] === key; })[0];
+      if (u) img.src = u.replace(/&amp;/g, "&"); else img.closest("figure") && img.closest("figure").classList.add("broken");
+    }).catch(function () {});
+  }, true);
   // 목차를 누르면 그 자리로(접힌 토글이면 펼침)
   main.addEventListener("click", function (e) {
     var a = e.target.closest("[data-go]"); if (!a) return;

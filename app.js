@@ -150,7 +150,10 @@
   var cardsKey = "";
   function drawCards() {
     var hc = $("hc"); if (!hc) return;
-    if (!S.ready) { hc.innerHTML = ""; cardsKey = ""; return; }
+    if (!S.ready) {   // 불러오는 동안 회색 자리 표시(12/2)
+      var ph = function (h) { return '<section class="hcard ph-card" aria-busy="true">' + h + '<ol>' + [70, 54, 62, 48, 58].map(function (w) { return '<li><i class="sk" style="width:' + w + '%"></i></li>'; }).join("") + "</ol></section>"; };
+      hc.innerHTML = ph("<h2>실시간 인기 문서</h2>") + ph("<h2>최근 편집된 문서</h2>"); cardsKey = ""; return;
+    }
     function pick(list) { return (list || []).map(function (x) { var d = docById(x.id); return d ? { d: d, x: x } : null; }).filter(Boolean).slice(0, 5); }
     var pop = pick(S.popular), rec = pick(S.recent);
     var key = JSON.stringify([pop.map(function (r) { return r.d.id + (r.x.isNew ? "n" : r.x.d || 0); }), rec.map(function (r) { return r.d.id + r.x.edited; })]);
@@ -319,11 +322,12 @@
       S.leadCap = r.lead ? String(r.lead.cap || "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&") : "";
       var ce = canEditDoc(d); if (S.edm !== d.id) S.edm = null;   // 다른 문서로 가면 읽기 모드로
       main.innerHTML = '<article class="doc' + (ce && S.edm ? " edm" : "") + '" data-id="' + d.id + '">' + (X.crumb || "") +
-        '<div class="dh"><h1>' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</h1>" + (ce ? '<button type="button" class="edm-b" data-edm="1">✎ 편집</button>' : "") + "</div>" +
+        '<div class="dh"><h1>' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</h1>" + (ce ? '<button type="button" class="edm-b" data-edm="1">✎ 편집</button>' : "") +
+        (ce ? '<div class="more"><button type="button" class="more-b" data-mm aria-label="더보기" aria-expanded="false">⋯</button><div class="more-m" hidden><button type="button" data-set>문서 설정</button>' + (isStaff() ? '<a href="#/h/' + d.id + '">역사</a>' : "") + '<span class="arch-slot"></span></div></div>' : "") + "</div>" +
         (ce ? '<p class="edbar">편집 중<i></i><button type="button" data-edm="0">편집 끝내기</button></p>' : "") +
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status === "보관됨" ? " · 보관됨" : "") +
-        (canEditDoc(d) ? (d.status === "임시 저장" ? ' <span class="draft">임시 저장 · 편집하는 분만 보여요</span>' : "") + '<span class="edo-s"> · <button type="button" class="lnk" data-set>문서 설정</button><span class="arch-slot"></span></span>' : "") +
-        (isStaff() ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
+        (canEditDoc(d) && d.status === "임시 저장" ? ' <span class="draft">임시 저장 · 회사 계정만 보여요</span>' : "") +
+        (isStaff() && !ce ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
         (d.status === "보관됨" ? '<p class="arch-note">보관된 문서예요. 목록과 검색에는 나오지 않아요.</p>' : "") +
         (canEditDoc(d) ? docSet(d) : "") +
         (cats.length ? '<p class="cats">' + cats.join("") + "</p>" : "") +
@@ -345,7 +349,7 @@
         var tg = hs[0] || main.querySelector(".doc .body");
         if (tg) {
           window.scrollTo(0, Math.max(0, tg.getBoundingClientRect().top + window.scrollY - A.top));
-          tg.insertAdjacentHTML(hs[0] ? "beforeend" : "afterbegin", '<span class="saved-k" role="status">저장했어요</span>');
+          if (!A.quiet) tg.insertAdjacentHTML(hs[0] ? "beforeend" : "afterbegin", '<span class="saved-k" role="status">저장했어요</span>');
           tg.classList.add("just-saved"); setTimeout(function () { var k = tg.querySelector(".saved-k"); if (k) k.remove(); tg.classList.remove("just-saved"); }, 2600);
         } else toast("저장했어요");
       } else if (S.restore) { restorePos(S.restore); S.restore = null; } else if (sec) jumpSec(sec);
@@ -353,13 +357,13 @@
         addSectionEdits(j);
         checkArchive().then(function (a) {
           var slot = main.querySelector(".arch-slot"); if (!slot || !a) return;
-          if (d.status === "보관됨") slot.innerHTML = ' · <button type="button" class="lnk" data-arc="1">되살리기</button>';
-          else if (a.can) slot.innerHTML = ' · <button type="button" class="lnk" data-arc="0">보관</button>';
+          if (d.status === "보관됨") slot.innerHTML = '<button type="button" data-arc="1">되살리기</button>';
+          else if (a.can) slot.innerHTML = '<button type="button" data-arc="0">보관</button>';
           else slot.innerHTML = "";
           slot.onclick = function (e) {
             var b = e.target.closest("[data-arc]"); if (!b) return;
             var back = b.getAttribute("data-arc") === "1";
-            if (back) { archiveDoc(d.id, true); return; }
+            closeMore(); if (back) { archiveDoc(d.id, true, b); return; }
             askBar("'" + d.title + "' 문서를 보관할까요? 목록·검색에서 빠지고 보관함에서 되살릴 수 있어요.", [{ l: "보관", v: 1, go: 1 }, { l: "그대로 두기", v: 0 }]).then(function (v) { if (v) archiveDoc(d.id, false); });
           };
         }).catch(function () {});
@@ -374,23 +378,27 @@
   function docSet(d) {
     return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">종류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
       '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + '<p class="dim gtip">' + GRADE_TIP + "</p></div>" +
-      (d.status === "보관됨" ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장은 편집하는 분만 봐요</p></div>') +
+      (d.status === "보관됨" ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장: 회사 계정만 봐요<br>SOP: 등급대로 공개되는 표준이에요<br>보관됨: 목록·검색에서 빠져요(⋯ 메뉴의 보관)</p></div>') +
       '<p class="msg dset-m"></p><div class="acts"><button type="submit" class="btn">저장</button><button type="button" class="btn ghost" data-x>닫기</button></div></form>';
   }
   function bindSet(d) {
     var f = main.querySelector(".dset"), b = main.querySelector("[data-set]"); if (!f || !b) return;
-    b.onclick = function () { f.hidden = !f.hidden; };
+    b.onclick = function () { closeMore(); f.hidden = !f.hidden; if (!f.hidden) f.scrollIntoView({ block: "nearest" }); };
     f.querySelector("[data-x]").onclick = function () { f.hidden = true; };
     f.onsubmit = function (e) {
       e.preventDefault();
       var v = function (nm) { var x = f.querySelector('input[name="' + nm + '"]:checked'); return x ? x.value : ""; };
       var props = { kind: v("kind"), grade: v("grade") || d.grade || "1", status: v("status") }, m = f.querySelector(".dset-m");
       if (!props.status) delete props.status;   // 보관된 문서는 상태를 여기서 안 바꿈(되살리기 단추)
-      m.className = "msg dset-m"; m.textContent = "저장하는 중…";
-      api("save", { id: d.id, props: props }).then(function () {
-        delete S.docCache[d.id]; toast("문서 설정을 바꿨어요");
-        return loadList().then(function () { viewDoc(d.id); });
-      }).catch(function (e2) { m.className = "msg dset-m bad"; m.textContent = e2.message; });
+      // 화면은 바로 바꾸고(편집 모드 그대로), 서버 저장은 뒤에서. 실패하면 되돌리고 안내(12/2)
+      var old = { kind: d.kind, grade: d.grade, status: d.status }, nv = { kind: props.kind || d.kind, grade: props.grade, status: props.status || d.status };
+      function apply(o) { var j0 = S.docCache[d.id]; [j0 && j0.doc, docById(d.id), d].forEach(function (x) { if (x) { x.kind = o.kind; x.grade = o.grade; x.status = o.status; } }); }
+      function redraw() { if (location.hash.indexOf(d.id) < 0 || main.querySelector(".sed")) return; S.restore = curPos(); viewDoc(d.id); }
+      apply(nv); f.hidden = true; redraw(); saveInd(1);
+      queueSave(function () {
+        return api("save", { id: d.id, props: props }).then(function (r) { var j0 = S.docCache[d.id]; if (j0 && r.base) j0.base = r.base; saveInd(2); })
+          .catch(function (e2) { apply(old); redraw(); saveInd(0); toast("문서 설정을 저장하지 못했어요: " + e2.message); });
+      });
     };
   }
   // ── 사람·도움이 됐어요(12/2) ──────────────────────────────────
@@ -473,6 +481,31 @@
     var t = $("toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
     t.textContent = msg; t.classList.add("on"); clearTimeout(toast.k); toast.k = setTimeout(function () { t.classList.remove("on"); }, 2200);
   }
+  // 저장 상태 표시(12/2): 1 저장 중… / 2 저장했어요 / 0 실패(숨김). 화면 위 가운데 작은 회색 알약
+  function saveInd(st) {
+    var t = $("savei"); if (!t) { t = document.createElement("div"); t.id = "savei"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    clearTimeout(saveInd.k); saveInd.n = (saveInd.n || 0) + (st === 1 ? 1 : 0);
+    if (st !== 1) saveInd.n = Math.max(0, saveInd.n - 1);
+    if (st === 1 || saveInd.n > 0) { t.textContent = "저장 중…"; t.className = "on"; return; }
+    if (st === 2) { t.textContent = "저장했어요"; t.className = "on ok"; saveInd.k = setTimeout(function () { t.className = ""; }, 1800); }
+    else t.className = "";
+  }
+  // 저장은 하나씩 차례로(앞 저장이 끝나 새 시각을 받은 뒤 다음 저장)
+  function queueSave(fn) { S.saveQ = (S.saveQ || Promise.resolve()).then(fn, fn); return S.saveQ; }
+  window.addEventListener("beforeunload", function (e) { if (saveInd.n > 0) { e.preventDefault(); e.returnValue = ""; } });
+  // 오래 남는 안내 한 줄(닫기 단추)
+  function notice(msg) {
+    var t = $("notice"); if (!t) { t = document.createElement("div"); t.id = "notice"; t.setAttribute("role", "alert"); document.body.appendChild(t); }
+    t.innerHTML = "<span>" + esc(msg) + '</span><button type="button" aria-label="닫기">닫기</button>'; t.className = "on";
+    t.querySelector("button").onclick = function () { t.className = ""; };
+  }
+  // 문서 제목 옆 ⋯ 메뉴(문서 설정·역사·보관)
+  function closeMore() { var m = main.querySelector(".more-m"), b = main.querySelector("[data-mm]"); if (m) m.hidden = true; if (b) b.setAttribute("aria-expanded", "false"); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-mm]");
+    if (b) { var m = b.parentNode.querySelector(".more-m"); m.hidden = !m.hidden; b.setAttribute("aria-expanded", String(!m.hidden)); return; }
+    if (!(e.target.closest && e.target.closest(".more-m"))) closeMore();
+  });
   function openCrop(file, fig) {
     if (!file || !/^image\//.test(file.type)) { toast("사진 파일만 올릴 수 있어요"); return; }
     var url = URL.createObjectURL(file), im = new Image();
@@ -786,7 +819,25 @@
       if (up.n) { say("이미지를 올리는 중이에요. 잠시 뒤 저장해 주세요."); return; }
       var imgs = [], now = current(imgs);
       if (now === base0) { store(key, null); close(); if (then) then(); else toast("바뀐 내용이 없어요"); return; }
-      saving = true; say("저장하는 중…"); store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base }));
+      saving = true; store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base }));
+      var secN = whole ? "" : (ti.value.replace(/\s+/g, " ").trim() || title0);
+      if (!then && !imgs.length && j.md.indexOf(old) >= 0 && j.md.indexOf(old) === j.md.lastIndexOf(old)) {
+        // (12/2) 낙관적 저장: 바로 새 글로 그리고 편집 모드 유지, 위에 '저장 중…' → '저장했어요'. 실패하면 원래 글로 되돌리고 안내(쓴 글은 기기에 남음)
+        var j1 = Object.assign({}, j, { md: j.md.replace(old, function () { return now; }) });
+        S.docCache[d.id] = j1; S.afterSave = { sec: secN, top: box.getBoundingClientRect().top, quiet: true };
+        close(); viewDoc(d.id); saveInd(1);
+        queueSave(function () {
+          return api("save", { id: d.id, base: j1.base, updates: [{ old_str: old, new_str: now }], imgs: [], sec: secN }).then(function (r) {
+            store(key, null); if (r.base) j1.base = r.base; saveInd(2);
+          }).catch(function (e) {
+            saveInd(0); if (S.docCache[d.id] === j1) { if (e.kind === "conflict") delete S.docCache[d.id]; else S.docCache[d.id] = j; }
+            if (location.hash.indexOf(d.id) >= 0 && !main.querySelector(".sed")) { S.restore = curPos(); viewDoc(d.id); }
+            notice((e.kind === "conflict" ? "다른 곳에서 바뀌어 저장하지 못했어요." : "저장하지 못했어요: " + e.message) + " 쓰신 글은 이 기기에 남아 있어요. 그 문단 [편집]을 누르면 이어 쓸 수 있어요.");
+          });
+        });
+        return;
+      }
+      say("저장하는 중…");
       api("save", { id: d.id, base: j.base, updates: [{ old_str: old, new_str: now }], imgs: imgs, sec: whole ? "" : (ti.value.replace(/\s+/g, " ").trim() || title0) }).then(function () {
         store(key, null); delete S.docCache[d.id];
         if (then) { close(); then(); return; }
@@ -1064,7 +1115,7 @@
       '<h3>목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + ed("co", "가장 핵심이 되는 한마디.") + "</div></div>" + ed("s2", "왜 하는지.") +
       '<h3>방법</h3>' + ed("s3", "어떻게 하는지.") +
       '<h3>구성</h3>' + ed("s4", "구체적으로 무엇이 있는지, 다른 문서 링크.") + "</div>" +
-      '<p class="msg" id="n-msg" role="status"></p><div class="acts nd-acts"><button type="button" class="btn go" data-st="임시 저장">임시 저장</button><button type="button" class="btn ghost" data-st="SOP">SOP로 올리기</button></div><p class="dim gtip">임시 저장은 편집하는 분만 봐요 · SOP로 올리면 등급에 맞는 분이 봐요</p></form>';
+      '<p class="msg" id="n-msg" role="status"></p><div class="acts nd-acts"><button type="button" class="btn go" data-st="임시 저장">임시 저장</button><button type="button" class="btn ghost" data-st="SOP">SOP로 올리기</button><span class="dim nd-sop">표준으로 공개돼요</span></div><p class="dim gtip">임시 저장은 회사 계정만 봐요</p></form>';
     var f = $("nd"), pic = null, cur = null, busy = false, up = { n: 0 }, dt = null, auto = f.querySelector(".nd-auto span"), clr = f.querySelector('[data-nd="clear"]');
     var eds = [].slice.call(f.querySelectorAll(".nd-e"));
     try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
@@ -1143,7 +1194,7 @@
       api("create", { props: props, body: body, imgs: imgs }).then(function (r) {
         busy = "done"; store(NEW_KEY, null); if (S.editing === guard) S.editing = null;
         return (pic ? api("lead", { id: r.id, data: pic, cap: "" }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : Promise.resolve()).then(function () {
-          toast(sop ? "SOP로 올렸어요" : "임시 저장했어요(편집하는 분만 보여요)");
+          toast(sop ? "SOP로 올렸어요" : "임시 저장했어요(회사 계정만 보여요)");
           return loadList().then(function () { go("#/d/" + r.id); });
         });
       }).catch(function (err) {
@@ -1158,11 +1209,13 @@
     if (S.arch) return Promise.resolve(S.arch);
     return api("archived").then(function (j) { S.arch = { can: !!j.canArchive, docs: j.docs || [] }; setTimeout(function () { S.arch = null; }, 60000); return S.arch; });
   }
-  function archiveDoc(id, restore) {
+  function archiveDoc(id, restore, btn) {
+    var t0 = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = restore ? "되살리는 중…" : "보관하는 중…"; }
     api("archive", { id: id, restore: !!restore }).then(function () {
       S.arch = null; delete S.docCache[id]; toast(restore ? "되살렸어요(임시 저장)" : "보관했어요");
       return loadList().then(function () { go(restore ? "#/d/" + id : "#/archive"); });
-    }).catch(function (e) { toast(e.kind === "no_option" ? "상태에 '보관됨'을 먼저 추가해 주세요" : e.message); });
+    }).catch(function (e) { if (btn) { btn.disabled = false; btn.textContent = t0; } toast(e.kind === "no_option" ? "상태에 '보관됨'을 먼저 추가해 주세요" : e.message); });
   }
   function viewArchive() {
     setMode("page"); q.value = ""; title("보관함");
@@ -1176,7 +1229,7 @@
         (a.docs.length ? '<ol class="pl">' + a.docs.map(function (d, i) {
           return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(d.title || "제목 없음") + '</span></a><button type="button" class="btn ghost sm" data-restore="' + d.id + '">되살리기</button></li>';
         }).join("") + "</ol>" : a.can ? note("보관된 문서가 없어요") : "");
-      main.onclick = function (e) { var b = e.target.closest("[data-restore]"); if (b) { main.onclick = null; archiveDoc(b.getAttribute("data-restore"), true); } };
+      main.onclick = function (e) { var b = e.target.closest("[data-restore]"); if (b && !b.disabled) archiveDoc(b.getAttribute("data-restore"), true, b); };
     }).catch(function (e) { main.innerHTML = note(e.message, "bad"); });
   }
 
@@ -1347,14 +1400,11 @@
     if (doc) { viewDoc(doc.id, "", { crumb: crumb, badge: badge, tail: tail }); var w0 = setInterval(function () { if (main.querySelector(".ppl-hub .gl") || !main.querySelector(".skel")) { clearInterval(w0); people(); } }, 200); return; }
     setMode("page"); q.value = ""; title(ttl);
     var ce = canEdit();
-    main.innerHTML = '<article class="doc">' + crumb + '<div class="dh"><h1>' + esc(ttl) + "</h1></div>" +
-      '<p class="meta">' + (S.ready ? "아직 문서가 없어요" : "불러오는 중…") + (ce ? ' · <a class="lnk" href="#/new/' + encodeURIComponent(ttl) + '">이 문서 만들기</a>' : "") + "</p>" +
-      '<div class="dtop' + (badge || photo ? " two" : "") + '">' + (badge ? '<figure class="lead' + (photo ? "" : " badge") + '"><img alt="" src="' + badge + '"></figure>' : photo ? '<figure class="lead"><div class="ph-empty"></div></figure>' : "") +
-      '<nav class="toc"><b>목차</b>' + ["개요", "목적", "방법", "구성"].map(function (x, i) { return '<a class="l1" data-go="hs' + (i + 1) + '"><span class="no">' + (i + 1) + ".</span> " + x + "</a>"; }).join("") + "</nav></div>" +
-      '<div class="body"><h3 id="hs1"><span class="hno">1.</span> 개요</h3>' + grayLine() +
-      '<h3 id="hs2"><span class="hno">2.</span> 목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + grayLine() + "</div></div>" +
-      '<h3 id="hs3"><span class="hno">3.</span> 방법</h3>' + grayLine() +
-      '<h3 id="hs4"><span class="hno">4.</span> 구성</h3>' + tail + "</div></article>";
+    // (12/2) 위키 문서가 아직 없는 허브: 제목 한 줄 → 바로 구성(하위 입구·문서 목록). 빈 개요·목적·방법과 큰 아이콘은 안 보임. 편집 권한이면 맨 아래 회색 '이 문서 내용 쓰기'
+    main.innerHTML = '<article class="doc hub-only">' + crumb + '<div class="dh"><h1>' + esc(ttl) + "</h1></div>" +
+      (photo && badge ? '<div class="dtop"><figure class="lead"><img alt="" src="' + badge + '"></figure></div>' : "") +
+      '<div class="body">' + tail + "</div>" +
+      (ce && S.ready ? '<p class="hub-write"><a href="#/new/' + encodeURIComponent(ttl) + '">이 문서 내용 쓰기</a></p>' : "") + "</article>";
     people();
   }
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) S.fwd = true; }, true);

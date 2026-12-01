@@ -91,7 +91,7 @@
   // ── 화면: 첫 화면 · 검색 결과 ───────────────────────────────────
   function viewHome() {
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
-    main.innerHTML = (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new">새 문서 쓰기</a></p>' : "") + '<div class="hc" id="hc"></div>';
+    main.innerHTML = (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new">새 문서 쓰기</a></p>' : "") + posRow("") + '<div class="hc" id="hc"></div>';
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now(); drawCards(); }).catch(function () {});
@@ -113,6 +113,25 @@
     hc.innerHTML =
       card('<h2><i class="live" aria-hidden="true"></i>실시간 인기 문서 <small>(지난 7일 누적 기준)</small></h2>', pop.map(function (r, i) { return li(r, i); })) +
       card("<h2>최근 편집된 문서</h2>", rec.map(function (r, i) { return li(r, i, fmtDate(r.x.edited).slice(5).replace("-", ".")); }));
+  }
+  // 포지션별 입구: 표의 '대상 포지션'(여러 선택). 순서는 '읽는 순서' 오름차순(빈 값은 맨 뒤) → 문서 이름순. 그림은 나중에 넣음
+  var POS = ["프리랜서", "풀타임", "헤드", "총괄"];
+  function posRow(cur) {
+    return '<nav class="pos" aria-label="포지션별 문서"><span class="pos-l">포지션별로 읽기</span><span class="pos-b">' + POS.map(function (p) {
+      return '<a href="#/p/' + encodeURIComponent(p) + '"' + (p === cur ? ' class="on" aria-current="page"' : "") + ">" + esc(p) + "</a>";
+    }).join("") + "</span></nav>";
+  }
+  function iGa(w) { var c = String(w).charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "이" : "가"; }
+  function viewPos(name) {
+    setMode("page"); title(name); q.value = "";
+    var list = S.docs.filter(function (d) { return (d.pos || []).indexOf(name) >= 0; }).sort(function (a, b) {
+      var x = a.order == null ? Infinity : a.order, y = b.order == null ? Infinity : b.order;
+      return x - y || String(a.title || "").localeCompare(String(b.title || ""), "ko");
+    });
+    main.innerHTML = posRow(name) + '<h1 class="rt">' + esc(name) + iGa(name) + " 먼저 읽을 문서</h1>" +
+      (list.length ? '<ol class="pl">' + list.map(function (d, i) {
+        return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + "</span>" + (d.kind ? '<span class="k">' + esc(d.kind) + "</span>" : "") + "</a></li>";
+      }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
   }
   function viewResults(term) {
     setMode("page"); title(term); q.value = term;
@@ -349,6 +368,7 @@
     dd.style.display = "none";
     if (p[0] === "d" && p[1]) viewDoc(p[1]);
     else if (p[0] === "s" && p[1]) viewResults(decodeURIComponent(p.slice(1).join("/")));
+    else if (p[0] === "p" && p[1]) viewPos(decodeURIComponent(p[1]));
     else if (p[0] === "e" && p[1]) viewEdit(p[1]);
     else if (p[0] === "new") viewEdit("");
     else viewHome();

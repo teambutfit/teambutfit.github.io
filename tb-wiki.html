@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TB WIKI</title>
+<meta name="theme-color" content="#191919">
+<link rel="apple-touch-icon" href="wiki-icon-lifter.png">
+<link rel="icon" href="wiki-icon-lifter.png">
+<script>
+  // Notion에 끼워 넣지 않고 브라우저(Safari·Chrome)에서 바로 열었으면 '단독' 화면으로 그림(로고 + 검색창, 화면 전체 어두운 바탕)
+  if (window.self === window.top) document.documentElement.className = "solo";
+</script>
+<style>
+  /* TB WIKI 검색 첫 화면(구글처럼 로고 + 검색창만). Notion 대문 맨 위에 임베드.
+     PC·휴대폰 둘 다(단 쌤 12/1). 바탕은 투명 → Notion 페이지 색이 비침 */
+  :root {
+    --tb: #ffffff; --wiki: #9b9a97; --box: #202020; --line: #3a3a3a; --text: #e6e6e4;
+    --muted: #8a8a8a; --hover: #2a2a2a; --focus: #ffffff;
+    color-scheme: dark;
+  }
+  /* 기기 라이트/다크와 Notion 테마가 달라도 늘 같게 보이도록(단 쌤 12/1):
+     라이트/다크 전환 없이, 로고·검색창을 고정된 어두운 판(#191919) 위에 둠 */
+  /* 높이는 임베드 칸에 딱 맞게(100%). 휴대폰에서 100vh가 칸보다 커져 아래로 더 내려가던 문제 해결(단 쌤 12/1) */
+  html, body { margin: 0; background: transparent; height: 100%; overflow: hidden; }
+  body { font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+  .wrap { display: flex; flex-direction: column; align-items: center; padding: 20px 20px 24px; box-sizing: border-box;
+          background: #191919; border-radius: 16px; height: 100%; overflow-y: auto;
+          /* 결과가 많아도 스크롤바가 생겨 검색창이 옆으로 밀리지 않게: 스크롤은 되되 막대는 숨김(단 쌤 12/1) */
+          scrollbar-width: none; }
+  .wrap::-webkit-scrollbar { display: none; }
+  /* 로고: TB WIKI 시안 D(팀버핏 로고처럼 위 TB 겹선 + 아래 WIKI 슬랩 배지, 단 쌤 12/1 선택). 원본 wiki-logo.png */
+  .logo { display: none; width: clamp(170px, 50vw, 280px); height: auto; }
+  /* 단독 화면: 구글 첫 화면처럼 로고 아래 검색창. 임베드에서는 로고를 숨김(Notion 제목이 이미 있음) */
+  html.solo, html.solo body { background: #191919; }
+  html.solo .wrap { border-radius: 0; padding-top: 16vh; }
+  html.solo .logo { display: block; margin-bottom: 32px; }
+  .sb { position: relative; width: 100%; max-width: 580px; margin-top: 0; }
+  .sb input { width: 100%; box-sizing: border-box; height: 52px; border-radius: 26px; border: 1px solid var(--line);
+              background: var(--box); color: var(--text); padding: 0 20px 0 48px; font-size: 16px; font-family: inherit; }
+  .sb input::placeholder { color: var(--muted); }
+  .sb input:focus { outline: none; border-color: var(--focus); }
+  .sb svg { position: absolute; left: 18px; top: 16px; width: 20px; height: 20px; stroke: var(--muted); fill: none; stroke-width: 2; }
+  .dd { margin-top: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--box); overflow: hidden; display: none; }
+  .it { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px;
+        padding: 8px 20px; color: var(--text); text-decoration: none; font-size: 15px; box-sizing: border-box; }
+  .it:hover, .it.on { background: var(--hover); }
+  .it .k { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .em { padding: 14px 20px; color: var(--muted); font-size: 14px; }
+  /* 휴대폰: 종류 표시를 이름 아래로 */
+  @media (max-width: 480px) {
+    .wrap { padding-top: 16px; }
+    .it { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 18px; }
+  }
+  .info { padding: 10px 20px 12px; color: var(--muted); font-size: 11px; line-height: 1.5; word-break: break-all; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="wiki-logo.png" alt="TB WIKI" width="660" height="344">
+  <div class="sb">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="무엇이든 찾아보세요" aria-label="TB WIKI 검색" autocomplete="off" enterkeyhint="search">
+    <div class="dd" id="dd" role="listbox"></div>
+  </div>
+</div>
+<script>
+  // 동작 코드는 tb-wiki.js에 따로 둠. 주소 끝에 1분마다 바뀌는 숫자를 붙여, 고치면 1분 안에 모든 기기에 반영(기기 캐시 문제 방지, 12/1)
+  (function () { var s = document.createElement("script"); s.src = "tb-wiki.js?t=" + Math.floor(Date.now() / 60000); document.body.appendChild(s); })();
+</script>
+</body>
+</html>

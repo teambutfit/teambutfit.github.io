@@ -283,9 +283,10 @@
         (canEditDoc(d) ? '<span class="arch-slot"></span>' : "") + "</p>" +
         (cats.length ? '<p class="cats"><span>분류</span>' + cats.join("") + "</p>" : "") +
         (tocHtml || leadHtml ? '<div class="dtop' + (tocHtml && leadHtml ? " two" : "") + '">' + leadHtml + tocHtml + "</div>" : "") +
-        '<div class="body">' + (r.html || note("아직 내용이 없어요.")) + "</div></article>";
+        '<div class="body">' + (r.html || note("아직 내용이 없어요.")) + "</div>" + docFoot(d, j) + "</article>";
       // 본문 제목 앞에도 같은 번호
       toc.forEach(function (t) { var el = $(t.id); if (t.no && el && /^H\d$/.test(el.tagName)) el.insertAdjacentHTML("afterbegin", '<span class="hno">' + t.no + "</span> "); });
+      bindFoot(d, j);
       if (canEditDoc(d)) {
         addSectionEdits(j);
         checkArchive().then(function (a) {
@@ -304,6 +305,61 @@
     }).catch(function (e) {
       main.innerHTML = '<article class="doc">' + note(e.kind === "not_found" ? (S.user ? "문서를 찾을 수 없거나 볼 권한이 없어요." : "문서를 찾을 수 없어요. 로그인하면 보이는 문서일 수 있어요.") : e.message, "bad") + "</article>";
     });
+  }
+  // ── 사람·도움이 됐어요(12/2) ──────────────────────────────────
+  // 사진: 구글 프로필 사진(흑백), 없으면 이름 첫 글자. 회사 계정이면 누르면 그 사람 프로필(#/u/이메일 앞부분)
+  function av(p, cls) {
+    if (!p) return "";
+    var inner = p.p ? '<img alt="" src="' + esc(p.p) + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentNode.textContent=this.parentNode.getAttribute(\'data-i\')">' : esc((p.n || "?").trim().charAt(0) || "?");
+    var a = ' class="av' + (cls ? " " + cls : "") + '" data-i="' + esc((p.n || "?").trim().charAt(0) || "?") + '" title="' + esc(p.n || "") + '"';
+    return p.u && isStaff() ? '<a' + a + ' href="#/u/' + encodeURIComponent(p.u) + '">' + inner + "</a>" : "<span" + a + ">" + inner + "</span>";
+  }
+  function docFoot(d, j) {
+    var so = j.social || { likes: 0, editors: [] }, liked = store("tbw_like:" + d.id) === "1";
+    var h = '<footer class="dfoot"><button type="button" class="help' + (liked ? " on" : "") + '" data-like aria-pressed="' + liked + '">도움이 됐어요 <b>' + (so.likes || 0) + "</b></button>";
+    var eds = so.editors || [];
+    if (so.creator || eds.length) {
+      h += '<div class="ppl">';
+      if (so.creator) h += '<span class="pg"><span class="pl-l">만든 사람</span>' + av(so.creator) + '<span class="pn">' + esc(so.creator.n) + "</span></span>";
+      if (eds.length) {
+        h += '<span class="pg"><span class="pl-l">고친 사람</span><span class="stack">' + eds.slice(0, 3).map(function (p) { return av(p); }).join("") + "</span>" +
+          (eds.length > 3 ? '<button type="button" class="lnk" data-more>외 ' + (eds.length - 3) + "명</button>" : eds.length > 1 ? '<button type="button" class="lnk" data-more>모두 보기</button>' : '<span class="pn">' + esc(eds[0].n) + "</span>") + "</span>";
+      }
+      h += '</div><div class="ppl-all" hidden>' + eds.map(function (p) { return '<div class="pr">' + av(p) + '<span class="pn">' + esc(p.n) + "</span>" + (p.t ? '<span class="dim">' + fmtDate(new Date(p.t).toISOString()) + "</span>" : "") + "</div>"; }).join("") + "</div>";
+    }
+    return h + "</footer>";
+  }
+  function bindFoot(d, j) {
+    var f = main.querySelector(".dfoot"); if (!f) return;
+    f.onclick = function (e) {
+      if (e.target.closest("[data-more]")) { var all = f.querySelector(".ppl-all"); all.hidden = !all.hidden; return; }
+      var b = e.target.closest("[data-like]"); if (!b || b.disabled) return;
+      var undo = store("tbw_like:" + d.id) === "1"; b.disabled = true;   // 같은 기기에서 한 번만(다시 누르면 취소). 누가 눌렀는지는 안 남김
+      api("like", { id: d.id, undo: undo }).then(function (r) {
+        store("tbw_like:" + d.id, undo ? null : "1"); b.classList.toggle("on", !undo); b.setAttribute("aria-pressed", String(!undo));
+        b.querySelector("b").textContent = r.likes; if (j.social) j.social.likes = r.likes;
+        if (!undo) toast("고마워요");
+      }).catch(function (e2) { toast(e2.message); }).then(function () { b.disabled = false; });
+    };
+  }
+  // 프로필(#/u/이메일 앞부분): 회사 계정만. 남의 프로필은 숫자와 문서 목록만
+  function viewProfile(u) {
+    setMode("page"); q.value = ""; title("프로필");
+    if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
+    if (!isStaff()) { main.innerHTML = '<section class="prof">' + note(S.user ? "프로필은 회사 계정(@butfitseoul.com)으로 로그인하면 볼 수 있어요." : "프로필은 로그인한 뒤에 볼 수 있어요.") + (S.user ? "" : '<p><button type="button" class="btn" id="p-login">로그인</button></p>') + "</section>"; var pl = $("p-login"); if (pl) pl.onclick = function (e) { e.stopPropagation(); openPanel(); }; return; }
+    main.innerHTML = note("불러오는 중…");
+    api("profile", { u: u }).then(function (P) {
+      if (location.hash.indexOf("#/u/") !== 0) return;
+      title(P.name);
+      var tags = [P.staff ? "회사 계정" : "", P.editor ? "편집 권한" : ""].concat(P.pos || []).filter(Boolean);
+      function li(list, fn) { return list.length ? '<ol class="pl">' + list.map(fn).join("") + "</ol>" : '<p class="state">아직 없어요</p>'; }
+      main.innerHTML = '<section class="prof"><div class="prof-h">' + av({ n: P.name, p: P.pic }, "big") +
+        '<div class="prof-n"><h1>' + esc(P.name) + "</h1>" + (tags.length ? '<p class="prof-t">' + tags.map(esc).join('<i></i>') + "</p>" : "") + (P.email ? '<p class="prof-e">' + esc(P.email) + "</p>" : "") + "</div></div>" +
+        '<div class="stats"><div><b>' + P.stats.created + "</b><span>만든 문서</span></div><div><b>" + P.stats.edits + "</b><span>고친 횟수</span></div><div><b class=\"g\">" + P.stats.helpful + "</b><span>받은 도움이 됐어요</span></div></div>" +
+        '<h2 class="rh">만든 문서</h2>' + li(P.mine, function (x, i) { return '<li><a href="#/d/' + x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(x.title) + '</span>' + (x.likes ? '<span class="k">도움 ' + x.likes + "</span>" : "") + "</a></li>"; }) +
+        '<h2 class="rh">최근 고친 문서</h2>' + li(P.recent, function (x, i) { return '<li><a href="#/d/' + x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(x.title) + '</span><span class="k">' + fmtDate(new Date(x.t).toISOString()) + "</span></a></li>"; }) +
+        '<p class="prof-f">웹에서 만들고 고친 것만 세요.</p></section>';
+    }).catch(function (e) { main.innerHTML = note(e.kind === "not_found" ? "사람을 찾을 수 없어요" : e.message, "bad"); });
   }
   // ── 대표 이미지 올리기(편집 권한만) ───────────────────────────
   // 고른 사진을 3:4로 자르고(끌어서 위치 조정) 최대 900×1200 JPEG로 줄여 서버로 보냄 → 서버가 Notion 대표 이미지 블록을 바꿈
@@ -795,6 +851,7 @@
           var t = c.tagName;
           if (t === "BR") { buf += "\n"; return; }
           if (t === "UL" || t === "OL") { flush(); out.push(list(c)); return; }
+          if (t === "TR") { flush(); buf = [].map.call(c.children, function (td) { return td.textContent.replace(/\s+/g, " ").trim(); }).join(" | "); flush(); return; }   // 표 한 줄 = 한 줄(칸 안 문단 때문에 쪼개지지 않게)
           if (/^(P|DIV|H\d|LI|TR|BLOCKQUOTE|PRE|SECTION|ARTICLE|HEADER|FOOTER|TABLE|TBODY|FIGURE)$/.test(t)) { flush(); walk(c); flush(); return; }
           if (t === "TD" || t === "TH") { walk(c); buf += " "; return; }
           if (t === "IMG") return;
@@ -881,10 +938,11 @@
     // 로그인하면 이름 대신 사람 모양 아이콘(단 쌤 12/1). 이름은 마우스를 올리면 보임
     if (S.user) {
       var nm = S.user.name || S.user.email.split("@")[0];
-      ub.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+      if (S.user.pic) ub.innerHTML = '<img alt="" src="' + esc(S.user.pic) + '" referrerpolicy="no-referrer">';
+      else ub.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
       ub.title = nm; ub.setAttribute("aria-label", nm + " (로그인됨)");
     } else { ub.textContent = "로그인"; ub.title = ""; ub.setAttribute("aria-label", "로그인"); }
-    ub.classList.toggle("in", !!S.user);
+    ub.classList.toggle("in", !!S.user); ub.classList.toggle("pic", !!(S.user && S.user.pic));
   }
   function inApp() { return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); }
   function openPanel() {
@@ -892,7 +950,16 @@
     var box = $("login-b");
     if (S.user) {
       var roleText = S.user.level >= 3 ? "편집" : S.user.level === 2 ? "회사 계정(내부 문서까지)" : S.user.level === 1 ? "관계자 열람" : "회사 계정이 아니에요(공개 문서만)";
-      box.innerHTML = "<p><b>" + esc(S.user.name || "") + "</b><br>" + esc(S.user.email) + '<br><span class="dim">' + roleText + '</span></p><button class="btn ghost" id="out">로그아웃</button>';
+      box.innerHTML = '<div class="me-h">' + av({ n: S.user.name || S.user.email, p: S.user.pic }) + "<p><b>" + esc(S.user.name || "") + "</b><br>" + esc(S.user.email) + '<br><span class="dim">' + roleText + "</span></p></div>" +
+        (isStaff() ? '<div class="me-c" id="me-c"><span class="dim">내 기여 불러오는 중…</span></div><a class="btn" id="me-p" href="#/u/' + encodeURIComponent(S.user.uid || S.user.email.split("@")[0]) + '">내 프로필</a>' : "") +
+        '<button class="btn ghost" id="out">로그아웃</button>';
+      var mp = $("me-p"); if (mp) mp.onclick = function () { panel.hidden = true; };
+      if (isStaff()) api("profile", { u: "me" }).then(function (P) {   // 내 기여: 웹에서 한 일만 셈. 순위표 없음
+        var c = $("me-c"); if (!c) return;
+        c.innerHTML = "<b>내 기여</b><span>만든 문서 " + P.stats.created + "</span><span>고친 횟수 " + P.stats.edits + "</span><span>받은 도움 " + P.stats.helpful + "</span>" +
+          (P.recent.length ? '<div class="me-r">' + P.recent.slice(0, 3).map(function (x) { return '<a href="#/d/' + x.id + '">' + esc(x.title) + "</a>"; }).join("") + "</div>" : "");
+        c.onclick = function (e) { if (e.target.closest("a")) panel.hidden = true; };
+      }).catch(function () { var c = $("me-c"); if (c) c.innerHTML = ""; });
       $("out").onclick = function () { S.t = ""; store("tbw_t", null); S.docCache = {}; panel.hidden = true; loadList().then(route); };
       return;
     }
@@ -949,6 +1016,7 @@
     else if (p[0] === "new") viewNew(p[1] ? decodeURIComponent(p.slice(1).join("/")) : "");
     else if (p[0] === "archive") viewArchive();
     else if (p[0] === "misses") viewMisses();
+    else if (p[0] === "u") viewProfile(decodeURIComponent(p[1] || "me"));
     else viewHome();
   }
   window.addEventListener("hashchange", route);

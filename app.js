@@ -460,7 +460,7 @@
       var box = el.querySelector(".callout-b") || el, parts = [];
       [].forEach.call(box.childNodes, function (k) { var s = serBlock(k, imgs, sub); if (s) parts.push(s); });
       if (!parts.length) return "";
-      return '<callout icon="' + ico + '" color="' + col + '">\n' + parts.join("\n") + "\n</callout>";   // Notion이 내보내는 모양 그대로(안쪽 들여쓰기 없음)
+      return '<callout icon="' + ico + '" color="' + col + '">\n' + parts.join("\n\n") + "\n</callout>";   // Notion이 내보내는 모양 그대로(안쪽 들여쓰기 없음)
     }
     if (el.classList.contains("newimg")) {
       var fid = el.getAttribute("data-fid"); if (!fid) return "";
@@ -568,7 +568,7 @@
     hide.forEach(function (x) { x.hidden = true; });
     var ed = box.querySelector(".sed-b"), ti = box.querySelector(".sed-t"), msg = box.querySelector(".sed-msg"), saving = false, uploading = 0;
     var st = fillEditor(ed, body);
-    var gaps = st.C.slice(1).map(function (c) { return c.gap.length; }); st.dgap = gaps.filter(function (x) { return x; }).length * 2 >= gaps.length && gaps.length ? [""] : [];
+    var gaps = st.C.slice(1).map(function (c) { return c.gap.length; }); st.dgap = [""];   // Notion은 줄 하나만 띄우면 같은 블록 안 줄바꿈으로 읽음 → 새로 쓴 블록 사이는 늘 빈 줄 하나
     try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
     function current(imgs) { return headLine(h, rawHead, ti.value.replace(/\s+/g, " ").trim() || title0) + serializeEditor(ed, st, imgs || []); }
     // 임시 보관: 쓰는 동안 기기에 남겨 두고, 저장 실패·창 닫힘 뒤 다시 열면 복구 제안

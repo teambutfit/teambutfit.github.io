@@ -121,9 +121,28 @@
   .hint { color: var(--dim); font-size: 13px; margin: -6px 0 16px; } .msg { min-height: 22px; font-size: 14px; color: var(--dim); margin: 10px 0; }
   .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
+  /* 첫 화면 카드 2개(검색창 아래 조용히): 실시간 인기 문서 · 최근 편집된 문서. 넓은 화면은 나란히, 휴대폰은 위아래. 초록은 '실시간' 점 하나에만 */
+  .hc { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; max-width: 760px; margin: 6vh auto 0; }
+  .hcard { min-width: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+  .hcard h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .hcard h2 small { font-size: 12px; font-weight: 500; color: var(--dim); }
+  .hcard .live { flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: hc-pulse 2.4s ease-in-out infinite; }
+  .hcard ol { list-style: none; margin: 0; padding: 0; }
+  .hcard li { opacity: 0; transform: translateX(-14px); animation: hc-in .42s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 70ms + 80ms); }
+  .hcard li a { display: flex; align-items: baseline; gap: 12px; min-height: 40px; padding: 8px 0; text-decoration: none; font-size: 15px; }
+  .hcard li a:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+  .hcard .n { flex: none; width: 14px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  .hcard .t { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hcard .w { flex: none; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hcard .none { margin: 8px 0; color: var(--dim); font-size: 14px; }
+  @keyframes hc-in { to { opacity: 1; transform: none; } }
+  @keyframes hc-pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .hcard li { animation: none; opacity: 1; transform: none; } .hcard .live { animation: none; } }
+
   @media (max-width: 600px) {
     header { padding: 8px 12px; gap: 8px; } .logo-s img { height: 24px; } #user { padding: 0 10px; font-size: 13px; max-width: 76px; }
     main { padding: 18px 16px 80px; }
+    .hc { grid-template-columns: 1fr; gap: 28px; margin-top: 40px; }
     .it { flex-direction: column; align-items: flex-start; gap: 0; padding: 9px 16px; }
     .cols { flex-direction: column; gap: 0; } .f-row { grid-template-columns: 1fr; } .tg-b { padding-left: 18px; }
     .body h2 { font-size: 23px; } details.tg-h1 > summary { font-size: 23px; } details.tg-h2 > summary { font-size: 19px; } details.tg-h3 > summary { font-size: 17px; }

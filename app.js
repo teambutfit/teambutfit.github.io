@@ -20,6 +20,7 @@
   function loadList() {
     return api("list").then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true;
+      S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now();
       if (S.t && !j.user) { S.t = ""; store("tbw_t", null); }          // 로그인 기한이 끝남
       store("tbw_docs", JSON.stringify(S.user ? [] : S.docs));          // 공개 목록만 기기에 남김(다음에 바로 보이게)
       drawUser();
@@ -88,7 +89,31 @@
   function canEdit() { return WRITE_ON && S.user && S.user.level >= 3; }
 
   // ── 화면: 첫 화면 · 검색 결과 ───────────────────────────────────
-  function viewHome() { setMode("home"); title(""); q.value = ""; dd.style.display = "none"; main.innerHTML = canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new">새 문서 쓰기</a></p>' : ""; }
+  function viewHome() {
+    setMode("home"); title(""); q.value = ""; dd.style.display = "none";
+    main.innerHTML = (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new">새 문서 쓰기</a></p>' : "") + '<div class="hc" id="hc"></div>';
+    drawCards();
+    // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
+    if (S.ready && Date.now() - (S.homeAt || 0) > 30000) api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now(); drawCards(); }).catch(function () {});
+  }
+  // 첫 화면 카드 2개: 실시간 인기 문서(지난 7일 열람 합) · 최근 편집된 문서. 각 5개
+  var cardsKey = "";
+  function drawCards() {
+    var hc = $("hc"); if (!hc) return;
+    if (!S.ready) { hc.innerHTML = ""; cardsKey = ""; return; }
+    function pick(list) { return (list || []).map(function (x) { var d = docById(x.id); return d ? { d: d, x: x } : null; }).filter(Boolean).slice(0, 5); }
+    var pop = pick(S.popular), rec = pick(S.recent);
+    var key = JSON.stringify([pop.map(function (r) { return r.d.id; }), rec.map(function (r) { return r.d.id + r.x.edited; })]);
+    if (key === cardsKey && hc.firstChild) return;      // 바뀐 게 없으면 다시 그리지 않음(애니메이션 반복 방지)
+    cardsKey = key;
+    function li(r, i, right) {
+      return '<li style="--i:' + i + '"><a href="#/d/' + r.d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (r.d.icon ? esc(r.d.icon) + " " : "") + esc(r.d.title || "제목 없음") + lock(r.d) + "</span>" + (right ? '<span class="w">' + right + "</span>" : "") + "</a></li>";
+    }
+    function card(head, rows) { return '<section class="hcard">' + head + (rows.length ? "<ol>" + rows.join("") + "</ol>" : '<p class="none">아직 기록이 없어요</p>') + "</section>"; }
+    hc.innerHTML =
+      card('<h2><i class="live" aria-hidden="true"></i>실시간 인기 문서 <small>(지난 7일 누적 기준)</small></h2>', pop.map(function (r, i) { return li(r, i); })) +
+      card("<h2>최근 편집된 문서</h2>", rec.map(function (r, i) { return li(r, i, fmtDate(r.x.edited).slice(5).replace("-", ".")); }));
+  }
   function viewResults(term) {
     setMode("page"); title(term); q.value = term;
     var hits = search(term);

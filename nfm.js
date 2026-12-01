@@ -1,0 +1,211 @@
+// TB WIKI: Notion 본문(Notion식 마크다운 v2)을 화면(HTML)으로 바꿈
+// 원칙: 원문에 들어 있는 HTML은 절대 그대로 내보내지 않음. 아는 표기만 우리 태그로 바꾸고 나머지는 글자로 보여 줌(안전)
+(function (root) {
+  "use strict";
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function attrs(str) { var o = {}, m, re = /([\w-]+)="([^"]*)"/g; while ((m = re.exec(str || ""))) o[m[1]] = m[2].replace(/&quot;/g, '"').replace(/&amp;/g, "&"); return o; }
+  function colorClass(c) { return c && /^[a-z_]+$/.test(c) ? " c-" + c : ""; }
+  function safeUrl(u) { u = String(u || "").trim(); return /^(https?:|mailto:|tel:|#)/i.test(u) ? u : ""; }
+
+  // ── 한 줄 안의 서식 ─────────────────────────────────────────────
+  function inline(src, opt) {
+    var keep = [];
+    function ph(html) { keep.push(html); return "" + (keep.length - 1) + ""; }
+    function link(url, cls) {
+      var u = safeUrl(url), r = opt && opt.link ? opt.link(u) : null;
+      if (r) return '<a class="in' + (cls ? " " + cls : "") + '" href="' + esc(r) + '">';
+      return '<a' + (cls ? ' class="' + cls + '"' : "") + ' href="' + esc(u || "#") + '" target="_blank" rel="noopener">';
+    }
+    var s = String(src);
+    s = s.replace(/`([^`\n]+)`/g, function (_, c) { return ph("<code>" + esc(c) + "</code>"); });
+    s = s.replace(/\\\n/g, function () { return ph("<br>"); });
+    s = s.replace(/\\([\\`*_{}\[\]()#+\-.!|~<>$&:"'=^])/g, function (_, c) { return ph(esc(c)); });
+    s = s.replace(/<br\s*\/?>/g, function () { return ph("<br>"); });
+    s = s.replace(/<(\/?)(b|i|s|u)>/g, function (_, close, t) { var tag = { b: "strong", i: "em", s: "s", u: "u" }[t]; return ph("<" + close + tag + ">"); });
+    s = s.replace(/<span([^>]*)>/g, function (_, a) { return ph('<span class="' + colorClass(attrs(a).color).trim() + '">'); });
+    s = s.replace(/<\/span>/g, function () { return ph("</span>"); });
+    s = s.replace(/<mention([^>]*?)\/>/g, function (_, a) { var x = attrs(a); return ph(link(x.url, "mention") + "문서</a>"); });
+    s = s.replace(/<mention([^>]*)>/g, function (_, a) { return ph(link(attrs(a).url, "mention")); });
+    s = s.replace(/<\/mention>/g, function () { return ph("</a>"); });
+    s = s.replace(/<date([^>]*?)\/?>/g, function (_, a) { var x = attrs(a); return ph(esc((x.start || "") + (x["start-time"] ? " " + x["start-time"] : "") + (x.end ? " ~ " + x.end : ""))); });
+    s = s.replace(/<link-preview([^>]*?)\/?>/g, function (_, a) { var x = attrs(a); return ph(link(x.url) + esc(x.url || "") + "</a>"); });
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, u) { return ph('<img class="inl" loading="lazy" alt="' + esc(alt) + '" src="' + esc(safeUrl(u)) + '">'); });
+    s = s.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, t, u) { return ph(link(u)) + t + ph("</a>"); });
+    s = s.replace(/\[\^(https?:[^\]\s]+)\]/g, function (_, u) { return ph(link(u, "cite") + "출처</a>"); });
+    s = esc(s);
+    s = s.replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+?)\*/g, "<em>$1</em>").replace(/~~([^~]+?)~~/g, "<s>$1</s>");
+    s = s.replace(/\n/g, "<br>");
+    for (var guard = 0; guard < 6 && s.indexOf("") >= 0; guard++) s = s.replace(/(\d+)/g, function (_, i) { return keep[+i]; });
+    return s;
+  }
+
+  // ── 덩어리(블록) 나누기 ─────────────────────────────────────────
+  var BOX = "toggle|callout|quote|columns|column|synced-block-reference|synced-block|ul|ol|li|tabs|tab|p|h1|h2|h3|h4|todo|table|meeting-notes|mail";
+  var OPEN = new RegExp("^<(" + BOX + ")(\\s[^>]*)?>(.*)$");
+  var NOTITLE = { columns: 1, ul: 1, ol: 1, tabs: 1, "synced-block": 1, "synced-block-reference": 1, "meeting-notes": 1 };
+  var LIST = /^(\s*)(?:([-*+])|(\d+)[.)])\s+(.*)$/;
+
+  function parse(lines) {
+    var out = [], i = 0, n = lines.length, m;
+    function startsBlock(l) {
+      return l === "" || OPEN.test(l) || /^(#{1,4}\s|```|\$\$$|-{3,}$|>\s?|\||!\[|<)/.test(l) || LIST.test(l);
+    }
+    while (i < n) {
+      var l = lines[i];
+      if (l.trim() === "") { i++; continue; }
+      // 코드
+      if ((m = /^(`{3,})(.*)$/.exec(l))) {
+        var fence = m[1], lang = m[2].trim(), buf = []; i++;
+        while (i < n && lines[i].trim() !== fence) buf.push(lines[i++]);
+        i++; out.push({ t: "code", lang: lang, text: buf.join("\n") }); continue;
+      }
+      if (l.trim() === "$$") { var eq = []; i++; while (i < n && lines[i].trim() !== "$$") eq.push(lines[i++]); i++; out.push({ t: "code", lang: "수식", text: eq.join("\n") }); continue; }
+      if (/^-{3,}$/.test(l.trim())) { out.push({ t: "hr" }); i++; continue; }
+      if (/^<p\s*\/>$/.test(l.trim())) { out.push({ t: "empty" }); i++; continue; }
+      // 상자형 태그(토글·콜아웃·단 등)
+      if ((m = OPEN.exec(l)) && !/\/>\s*$/.test(l)) {
+        var tag = m[1], a = attrs(m[2]), rest = m[3], close = "</" + tag + ">", inner = [];
+        if (rest.slice(-close.length) === close && rest.indexOf("<" + tag) < 0) {           // 한 줄짜리
+          inner = [rest.slice(0, -close.length)]; i++;
+        } else {
+          if (rest !== "") inner.push(rest);
+          var depth = 1; i++;
+          var reOpen = new RegExp("^<" + tag + "(\\s[^>]*)?>"), selfClose = /\/>\s*$/;
+          while (i < n) {
+            var x = lines[i];
+            if (reOpen.test(x) && !selfClose.test(x) && x.slice(-close.length) !== close) depth++;
+            if (x.trim() === close) { depth--; if (depth === 0) { i++; break; } }
+            else if (depth === 1 && x.slice(-close.length) === close && !reOpen.test(x)) { inner.push(x.slice(0, -close.length)); i++; depth = 0; break; }
+            inner.push(x); i++;
+          }
+        }
+        if (tag === "table") { out.push({ t: "htable", a: a, raw: inner.join("\n") }); continue; }
+        var title = [], k = 0;
+        if (!NOTITLE[tag]) { while (k < inner.length && inner[k].trim() !== "") title.push(inner[k++]); }
+        out.push({ t: tag, a: a, title: title.join("\n"), kids: parse(inner.slice(k)) }); continue;
+      }
+      // 한 줄 태그(이미지·임베드·하위 페이지 등)
+      if ((m = /^<(image|embed|bookmark|file|video|audio|pdf|page|database|folder|unknown|table-of-contents|custom-block|equation|external_object_instance)(\s[^>]*?)?(?:\/>|>(.*?)<\/\1>)\s*$/.exec(l.trim()))) {
+        out.push({ t: "x-" + m[1], a: attrs(m[2]), text: m[3] || "" }); i++; continue;
+      }
+      if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { out.push({ t: "h", lv: m[1].length, text: m[2] }); i++; continue; }
+      if ((m = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(l.trim()))) { out.push({ t: "x-image", a: { source: m[2] }, text: m[1] }); i++; continue; }
+      // 목록(들여쓴 줄은 그 항목의 하위)
+      if ((m = LIST.exec(l))) {
+        var ordered = !!m[3], items = [], base = m[1].length;
+        while (i < n && (m = LIST.exec(lines[i])) && m[1].length === base && !!m[3] === ordered) {
+          var text = m[4], kids = [], todo = /^\[( |x|X)\]\s+(.*)$/.exec(text); i++;
+          while (i < n && (lines[i].trim() === "" ? (i + 1 < n && /^(\t|\s{2,})/.test(lines[i + 1]) && lines[i + 1].search(/\S/) > base) : lines[i].search(/\S/) > base)) kids.push(lines[i++]);
+          var cut = Math.min.apply(null, kids.filter(function (z) { return z.trim() !== ""; }).map(function (z) { return z.search(/\S/); }).concat([99]));
+          items.push({ text: todo ? todo[2] : text, todo: todo ? (todo[1] !== " ") : null, kids: parse(kids.map(function (z) { return z.slice(Math.min(cut, z.length)); })) });
+        }
+        out.push({ t: "list", ordered: ordered, start: ordered ? 1 : 0, items: items }); continue;
+      }
+      if (/^>\s?/.test(l)) { var q = []; while (i < n && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, "")); out.push({ t: "quote", a: {}, title: "", kids: parse(q) }); continue; }
+      // 표(| 로 그린 것)
+      if (/^\|/.test(l) && i + 1 < n && /^\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        var rows = []; while (i < n && /^\|/.test(lines[i])) rows.push(lines[i++]);
+        var cells = rows.filter(function (_, r) { return r !== 1; }).map(function (r) {
+          return r.replace(/^\|/, "").replace(/\|\s*$/, "").split(/(?<!\\)\|/).map(function (c) { return c.trim(); });
+        });
+        out.push({ t: "table", head: true, rows: cells }); continue;
+      }
+      // 문단
+      var p = [l]; i++;
+      while (i < n && !startsBlock(lines[i])) p.push(lines[i++]);
+      out.push({ t: "para", text: p.join("\n") });
+    }
+    return out;
+  }
+
+  // ── 화면 만들기 ────────────────────────────────────────────────
+  function render(nodes, opt, st) {
+    return nodes.map(function (b) { return block(b, opt, st); }).join("");
+  }
+  function media(b, opt) {
+    var src = safeUrl(b.a.source || b.a.url || ""), cap = b.text ? "<figcaption>" + inline(b.text, opt) + "</figcaption>" : "";
+    return { src: src, cap: cap };
+  }
+  function block(b, opt, st) {
+    var title = b.title ? inline(b.title, opt) : "", a = b.a || {}, m, kids = "";
+    // 제목 달린 토글은 목차 순서가 맞도록 자기 자리를 먼저 잡고 안쪽을 그림
+    var pre = b.t === "toggle" ? { id: "s" + (++st.n), hl: /^h[1-4]$/.test(a.heading || "") ? a.heading : "" } : null;
+    if (pre && pre.hl) st.toc.push({ lv: +pre.hl.slice(1), id: pre.id, html: title });
+    if (b.kids) kids = render(b.kids, opt, st);
+    switch (b.t) {
+      case "para": return "<p>" + inline(b.text, opt) + "</p>";
+      case "p": return '<p class="' + colorClass(a.color).trim() + '">' + title + "</p>" + kids;
+      case "empty": return '<p class="gap"></p>';
+      case "h": case "h1": case "h2": case "h3": case "h4":
+        var lv = b.t === "h" ? b.lv : +b.t.slice(1), txt = b.t === "h" ? inline(b.text, opt) : title, id = "s" + (++st.n);
+        st.toc.push({ lv: lv, id: id, html: txt });
+        return "<h" + (lv + 1) + ' id="' + id + '" class="' + colorClass(a.color).trim() + '">' + txt + "</h" + (lv + 1) + ">";
+      case "hr": return "<hr>";
+      case "code": return '<pre><code>' + esc(b.text) + "</code></pre>";
+      case "toggle":
+        var hl = pre.hl, tid = pre.id;
+        return '<details id="' + tid + '" class="tg' + (hl ? " tg-" + hl : "") + colorClass(a.color) + '"><summary>' + (title || "&nbsp;") + '</summary><div class="tg-b">' + kids + "</div></details>";
+      case "callout":
+        return '<div class="callout' + colorClass(a.color || "gray_bg") + '">' + (a.icon && !/^(https?:|\/)/.test(a.icon) ? '<span class="ico">' + esc(a.icon) + "</span>" : "") + '<div class="callout-b">' + (title ? "<p>" + title + "</p>" : "") + kids + "</div></div>";
+      case "quote": return '<blockquote class="' + colorClass(a.color).trim() + '">' + (title ? "<p>" + title + "</p>" : "") + kids + "</blockquote>";
+      case "columns": return '<div class="cols">' + kids + "</div>";
+      case "column": return '<div class="col"' + (a.ratio && /^\d+(\.\d+)?$/.test(a.ratio) ? ' style="flex:' + a.ratio + ' 1 0"' : "") + ">" + (title ? "<p>" + title + "</p>" : "") + kids + "</div>";
+      case "synced-block": case "synced-block-reference": case "meeting-notes": case "mail": case "tabs": return kids;
+      case "tab": return '<div class="tabp">' + (title ? "<h4>" + title + "</h4>" : "") + kids + "</div>";
+      case "ul": case "ol": return "<" + b.t + ">" + kids + "</" + b.t + ">";
+      case "li": return '<li class="' + colorClass(a.color).trim() + '">' + title + kids + "</li>";
+      case "todo": return '<div class="todo"><span class="box' + (a.checked === "true" ? " on" : "") + '"></span><div>' + title + kids + "</div></div>";
+      case "list":
+        var tag = b.ordered ? "ol" : "ul";
+        return "<" + tag + ">" + b.items.map(function (it) {
+          var body = inline(it.text, opt) + render(it.kids, opt, st);
+          return it.todo === null ? "<li>" + body + "</li>" : '<li class="todo-li"><span class="box' + (it.todo ? " on" : "") + '"></span><div>' + body + "</div></li>";
+        }).join("") + "</" + tag + ">";
+      case "table":
+        return '<div class="tbl"><table>' + b.rows.map(function (r, ri) {
+          var c = ri === 0 && b.head ? "th" : "td";
+          return "<tr>" + r.map(function (x) { return "<" + c + ">" + inline(x, opt) + "</" + c + ">"; }).join("") + "</tr>";
+        }).join("") + "</table></div>";
+      case "htable":
+        var head = a["header-row"] === "true", hcol = a["header-column"] === "true", ri = 0, html = "", re = /<tr([^>]*)>([\s\S]*?)<\/tr>/g;
+        while ((m = re.exec(b.raw))) {
+          var ci = 0, cre = /<t[dh]([^>]*)>([\s\S]*?)<\/t[dh]>/g, c, row = "";
+          while ((c = cre.exec(m[2]))) { var th = (head && ri === 0) || (hcol && ci === 0) ? "th" : "td"; row += "<" + th + ' class="' + colorClass(attrs(c[1]).color).trim() + '">' + inline(c[2].trim(), opt) + "</" + th + ">"; ci++; }
+          html += '<tr class="' + colorClass(attrs(m[1]).color).trim() + '">' + row + "</tr>"; ri++;
+        }
+        return '<div class="tbl"><table>' + html + "</table></div>";
+      case "x-image":
+        m = media(b, opt);
+        return m.src ? '<figure><img loading="lazy" alt="" src="' + esc(m.src) + '">' + m.cap + "</figure>" : '<p class="note">이미지를 불러올 수 없어요</p>';
+      case "x-video": m = media(b, opt); return m.src ? '<figure><video controls preload="metadata" src="' + esc(m.src) + '"></video>' + m.cap + "</figure>" : "";
+      case "x-audio": m = media(b, opt); return m.src ? '<figure><audio controls src="' + esc(m.src) + '"></audio>' + m.cap + "</figure>" : "";
+      case "x-file": case "x-pdf": m = media(b, opt); return m.src ? '<p><a class="file" href="' + esc(m.src) + '" target="_blank" rel="noopener">📎 ' + (b.text ? inline(b.text, opt) : "첨부 파일") + "</a></p>" : "";
+      case "x-embed": case "x-bookmark":
+        m = media(b, opt);
+        if (!m.src || (opt && opt.skipEmbed && opt.skipEmbed(m.src))) return "";
+        return '<p><a class="card" href="' + esc(m.src) + '" target="_blank" rel="noopener">' + esc(m.src.replace(/^https?:\/\//, "").slice(0, 80)) + "</a></p>";
+      case "x-page": case "x-database": case "x-folder":
+        var u = safeUrl(a.url), r = opt && opt.link ? opt.link(u) : null;
+        return '<p><a class="card' + (r ? " in" : "") + '" href="' + esc(r || u || "#") + '"' + (r ? "" : ' target="_blank" rel="noopener"') + ">📄 " + (b.text ? inline(b.text, opt) : "하위 문서") + "</a></p>";
+      case "x-table-of-contents": return '<div class="toc-here"></div>';
+      case "x-equation": return "<pre><code>" + esc(b.text) + "</code></pre>";
+      case "x-unknown": case "x-custom-block": case "x-external_object_instance":
+        return '<p class="note">Notion에서만 보이는 내용이 있어요' + (safeUrl(a.url) ? ' · <a href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">Notion에서 보기</a>' : "") + "</p>";
+      default: return "";
+    }
+  }
+
+  // md → { html, toc }
+  function toHtml(md, opt) {
+    var st = { n: 0, toc: [] };
+    var html = render(parse(String(md || "").replace(/\r\n?/g, "\n").split("\n")), opt || {}, st);
+    return { html: html, toc: st.toc };
+  }
+  // 검색용: 서식을 뺀 글자만
+  function toText(md) {
+    return String(md || "").replace(/<[^>]+>/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\\(.)/g, "$1").replace(/[#*`>|~-]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  root.NFM = { toHtml: toHtml, toText: toText, inline: inline, esc: esc };
+})(typeof window !== "undefined" ? window : this);

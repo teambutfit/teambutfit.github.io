@@ -88,6 +88,24 @@
   .dtop .toc { margin: 0; }
   .lead { width: 100%; max-width: 320px; margin: 0 auto 16px; }
   .lead img { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; object-position: center; border-radius: 8px; background: var(--box); }
+  .lead { position: relative; }
+  .lead.over img, .lead.over .ph { outline: 2px dashed #fff; outline-offset: -2px; }
+  .lead.empty .ph { aspect-ratio: 3 / 4; border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--text); font-weight: 700; font-size: 15px; text-align: center; padding: 16px; }
+  .lead.empty .ph span { color: var(--dim); font-weight: 400; font-size: 13px; }
+  .up-btn { display: flex; align-items: center; justify-content: center; height: 40px; margin-top: 8px; border: 1px solid var(--line); border-radius: 20px; color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; }
+  .up-btn:hover { background: var(--hover); }
+  .crop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .crop-in { width: 100%; max-width: 360px; max-height: 100%; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; color: #fff; }
+  .crop-f { position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 8px; background: var(--box); cursor: grab; touch-action: none; }
+  .crop-f img { position: absolute; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .crop .dim { margin: 0; color: var(--dim); font-size: 13px; text-align: center; }
+  .crop input { height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--box); color: var(--text); font-size: 16px; }
+  .crop-msg { margin: 0; color: var(--bad); font-size: 13px; }
+  .crop-msg:empty { display: none; }
+  .crop-b { display: flex; gap: 8px; } .crop-b .btn { flex: 1; padding: 0 12px; }
+  .btn.go { background: var(--green); color: #09080E; }
+  #toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translate(-50%, 20px); opacity: 0; transition: .2s; background: #fff; color: #09080E; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 20px; pointer-events: none; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
   .lead figcaption { margin-top: 6px; color: var(--dim); font-size: 13px; line-height: 1.5; text-align: center; }
   @media (min-width: 700px) {
     .dtop.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px; align-items: start; }

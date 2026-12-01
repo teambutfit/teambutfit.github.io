@@ -265,7 +265,10 @@
       });
       var cats = (kind ? ['<a href="#/k/' + encodeURIComponent(kind) + '">' + esc(kind) + "</a>"] : []).concat(pos.map(function (p) { return '<a href="#/p/' + encodeURIComponent(p) + '">' + esc(p) + "</a>"; }));
       var tocHtml = toc.length >= 2 ? '<nav class="toc"><b>목차</b>' + toc.map(function (t) { return '<a class="l' + (t.k + 1) + '" data-go="' + t.id + '">' + (t.no ? '<span class="no">' + t.no + "</span> " : "") + t.html.replace(/<a [^>]*>|<\/a>/g, "") + "</a>"; }).join("") + "</nav>" : "";
-      var leadHtml = r.lead ? '<figure class="lead"><img alt="" src="' + esc(r.lead.src) + '">' + (r.lead.cap ? "<figcaption>" + r.lead.cap + "</figcaption>" : "") + "</figure>" : "";
+      var up = !!j.canEdit;   // 대표 이미지 올리기: 편집 권한에게만(쓰기 숨김 WRITE_ON과 따로)
+      var leadHtml = r.lead ? '<figure class="lead"' + (up ? ' data-up="' + d.id + '"' : "") + '><img alt="" src="' + esc(r.lead.src) + '">' + (r.lead.cap ? "<figcaption>" + r.lead.cap + "</figcaption>" : "") + (up ? upBtn(true) : "") + "</figure>"
+        : up ? '<figure class="lead empty" data-up="' + d.id + '"><div class="ph">대표 이미지가 없어요<span>사진을 끌어다 놓거나 아래 버튼으로</span></div>' + upBtn(false) + "</figure>" : "";
+      S.leadCap = r.lead ? String(r.lead.cap || "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&") : "";
       main.innerHTML = '<article class="doc">' +
         "<h1>" + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</h1>" +
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status && d.status !== "시행 중" ? " · " + esc(d.status) : "") +
@@ -279,6 +282,78 @@
       main.innerHTML = '<article class="doc">' + note(e.kind === "not_found" ? (S.user ? "문서를 찾을 수 없거나 볼 권한이 없어요." : "문서를 찾을 수 없어요. 로그인하면 보이는 문서일 수 있어요.") : e.message, "bad") + "</article>";
     });
   }
+  // ── 대표 이미지 올리기(편집 권한만) ───────────────────────────
+  // 고른 사진을 3:4로 자르고(끌어서 위치 조정) 최대 900×1200 JPEG로 줄여 서버로 보냄 → 서버가 Notion 대표 이미지 블록을 바꿈
+  function upBtn(has) { return '<label class="up-btn">' + (has ? "이미지 바꾸기" : "이미지 올리기") + '<input type="file" accept="image/*" hidden></label>'; }
+  function toast(msg) {
+    var t = $("toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("on"); clearTimeout(toast.k); toast.k = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  function openCrop(file, fig) {
+    if (!file || !/^image\//.test(file.type)) { toast("사진 파일만 올릴 수 있어요"); return; }
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var W = im.naturalWidth, H = im.naturalHeight, ox = 0.5, oy = 0.5;   // 0~1: 자를 위치(가운데부터)
+      var pane = document.createElement("div"); pane.className = "crop";
+      pane.innerHTML = '<div class="crop-in"><b>대표 이미지</b>' +
+        '<div class="crop-f"><img alt="" src="' + url + '"></div>' +
+        '<p class="dim">사진을 끌어서 보일 부분을 맞춰 주세요</p>' +
+        '<input id="crop-cap" maxlength="300" placeholder="설명(선택)">' +
+        '<p class="crop-msg"></p><div class="crop-b"><button class="btn ghost" data-x>취소</button><button class="btn go" data-ok>올리기</button></div></div>';
+      document.body.appendChild(pane);
+      var box = pane.querySelector(".crop-f"), pic = box.querySelector("img"), cap = $("crop-cap"), msg = pane.querySelector(".crop-msg");
+      cap.value = S.leadCap || "";
+      function place() {
+        var bw = box.clientWidth, bh = box.clientHeight, k = Math.max(bw / W, bh / H), w = W * k, h = H * k;
+        pic.style.width = w + "px"; pic.style.height = h + "px";
+        pic.style.left = -(w - bw) * ox + "px"; pic.style.top = -(h - bh) * oy + "px";
+      }
+      place(); window.addEventListener("resize", place);
+      var drag = null;
+      box.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy }; box.setPointerCapture(e.pointerId); e.preventDefault(); });
+      box.addEventListener("pointermove", function (e) {
+        if (!drag) return;
+        var bw = box.clientWidth, bh = box.clientHeight, k = Math.max(bw / W, bh / H), ex = W * k - bw, ey = H * k - bh;
+        if (ex > 1) ox = Math.min(1, Math.max(0, drag.ox - (e.clientX - drag.x) / ex));
+        if (ey > 1) oy = Math.min(1, Math.max(0, drag.oy - (e.clientY - drag.y) / ey));
+        place();
+      });
+      box.addEventListener("pointerup", function () { drag = null; });
+      function close() { window.removeEventListener("resize", place); pane.remove(); URL.revokeObjectURL(url); }
+      pane.querySelector("[data-x]").onclick = close;
+      pane.querySelector("[data-ok]").onclick = function () {
+        var ok = this;
+        var cw = Math.min(W, H * 3 / 4), ch = cw * 4 / 3, sx = (W - cw) * ox, sy = (H - ch) * oy;
+        var ow = Math.round(Math.min(900, cw)), oh = Math.round(ow * 4 / 3), cv = document.createElement("canvas");
+        cv.width = ow; cv.height = oh; var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, ow, oh);
+        g.drawImage(im, sx, sy, cw, ch, 0, 0, ow, oh);
+        var data = cv.toDataURL("image/jpeg", 0.85), id = fig.getAttribute("data-up"), c = cap.value.trim();
+        ok.disabled = true; ok.textContent = "올리는 중…"; msg.textContent = "";
+        api("lead", { id: id, data: data.split(",")[1], cap: c }).then(function () {
+          delete S.docCache[id]; S.leadCap = c; close();
+          fig.classList.remove("empty", "broken");
+          fig.innerHTML = '<img alt="" src="' + data + '">' + (c ? "<figcaption>" + esc(c) + "</figcaption>" : "") + upBtn(true);
+          var top = fig.parentNode; if (top && top.querySelector(".toc")) top.classList.add("two");
+          toast("올렸어요");
+        }).catch(function (e) {
+          ok.disabled = false; ok.textContent = "다시 올리기";
+          msg.textContent = e.kind === "forbidden" ? "이 계정에는 편집 권한이 없어요." : e.kind === "not_found" ? "문서를 찾지 못했어요. 새로 고친 뒤 다시 해 주세요." : (e.message || "올리지 못했어요. 잠시 뒤 다시 해 주세요.");
+        });
+      };
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); toast("이 사진은 열 수 없어요. 다른 사진으로 해 주세요"); };
+    im.src = url;
+  }
+  main.addEventListener("change", function (e) {
+    var inp = e.target; if (!inp.matches || !inp.matches(".up-btn input")) return;
+    var fig = inp.closest("[data-up]"); if (fig && inp.files[0]) openCrop(inp.files[0], fig); inp.value = "";
+  });
+  main.addEventListener("dragover", function (e) { var f = e.target.closest && e.target.closest("[data-up]"); if (f) { e.preventDefault(); f.classList.add("over"); } });
+  main.addEventListener("dragleave", function (e) { var f = e.target.closest && e.target.closest("[data-up]"); if (f) f.classList.remove("over"); });
+  main.addEventListener("drop", function (e) {
+    var f = e.target.closest && e.target.closest("[data-up]"); if (!f) return;
+    e.preventDefault(); f.classList.remove("over"); if (e.dataTransfer.files[0]) openCrop(e.dataTransfer.files[0], f);
+  });
   // Notion 이미지 주소는 1시간이면 만료됨 → 깨지면 본문을 한 번 새로 받아 주소만 바꿔 끼움
   var imgRetry = {};
   main.addEventListener("error", function (e) {

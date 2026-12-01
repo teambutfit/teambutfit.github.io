@@ -97,7 +97,7 @@
       if ((m = /^<(image|embed|bookmark|file|video|audio|pdf|page|database|folder|unknown|table-of-contents|custom-block|equation|external_object_instance)(\s[^>]*?)?(?:\/>|>(.*?)<\/\1>)\s*$/.exec(l.trim()))) {
         out.push({ t: "x-" + m[1], a: attrs(m[2]), text: m[3] || "" }); i++; continue;
       }
-      if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { out.push({ t: "h", lv: m[1].length, text: m[2] }); i++; continue; }
+      if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { out.push({ t: "h", lv: m[1].length, text: m[2].replace(/\s*\\?\{\s*[a-z_\\]+="[^"]*"(\s+[a-z_\\]+="[^"]*")*\s*\\?\}\s*$/, "") }); i++; continue; }   // 제목 뒤 {color="gray_bg"} 같은 속성은 버림(12/1)
       if ((m = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(l.trim()))) { out.push({ t: "x-image", a: { source: m[2] }, text: m[1] }); i++; continue; }
       // 목록(들여쓴 줄은 그 항목의 하위)
       if ((m = LIST.exec(l))) {
@@ -132,7 +132,8 @@
     return nodes.map(function (b) { return block(b, opt, st); }).join("");
   }
   function media(b, opt) {
-    var src = safeUrl(b.a.source || b.a.url || ""), cap = b.text ? "<figcaption>" + inline(b.text, opt) + "</figcaption>" : "";
+    var t = String(b.text || "").trim(); if (/^이미지\s*설명\s*\(캡션\)$/.test(t)) t = "";   // 비었거나 틀의 '이미지 설명(캡션)' 그대로면 캡션 없음(12/1)
+    var src = safeUrl(b.a.source || b.a.url || ""), cap = t ? "<figcaption>" + inline(t, opt) + "</figcaption>" : "";
     return { src: src, cap: cap };
   }
   function block(b, opt, st) {
@@ -148,12 +149,12 @@
       case "h": case "h1": case "h2": case "h3": case "h4":
         var lv = b.t === "h" ? b.lv : +b.t.slice(1), txt = b.t === "h" ? inline(b.text, opt) : title, id = "s" + (++st.n);
         st.toc.push({ lv: lv, id: id, html: txt });
-        return "<h" + (lv + 1) + ' id="' + id + '" class="' + colorClass(a.color).trim() + '">' + txt + "</h" + (lv + 1) + ">";
+        return "<h" + (lv + 1) + ' id="' + id + '">' + txt + "</h" + (lv + 1) + ">";
       case "hr": return "<hr>";
       case "code": return '<pre><code>' + esc(b.text) + "</code></pre>";
       case "toggle":
         var hl = pre.hl, tid = pre.id;
-        return '<details id="' + tid + '" class="tg' + (hl ? " tg-" + hl : "") + colorClass(a.color) + '"><summary>' + (title || "&nbsp;") + '</summary><div class="tg-b">' + kids + "</div></details>";
+        return '<details id="' + tid + '" class="tg' + (hl ? " tg-" + hl : "") + (hl ? "" : colorClass(a.color)) + '"><summary>' + (title || "&nbsp;") + '</summary><div class="tg-b">' + kids + "</div></details>";
       case "callout":
         return '<div class="callout' + colorClass(a.color || "gray_bg") + '">' + (a.icon && !/^(https?:|\/)/.test(a.icon) ? '<span class="ico">' + esc(a.icon) + "</span>" : "") + '<div class="callout-b">' + (title ? "<p>" + title + "</p>" : "") + kids + "</div></div>";
       case "quote": return '<blockquote class="' + colorClass(a.color).trim() + '">' + (title ? "<p>" + title + "</p>" : "") + kids + "</blockquote>";

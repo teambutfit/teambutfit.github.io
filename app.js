@@ -586,6 +586,12 @@
     var f = e.target.closest && e.target.closest(".edm [data-up]"); if (!f) return;
     e.preventDefault(); f.classList.remove("over"); if (e.dataTransfer.files[0]) openCrop(e.dataTransfer.files[0], f);
   });
+  // (12/2 #50) 본문 이미지가 다 불러와지면 회색 자리를 풀고, 가로·세로를 기기에 기억(다음에 열 때 정확한 자리). 최근 300개만
+  main.addEventListener("load", function (e) {
+    var img = e.target; if (!img || img.tagName !== "IMG" || !img.closest(".body") || !img.naturalWidth) return;
+    img.classList.remove("ld");
+    try { var k = img.src.split("?")[0], m = JSON.parse(localStorage.getItem("tbw_ir") || "{}"); if (!m[k]) { m[k] = [img.naturalWidth, img.naturalHeight]; var ks = Object.keys(m); if (ks.length > 300) delete m[ks[0]]; localStorage.setItem("tbw_ir", JSON.stringify(m)); } } catch (x) {}
+  }, true);
   // Notion 이미지 주소는 1시간이면 만료됨 → 깨지면 본문을 한 번 새로 받아 주소만 바꿔 끼움
   var imgRetry = {};
   main.addEventListener("error", function (e) {
@@ -1257,15 +1263,22 @@
 
   // ── 로그인 ─────────────────────────────────────────────────────
   var ub = $("user"), panel = $("login");
+  var USER_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
   function drawUser() {
     // 로그인하면 이름 대신 사람 모양 아이콘(단 쌤 12/1). 이름은 마우스를 올리면 보임
     if (S.user) {
       var nm = S.user.name || S.user.email.split("@")[0];
       if (S.user.pic) ub.innerHTML = '<img alt="" src="' + esc(S.user.pic) + '" referrerpolicy="no-referrer">';
-      else ub.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+      else ub.innerHTML = USER_SVG;
       ub.title = nm; ub.setAttribute("aria-label", nm + " (로그인됨)");
+    } else if (S.t && !S.ready) {   // (12/2 #51) 기기에 로그인 정보가 있는데 아직 확인 전: '로그인' 대신 빈 원(지난번 사진·이름이 있으면 그것)
+      var u0 = null; try { u0 = JSON.parse(store("tbw_ui") || "null"); } catch (e) {}
+      ub.innerHTML = u0 && u0.pic ? '<img alt="" src="' + esc(u0.pic) + '" referrerpolicy="no-referrer">' : u0 ? USER_SVG : "";
+      ub.title = u0 && u0.n || ""; ub.setAttribute("aria-label", "로그인 확인 중");
+      ub.classList.add("in", "chk"); ub.classList.toggle("pic", !!(u0 && u0.pic)); ub.classList.toggle("wait", !u0); return;
     } else { ub.textContent = "로그인"; ub.title = ""; ub.setAttribute("aria-label", "로그인"); }
-    ub.classList.toggle("in", !!S.user); ub.classList.toggle("pic", !!(S.user && S.user.pic));
+    ub.classList.remove("wait", "chk"); ub.classList.toggle("in", !!S.user); ub.classList.toggle("pic", !!(S.user && S.user.pic));
+    if (S.user) store("tbw_ui", JSON.stringify({ n: S.user.name || "", pic: S.user.pic || "" })); else if (S.ready || !S.t) store("tbw_ui", null);
   }
   function inApp() { return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); }
   function openPanel() {
@@ -1559,7 +1572,7 @@
     if (typing) suggest();
     setTimeout(function () { try { if (sessionStorage.getItem("tbw_warm")) return; sessionStorage.setItem("tbw_warm", "1"); } catch (e) { return; } api("warm").catch(function () {}); }, 1200);   // 본문 검색 캐시 미리 데우기(세션당 한 번)
   })
-    .catch(function () { S.ready = true; if (!S.docs.length) main.insertAdjacentHTML("beforeend", note("목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.", "bad")); });
+    .catch(function () { S.ready = true; drawUser(); if (!S.docs.length) main.insertAdjacentHTML("beforeend", note("목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.", "bad")); });
 
   // 대문 큰 로고: 누르면 위키 주소 복사(이동 없음). 위쪽 작은 로고는 대문으로 이동만
   document.querySelector(".logo-s").addEventListener("click", function (e) {

@@ -84,6 +84,8 @@
   .draft { display: inline-block; margin-left: 6px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); font-size: 12px; }
   .dset { margin: -8px 0 22px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--box); }
   .dset .acts { display: flex; gap: 8px; }
+  #user.wait { border-color: var(--line); background: var(--box); } #user.chk { pointer-events: none; }
+  .body figure img.ld { width: 100%; aspect-ratio: 4 / 3; background: var(--box); }
   #user.pic { width: 36px; padding: 0; } #user img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; filter: grayscale(1); display: block; }
   .av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; background: #2c2c2c; color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; border: 2px solid var(--bg); box-sizing: content-box; }
   .av img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
@@ -351,7 +353,7 @@
     .meta a::after, .meta .lnk::after, .hist a::after, .body .sec-ed::after { content: ""; position: absolute; inset: -10px -6px; }
     .meta .lnk { min-height: 0; }
     .chips.sm span { height: 44px; }
-    #user { height: 44px; border-radius: 22px; }
+    #user { height: 44px; border-radius: 22px; } #user.in { width: 44px; }
     .it { min-height: 44px; }
     .cl { width: 40px; height: 40px; }
   }
@@ -442,6 +444,7 @@
     <div class="dd" id="dd" role="listbox"></div>
   </div>
   <button id="user" type="button">로그인</button>
+  <script>try { if (localStorage.getItem("tbw_t")) { var ub0 = document.getElementById("user"); ub0.textContent = ""; ub0.className = "in wait chk"; ub0.setAttribute("aria-label", "로그인 확인 중"); } } catch (e) {}</script>
 </header>
 <div id="login" hidden><div id="login-b"></div></div>
 <main id="main"><div class="skel pre-sk" aria-label="불러오는 중"><i class="sk" style="width:46%"></i><i class="sk big"></i><i class="sk" style="width:88%"></i><i class="sk" style="width:64%"></i><i class="sk" style="width:76%"></i></div></main>

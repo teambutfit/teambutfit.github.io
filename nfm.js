@@ -3,6 +3,11 @@
 (function (root) {
   "use strict";
 
+  // (12/2 #50) 본문 이미지 자리 미리 잡기: 이 기기에서 한 번 본 이미지는 실제 가로·세로(주소의 ? 앞부분 기준, 기기에 기억), 처음 보는 이미지는 회색 4:3 자리
+  function imgBox(src) {
+    var r = null; try { r = JSON.parse(localStorage.getItem("tbw_ir") || "{}")[String(src).split("?")[0]]; } catch (e) {}
+    return r ? ' width="' + r[0] + '" height="' + r[1] + '"' : ' class="ld"';
+  }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function attrs(str) { var o = {}, m, re = /([\w-]+)="([^"]*)"/g; while ((m = re.exec(str || ""))) o[m[1]] = m[2].replace(/&quot;/g, '"').replace(/&amp;/g, "&"); return o; }
   function colorClass(c) { return c && /^[a-z_]+$/.test(c) ? " c-" + c : ""; }
@@ -190,7 +195,7 @@
         return '<div class="tbl"><table>' + html + "</table></div>";
       case "x-image":
         m = media(b, opt);
-        return m.src ? '<figure><img loading="lazy" alt="" src="' + esc(m.src) + '">' + m.cap + "</figure>" : '<p class="note">이미지를 불러올 수 없어요</p>';
+        return m.src ? '<figure><img loading="lazy" alt=""' + imgBox(m.src) + ' src="' + esc(m.src) + '">' + m.cap + "</figure>" : '<p class="note">이미지를 불러올 수 없어요</p>';
       case "x-video": m = media(b, opt); return m.src ? '<figure><video controls preload="metadata" src="' + esc(m.src) + '"></video>' + m.cap + "</figure>" : "";
       case "x-audio": m = media(b, opt); return m.src ? '<figure><audio controls src="' + esc(m.src) + '"></audio>' + m.cap + "</figure>" : "";
       case "x-file": case "x-pdf": m = media(b, opt); return m.src ? '<p><a class="file" href="' + esc(m.src) + '" target="_blank" rel="noopener">📎 ' + (b.text ? inline(b.text, opt) : "첨부 파일") + "</a></p>" : "";

@@ -459,7 +459,7 @@
       var box = el.querySelector(".callout-b") || el, parts = [];
       [].forEach.call(box.childNodes, function (k) { var s = serBlock(k, imgs, sub); if (s) parts.push(s); });
       if (!parts.length) return "";
-      return '<callout icon="' + ico + '" color="' + col + '">\n' + parts.join("\n").split("\n").map(function (x) { return "\t" + x; }).join("\n") + "\n</callout>";
+      return '<callout icon="' + ico + '" color="' + col + '">\n' + parts.join("\n") + "\n</callout>";   // Notion이 내보내는 모양 그대로(안쪽 들여쓰기 없음)
     }
     if (el.classList.contains("newimg")) {
       var fid = el.getAttribute("data-fid"); if (!fid) return "";
@@ -483,7 +483,7 @@
       if (li.tagName !== "LI") return;
       var own = li.cloneNode(true), kids = [];
       [].forEach.call(own.querySelectorAll(":scope > ul, :scope > ol"), function (x) { x.remove(); });
-      [].forEach.call(li.querySelectorAll(":scope > ul, :scope > ol"), function (x) { kids.push(serList(x, ind + "\t")); });
+      [].forEach.call(li.querySelectorAll(":scope > ul, :scope > ol"), function (x) { kids.push(serList(x, ind + "  ")); });
       var t = serInline(own).replace(/^(\s|<br>)+|(\s|<br>)+$/g, "");
       if (!t && !kids.length) return;
       lines.push(ind + (ol ? (++n) + ". " : "- ") + t);
@@ -885,7 +885,7 @@
   // 목록이 오기 전에 검색창에 입력하던 글자·커서는 다시 그린 뒤에도 그대로 둠
   loadList().then(function () {
     var h = location.hash, typing = document.activeElement === q, v = q.value, a0 = q.selectionStart, a1 = q.selectionEnd;
-    if (!/^#\/d\//.test(h)) route();
+    if (!/^#\/d\//.test(h) || canEdit()) route();   // 문서 화면은 편집 권한일 때만 다시 그림([편집] 단추)
     if (v && q.value !== v) { q.value = v; if (typing) { q.focus(); try { q.setSelectionRange(a0, a1); } catch (e) {} } }
     if (typing) suggest();
   })

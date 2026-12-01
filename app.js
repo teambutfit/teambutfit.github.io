@@ -206,7 +206,7 @@
         field("문서 이름", '<input id="e-title" maxlength="200" value="' + esc(d.title) + '" required>') +
         field("다른 이름(검색용)", '<input id="e-alias" maxlength="500" placeholder="현장에서 부르는 말을 쉼표로" value="' + esc(d.alias) + '">') +
         '<div class="f-row">' + field("종류", selectBox("e-kind", O.kind || [], d.kind)) +
-        field("공개 범위", selectBox("e-scope", ["공개", "관계자", "내부"], d.scope)) + field("상태", selectBox("e-status", O.status || ["시행 중", "종료"], d.status)) + "</div>" +
+        field("공개 범위", selectBox("e-scope", ["공개", "내부"], d.scope)) + field("상태", selectBox("e-status", O.status || ["시행 중", "종료"], d.status)) + "</div>" +
         '<p class="hint">종류는 문장의 주어로 고릅니다. 제품 = 물건·공간·수업 / 응대 = 구성원이 고객님에게 / 조직 = 회사·구성원이 구성원에게</p>' +
         '<div class="tabs"><button type="button" class="tab on" data-tab="w">쓰기</button><button type="button" class="tab" data-tab="p">미리보기</button></div>' +
         '<div class="tools" id="tools">' + TOOLS.map(function (t, i) { return '<button type="button" data-tool="' + i + '">' + t[0] + "</button>"; }).join("") + "</div>" +
@@ -271,7 +271,7 @@
     panel.hidden = false;
     var box = $("login-b");
     if (S.user) {
-      var roleText = S.user.level >= 3 ? "편집" : S.user.level === 2 ? "전체 열람" : S.user.level === 1 ? "관계자 열람" : "등록되지 않은 계정(공개 문서만)";
+      var roleText = S.user.level >= 3 ? "편집" : S.user.level === 2 ? "회사 계정(내부 문서까지)" : S.user.level === 1 ? "관계자 열람" : "회사 계정이 아니에요(공개 문서만)";
       box.innerHTML = "<p><b>" + esc(S.user.name || "") + "</b><br>" + esc(S.user.email) + '<br><span class="dim">' + roleText + '</span></p><button class="btn ghost" id="out">로그아웃</button>';
       $("out").onclick = function () { S.t = ""; store("tbw_t", null); S.docCache = {}; panel.hidden = true; loadList().then(route); };
       return;
@@ -285,7 +285,7 @@
       return;
     }
     if (!S.cfg.clientId) { box.innerHTML = "<p>로그인은 준비 중이에요.</p>"; return; }
-    box.innerHTML = '<p>관계자 문서는 로그인하면 보여요.</p><div id="gbtn"></div><p class="msg" id="l-msg"></p>';
+    box.innerHTML = '<p>내부 문서는 회사 계정(@butfitseoul.com)으로 로그인하면 보여요.</p><div id="gbtn"></div><p class="msg" id="l-msg"></p>';
     gsi().then(function () {
       google.accounts.id.initialize({ client_id: S.cfg.clientId, callback: function (r) {
         $("l-msg").textContent = "확인하는 중…";

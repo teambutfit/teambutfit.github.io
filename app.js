@@ -429,6 +429,7 @@
       if (n.classList.contains("hno") || n.classList.contains("sec-ed") || n.classList.contains("ico")) return;
       if (tag === "IMG") { out += "![" + escMd(n.alt || "") + "](" + (n.getAttribute("src") || "") + ")"; return; }
       inner = serInline(n);
+      if (/^(P|DIV|LI|H\d)$/.test(tag)) { if (out && inner && !/<br>$/.test(out)) out += "<br>"; out += inner; return; }   // 줄 안에 끼어든 문단(붙여넣기·브라우저가 만든 것)
       if (!inner.replace(/<br>/g, "").trim() && tag !== "SPAN") { out += inner; return; }
       var lead = (inner.match(/^\s*/) || [""])[0], tail = (inner.match(/\s*$/) || [""])[0], core = inner.trim();
       if (tag === "B" || tag === "STRONG") out += lead + "**" + core + "**" + tail;
@@ -469,8 +470,17 @@
     if (tag === "HR") return "---";
     if (tag === "BLOCKQUOTE") return "> " + serInline(el).trim();
     if (el.classList.contains("lockbox")) return "";
-    if (tag === "DIV" && el.querySelector("p,div,ul,ol,h2,h3,h4,h5,h6")) {   // 브라우저가 감싼 상자: 안을 하나씩
-      return [].map.call(el.childNodes, function (k) { return serBlock(k, imgs, sub); }).filter(Boolean).join("\n");
+    if ((tag === "DIV" || tag === "P") && el.querySelector(":scope > p, :scope > div, :scope > ul, :scope > ol, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > figure, :scope > blockquote")) {
+      // 브라우저가 문단 안에 목록 등을 넣은 경우: 글자 묶음은 한 문단, 상자는 따로
+      var parts2 = [], run = document.createElement("p");
+      function flushRun() { var t = serBlock(run, imgs, sub); if (t) parts2.push(t); run = document.createElement("p"); }
+      [].slice.call(el.childNodes).forEach(function (k) {
+        if (k.nodeType === 1 && /^(P|DIV|UL|OL|H[2-6]|FIGURE|BLOCKQUOTE|HR)$/.test(k.tagName)) { flushRun(); var t = serBlock(k, imgs, sub); if (t) parts2.push(t); }
+        else run.appendChild(k.cloneNode(true));
+      });
+      flushRun();
+      var c0 = (/(?:^|\s)c-([a-z_]+)/.exec(el.className || "") || [])[1];
+      return parts2.join(st_dgapJoin);
     }
     var s = serInline(el).replace(/^(\s|<br>)+|(\s|<br>)+$/g, "");
     var c = (/(?:^|\s)c-([a-z_]+)/.exec(el.className || "") || [])[1];
@@ -491,6 +501,7 @@
     });
     return lines.join("\n");
   }
+  var st_dgapJoin = "\n\n";
   function sepOf(gap) { return "\n" + (gap || []).map(function (x) { return x + "\n"; }).join(""); }
 
   // 편집 상자 그리기: 본문 원문을 블록으로 나눠 각 블록을 화면 모양으로. 고칠 수 있는 블록은 처음 모양(스냅숏)을 기억
@@ -694,9 +705,27 @@
       e.preventDefault();
       var html = cd.getData("text/html"), text = cd.getData("text/plain"), out = cleanPaste(html, text);
       if (out.single != null) document.execCommand("insertText", false, out.single);
-      else document.execCommand("insertHTML", false, out.html);
+      else insertBlocks(out.html);
       keepDraft();
     });
+    // 여러 줄 붙여넣기: 브라우저 insertHTML은 목록 안에서 모양이 뒤엉킴 → 지금 줄을 커서에서 나누고 그 사이에 블록을 끼움
+    function insertBlocks(html) {
+      var s = window.getSelection(); if (!s.rangeCount) return;
+      var r = s.getRangeAt(0); r.deleteContents();
+      var tb = topBlock(), tmp = document.createElement("div"); tmp.innerHTML = html;
+      var nodes = [].slice.call(tmp.childNodes); if (!nodes.length) return;
+      var lastNode = nodes[nodes.length - 1];
+      if (!tb || tb.nodeType !== 1 || tb.classList.contains("lockbox")) { nodes.forEach(function (n) { ed.appendChild(n); }); }
+      else {
+        var tail = document.createRange(); tail.setStart(r.startContainer, r.startOffset); tail.setEnd(tb, tb.childNodes.length);
+        var rest = tail.extractContents(), restBox = rest.firstChild && rest.firstChild.nodeType === 1 && rest.childNodes.length === 1 && rest.firstChild.tagName === tb.tagName ? rest.firstChild : null;
+        var after = tb.nextSibling;
+        nodes.forEach(function (n) { ed.insertBefore(n, after); });
+        if (rest.textContent.trim()) { var rb = restBox || (function () { var x = document.createElement(/^(UL|OL)$/.test(tb.tagName) ? tb.tagName : "P"); x.appendChild(rest); return x; })(); ed.insertBefore(rb, after); }
+        if (!tb.textContent.trim() && !tb.querySelector("img")) tb.remove();
+      }
+      var rr = document.createRange(); rr.selectNodeContents(lastNode); rr.collapse(false); s.removeAllRanges(); s.addRange(rr);
+    }
     ed.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
     ed.addEventListener("input", keepDraft); ti.addEventListener("input", keepDraft);
     ed.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) e.preventDefault(); });

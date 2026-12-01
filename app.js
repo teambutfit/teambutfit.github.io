@@ -572,7 +572,7 @@
     var sec = NFM.sections(j.md), heads = sec.heads, k = 0, added = 0;
     [].forEach.call(body.children, function (el) {
       if (!/^H[2-5]$/.test(el.tagName)) return;
-      var t = el.cloneNode(true); [].forEach.call(t.querySelectorAll(".hno"), function (x) { x.remove(); });
+      var t = el.cloneNode(true); [].forEach.call(t.querySelectorAll(".hno,.saved-k,.cl"), function (x) { x.remove(); });
       var txt = t.textContent.replace(/\s+/g, " ").trim();
       while (k < heads.length && plainOf(NFM.inline(heads[k].text, NOPT)) !== txt) k++;
       if (k >= heads.length) return;

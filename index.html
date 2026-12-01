@@ -376,7 +376,8 @@
   #savei.on { opacity: 1; transform: translate(-50%, 0); } #savei.ok { color: var(--text); }
   #notice { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 9; width: min(520px, calc(100vw - 32px)); display: none; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--box); border: 1px solid var(--bad); font-size: 14px; line-height: 1.5; }
   #notice.on { display: flex; } #notice span { flex: 1; } #notice button { flex: none; border: 0; background: none; color: var(--dim); text-decoration: underline; cursor: pointer; font-size: 13px; min-height: 32px; }
-  .nd-sop { align-self: center; font-size: 13px; margin-left: 2px; }
+  .nd-sop { align-self: center; font-size: 13px; margin-left: 2px; } .nd-acts { flex-wrap: wrap; } .nd-acts .btn { white-space: nowrap; }
+  @media (max-width: 420px) { .nd-sop { flex-basis: 100%; margin: 0; } }
   .hub-only .body { margin-top: 8px; } .hub-only .hub-tail > .bdg:first-child { margin-top: 4px; }
   .hub-write { margin: 40px 0 0; font-size: 13px; } .hub-write a { color: var(--dim); text-underline-offset: 3px; } .hub-write a:hover { color: var(--text); }
   .ph-card li { list-style: none; padding: 6px 0; min-height: 40px; opacity: 1; transform: none; animation: none; } .ph-card .sk { margin: 4px 0; height: 14px; }

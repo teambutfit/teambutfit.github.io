@@ -562,7 +562,7 @@
     function current(imgs) { return headLine(h, rawHead, ti.value.replace(/\s+/g, " ").trim() || title0) + serializeEditor(ed, st, imgs || []); }
     // 임시 보관: 쓰는 동안 기기에 남겨 두고, 저장 실패·창 닫힘 뒤 다시 열면 복구 제안
     var dt = null;
-    function keepDraft() { clearTimeout(dt); dt = setTimeout(function () { var now = current(); if (now !== old) store(key, JSON.stringify({ t: ti.value, md: now.slice(rawHead.length), at: Date.now(), base: j.base })); else store(key, null); }, 600); }
+    function keepDraft() { clearTimeout(dt); dt = setTimeout(function () { var now = current(); if (now !== old) store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base })); else store(key, null); }, 600); }
     var dr = null; try { dr = JSON.parse(store(key) || "null"); } catch (e) {}
     if (dr && dr.md != null) {
       var bar = box.querySelector(".sed-draft"), when = new Date(dr.at);
@@ -587,7 +587,7 @@
       if (uploading) { say("이미지를 올리는 중이에요. 잠시 뒤 저장해 주세요."); return; }
       var imgs = [], now = current(imgs);
       if (now === old) { store(key, null); close(); toast("바뀐 내용이 없어요"); return; }
-      saving = true; say("저장하는 중…"); store(key, JSON.stringify({ t: ti.value, md: now.slice(rawHead.length), at: Date.now(), base: j.base }));
+      saving = true; say("저장하는 중…"); store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base }));
       api("save", { id: d.id, base: j.base, updates: [{ old_str: old, new_str: now }], imgs: imgs }).then(function () {
         store(key, null); delete S.docCache[d.id]; toast("저장했어요");
         return fetchDoc(d.id, true).then(function () { close(); viewDoc(d.id); });
@@ -601,7 +601,16 @@
     // 단추줄
     var savedRange = null;
     function keepSel() { var s = window.getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) savedRange = s.getRangeAt(0).cloneRange(); }
-    function restoreSel() { ed.focus(); if (savedRange) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(savedRange); } }
+    function restoreSel() { if (document.activeElement !== ed) ed.focus(); if (savedRange) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(savedRange); savedRange = null; } }
+    // Chrome은 목록·제목으로 바꾸면 커서를 줄 맨 앞으로 보냄 → 글자 위치로 기억했다가 되돌림
+    function keepCaret(fn) {
+      var s = window.getSelection(), off = -1;
+      if (s.rangeCount && s.isCollapsed && ed.contains(s.anchorNode)) { var r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); off = r.toString().length; }
+      fn();
+      if (off < 0) return;
+      var w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), n, left = off;
+      while ((n = w.nextNode())) { if (left <= n.nodeValue.length) { var r2 = document.createRange(); r2.setStart(n, left); r2.collapse(true); s.removeAllRanges(); s.addRange(r2); return; } left -= n.nodeValue.length; }
+    }
     function topBlock() { var s = window.getSelection(), n = s.rangeCount ? s.anchorNode : null; while (n && n.parentNode !== ed) n = n.parentNode; return n && n.parentNode === ed ? n : null; }
     var bar2 = box.querySelector(".sed-bar");
     bar2.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });   // 누를 때 편집 상자 커서를 잃지 않게
@@ -609,10 +618,10 @@
       var b = e.target.closest("[data-cmd]"); if (!b) return;
       var c = b.getAttribute("data-cmd");
       if (c !== "img" && c !== "ln") restoreSel();
-      if (c === "h") { var tb = topBlock(), isH = tb && /^H[2-6]$/.test(tb.tagName); document.execCommand("formatBlock", false, isH ? "<p>" : "<" + subTag + ">"); }
+      if (c === "h") { var tb = topBlock(), isH = tb && /^H[2-6]$/.test(tb.tagName); keepCaret(function () { document.execCommand("formatBlock", false, isH ? "<p>" : "<" + subTag + ">"); }); }
       else if (c === "b") document.execCommand("bold");
-      else if (c === "ul") document.execCommand("insertUnorderedList");
-      else if (c === "ol") document.execCommand("insertOrderedList");
+      else if (c === "ul") keepCaret(function () { document.execCommand("insertUnorderedList"); });
+      else if (c === "ol") keepCaret(function () { document.execCommand("insertOrderedList"); });
       else if (c === "un") document.execCommand("undo");
       else if (c === "co") toggleCallout();
       else if (c === "img") { keepSel(); box.querySelector(".sed-file").click(); }
@@ -665,7 +674,7 @@
         var v = inp.value.trim(), hits = v ? search(v) : S.docs.slice().sort(function (a, b) { return a.title < b.title ? -1 : 1; });
         list.innerHTML = hits.slice(0, 30).map(function (x) { return '<button type="button" data-id="' + x.id + '">' + esc(x.title) + (x.kind ? ' <span class="dim">' + esc(x.kind) + "</span>" : "") + "</button>"; }).join("") || '<p class="dim">찾는 문서가 없어요</p>';
       }
-      inp.addEventListener("input", draw); draw(); setTimeout(function () { inp.focus(); }, 0);
+      inp.addEventListener("input", draw); draw(); inp.focus(); setTimeout(function () { if (document.activeElement !== inp) inp.focus(); }, 50);
       function done() { pk.remove(); }
       pk.addEventListener("click", function (e) {
         var b = e.target.closest("[data-id]");

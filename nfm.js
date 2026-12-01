@@ -14,8 +14,8 @@
     function ph(html) { keep.push(html); return "" + (keep.length - 1) + ""; }
     function link(url, cls) {
       var u = safeUrl(url), r = opt && opt.link ? opt.link(u) : null;
-      if (r) return '<a class="in' + (cls ? " " + cls : "") + '" href="' + esc(r) + '">';
-      return '<a' + (cls ? ' class="' + cls + '"' : "") + ' href="' + esc(u || "#") + '" target="_blank" rel="noopener">';
+      if (r) return '<a class="in' + (cls ? " " + cls : "") + '" href="' + esc(r) + '" data-u="' + esc(u) + '">';
+      return '<a' + (cls ? ' class="' + cls + '"' : "") + ' href="' + esc(u || "#") + '" data-u="' + esc(u) + '" target="_blank" rel="noopener">';
     }
     var s = String(src);
     s = s.replace(/`([^`\n]+)`/g, function (_, c) { return ph("<code>" + esc(c) + "</code>"); });
@@ -243,5 +243,79 @@
     return String(md || "").replace(/<[^>]+>/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\\(.)/g, "$1").replace(/[#*`>|~-]+/g, " ").replace(/\s+/g, " ").trim();
   }
 
-  root.NFM = { toHtml: toHtml, toText: toText, inline: inline, esc: esc };
+
+  // ── 문단 편집용(12/1 밤): 원문 줄 위치 그대로 나누기 ──────────────────
+  // sections(md): 맨 바깥(상자 안이 아닌) 제목마다 {lv, a(제목 첫 줄), b(제목 다음 줄), end(문단 끝, 다음 같은 급 이상 제목 전), text, form, attrs}
+  // chunks(lines): 문단 본문 줄을 맨 바깥 블록 단위로 {raw, kind, gap(앞의 빈 줄 글자)} 로 나눔. 원문 글자를 한 글자도 바꾸지 않음
+  var INL = /^(span|mention-[\w-]+|mention|b|i|u|s|strong|em|code|br|a|date|link-preview|empty-block|p|img)$/;
+  function opener(l) {
+    var m = /^<([a-z][\w-]*)(\s[^>]*)?>(.*)$/.exec(l); if (!m || INL.test(m[1])) return "";
+    if (/\/>\s*$/.test(l) && l.indexOf(">") === l.length - 1) return "";
+    if (m[3].indexOf("</" + m[1] + ">") >= 0) return "";
+    return m[1];
+  }
+  function walkTop(lines, from, to, cb) {      // 맨 바깥 줄마다 cb(i, 깊이 0인지)
+    var stack = [], fence = null;
+    for (var i = from; i < to; i++) {
+      var l = lines[i], t = l.trim(), m;
+      if (fence) { if (t === fence) fence = null; cb(i, false); continue; }
+      var top = !stack.length;
+      if ((m = /^(`{3,})/.exec(t))) { fence = m[1]; cb(i, top, "fence"); continue; }
+      cb(i, top);
+      if (stack.length && t === "</" + stack[stack.length - 1] + ">") { stack.pop(); continue; }
+      var o = opener(t); if (o) stack.push(o);
+    }
+  }
+  function sections(md) {
+    var lines = String(md || "").replace(/\r\n?/g, "\n").split("\n"), heads = [], skip = -1;
+    walkTop(lines, 0, lines.length, function (i, top) {
+      if (!top || i <= skip) return;
+      var l = lines[i], m;
+      if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { heads.push({ lv: m[1].length, a: i, b: i + 1, text: m[2], form: "md" }); return; }
+      if ((m = /^<h([1-4])(\s[^>]*)?>(.*)$/.exec(l))) {
+        var lv = +m[1], close = "</h" + lv + ">", rest = m[3];
+        if (rest.slice(-close.length) === close) { heads.push({ lv: lv, a: i, b: i + 1, text: rest.slice(0, -close.length), form: "tag1", attrs: m[2] || "" }); return; }
+        var j = i + 1, buf = rest ? [rest] : []; while (j < lines.length && lines[j].trim() !== close) buf.push(lines[j++].trim());
+        heads.push({ lv: lv, a: i, b: j + 1, text: buf.join(" ").trim(), form: "tagN", attrs: m[2] || "" }); skip = j;
+      }
+    });
+    heads.forEach(function (h, k) {
+      var e = lines.length; for (var z = k + 1; z < heads.length; z++) if (heads[z].lv <= h.lv) { e = heads[z].a; break; }
+      while (e > h.b && lines[e - 1].trim() === "") e--;
+      h.end = e;
+    });
+    return { lines: lines, heads: heads };
+  }
+  function chunks(lines) {
+    var out = [], cur = null, gap = [], inList = false;
+    function close() { if (cur) out.push(cur); cur = null; }
+    walkTop(lines, 0, lines.length, function (i, top, f) {
+      var l = lines[i];
+      if (!top) { if (cur) cur.lines.push(l); return; }
+      if (l.trim() === "") { close(); inList = false; gap.push(l); return; }
+      if (cur && cur.kind === "list" && /^[\t ]/.test(l)) { cur.lines.push(l); return; }
+      if (cur && cur.kind === "list" && LIST.test(l) && !/^\s/.test(l)) { cur.lines.push(l); return; }
+      if (cur && cur.kind === "table" && /^\|/.test(l)) { cur.lines.push(l); return; }
+      if (cur && cur.kind === "quote" && /^>/.test(l)) { cur.lines.push(l); return; }
+      close();
+      var kind = f === "fence" ? "lock" : /^#{1,6}\s/.test(l) || /^<h[1-6][\s>]/.test(l) ? "h" : LIST.test(l) ? "list" : /^\|/.test(l) ? "table" : /^>/.test(l) ? "quote"
+        : /^<(p|empty-block)\s*\/>$/.test(l.trim()) ? "empty" : /^<callout[\s>]/.test(l) ? "callout" : /^-{3,}$/.test(l.trim()) ? "lock"
+        : /^<(span|mention|b|i|u|s|strong|em|code|br|date|link-preview)[\s>\/-]/.test(l) || !/^</.test(l) ? (/^!\[/.test(l) ? "lock" : "para") : "lock";
+      cur = { kind: kind, lines: [l], gap: gap }; gap = [];
+      if (kind === "h" && /^<h[1-6][\s>]/.test(l) && !/<\/h[1-6]>\s*$/.test(l)) cur.kind = "lockh";
+    });
+    close();
+    out.forEach(function (c) {
+      c.raw = c.lines.join("\n");
+      if (c.kind === "lockh") { c.kind = /<\/h[1-6]>\s*$/.test(c.raw) ? "h" : "lock"; }
+      if (c.kind === "callout") {                       // 안에 다른 상자·표·이미지가 있으면 통째로 보존
+        var inner = c.lines.slice(1, -1);
+        if (inner.some(function (z) { var t = z.trim(); return opener(t) || /^(<(image|video|file|pdf|audio|embed|bookmark|table|database|page|toggle|columns)|\||!\[|```)/.test(t); })) c.kind = "lock";
+      }
+      if (c.kind === "table" || c.kind === "quote") c.kind = "lock";
+    });
+    return out;
+  }
+
+  root.NFM = { toHtml: toHtml, toText: toText, inline: inline, esc: esc, sections: sections, chunks: chunks };
 })(typeof window !== "undefined" ? window : this);

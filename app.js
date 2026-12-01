@@ -258,7 +258,12 @@
   // ── 로그인 ─────────────────────────────────────────────────────
   var ub = $("user"), panel = $("login");
   function drawUser() {
-    ub.textContent = S.user ? (S.user.name || S.user.email.split("@")[0]) : "로그인";
+    // 로그인하면 이름 대신 사람 모양 아이콘(단 쌤 12/1). 이름은 마우스를 올리면 보임
+    if (S.user) {
+      var nm = S.user.name || S.user.email.split("@")[0];
+      ub.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+      ub.title = nm; ub.setAttribute("aria-label", nm + " (로그인됨)");
+    } else { ub.textContent = "로그인"; ub.title = ""; ub.setAttribute("aria-label", "로그인"); }
     ub.classList.toggle("in", !!S.user);
   }
   function inApp() { return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); }

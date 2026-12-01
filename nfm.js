@@ -31,7 +31,7 @@
     s = s.replace(/<\/mention>/g, function () { return ph("</a>"); });
     s = s.replace(/<date([^>]*?)\/?>/g, function (_, a) { var x = attrs(a); return ph(esc((x.start || "") + (x["start-time"] ? " " + x["start-time"] : "") + (x.end ? " ~ " + x.end : ""))); });
     s = s.replace(/<link-preview([^>]*?)\/?>/g, function (_, a) { var x = attrs(a); return ph(link(x.url) + esc(x.url || "") + "</a>"); });
-    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, u) { return ph('<img class="inl" loading="lazy" alt="' + esc(alt) + '" src="' + esc(safeUrl(u)) + '">'); });
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, u) { if (/wiki-image-placeholder/i.test(u)) return ""; return ph('<img class="inl" loading="lazy" alt="' + esc(alt) + '" src="' + esc(safeUrl(u)) + '">'); });
     s = s.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, t, u) { return ph(link(u)) + t + ph("</a>"); });
     s = s.replace(/\[\^(https?:[^\]\s]+)\]/g, function (_, u) { return ph(link(u, "cite") + "출처</a>"); });
     s = esc(s);
@@ -207,10 +207,13 @@
 
   // md → { html, toc }
   // 대표 이미지: 첫 제목(## 또는 제목 토글)보다 위에 있는 첫 이미지. opt.lead가 있으면 본문에서 빼서 따로 돌려줌
+  function isPh(b) { return b.t === "x-image" && /wiki-image-placeholder/i.test((b.a || {}).source || (b.a || {}).url || ""); }
   function isHead(b) { return b.t === "h" || /^h[1-4]$/.test(b.t) || (b.t === "toggle" && /^h[1-4]$/.test((b.a || {}).heading || "")); }
   function toHtml(md, opt) {
     var st = { n: 0, toc: [] }, nodes = parse(String(md || "").replace(/\r\n?/g, "\n").split("\n")), lead = null;
     opt = opt || {};
+    // 문서 틀의 자리 그림(wiki-image-placeholder)은 대표·본문 어디에도 그리지 않음(없는 것처럼)
+    (function prune(list) { for (var k = list.length - 1; k >= 0; k--) { if (isPh(list[k])) list.splice(k, 1); else if (list[k].kids) prune(list[k].kids); } })(nodes);
     // 대표 이미지 2: 첫 제목(개요) 바로 아래 맨 처음 블록이 이미지일 때(제목 토글이면 그 안의 첫 블록)
     function take(list, i) { var m = media(list[i], opt); if (!m.src) return false; lead = { src: m.src, cap: m.cap.replace(/^<figcaption>|<\/figcaption>$/g, "") }; list.splice(i, 1); return true; }
     function firstReal(list, i) { while (i < list.length && list[i].t === "empty") i++; return i; }

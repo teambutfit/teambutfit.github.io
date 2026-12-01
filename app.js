@@ -17,12 +17,25 @@
       .catch(function (e) { if (!again && /^(list|doc|meta|search|misses)$/.test(a)) return new Promise(function (ok) { setTimeout(ok, 600); }).then(function () { return api(a, body, true); }); throw new Error("서버에 닿지 못했어요. 잠시 뒤 다시 해 주세요."); })
       .then(function (j) { if (!j.ok) { var e = new Error(j.message || "요청을 처리하지 못했어요"); e.kind = j.error; throw e; } return j; });
   }
-  function loadList() {
-    return api("list").then(function (j) {
+  // (12/2) 대문 기기 캐시: 마지막으로 받은 목록·인기·최근을 로그인 상태·등급별 키에 둠 → 열자마자 그리고, 서버 답이 오면 바꿔 끼움
+  // 비로그인·회사 밖 계정 키에는 1등급·임시 저장 문서를 넣지 않음(서버도 빼지만 기기에서 한 번 더 거름)
+  function hkey(lv, on) { return "tbw_h_" + (on ? "u" + lv : "p"); }
+  function saveHome() {
+    var lv = S.user ? S.user.level : 0, docs = S.docs, ok = {};
+    if (lv < 2) docs = docs.filter(function (d) { return d.grade !== "1" && d.status !== "임시 저장"; });
+    docs.forEach(function (d) { ok[d.id] = 1; });
+    var f = function (l) { return (l || []).filter(function (x) { return ok[x.id]; }); };
+    store(hkey(lv, !!S.user), JSON.stringify({ docs: docs, popular: f(S.popular), recent: f(S.recent), at: Date.now() }));
+  }
+  function dropUserHome() { [1, 2, 3].forEach(function (n) { store(hkey(n, true), null); }); }
+  // index.html이 app.js를 받기 전에 먼저 보낸 첫 목록 요청이 있으면 그 답을 씀(같은 주소·같은 로그인일 때만)
+  function loadList(first) {
+    var pre = first && window.TBW_PRE && TBW_PRE.api === API && TBW_PRE.t === S.t ? TBW_PRE.p : null; window.TBW_PRE = null;
+    return (pre ? pre.then(function (j) { if (!j || !j.ok) throw 0; return j; }).catch(function () { return api("list"); }) : api("list")).then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true; store("tbw_lv", j.user ? String(j.user.level) : null);
       S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now(); S.body = {};
-      if (S.t && !j.user) { S.t = ""; store("tbw_t", null); }          // 로그인 기한이 끝남
-      store("tbw_docs", JSON.stringify(S.user ? [] : S.docs));          // 공개 목록만 기기에 남김(다음에 바로 보이게)
+      if (S.t && !j.user) { S.t = ""; store("tbw_t", null); dropUserHome(); }   // 로그인 기한이 끝남
+      saveHome();
       drawUser();
     });
   }
@@ -150,7 +163,8 @@
   var cardsKey = "";
   function drawCards() {
     var hc = $("hc"); if (!hc) return;
-    if (!S.ready) {   // 불러오는 동안 회색 자리 표시(12/2)
+    if (!S.ready && !S.cached) {   // 처음 와서 기기 캐시도 없을 때만 회색 자리 표시(12/2)
+      try { performance.mark("tbw-skel"); } catch (e) {}
       var ph = function (h) { return '<section class="hcard ph-card" aria-busy="true">' + h + '<ol>' + [70, 54, 62, 48, 58].map(function (w) { return '<li><i class="sk" style="width:' + w + '%"></i></li>'; }).join("") + "</ol></section>"; };
       hc.innerHTML = ph("<h2>실시간 인기 문서</h2>") + ph("<h2>최근 편집된 문서</h2>"); cardsKey = ""; return;
     }
@@ -160,6 +174,7 @@
     if (key === cardsKey && hc.firstChild) return;      // 바뀐 게 없으면 다시 그리지 않음(애니메이션 반복 방지)
     var again = !!cardsKey && !!hc.firstChild;          // 이미 그려진 카드를 고쳐 그림 → 들어오는 애니메이션 대신 자리 바꾸기
     cardsKey = key;
+    try { if (!performance.getEntriesByName("tbw-cards").length) performance.mark("tbw-cards"); } catch (e) {}   // 첫 카드 표시 시각(속도 재기용)
     function mv(x) {
       if (x.isNew) return '<span class="mv nw" title="어제 이 시각에는 순위에 없었어요">NEW</span>';
       if (x.d > 0) return '<span class="mv up" title="어제 이 시각보다 ' + x.d + '계단 올라감">▲' + x.d + "</span>";
@@ -1261,7 +1276,7 @@
           (P.recent.length ? '<div class="me-r">' + P.recent.slice(0, 3).map(function (x) { return '<a href="#/d/' + x.id + '">' + esc(x.title) + "</a>"; }).join("") + "</div>" : "");
         c.onclick = function (e) { if (e.target.closest("a")) panel.hidden = true; };
       }).catch(function () { var c = $("me-c"); if (c) c.innerHTML = ""; });
-      $("out").onclick = function () { S.t = ""; store("tbw_t", null); S.docCache = {}; panel.hidden = true; loadList().then(route); };
+      $("out").onclick = function () { S.t = ""; store("tbw_t", null); dropUserHome(); S.docCache = {}; panel.hidden = true; loadList().then(route); };
       return;
     }
     if (inApp()) {
@@ -1522,12 +1537,15 @@
   }
 
   // 시작: 기기에 남은 공개 목록으로 먼저 그리고, 서버 목록이 오면 바꿈
-  try { S.docs = JSON.parse(store("tbw_docs") || "[]"); } catch (e) {}
+  store("tbw_docs", null);   // 옛 키(12/2 이전) 정리
+  var hadTok = !!S.t;
+  try { var H0 = JSON.parse(store(hkey(+(store("tbw_lv") || 0), hadTok)) || "null"); if (H0 && H0.docs) { S.docs = H0.docs; S.popular = H0.popular || []; S.recent = H0.recent || []; S.cached = true; } } catch (e) {}
   drawUser(); route();
   // 목록이 오기 전에 검색창에 입력하던 글자·커서는 다시 그린 뒤에도 그대로 둠
-  loadList().then(function () {
+  loadList(true).then(function () {
     var h = location.hash, typing = document.activeElement === q, v = q.value, a0 = q.selectionStart, a1 = q.selectionEnd;
-    if (!/^#\/d\//.test(h) || canEdit()) route();   // 문서 화면은 편집 권한일 때만 다시 그림([편집] 단추)
+    if (document.body.className === "home" && !hadTok && !S.user && !S.editing) drawCards();   // 비로그인 대문: 카드만 바꿔 끼움(화면 전체를 다시 그리면 깜빡임)
+    else if (!/^#\/d\//.test(h) || canEdit()) route();   // 문서 화면은 편집 권한일 때만 다시 그림([편집] 단추)
     else { var art = main.querySelector(".doc"), dd0 = docById(h.split("/")[2]), ft = art && art.querySelector(".dfoot");   // 목록이 늦게 오면 '다음에 볼 문서'만 덧붙임
       if (ft && dd0 && !art.querySelector(".nx")) ft.insertAdjacentHTML("beforebegin", nextDocs(dd0, dd0.kind || "", dd0.pos || [], dd0)); }
     if (v && q.value !== v) { q.value = v; if (typing) { q.focus(); try { q.setSelectionRange(a0, a1); } catch (e) {} } }

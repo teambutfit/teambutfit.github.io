@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#191919">
 <title>TB WIKI</title>
@@ -312,7 +313,8 @@
     .body h2 { font-size: 23px; } details.tg-h1 > summary { font-size: 23px; } details.tg-h2 > summary { font-size: 19px; } details.tg-h3 > summary { font-size: 17px; }
   }
   /* 12/2: 자리 표시 · 링크 복사 · 맨 위로 · 다음에 볼 문서 · 역사 · 폰 터치 */
-  .sk { display: block; height: 14px; margin: 12px 0; border-radius: 6px; background: linear-gradient(90deg, #222 0, #2c2c2c 50%, #222 100%); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+  .sk { display: block; height: 14px; margin: 12px 0; border-radius: 6px; background: linear-gradient(90deg, #262626 0, #363636 50%, #262626 100%); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+  .pre-sk { max-width: 760px; margin: 0 auto; padding: 28px 16px; }
   .sk.big { height: 140px; margin: 22px 0; } .sk.h { display: inline-block; width: 60%; height: 32px; margin: 0; vertical-align: middle; }
   @keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
@@ -442,9 +444,11 @@
   <button id="user" type="button">로그인</button>
 </header>
 <div id="login" hidden><div id="login-b"></div></div>
-<main id="main"></main>
+<main id="main"><div class="skel pre-sk" aria-label="불러오는 중"><i class="sk" style="width:46%"></i><i class="sk big"></i><i class="sk" style="width:88%"></i><i class="sk" style="width:64%"></i><i class="sk" style="width:76%"></i></div></main>
 <script>
   // 동작 코드는 따로 둠. 주소 끝에 1분마다 바뀌는 숫자를 붙여, 고치면 1분 안에 모든 기기에 반영
+  // (12/2) 첫 목록 요청을 app.js를 받기 전에 먼저 보냄(휴대폰에서 대기 시간 겹치기). app.js가 이 답을 이어받음
+  try { (function (api, t) { window.TBW_PRE = { api: api, t: t, p: fetch(api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a: "list", t: t }), redirect: "follow" }).then(function (r) { return r.json(); }) }; window.TBW_PRE.p.catch(function () {}); })("https://script.google.com/macros/s/AKfycbx1cyW3A7mH1uV_fGaE3WZkbq52VRRdGrIPuFqe-3uBCmKPVbwlBFIq7BICj6Yl-n4/exec", (function () { try { return localStorage.getItem("tbw_t") || ""; } catch (e) { return ""; } })()); } catch (e) {}
   (function () {
     var v = Math.floor(Date.now() / 60000), list = ["nfm.js", "app.js"];
     (function next(i) { if (i >= list.length) return; var s = document.createElement("script"); s.src = list[i] + "?t=" + v; s.onload = function () { next(i + 1); }; s.onerror = function () { s.remove(); setTimeout(function () { var r = document.createElement("script"); r.src = list[i] + "?t=" + v + "r"; r.onload = function () { next(i + 1); }; document.body.appendChild(r); }, 800); }; document.body.appendChild(s); })(0);   // 가끔 GitHub가 잠깐 503 → 한 번 더

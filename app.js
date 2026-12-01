@@ -14,13 +14,13 @@
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), redirect: "follow" })
       .then(function (r) { return r.json(); })
       // 구글 서버가 가끔 오류 화면을 돌려줌 → 읽기 요청은 한 번 더 시도(쓰기는 두 번 들어갈 수 있어 다시 하지 않음)
-      .catch(function (e) { if (!again && /^(list|doc|meta)$/.test(a)) return new Promise(function (ok) { setTimeout(ok, 600); }).then(function () { return api(a, body, true); }); throw new Error("서버에 닿지 못했어요. 잠시 뒤 다시 해 주세요."); })
+      .catch(function (e) { if (!again && /^(list|doc|meta|search|misses)$/.test(a)) return new Promise(function (ok) { setTimeout(ok, 600); }).then(function () { return api(a, body, true); }); throw new Error("서버에 닿지 못했어요. 잠시 뒤 다시 해 주세요."); })
       .then(function (j) { if (!j.ok) { var e = new Error(j.message || "요청을 처리하지 못했어요"); e.kind = j.error; throw e; } return j; });
   }
   function loadList() {
     return api("list").then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true;
-      S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now();
+      S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now(); S.body = {};
       if (S.t && !j.user) { S.t = ""; store("tbw_t", null); }          // 로그인 기한이 끝남
       store("tbw_docs", JSON.stringify(S.user ? [] : S.docs));          // 공개 목록만 기기에 남김(다음에 바로 보이게)
       drawUser();
@@ -42,6 +42,19 @@
     hits.sort(function (x, y) { return y[0] - x[0] || (x[1].title < y[1].title ? -1 : 1); });
     return hits.map(function (h) { return h[1]; });
   }
+  // 본문 검색: 서버가 그 사람이 볼 수 있는 문서 안에서만 찾아 걸린 문장 한 줄씩 돌려줌. 결과는 검색어별로 기억
+  // 못 찾은 검색어는 서버가 숫자만 기록(log). 같은 말은 한 번만 보냄
+  var logged = {};
+  function bodySearch(term) {
+    var k = norm(term); if (!k) return Promise.resolve([]);
+    if (S.body && S.body[k]) return Promise.resolve(S.body[k]);
+    var log = !logged[k]; logged[k] = 1;
+    return api("search", { q: term, log: log }).then(function (j) {
+      var list = (j.hits || []).filter(function (h) { return docById(h.id); });
+      (S.body = S.body || {})[k] = list; return list;
+    });
+  }
+  function hl(h) { var s = String(h.s || ""), a = h.h || [0, 0]; return esc(s.slice(0, a[0])) + "<b>" + esc(s.slice(a[0], a[1])) + "</b>" + esc(s.slice(a[1])); }
   function docById(id) { for (var i = 0; i < S.docs.length; i++) if (S.docs[i].id === id) return S.docs[i]; return null; }
   function hex(u) { var m = String(u || "").split(/[?#]/)[0].replace(/-/g, "").match(/[0-9a-f]{32}/gi); return m ? m[m.length - 1].toLowerCase() : ""; }
   // Notion 주소가 위키 문서를 가리키면 위키 안에서 열기
@@ -62,11 +75,31 @@
   function row(d) {
     return '<a class="it" role="option" href="#/d/' + d.id + '"><span class="it-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + (d.status && d.status !== "시행 중" ? ' <em class="st">' + esc(d.status) + "</em>" : "") + '</span><span class="k">' + esc(badge(d)) + "</span></a>";
   }
+  function bodyRow(h) {
+    var d = docById(h.id);
+    return '<a class="it it-b" role="option" href="#/d/' + d.id + '"><span class="it-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="it-s">' + hl(h) + "</span></a>";
+  }
+  var bodyTimer = null;
   function suggest() {
-    var hits = search(q.value).slice(0, 6); sel = -1;
-    if (!norm(q.value)) { dd.style.display = "none"; return; }
-    dd.innerHTML = hits.length ? hits.map(row).join("") : '<div class="em">' + (S.ready ? "찾는 문서가 없어요" : "불러오는 중…") + "</div>";
-    dd.style.display = "block";
+    var term = q.value, k = norm(term), hits = search(term).slice(0, 6); sel = -1;
+    clearTimeout(bodyTimer);
+    if (!k) { dd.style.display = "none"; return; }
+    var shown = {}; hits.forEach(function (d) { shown[d.id] = 1; });
+    function draw(body) {
+      var more = (body || []).filter(function (h) { return !shown[h.id]; }).slice(0, 5);
+      dd.innerHTML = hits.map(row).join("") +
+        (more.length ? '<div class="dd-h">본문에서</div>' + more.map(bodyRow).join("")
+          : !hits.length ? '<div class="em">' + (!S.ready || !body ? (S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : "찾는 문서가 없어요") + "</div>" : "");
+      dd.style.display = "block";
+    }
+    var cached = S.body && S.body[k];
+    draw(cached || null);
+    if (cached || !S.ready) return;
+    // 입력을 잠깐(0.4초) 멈추면 본문에서도 찾음
+    bodyTimer = setTimeout(function () {
+      bodySearch(term).then(function (list) { if (norm(q.value) === k && dd.style.display !== "none") { var s0 = sel; draw(list); sel = s0; mark(); } })
+        .catch(function () { if (norm(q.value) === k && !hits.length) draw([]); });
+    }, 400);
   }
   function mark() { [].forEach.call(dd.querySelectorAll(".it"), function (el, i) { el.classList.toggle("on", i === sel); }); }
   q.addEventListener("input", suggest);
@@ -135,11 +168,40 @@
   }
   function viewResults(term) {
     setMode("page"); title(term); q.value = term;
-    var hits = search(term);
-    main.innerHTML = '<h1 class="rt">' + esc(term) + ' <span class="cnt">' + hits.length + "건</span></h1>" +
-      (hits.length ? '<div class="res">' + hits.map(function (d) {
-        return '<a class="r" href="#/d/' + d.id + '"><span class="r-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + '</span><span class="r-m">' + esc([badge(d), d.alias].filter(Boolean).join(" · ")) + "</span></a>";
-      }).join("") + "</div>" : note(S.ready ? "찾는 문서가 없어요. 다른 말로 찾아보세요." : "불러오는 중…"));
+    var hits = search(term), shown = {};
+    hits.forEach(function (d) { shown[d.id] = 1; });
+    function draw(body) {
+      var more = (body || []).filter(function (h) { return !shown[h.id]; }), n = hits.length + more.length;
+      main.innerHTML = '<h1 class="rt">' + esc(term) + (body ? ' <span class="cnt">' + n + "건</span>" : "") + "</h1>" +
+        (hits.length ? '<div class="res">' + hits.map(function (d) {
+          return '<a class="r" href="#/d/' + d.id + '"><span class="r-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + '</span><span class="r-m">' + esc([badge(d), d.alias].filter(Boolean).join(" · ")) + "</span></a>";
+        }).join("") + "</div>" : "") +
+        (more.length ? '<h2 class="rh">본문에서</h2><div class="res">' + more.map(function (h) {
+          var d = docById(h.id);
+          return '<a class="r" href="#/d/' + d.id + '"><span class="r-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + '</span><span class="r-s">' + hl(h) + "</span></a>";
+        }).join("") + "</div>" : "") +
+        (!body ? note(S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : !n ? note("찾는 문서가 없어요. 다른 말로 찾아보세요.") : "");
+    }
+    draw(null);
+    if (!S.ready) return;
+    bodySearch(term).then(function (list) { if (location.hash === "#/s/" + encodeURIComponent(term)) draw(list); })
+      .catch(function () { if (location.hash === "#/s/" + encodeURIComponent(term)) draw([]); });
+  }
+
+  // ── 화면: 못 찾은 검색어(편집 권한만. 메뉴·링크 없이 주소 #/misses 로만) ──
+  function viewMisses() {
+    if (!S.ready) { setMode("page"); title(""); main.innerHTML = note("불러오는 중…"); return; }
+    if (!S.user || S.user.level < 3) { viewHome(); return; }
+    setMode("page"); title("못 찾은 검색어"); q.value = "";
+    main.innerHTML = '<h1 class="rt">못 찾은 검색어</h1>' + note("불러오는 중…");
+    api("misses").then(function (j) {
+      if (location.hash !== "#/misses") return;
+      var list = j.misses || [];
+      main.innerHTML = '<h1 class="rt">못 찾은 검색어 <span class="cnt">최근 30일 · ' + list.length + "개</span></h1>" +
+        (list.length ? '<ol class="pl ms">' + list.map(function (m, i) {
+          return '<li><a href="#/s/' + encodeURIComponent(m.q) + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(m.q) + '</span><span class="k">' + m.n + "회 · " + esc(String(m.last || "").slice(4, 6) + "." + String(m.last || "").slice(6, 8)) + "</span></a></li>";
+        }).join("") + "</ol>" : note("아직 기록이 없어요"));
+    }).catch(function (e) { if (e.kind === "forbidden") viewHome(); else main.innerHTML = note(e.message, "bad"); });
   }
 
   // ── 화면: 문서 ─────────────────────────────────────────────────
@@ -371,6 +433,7 @@
     else if (p[0] === "p" && p[1]) viewPos(decodeURIComponent(p[1]));
     else if (p[0] === "e" && p[1]) viewEdit(p[1]);
     else if (p[0] === "new") viewEdit("");
+    else if (p[0] === "misses") viewMisses();
     else viewHome();
   }
   window.addEventListener("hashchange", route);

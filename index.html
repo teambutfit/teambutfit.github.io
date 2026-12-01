@@ -28,12 +28,16 @@
   .sb input::placeholder { color: var(--dim); }
   .sb input:focus { outline: none; border-color: #fff; }
   .sb svg { position: absolute; left: 15px; top: 13px; width: 18px; height: 18px; stroke: var(--dim); fill: none; stroke-width: 2; pointer-events: none; }
-  .dd { position: absolute; left: 0; right: 0; top: 100%; margin-top: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--box); overflow: hidden; display: none; z-index: 6; box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+  .dd { position: absolute; left: 0; right: 0; top: 100%; margin-top: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--box); overflow: hidden auto; max-height: min(72vh, 620px); overscroll-behavior: contain; display: none; z-index: 6; box-shadow: 0 12px 32px rgba(0,0,0,.5); }
   .it { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 18px; text-decoration: none; font-size: 15px; }
   .it:hover, .it.on { background: var(--hover); }
   .it .k { color: var(--dim); font-size: 12px; white-space: nowrap; }
   .st { font-style: normal; font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
   .em { padding: 14px 18px; color: var(--dim); font-size: 14px; }
+  .dd-h { padding: 10px 18px 2px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; font-weight: 600; }
+  .it-b { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+  .it-s, .r-s { min-width: 0; max-width: 100%; color: var(--dim); font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .it-s b, .r-s b { color: var(--text); font-weight: 700; }
   #user { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: none; font-size: 14px; cursor: pointer; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #user.in { border-color: var(--green); width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--green); }
   #login { position: fixed; right: 12px; top: 62px; z-index: 7; width: min(320px, calc(100vw - 24px)); background: var(--box); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,.5); font-size: 14px; }
@@ -62,6 +66,7 @@
   .r { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
   .r-t { display: block; font-size: 18px; font-weight: 700; } .r:hover .r-t { text-decoration: underline; }
   .r-m { display: block; color: var(--dim); font-size: 13px; }
+  .r-s { margin-top: 2px; } .rh { font-size: 14px; font-weight: 600; color: var(--dim); margin: 24px 0 0; }
 
   /* 문서 */
   .crumb { margin: 0; color: var(--dim); font-size: 13px; }

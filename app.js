@@ -85,18 +85,19 @@
   var main = $("main"), q = $("q"), dd = $("dd"), sel = -1;
   function badge(d) { return d.kind || ""; }
   function lock(d) { return d.grade === "1" ? " 🔒" : ""; }
+  function hq() { return ' data-hq="' + esc(q.value.trim()) + '"'; }
   function row(d) {
-    return '<a class="it" role="option" href="#/d/' + d.id + '"><span class="it-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + (d.status && d.status !== "SOP" ? ' <em class="st">' + esc(d.status) + "</em>" : "") + '</span><span class="k">' + esc(badge(d)) + "</span></a>";
+    return '<a class="it" role="option" href="#/d/' + d.id + '"' + hq() + '><span class="it-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + (d.status && d.status !== "SOP" ? ' <em class="st">' + esc(d.status) + "</em>" : "") + '</span><span class="k">' + esc(badge(d)) + "</span></a>";
   }
   function bodyRow(h) {
     var d = docById(h.id);
-    return '<a class="it it-b" role="option" href="#/d/' + d.id + '"><span class="it-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="it-s">' + hl(h) + "</span></a>";
+    return '<a class="it it-b" role="option" href="#/d/' + d.id + '"' + hq() + '><span class="it-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="it-s">' + hl(h) + "</span></a>";
   }
   var bodyTimer = null;
   function suggest() {
     var term = q.value, k = norm(term), hits = search(term).slice(0, 6); sel = -1;
     clearTimeout(bodyTimer);
-    if (!k) { dd.style.display = "none"; return; }
+    if (!k) { drawRecent(); return; }
     var shown = {}; hits.forEach(function (d) { shown[d.id] = 1; });
     function draw(body) {
       var more = (body || []).filter(function (h) { return !shown[h.id]; }).slice(0, 5);
@@ -114,6 +115,26 @@
         .catch(function () { if (norm(q.value) === k && !hits.length) draw([]); });
     }, 250);
   }
+  // (12/2) 최근 검색어: 이 기기에만(localStorage) 5개. 로그인과 무관. 검색창이 비어 있을 때 보여 줌
+  var RQ_KEY = "tbw_rq";
+  function rqList() { try { var a = JSON.parse(store(RQ_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x; }).slice(0, 5) : []; } catch (e) { return []; } }
+  function rqSave(t) { t = String(t || "").trim().slice(0, 50); if (!t) return; var k = norm(t); store(RQ_KEY, JSON.stringify([t].concat(rqList().filter(function (x) { return norm(x) !== k; })).slice(0, 5))); }
+  function drawRecent() {
+    var l = rqList(); sel = -1;
+    if (!l.length || document.activeElement !== q) { dd.style.display = "none"; return; }
+    dd.innerHTML = '<div class="dd-h rq-h"><span>최근 검색어</span><button type="button" class="rq-all" data-rqall>전체 지우기</button></div>' +
+      l.map(function (t, i) { return '<div class="rq"><a class="it" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="it-t">' + esc(t) + '</span></a><button type="button" class="rq-x" data-rqx="' + i + '" aria-label="\u2018' + esc(t) + '\u2019 지우기">\u00d7</button></div>'; }).join("");
+    dd.style.display = "block";
+  }
+  dd.addEventListener("mousedown", function (e) { if (e.target.closest("[data-rqx],[data-rqall]")) e.preventDefault(); });   // 지우기를 눌러도 검색창 포커스 유지
+  dd.addEventListener("click", function (e) {
+    var x = e.target.closest("[data-rqx],[data-rqall]"); if (!x) return;
+    e.preventDefault(); e.stopPropagation();
+    if (x.hasAttribute("data-rqall")) store(RQ_KEY, null);
+    else { var l = rqList(); l.splice(+x.getAttribute("data-rqx"), 1); store(RQ_KEY, l.length ? JSON.stringify(l) : null); }
+    if (!rqList().length) dd.style.display = "none"; else drawRecent();
+    q.focus();
+  });
   function mark() { [].forEach.call(dd.querySelectorAll(".it"), function (el, i) { el.classList.toggle("on", i === sel); }); }
   q.addEventListener("input", suggest);
   q.addEventListener("focus", suggest);
@@ -121,7 +142,7 @@
     var a = dd.querySelectorAll(".it");
     if (e.key === "ArrowDown" && a.length) { sel = Math.min(sel + 1, a.length - 1); mark(); e.preventDefault(); }
     else if (e.key === "ArrowUp" && a.length) { sel = Math.max(sel - 1, 0); mark(); e.preventDefault(); }
-    else if (e.key === "Enter") { e.preventDefault(); q.blur(); dd.style.display = "none"; if (sel >= 0 && a[sel]) go(a[sel].getAttribute("href")); else if (norm(q.value)) go("#/s/" + encodeURIComponent(q.value.trim())); }
+    else if (e.key === "Enter") { e.preventDefault(); q.blur(); dd.style.display = "none"; if (sel >= 0 && a[sel]) { hlFrom(a[sel]); go(a[sel].getAttribute("href")); } else if (norm(q.value)) go("#/s/" + encodeURIComponent(q.value.trim())); }
     else if (e.key === "Escape") { dd.style.display = "none"; }
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".sb")) dd.style.display = "none"; });
@@ -235,25 +256,73 @@
       }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
   }
   function viewResults(term) {
-    setMode("page"); title(term); q.value = term;
+    setMode("page"); title(term); q.value = term; rqSave(term);
     var hits = search(term), shown = {};
     hits.forEach(function (d) { shown[d.id] = 1; });
+    // (12/2) 결과 한 건 = 제목 · 분류·포지션 줄 · 본문 일치 부분 미리보기(검색어 굵게)
+    function where(d) {
+      var w = [];
+      if (d.kind) w.push('<span class="r-w">분류</span> ' + esc(d.kind));
+      if ((d.pos || []).length) w.push('<span class="r-w">포지션</span> ' + esc(d.pos.join(", ")));
+      return w.length ? '<span class="r-m">' + w.join('<i class="r-d" aria-hidden="true"></i>') + "</span>" : "";
+    }
+    function item(d, h) {
+      return '<a class="r" href="#/d/' + d.id + '" data-hq="' + esc(term) + '"><span class="r-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + "</span>" + where(d) + (h ? '<span class="r-s">' + hl(h) + "</span>" : "") + "</a>";
+    }
     function draw(body) {
-      var more = (body || []).filter(function (h) { return !shown[h.id]; }), n = hits.length + more.length;
+      var byId = {}; (body || []).forEach(function (h) { if (!byId[h.id]) byId[h.id] = h; });
+      var more = (body || []).filter(function (h) { return !shown[h.id] && docById(h.id); }), n = hits.length + more.length;
       main.innerHTML = '<h1 class="rt">' + esc(term) + (body ? ' <span class="cnt">' + n + "건</span>" : "") + "</h1>" +
-        (hits.length ? '<div class="res">' + hits.map(function (d) {
-          return '<a class="r" href="#/d/' + d.id + '"><span class="r-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + '</span><span class="r-m">' + esc([badge(d), d.alias].filter(Boolean).join(" · ")) + "</span></a>";
-        }).join("") + "</div>" : "") +
-        (more.length ? '<h2 class="rh">본문에서</h2><div class="res">' + more.map(function (h) {
-          var d = docById(h.id);
-          return '<a class="r" href="#/d/' + d.id + '"><span class="r-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + '</span><span class="r-s">' + hl(h) + "</span></a>";
-        }).join("") + "</div>" : "") +
+        (hits.length ? '<div class="res">' + hits.map(function (d) { return item(d, byId[d.id]); }).join("") + "</div>" : "") +
+        (more.length ? '<h2 class="rh">본문에서</h2><div class="res">' + more.map(function (h) { return item(docById(h.id), h); }).join("") + "</div>" : "") +
         (!body ? note(S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : !n ? note("찾는 문서가 없어요. 다른 말로 찾아보세요." + (S.user ? "" : " 회사 계정으로 로그인하면 내부 문서까지 찾아요.")) + '<p class="home-act"><a class="btn ghost" href="#/">대문으로</a></p>' + (isStaff() ? '<p class="home-act">' + askBtn("볼트에게 물어볼까요?", "btn ghost").replace("data-ask", 'data-q="' + esc(term) + '" data-ask') + "</p>" : "") + (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new/' + encodeURIComponent(term) + '">\u2018' + esc(term) + '\u2019 문서 만들기</a></p>' : "") : "");
     }
     draw(null);
     if (!S.ready) return;
     bodySearch(term).then(function (list) { if (location.hash === "#/s/" + encodeURIComponent(term)) draw(list); })
       .catch(function () { if (location.hash === "#/s/" + encodeURIComponent(term)) draw([]); });
+  }
+
+  // ── (12/2) 검색 결과에서 연 문서: 본문 속 검색어로 스크롤하고 차분하게 강조. 다른 곳을 누르거나 Esc면 사라짐. 읽기 화면에서만
+  S.hlNext = null;
+  function hlFrom(a) {
+    var t = a && a.getAttribute("data-hq"), m = a && /^#\/d\/([^/]+)/.exec(a.getAttribute("href") || "");
+    if (t && m && norm(t).length >= 1) { S.hlNext = { id: m[1], term: t, at: Date.now() }; rqSave(t); }
+  }
+  document.addEventListener("click", function (e) {
+    hlClear();
+    var a = e.target.closest && e.target.closest("a[data-hq]"); if (a) hlFrom(a);
+  }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hlClear(); }, true);
+  function hlClear() {
+    var ms = main.querySelectorAll("mark.shl"); if (!ms.length) return;
+    [].forEach.call(ms, function (m) { var p = m.parentNode; if (!p) return; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+  }
+  function hlRun(id, term) {
+    var tries = 0, iv = setInterval(function () {
+      var doc = main.querySelector('.doc[data-id="' + id + '"]');
+      if (++tries > 60 || location.hash.indexOf("#/d/" + id) !== 0) { clearInterval(iv); return; }
+      if (!doc || main.querySelector(".skel")) return;
+      clearInterval(iv);
+      if (doc.classList.contains("edm") || main.querySelector(".sed") || S.editing) return;   // 편집 중이면 손대지 않음
+      var body = doc.querySelector(".body"); if (!body) return;
+      var k = norm(term); if (!k) return;
+      // 공백을 뺀 글자 한 줄과 각 글자의 (글 조각, 위치)를 함께 만들어 띄어쓰기·대소문자 무시로 첫 위치를 찾음
+      var w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+        return n.parentNode.closest(".toc, .cl, .sec-ed, .hno, button, script, style, figcaption") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+      var flat = "", map = [], n;
+      while ((n = w.nextNode())) { var v = n.nodeValue; for (var i = 0; i < v.length; i++) { var c = v.charAt(i); if (/\s/.test(c)) continue; flat += c.toLowerCase().charAt(0); map.push([n, i]); } }
+      var at = flat.indexOf(k); if (at < 0) return;
+      var segs = [], a0 = map[at], end = map[at + k.length - 1];
+      for (var j = at; j < at + k.length; j++) { var x = map[j]; var sg = segs[segs.length - 1]; if (sg && sg.n === x[0]) sg.b = x[1] + 1; else segs.push({ n: x[0], a: x[1], b: x[1] + 1 }); }
+      var first = null;
+      segs.forEach(function (sg) {
+        try { var r = document.createRange(); r.setStart(sg.n, sg.a); r.setEnd(sg.n, sg.b); var m = document.createElement("mark"); m.className = "shl"; r.surroundContents(m); first = first || m; } catch (e2) {}
+      });
+      if (!first) return;
+      for (var p = first.parentNode; p && p !== main; p = p.parentNode) if (p.tagName === "DETAILS") p.open = true;
+      setTimeout(function () { first.scrollIntoView({ block: "center" }); }, 0);
+    }, 100);
   }
 
   // ── 화면: 못 찾은 검색어(편집 권한만. 메뉴·링크 없이 주소 #/misses 로만) ──
@@ -1356,7 +1425,8 @@
     var h = location.hash.replace(/^#\/?/, ""), p = h.split("/");
     dd.style.display = "none";
     if (p[0] !== "d" && S.restore) { var o0 = S.restore; S.restore = null; setTimeout(function () { restorePos(o0); }, 0); }
-    if (p[0] === "d" && p[1]) viewDoc(p[1], p[2] ? decodeURIComponent(p.slice(2).join("/")) : "");
+    var hn = S.hlNext; S.hlNext = null;
+    if (p[0] === "d" && p[1]) { viewDoc(p[1], p[2] ? decodeURIComponent(p.slice(2).join("/")) : ""); if (hn && hn.id === p[1] && !p[2] && Date.now() - hn.at < 10000) hlRun(p[1], hn.term); }
     else if (p[0] === "h" && p[1]) viewHist(p[1], p[2] || "");
     else if (p[0] === "s" && p[1]) viewResults(decodeURIComponent(p.slice(1).join("/")));
     else if (p[0] === "p" || p[0] === "b") viewHub(p[0], p[1] ? decodeURIComponent(p[1]) : "");

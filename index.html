@@ -381,6 +381,28 @@
   .ph-empty { aspect-ratio: 3 / 4; border-radius: 8px; background: var(--box); border: 1px solid var(--line); }
   .hub-t { text-align: center; font-size: 13px; font-weight: 600; color: var(--dim); margin: 26px 0 0; }
   .hubs { margin-top: 10px; } .cats .c2 { margin-left: 14px; } .cats span + a { border-left: 0; padding-left: 0; }
+
+  /* 12/2 글쓰기 점검 #22~#33 · 꼬리표 개편 */
+  .edm-b { text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; color: var(--text); font-weight: 600; font-size: 14px; }
+  .edm-b:hover { background: var(--hover); }
+  .edbar button { text-decoration: none; border: 1px solid var(--line); border-radius: 14px; padding: 0 12px; height: 30px; color: var(--text); font-weight: 600; }
+  #askbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 70; width: min(560px, calc(100% - 24px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; background: #262626; border: 1px solid #444; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+  #askbar p { margin: 0; flex: 1 1 200px; font-size: 15px; font-weight: 600; line-height: 1.45; }
+  #askbar .ask-b { display: flex; gap: 8px; flex-wrap: wrap; }
+  #askbar .btn.sm { height: 38px; padding: 0 14px; font-size: 14px; }
+  .sed-b [data-ph].ph-on { position: relative; }
+  .sed-b [data-ph].ph-on::before { content: attr(data-ph); position: absolute; left: 0; top: 0; color: var(--dim); pointer-events: none; }
+  .doc:not(.edm) .body p.guide { display: none; }
+  .arch-note { margin: 4px 0 14px; padding: 8px 12px; border-left: 3px solid var(--line); background: var(--box); border-radius: 6px; color: var(--dim); font-size: 14px; }
+  .saved-k { display: inline-block; margin-left: 10px; padding: 1px 9px; border: 1px solid var(--line); border-radius: 10px; color: #fff; font-size: 12px; font-weight: 600; vertical-align: middle; }
+  .just-saved { background: var(--hover); border-radius: 6px; transition: background 1.2s ease; }
+  .sk-t { margin: 14px 0 0; color: var(--dim); font-size: 14px; }
+  .gtip { flex-basis: 100%; margin: 4px 0 0; font-size: 12px; line-height: 1.5; }
+  .doc .lead.empty { max-width: none; display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 6px 8px 6px 14px; border: 1px dashed var(--line); border-radius: 8px; }
+  .doc .lead.empty .ph { aspect-ratio: auto; border: 0; flex: 1; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 2px 8px; font-size: 14px; text-align: left; }
+  .doc .lead.empty .up-btn { margin-top: 0; height: 36px; padding: 0 14px; flex: none; }
+  .sed-bar .sv-m { display: none !important; }
+  .sed { scroll-margin-top: 72px; }
 </style>
 </head>
 <body class="home">

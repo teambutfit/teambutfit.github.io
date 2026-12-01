@@ -1229,7 +1229,7 @@
           return loadList().then(route);
         }).catch(function (e) { $("l-msg").className = "msg bad"; $("l-msg").textContent = e.kind === "auth" ? "로그인하지 못했어요. 잠시 뒤 다시 해 주세요." : e.message; });
       } });
-      google.accounts.id.renderButton($("gbtn"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", locale: "ko" });
+      google.accounts.id.renderButton($("gbtn"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", locale: "ko", width: Math.max(200, Math.min(400, $("gbtn").clientWidth || 280)) });
     }).catch(function () { box.innerHTML = "<p>구글 로그인 화면을 불러오지 못했어요.</p>"; });
   }
   var gsiP = null;

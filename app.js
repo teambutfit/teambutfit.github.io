@@ -911,13 +911,18 @@
     function keepSel() { var e = getEd(), s = window.getSelection(); savedEd = e; savedRange = e && s.rangeCount && e.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null; }
     function restoreSel() { var e = savedEd || getEd(); savedEd = null; if (!e) return; if (document.activeElement !== e) e.focus(); if (savedRange) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(savedRange); savedRange = null; } }
     // Chrome은 목록·제목으로 바꾸면 커서를 줄 맨 앞으로 보냄 → 글자 위치로 기억했다가 되돌림
+    // 12/2: 빈 새 줄에서 제목·목록을 누르면 커서가 앞 줄 끝으로 튀던 문제 → 문서 전체 글자 위치 대신 '몇 번째 줄의 몇 번째 글자'로 기억
     function keepCaret(fn) {
-      var ed = getEd(), s = window.getSelection(), off = -1;
-      if (s.rangeCount && s.isCollapsed && ed.contains(s.anchorNode)) { var r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); off = r.toString().length; }
+      var ed = getEd(), s = window.getSelection(), tb = topBlock(), idx = -1, off = -1, nb;
+      function textOff(root) { var r = document.createRange(); r.selectNodeContents(root); r.setEnd(s.anchorNode, s.anchorOffset); return r.toString().length; }
+      if (s.rangeCount && s.isCollapsed && tb && ed.contains(s.anchorNode)) { idx = [].indexOf.call(ed.childNodes, tb); off = textOff(tb); }
       fn();
-      if (off < 0) return;
-      var w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), n, left = off;
-      while ((n = w.nextNode())) { if (left <= n.nodeValue.length) { var r2 = document.createRange(); r2.setStart(n, left); r2.collapse(true); s.removeAllRanges(); s.addRange(r2); return; } left -= n.nodeValue.length; }
+      if (idx < 0 || !(nb = ed.childNodes[idx])) return;
+      if (s.rangeCount && s.isCollapsed && nb.contains(s.anchorNode) && textOff(nb) === off) return;   // Chrome이 이미 제자리에 둠
+      var w = document.createTreeWalker(nb, NodeFilter.SHOW_TEXT), n, left = off, r2 = document.createRange();
+      while ((n = w.nextNode())) { if (left <= n.nodeValue.length) { r2.setStart(n, left); r2.collapse(true); s.removeAllRanges(); s.addRange(r2); return; } left -= n.nodeValue.length; }
+      var d = nb; while (d.firstElementChild && !/^BR$/.test(d.firstElementChild.tagName)) d = d.firstElementChild;   // 빈 줄: 그 줄(목록이면 첫 항목) 맨 앞
+      if (d.nodeType === 1) { r2.selectNodeContents(d); r2.collapse(true); s.removeAllRanges(); s.addRange(r2); }
     }
     function topBlock() { var ed = getEd(), s = window.getSelection(), n = s.rangeCount ? s.anchorNode : null; while (n && n.parentNode !== ed) n = n.parentNode; return n && ed && n.parentNode === ed ? n : null; }
     bar.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });   // 누를 때 편집 상자 커서를 잃지 않게
@@ -1208,9 +1213,11 @@
       msg.className = "msg"; msg.textContent = sop ? "SOP로 올리는 중…" : "임시 저장하는 중…";
       api("create", { props: props, body: body, imgs: imgs }).then(function (r) {
         busy = "done"; store(NEW_KEY, null); if (S.editing === guard) S.editing = null;
-        return (pic ? api("lead", { id: r.id, data: pic, cap: "" }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : Promise.resolve()).then(function () {
+        msg.textContent = pic ? "대표 이미지를 붙이는 중…" : "거의 다 됐어요…";
+        // 12/2: 대표 이미지 올리기와 목록 새로 받기를 함께(SOP 올리기 17초 → 줄임)
+        return Promise.all([pic ? api("lead", { id: r.id, data: pic, cap: "" }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : null, loadList()]).then(function () {
           toast(sop ? "SOP로 올렸어요" : "임시 저장했어요(회사 계정만 보여요)");
-          return loadList().then(function () { go("#/d/" + r.id); });
+          go("#/d/" + r.id);
         });
       }).catch(function (err) {
         if (busy === "done") { toast(err.message); return; }

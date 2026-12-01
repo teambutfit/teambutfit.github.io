@@ -54,6 +54,10 @@
   body.home .sb svg { left: 18px; top: 16px; width: 20px; height: 20px; }
   body.home #user { position: absolute; right: 16px; top: 12px; }
   .home-act { text-align: center; margin-top: 28px; }
+  .gbs { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+  .gb { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 8px; background: var(--box); border: 1px solid var(--line); color: var(--text); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .gb:hover { border-color: #555; }
+  .ask-l { color: var(--text); font-weight: 700; margin-left: 6px; }
 
   main { max-width: 760px; margin: 0 auto; padding: 24px 20px 96px; }
   .state { color: var(--dim); padding: 24px 0; } .state.bad, .msg.bad { color: var(--bad); }
@@ -116,6 +120,7 @@
   .sed-t:focus, .sed-b:focus { outline: none; }
   .sed-bar { position: sticky; top: 65px; z-index: 4; display: flex; gap: 4px; padding: 6px 8px; background: var(--box); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
   .sed-bar::-webkit-scrollbar { display: none; }
+.sed-bar .sv-m { display: none; }
   .sed-bar button { flex: none; height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .sed-bar button:hover { background: var(--hover); }
   .sed-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -249,7 +254,7 @@
   @media (max-width: 600px) {
     header { padding: 8px 12px; gap: 8px; } .logo-s img { height: 24px; } #user { padding: 0 10px; font-size: 13px; max-width: 76px; }
     main { padding: 18px 16px 80px; }
-    .sed { margin: 20px -8px; } .sed-t { font-size: 20px; } .sed-bar { top: 61px; flex-wrap: wrap; overflow-x: visible; } .sed-bar button { padding: 0 10px; } .sed-k { display: none; } .sed-act .btn { flex: 1; }
+    .sed { margin: 20px -8px; } .sed-t { font-size: 20px; } .sed-bar { top: 61px; flex-wrap: wrap; overflow-x: visible; } .sed-bar button { padding: 0 10px; } .sed-k { display: none; } .sed-bar .sv-m { display: block; margin-left: auto; border: 1px solid var(--line); font-weight: 800; } .sed-act .btn { flex: 1; }
     .hc { grid-template-columns: 1fr; gap: 28px; margin-top: 40px; }
     .pos { margin-top: 32px; } .home .pos { flex-direction: column; gap: 4px; }
     .it { flex-direction: column; align-items: flex-start; gap: 0; padding: 9px 16px; }

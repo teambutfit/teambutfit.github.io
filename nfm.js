@@ -26,6 +26,9 @@
     s = s.replace(/<(\/?)(b|i|s|u|strong|em)>/g, function (_, close, t) { var tag = { b: "strong", i: "em", s: "s", u: "u", strong: "strong", em: "em" }[t]; return ph("<" + close + tag + ">"); });
     s = s.replace(/<span([^>]*)>/g, function (_, a) { return ph('<span class="' + colorClass(attrs(a).color).trim() + '">'); });
     s = s.replace(/<\/span>/g, function () { return ph("</span>"); });
+    // 멘션은 원문을 data-raw에 담아 둠 → 편집 상자에서 글자를 안 건드리면 저장 때 원문 그대로(12/2)
+    function keepRaw(a, all, t) { return /[\ue000\ue001]/.test(all) ? a : a.replace(/^<a /, '<a data-raw="' + esc(all) + '" data-t="' + esc(t) + '" '); }
+    s = s.replace(/<(mention(?:-[\w-]+)?)(\s[^>]*?)?>([^<\n]*)<\/\1>/g, function (all, tg, a, t) { return ph(keepRaw(link(attrs(a).url, "mention"), all, t) + esc(t) + "</a>"); });
     s = s.replace(/<mention([^>]*?)\/>/g, function (_, a) { var x = attrs(a); return ph(link(x.url, "mention") + "문서</a>"); });
     s = s.replace(/<mention([^>]*)>/g, function (_, a) { return ph(link(attrs(a).url, "mention")); });
     s = s.replace(/<\/mention>/g, function () { return ph("</a>"); });

@@ -89,7 +89,7 @@
       var more = (body || []).filter(function (h) { return !shown[h.id]; }).slice(0, 5);
       dd.innerHTML = hits.map(row).join("") +
         (more.length ? '<div class="dd-h">본문에서</div>' + more.map(bodyRow).join("")
-          : !hits.length ? '<div class="em">' + (!S.ready || !body ? (S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : "찾는 문서가 없어요") + "</div>" : "");
+          : !hits.length ? '<div class="em">' + (!S.ready || !body ? (S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : "찾는 문서가 없어요" + (isStaff() ? " " + askBtn("볼트에게 물어볼까요?", "ask-l") : "")) + "</div>" : "");
       dd.style.display = "block";
     }
     var cached = S.body && S.body[k];
@@ -121,9 +121,18 @@
   function canEdit() { return !!S.user && S.user.level >= 3; }
 
   // ── 화면: 첫 화면 · 검색 결과 ───────────────────────────────────
+  // 대문 버튼(12/2): 회사 계정(level 2 이상)에게만. 볼트에게 묻기 = Slack 볼트 봇 대화창, 버핏볼트 = ERP
+  var VOLT_SLACK = "https://butfitseoul.slack.com/app_redirect?channel=U09LY06TVU4", VOLT_ERP = "https://erp.butfitvolt.com";
+  function isStaff() { return !!S.user && S.user.level >= 2; }
+  function askBtn(label, cls) { return '<a class="' + (cls || "gb") + '" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">' + label + "</a>"; }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-ask]"); if (!a) return;
+    var t = (a.getAttribute("data-q") || q.value || "").trim();   // 새 탭은 그대로 열고, 검색창 글은 복사
+    if (t && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("질문이 복사됐어요. 붙여넣어 보내세요"); }, function () {});
+  });
   function viewHome() {
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
-    main.innerHTML = (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new">새 문서</a><a class="home-arc" href="#/archive">보관함</a></p>' : "") + posRow("") + '<div class="hc" id="hc"></div>';
+    main.innerHTML = (isStaff() ? '<p class="gbs">' + askBtn("볼트에게 묻기") + '<a class="gb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트</a></p>' : "") + (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new">새 문서</a><a class="home-arc" href="#/archive">보관함</a></p>' : "") + posRow("") + '<div class="hc" id="hc"></div>';
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
@@ -218,7 +227,7 @@
           var d = docById(h.id);
           return '<a class="r" href="#/d/' + d.id + '"><span class="r-t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + '</span><span class="r-s">' + hl(h) + "</span></a>";
         }).join("") + "</div>" : "") +
-        (!body ? note(S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : !n ? note("찾는 문서가 없어요. 다른 말로 찾아보세요.") + (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new/' + encodeURIComponent(term) + '">\u2018' + esc(term) + '\u2019 문서 만들기</a></p>' : "") : "");
+        (!body ? note(S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : !n ? note("찾는 문서가 없어요. 다른 말로 찾아보세요.") + (isStaff() ? '<p class="home-act">' + askBtn("볼트에게 물어볼까요?", "btn ghost").replace("data-ask", 'data-q="' + esc(term) + '" data-ask') + "</p>" : "") + (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new/' + encodeURIComponent(term) + '">\u2018' + esc(term) + '\u2019 문서 만들기</a></p>' : "") : "");
     }
     draw(null);
     if (!S.ready) return;
@@ -410,7 +419,8 @@
       k++;
     });
     body.onclick = function (e) {
-      var b = e.target.closest(".sec-ed"); if (!b || main.querySelector(".sed")) return;
+      var b = e.target.closest(".sec-ed"); if (!b) return;
+      var open = main.querySelector(".sed"); if (open) { toast("열린 문단을 먼저 저장하거나 취소해 주세요"); open.scrollIntoView({ block: "start" }); return; }
       openSection(j, +b.getAttribute("data-sec"), b.parentNode);
     };
   }
@@ -428,6 +438,7 @@
       if (tag === "BR") { if (i < all.length - 1) out += "<br>"; return; }
       if (n.classList.contains("hno") || n.classList.contains("sec-ed") || n.classList.contains("ico")) return;
       if (tag === "IMG") { out += "![" + escMd(n.alt || "") + "](" + (n.getAttribute("src") || "") + ")"; return; }
+      if (tag === "A" && n.hasAttribute("data-raw") && n.textContent === n.getAttribute("data-t")) { out += n.getAttribute("data-raw"); return; }   // 손 안 댄 멘션은 원문 그대로
       inner = serInline(n);
       if (/^(P|DIV|LI|H\d)$/.test(tag)) { if (out && inner && !/<br>$/.test(out)) out += "<br>"; out += inner; return; }   // 줄 안에 끼어든 문단(붙여넣기·브라우저가 만든 것)
       if (!inner.replace(/<br>/g, "").trim() && tag !== "SPAN") { out += inner; return; }
@@ -559,6 +570,7 @@
       '<div class="sed-bar" role="toolbar" aria-label="서식">' +
         [["h", "작은 제목"], ["b", "굵게"], ["ul", "• 목록"], ["ol", "1. 목록"], ["co", "콜아웃"], ["img", "이미지"], ["ln", "문서 링크"], ["un", "되돌리기"]]
           .map(function (b) { return '<button type="button" data-cmd="' + b[0] + '">' + b[1] + "</button>"; }).join("") +
+        '<button type="button" class="sv-m" data-cmd="sv">저장</button>' +   // 폰: 키보드가 올라와도 위에 붙어 있는 줄에서 바로 저장
         '<input type="file" accept="image/*" hidden class="sed-file"></div>' +
       '<div class="sed-draft" hidden></div>' +
       '<div class="sed-b body" contenteditable="true" spellcheck="false" aria-label="문단 내용"></div>' +
@@ -586,7 +598,10 @@
         bar.hidden = true; ed.focus();
       };
     }
-    function close() { clearTimeout(dt); box.remove(); hide.forEach(function (x) { x.hidden = false; }); document.removeEventListener("keydown", onKey, true); }
+    function close() { clearTimeout(dt); box.remove(); hide.forEach(function (x) { x.hidden = false; }); document.removeEventListener("keydown", onKey, true); if (S.editing === guard) S.editing = null; }
+    // 편집 중 나가기(뒤로 가기·다른 문서·새로고침·탭 닫기): 글을 곧바로 기기에 남기고 확인
+    var guard = { dirty: function () { return box.isConnected && current() !== old; }, flush: function () { clearTimeout(dt); if (box.isConnected && current() !== old) store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base })); } };
+    S.editing = guard;
     function cancel() {
       var changed = current() !== old;
       if (changed && !confirm("고친 내용을 저장하지 않고 닫을까요?")) return;
@@ -628,6 +643,7 @@
     bar2.addEventListener("click", function (e) {
       var b = e.target.closest("[data-cmd]"); if (!b) return;
       var c = b.getAttribute("data-cmd");
+      if (c === "sv") { save(); return; }
       if (c !== "img" && c !== "ln") restoreSel();
       if (c === "h") { var tb = topBlock(), isH = tb && /^H[2-6]$/.test(tb.tagName); keepCaret(function () { document.execCommand("formatBlock", false, isH ? "<p>" : "<" + subTag + ">"); }); }
       else if (c === "b") document.execCommand("bold");
@@ -730,8 +746,15 @@
     ed.addEventListener("input", keepDraft); ti.addEventListener("input", keepDraft);
     ed.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) e.preventDefault(); });
     // 단축키: 한글 조합 중에는 아무것도 가로채지 않음
+    var pend = false;
+    function savePending() { if (!pend) return; pend = false; save(); }
+    ed.addEventListener("compositionend", function () { if (pend) setTimeout(savePending, 0); });
+    ti.addEventListener("compositionend", function () { if (pend) setTimeout(savePending, 0); });
     function onKey(e) {
-      if (e.isComposing || e.keyCode === 229) return;
+      if (e.isComposing || e.keyCode === 229) {   // 조합 중 ⌘S: 브라우저 '페이지 저장'은 막고, 조합이 끝난 뒤 저장(마지막 글자 포함)
+        if ((e.metaKey || e.ctrlKey) && e.code === "KeyS" && box.isConnected) { e.preventDefault(); pend = true; setTimeout(savePending, 300); }
+        return;
+      }
       if (!box.isConnected) return;
       if (document.querySelector(".lpick")) return;
       var mod = e.metaKey || e.ctrlKey;
@@ -902,7 +925,20 @@
   document.addEventListener("click", function (e) { if (!panel.hidden && !e.target.closest("#login") && e.target !== ub) panel.hidden = true; });
 
   // ── 길 찾기(주소의 # 뒤) ───────────────────────────────────────
+  // 편집 중인 글이 있으면 다른 화면으로 가기 전에 묻기(글은 이미 기기에 임시 보관)
+  var lastHash = location.hash;
+  window.addEventListener("beforeunload", function (e) { var g = S.editing; if (g && g.dirty()) { g.flush(); e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("pagehide", function () { if (S.editing) S.editing.flush(); });
   function route() {
+    var g = S.editing;
+    if (g && location.hash !== lastHash) {
+      if (g.dirty()) {
+        g.flush();
+        if (!confirm("편집 중인 글이 있어요. 이 화면을 떠날까요?\n(쓰던 글은 이 기기에 남아 있어 다시 [편집]을 누르면 이어 쓸 수 있어요)")) { history.replaceState(null, "", lastHash || "#/"); return; }
+      }
+      S.editing = null;
+    }
+    lastHash = location.hash;
     var h = location.hash.replace(/^#\/?/, ""), p = h.split("/");
     dd.style.display = "none";
     if (p[0] === "d" && p[1]) viewDoc(p[1]);

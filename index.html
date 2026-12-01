@@ -302,6 +302,54 @@
     .cols { flex-direction: column; gap: 0; } .f-row { grid-template-columns: 1fr; } .tg-b { padding-left: 18px; }
     .body h2 { font-size: 23px; } details.tg-h1 > summary { font-size: 23px; } details.tg-h2 > summary { font-size: 19px; } details.tg-h3 > summary { font-size: 17px; }
   }
+  /* 12/2: 자리 표시 · 링크 복사 · 맨 위로 · 다음에 볼 문서 · 역사 · 폰 터치 */
+  .sk { display: block; height: 14px; margin: 12px 0; border-radius: 6px; background: linear-gradient(90deg, #222 0, #2c2c2c 50%, #222 100%); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+  .sk.big { height: 140px; margin: 22px 0; } .sk.h { display: inline-block; width: 60%; height: 32px; margin: 0; vertical-align: middle; }
+  @keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+  .cl { border: 0; background: none; color: var(--dim); width: 30px; height: 30px; padding: 0; margin-left: 4px; vertical-align: middle; cursor: pointer; opacity: 0; transition: opacity .15s; border-radius: 6px; }
+  .cl svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; display: block; margin: auto; }
+  .doc h1:hover .cl, .body h2:hover .cl, .body h3:hover .cl, .body h4:hover .cl, summary:hover .cl, .cl:focus-visible { opacity: 1; } .cl:hover { color: var(--text); background: var(--hover); }
+  @media (hover: none) { .cl { opacity: .55; } }
+  .whole-ed { margin: 0 0 8px; text-align: right; } .whole-ed .sec-ed { margin: 0; }
+  #totop { position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: rgba(32,32,32,.92); color: var(--text); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #totop.on { opacity: 1; pointer-events: auto; } #totop svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; }
+  .nx { margin-top: 48px; } .nx .rh { margin-bottom: 4px; } .nx .pl .t { font-size: 16px; }
+  .dset-m:empty { display: none; } .dset .dset-r:last-of-type { margin-bottom: 14px; }
+  .req { font-style: normal; font-weight: 400; color: var(--dim); }
+  .hback { margin: 0 0 10px; font-size: 14px; } .hback a { color: var(--dim); text-decoration: none; } .hback a:hover { color: var(--text); }
+  .hist .meta { color: var(--dim); font-size: 14px; margin: -8px 0 18px; }
+  .hl .hl-r { display: flex; align-items: baseline; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); } .hl .t { font-size: 16px; }
+  .dif { display: grid; gap: 18px; } .dif .rh { margin: 0; }
+  .dif pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 14px; line-height: 1.65; background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 8px 0 0; max-height: 70vh; overflow: auto; }
+  .dif .chg { background: #2b2b2b; } .dif del { color: var(--dim); text-decoration: line-through; } .dif ins { text-decoration: none; color: #fff; background: rgba(0,255,71,.2); border-radius: 2px; }
+  .hist .acts { display: flex; gap: 8px; margin-top: 18px; }
+  @media (min-width: 800px) { .dif { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 699px) {
+    .nd-img.empty { max-width: none; margin: 0 0 16px; }
+    .nd-img.empty .ph { aspect-ratio: auto; height: 52px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0 16px; font-size: 14px; }
+  }
+  @media (pointer: coarse) {
+    .cats a { display: inline-flex; align-items: center; min-height: 40px; }
+    .pos-b a { padding-top: 12px; padding-bottom: 12px; }
+    .toc a { padding: 9px 0; }
+    .lnk { min-height: 40px; }
+    #user { height: 44px; border-radius: 22px; }
+    .it { min-height: 44px; }
+    .cl { width: 40px; height: 40px; }
+  }
+  /* 12/2 읽기 모드 기본: 편집 손잡이는 [편집]을 눌렀을 때만 */
+  .dh { display: flex; align-items: flex-start; gap: 10px; } .dh h1 { flex: 1; min-width: 0; }
+  .edm-b, .edbar button { border: 0; background: none; color: var(--dim); font-size: 13px; padding: 0 2px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .edm-b { flex: none; margin-top: 14px; height: 32px; } .edm-b:hover, .edbar button:hover { color: var(--text); }
+  .doc.edm .edm-b { display: none; }
+  .edbar { display: none; align-items: center; margin: 0 0 8px; color: var(--dim); font-size: 13px; } .doc.edm .edbar { display: flex; }
+  .edbar i, .home-ed i { display: inline-block; width: 1px; height: 11px; background: var(--line); margin: 0 10px; }
+  .doc:not(.edm) .sec-ed, .doc:not(.edm) .whole-ed, .doc:not(.edm) .up-btn, .doc:not(.edm) .lead.edo, .doc:not(.edm) [data-set], .doc:not(.edm) [data-set] + .arch-slot, .doc:not(.edm) .dset { display: none !important; }
+  .doc:not(.edm) .edo-s { display: none; }
+  .home-ed { text-align: center; margin: 36px 0 8px; font-size: 13px; color: var(--dim); display: flex; justify-content: center; align-items: center; }
+  .home-ed a { color: var(--dim); text-decoration: none; padding: 8px 0; } .home-ed a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  @media (pointer: coarse) { .edm-b, .edbar button { min-height: 44px; } }
 </style>
 </head>
 <body class="home">

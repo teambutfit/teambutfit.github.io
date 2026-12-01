@@ -99,7 +99,7 @@
     bodyTimer = setTimeout(function () {
       bodySearch(term).then(function (list) { if (norm(q.value) === k && dd.style.display !== "none") { var s0 = sel; draw(list); sel = s0; mark(); } })
         .catch(function () { if (norm(q.value) === k && !hits.length) draw([]); });
-    }, 400);
+    }, 250);
   }
   function mark() { [].forEach.call(dd.querySelectorAll(".it"), function (el, i) { el.classList.toggle("on", i === sel); }); }
   q.addEventListener("input", suggest);
@@ -108,7 +108,7 @@
     var a = dd.querySelectorAll(".it");
     if (e.key === "ArrowDown" && a.length) { sel = Math.min(sel + 1, a.length - 1); mark(); e.preventDefault(); }
     else if (e.key === "ArrowUp" && a.length) { sel = Math.max(sel - 1, 0); mark(); e.preventDefault(); }
-    else if (e.key === "Enter") { e.preventDefault(); q.blur(); dd.style.display = "none"; if (sel >= 0 && a[sel]) location.hash = a[sel].getAttribute("href"); else if (norm(q.value)) location.hash = "#/s/" + encodeURIComponent(q.value.trim()); }
+    else if (e.key === "Enter") { e.preventDefault(); q.blur(); dd.style.display = "none"; if (sel >= 0 && a[sel]) go(a[sel].getAttribute("href")); else if (norm(q.value)) go("#/s/" + encodeURIComponent(q.value.trim())); }
     else if (e.key === "Escape") { dd.style.display = "none"; }
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".sb")) dd.style.display = "none"; });
@@ -135,7 +135,7 @@
     // 로그인 정보를 받기 전에도 지난번 권한만큼 줄 자리를 미리 잡아 둠(나중에 끼어들며 아래가 밀리지 않게)
     var lv = S.user ? S.user.level : (!S.ready && S.t ? +(store("tbw_lv") || 0) : 0), ghost = S.user ? "" : ' style="visibility:hidden"';
     main.innerHTML = (lv >= 2 ? '<p class="gbs"' + ghost + ">" + askBtn("볼트에게 묻기") + '<a class="gb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트</a></p>' : "") +
-      (lv >= 3 && !S.user ? '<p class="home-act"' + ghost + '><a class="btn ghost">새 문서</a></p>' : "") + (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new">새 문서</a><a class="home-arc" href="#/archive">보관함</a></p>' : "") + posRow("") + '<div class="hc" id="hc"></div>';
+      posRow("") + '<div class="hc" id="hc"></div>' + (canEdit() ? '<p class="home-ed"><a href="#/new">새 문서</a><i></i><a href="#/archive">보관함</a></p>' : "");   // 쓰기 손잡이는 대문 맨 아래 한 곳만(12/2 읽기 모드)
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
@@ -255,16 +255,31 @@
   }
 
   // ── 화면: 문서 ─────────────────────────────────────────────────
-  function fetchDoc(id, fresh) {
+  // (12/2) 같은 문서를 동시에 두 번 부르지 않음. pf = 링크에 손만 댄 미리 받기(조회수는 실제로 열 때 'hit'로)
+  S.docP = {};
+  function fetchDoc(id, fresh, pf) {
     if (!fresh && S.docCache[id]) return Promise.resolve(S.docCache[id]);
-    return api("doc", { id: id }).then(function (j) { S.docCache[id] = j; return j; });
+    if (!fresh && S.docP[id]) return S.docP[id];
+    var pr = api("doc", { id: id, fresh: fresh ? 1 : 0, pf: pf ? 1 : 0 }).then(function (j) { if (pf) j._pf = 1; S.docCache[id] = j; delete S.docP[id]; return j; }, function (e) { delete S.docP[id]; throw e; });
+    if (!fresh) S.docP[id] = pr;
+    return pr;
   }
-  function viewDoc(id) {
+  // 문서 링크에 마우스를 올리거나 손가락이 닿으면 미리 받아 둠(누를 때쯤엔 이미 와 있게)
+  var pfT = null;
+  function pfFrom(e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="#/d/"]'); if (!a) return;
+    var id = a.getAttribute("href").split("/")[2]; if (!id || S.docCache[id] || S.docP[id]) return;
+    clearTimeout(pfT); pfT = setTimeout(function () { fetchDoc(id, false, true).catch(function () {}); }, e.type === "mouseover" ? 80 : 0);
+  }
+  document.addEventListener("mouseover", pfFrom); document.addEventListener("touchstart", pfFrom, { passive: true }); document.addEventListener("focusin", pfFrom);
+  function skel() { return '<div class="skel" aria-label="불러오는 중"><i class="sk" style="width:34%"></i><i class="sk big"></i><i class="sk" style="width:92%"></i><i class="sk" style="width:86%"></i><i class="sk" style="width:64%"></i></div>'; }
+  function viewDoc(id, sec) {
     setMode("page"); q.value = ""; var known = docById(id);
     title(known ? known.title : "");
-    main.innerHTML = '<article class="doc"><h1>' + esc(known ? known.title : "") + "</h1>" + note("불러오는 중…") + "</article>";
+    main.innerHTML = '<article class="doc"><h1>' + (known ? esc(known.title) : '<i class="sk h"></i>') + "</h1>" + skel() + "</article>";
     fetchDoc(id).then(function (j) {
-      if (location.hash !== "#/d/" + id) return;
+      if (location.hash.split("/").slice(0, 3).join("/") !== "#/d/" + id) return;
+      if (j._pf) { delete j._pf; api("hit", { id: id }).catch(function () {}); }
       var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); title(d.title);
       var known2 = docById(d.id) || {}, kind = d.kind || known2.kind || "", pos = d.pos || known2.pos || [];
       // 목차: ## / ### 제목(제목 토글 포함)에서 만들고 나무위키처럼 1. / 1.1. 번호
@@ -279,25 +294,36 @@
       var up = !!j.canEdit;   // 대표 이미지 올리기: 편집 권한에게만(쓰기 숨김 WRITE_ON과 따로)
       var leadHtml = r.lead ? '<figure class="lead"' + (up ? ' data-up="' + d.id + '"' : "") + '><img alt="" src="' + esc(r.lead.src) + '">' + (r.lead.cap ? "<figcaption>" + r.lead.cap + "</figcaption>" : "") + (up ? upBtn(true) : "") + "</figure>"
         : up ? '<figure class="lead empty" data-up="' + d.id + '"><div class="ph">대표 이미지가 없어요<span>사진을 끌어다 놓거나 아래 버튼으로</span></div>' + upBtn(false) + "</figure>" : "";
+      if (leadHtml && !r.lead) leadHtml = leadHtml.replace('class="lead empty"', 'class="lead empty edo"');
       S.leadCap = r.lead ? String(r.lead.cap || "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&") : "";
-      main.innerHTML = '<article class="doc">' +
-        "<h1>" + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</h1>" +
+      var ce = canEditDoc(d); if (S.edm !== d.id) S.edm = null;   // 다른 문서로 가면 읽기 모드로
+      main.innerHTML = '<article class="doc' + (ce && S.edm ? " edm" : "") + '">' +
+        '<div class="dh"><h1>' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</h1>" + (ce ? '<button type="button" class="edm-b" data-edm="1">편집</button>' : "") + "</div>" +
+        (ce ? '<p class="edbar">편집 중<i></i><button type="button" data-edm="0">끝내기</button></p>' : "") +
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status && d.status !== "시행 중" ? " · " + esc(d.status) : "") +
-        (canEditDoc(d) ? (d.status !== "시행 중" && d.status !== "보관됨" ? ' <span class="draft">임시 저장 · 독자에게 안 보여요</span>' : "") + ' · <button type="button" class="lnk" data-set>문서 설정</button><span class="arch-slot"></span>' : "") + "</p>" +
+        (canEditDoc(d) ? (d.status !== "시행 중" && d.status !== "보관됨" ? ' <span class="draft">임시 저장 · 편집 권한만 보여요</span>' : "") + '<span class="edo-s"> · <button type="button" class="lnk" data-set>문서 설정</button><span class="arch-slot"></span></span>' : "") +
+        (isStaff() ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
         (canEditDoc(d) ? docSet(d) : "") +
         (cats.length ? '<p class="cats"><span>분류</span>' + cats.join("") + "</p>" : "") +
-        (tocHtml || leadHtml ? '<div class="dtop' + (tocHtml && leadHtml ? " two" : "") + '">' + leadHtml + tocHtml + "</div>" : "") +
-        '<div class="body">' + (r.html || note("아직 내용이 없어요.")) + "</div>" + docFoot(d, j) + "</article>";
+        (tocHtml || leadHtml ? '<div class="dtop' + (tocHtml && leadHtml && r.lead ? " two" : "") + '">' + leadHtml + tocHtml + "</div>" : "") +
+        '<div class="body">' + (r.html || note("아직 내용이 없어요.")) + "</div>" + nextDocs(d, kind, pos, known2) + docFoot(d, j) + "</article>";
       // 본문 제목 앞에도 같은 번호
       toc.forEach(function (t) { var el = $(t.id); if (t.no && el && /^H\d$/.test(el.tagName)) el.insertAdjacentHTML("afterbegin", '<span class="hno">' + t.no + "</span> "); });
+      // 제목·소제목 옆 링크 복사
+      var h1 = main.querySelector(".doc h1"); if (h1) h1.insertAdjacentHTML("beforeend", clBtn("", "이 문서 링크 복사"));
+      [].forEach.call(main.querySelectorAll(".doc .body h2[id], .doc .body h3[id], .doc .body h4[id], .doc .body details[id] > summary"), function (el) {
+        var t = el.cloneNode(true); [].forEach.call(t.querySelectorAll(".hno"), function (x) { x.remove(); });
+        var tx = t.textContent.replace(/\s+/g, " ").trim(); if (tx) el.insertAdjacentHTML("beforeend", clBtn(tx, "이 소제목 링크 복사"));
+      });
       bindFoot(d, j); bindSet(d);
+      if (S.restore) { restorePos(S.restore); S.restore = null; } else if (sec) jumpSec(sec);
       if (canEditDoc(d)) {
         addSectionEdits(j);
         checkArchive().then(function (a) {
           var slot = main.querySelector(".arch-slot"); if (!slot || !a) return;
           if (d.status === "보관됨") slot.innerHTML = ' · <button type="button" class="lnk" data-arc="1">되살리기</button>';
           else if (a.can) slot.innerHTML = ' · <button type="button" class="lnk" data-arc="0">보관</button>';
-          else slot.innerHTML = " · <span title=\"Notion 위키 문서 표의 상태 칸에 선택지를 더해 주세요\">보관하려면 상태에 '보관됨'을 먼저 추가해 주세요</span>";
+          else slot.innerHTML = "";
           slot.onclick = function (e) {
             var b = e.target.closest("[data-arc]"); if (!b) return;
             var back = b.getAttribute("data-arc") === "1";
@@ -312,10 +338,10 @@
   }
   // 문서 설정(편집 권한): 종류·공개 범위·공개 상태를 웹에서 바꿈(Notion 위키 문서 표 칸)
   function docSet(d) {
-    var sc = [{ v: "공개", l: "공개" }, { v: "내부", l: "내부" }]; if (d.scope === "관계자") sc.splice(1, 0, { v: "관계자", l: "관계자" });
+    var sc = [{ v: "공개", l: "공개(누구나)" }, { v: "내부", l: "내부(회사 계정)" }]; if (d.scope === "관계자") sc.splice(1, 0, { v: "관계자", l: "관계자" });
     return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">종류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
       '<div class="dset-r"><span class="nd-l">공개 범위</span>' + chipRow("scope", sc, d.scope) + "</div>" +
-      '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "", l: "임시 저장(편집 권한만)" }, { v: "시행 중", l: "공개(시행 중)" }], d.status === "시행 중" ? "시행 중" : "") + "</div>" +
+      '<div class="dset-r"><span class="nd-l">게시</span>' + chipRow("status", [{ v: "", l: "임시 저장" }, { v: "시행 중", l: "게시" }], d.status === "시행 중" ? "시행 중" : "") + "</div>" +
       '<p class="msg dset-m"></p><div class="acts"><button type="submit" class="btn">저장</button><button type="button" class="btn ghost" data-x>닫기</button></div></form>';
   }
   function bindSet(d) {
@@ -326,6 +352,7 @@
       e.preventDefault();
       var v = function (nm) { var x = f.querySelector('input[name="' + nm + '"]:checked'); return x ? x.value : ""; };
       var props = { kind: v("kind"), scope: v("scope") || d.scope, status: v("status") }, m = f.querySelector(".dset-m");
+      if (props.scope === "공개" && !props.status && !confirm("공개 범위는 '공개'지만 아직 임시 저장이라 독자에게 안 보여요. 이대로 저장할까요?\n(보이게 하려면 '게시'를 고르세요)")) return;
       if (d.status && d.status !== "시행 중" && !props.status) delete props.status;   // '종료' 같은 다른 상태는 건드리지 않음
       m.className = "msg dset-m"; m.textContent = "저장하는 중…";
       api("save", { id: d.id, props: props }).then(function () {
@@ -386,7 +413,7 @@
         '<div class="stats"><div><b>' + P.stats.created + "</b><span>만든 문서</span></div><div><b>" + P.stats.edits + "</b><span>고친 횟수</span></div><div><b class=\"g\">" + P.stats.helpful + "</b><span>받은 도움이 됐어요</span></div></div>" +
         '<h2 class="rh">만든 문서</h2>' + li(P.mine, function (x, i) { return '<li><a href="#/d/' + x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(x.title) + '</span>' + (x.likes ? '<span class="k">도움 ' + x.likes + "</span>" : "") + "</a></li>"; }) +
         '<h2 class="rh">최근 고친 문서</h2>' + li(P.recent, function (x, i) { return '<li><a href="#/d/' + x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(x.title) + '</span><span class="k">' + fmtDate(new Date(x.t).toISOString()) + "</span></a></li>"; }) +
-        '<p class="prof-f">웹에서 만들고 고친 것만 세요.</p></section>';
+        '<p class="prof-f">웹에서 만들고 고친 것만 세요. 지우거나 보관한 문서는 목록에서 빠져요.</p></section>';
     }).catch(function (e) { main.innerHTML = note(e.kind === "not_found" ? "사람을 찾을 수 없어요" : e.message, "bad"); });
   }
   // ── 대표 이미지 올리기(편집 권한만) ───────────────────────────
@@ -455,10 +482,10 @@
     var inp = e.target; if (!inp.matches || !inp.matches(".up-btn input")) return;
     var fig = inp.closest("[data-up]"); if (fig && inp.files[0]) openCrop(inp.files[0], fig); inp.value = "";
   });
-  main.addEventListener("dragover", function (e) { var f = e.target.closest && e.target.closest("[data-up]"); if (f) { e.preventDefault(); f.classList.add("over"); } });
+  main.addEventListener("dragover", function (e) { var f = e.target.closest && e.target.closest(".edm [data-up]"); if (f) { e.preventDefault(); f.classList.add("over"); } });
   main.addEventListener("dragleave", function (e) { var f = e.target.closest && e.target.closest("[data-up]"); if (f) f.classList.remove("over"); });
   main.addEventListener("drop", function (e) {
-    var f = e.target.closest && e.target.closest("[data-up]"); if (!f) return;
+    var f = e.target.closest && e.target.closest(".edm [data-up]"); if (!f) return;
     e.preventDefault(); f.classList.remove("over"); if (e.dataTransfer.files[0]) openCrop(e.dataTransfer.files[0], f);
   });
   // Notion 이미지 주소는 1시간이면 만료됨 → 깨지면 본문을 한 번 새로 받아 주소만 바꿔 끼움
@@ -492,7 +519,7 @@
   // 문서 화면이 그려진 뒤: 맨 바깥 제목과 원문 문단을 짝지어 [편집] 단추를 붙임
   function addSectionEdits(j) {
     var body = main.querySelector(".doc .body"); if (!body) return;
-    var sec = NFM.sections(j.md), heads = sec.heads, k = 0;
+    var sec = NFM.sections(j.md), heads = sec.heads, k = 0, added = 0;
     [].forEach.call(body.children, function (el) {
       if (!/^H[2-5]$/.test(el.tagName)) return;
       var t = el.cloneNode(true); [].forEach.call(t.querySelectorAll(".hno"), function (x) { x.remove(); });
@@ -500,8 +527,9 @@
       while (k < heads.length && plainOf(NFM.inline(heads[k].text, NOPT)) !== txt) k++;
       if (k >= heads.length) return;
       el.insertAdjacentHTML("beforeend", '<button type="button" class="sec-ed" data-sec="' + k + '" aria-label="이 문단 편집">편집</button>');
-      k++;
+      k++; added++;
     });
+    if (!added && String(j.md || "").trim()) body.insertAdjacentHTML("afterbegin", '<p class="whole-ed"><button type="button" class="sec-ed" data-sec="-1" aria-label="문서 전체 편집">편집</button></p>');
     body.onclick = function (e) {
       var b = e.target.closest(".sec-ed"); if (!b) return;
       var open = main.querySelector(".sed"); if (open) { toast("열린 문단을 먼저 저장하거나 취소해 주세요"); open.scrollIntoView({ block: "start" }); return; }
@@ -641,12 +669,14 @@
   }
 
   function openSection(j, k, hEl) {
-    var d = j.doc, sec = NFM.sections(j.md), h = sec.heads[k]; if (!h) return;
+    var d = j.doc, sec = NFM.sections(j.md), h = sec.heads[k], whole = k === -1;
+    if (whole) { var e0 = sec.lines.length; while (e0 > 0 && sec.lines[e0 - 1].trim() === "") e0--; h = { lv: 9, a: 0, b: 0, end: e0, text: "", whole: true }; }   // 제목 없는 문서: 문서 전체가 한 문단
+    if (!h) return;
     var L = sec.lines, rawHead = L.slice(h.a, h.b).join("\n"), old = L.slice(h.a, h.end).join("\n"), body = L.slice(h.b, h.end);
     if (j.md.indexOf(old) !== j.md.lastIndexOf(old)) { toast("같은 내용의 문단이 둘이라 여기서는 고칠 수 없어요"); return; }
     // 화면에서 이 문단에 해당하는 요소들(제목 ~ 같은 급 이상 다음 제목 전)을 숨기고 그 자리에 편집 상자
-    var lvTag = +hEl.tagName.slice(1), hide = [hEl];
-    for (var n = hEl.nextElementSibling; n && !(/^H[2-6]$/.test(n.tagName) && +n.tagName.slice(1) <= lvTag); n = n.nextElementSibling) hide.push(n);
+    var lvTag = whole ? 2 : +hEl.tagName.slice(1), hide = [hEl];
+    for (var n = hEl.nextElementSibling; n && (whole || !(/^H[2-6]$/.test(n.tagName) && +n.tagName.slice(1) <= lvTag)); n = n.nextElementSibling) hide.push(n);
     var box = document.createElement("section"); box.className = "sed";
     var subTag = "h" + Math.min(lvTag + 1, 5), key = draftKey(d.id, h), title0 = plainOf(NFM.inline(h.text, NOPT));
     box.innerHTML =
@@ -666,7 +696,8 @@
     var st = fillEditor(ed, body);
     var gaps = st.C.slice(1).map(function (c) { return c.gap.length; }); st.dgap = [""];   // Notion은 줄 하나만 띄우면 같은 블록 안 줄바꿈으로 읽음 → 새로 쓴 블록 사이는 늘 빈 줄 하나
     try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
-    function current(imgs) { return headLine(h, rawHead, ti.value.replace(/\s+/g, " ").trim() || title0) + serializeEditor(ed, st, imgs || []); }
+    if (whole) ti.hidden = true;
+    function current(imgs) { return whole ? serializeEditor(ed, st, imgs || []).replace(/^\n/, "") : headLine(h, rawHead, ti.value.replace(/\s+/g, " ").trim() || title0) + serializeEditor(ed, st, imgs || []); }
     // 임시 보관: 쓰는 동안 기기에 남겨 두고, 저장 실패·창 닫힘 뒤 다시 열면 복구 제안
     var dt = null;
     function keepDraft() { clearTimeout(dt); dt = setTimeout(function () { var now = current(); if (now !== old) store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base })); else store(key, null); }, 600); }
@@ -698,7 +729,7 @@
       var imgs = [], now = current(imgs);
       if (now === old) { store(key, null); close(); toast("바뀐 내용이 없어요"); return; }
       saving = true; say("저장하는 중…"); store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base }));
-      api("save", { id: d.id, base: j.base, updates: [{ old_str: old, new_str: now }], imgs: imgs }).then(function () {
+      api("save", { id: d.id, base: j.base, updates: [{ old_str: old, new_str: now }], imgs: imgs, sec: whole ? "" : (ti.value.replace(/\s+/g, " ").trim() || title0) }).then(function () {
         store(key, null); delete S.docCache[d.id]; toast("저장했어요");
         return fetchDoc(d.id, true).then(function () { close(); viewDoc(d.id); });
       }).catch(function (e) {
@@ -926,7 +957,7 @@
     function ed(k, ph) { return '<div class="nd-e" contenteditable="true" data-k="' + k + '" data-ph="' + esc(ph) + '"></div>'; }
     main.innerHTML = '<form class="nd2" id="nd" autocomplete="off">' +
       '<input id="n-title" class="nd-t" maxlength="200" placeholder="문서 이름" aria-label="문서 이름" value="' + esc(name || "") + '">' +
-      '<div class="nd-o"><span class="nd-l">종류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), "") +
+      '<div class="nd-o"><span class="nd-l">종류<em class="req"> · 골라 주세요</em></span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), "") +
       '<span class="nd-l">공개 범위</span>' + chipRow("scope", [{ v: "공개", l: "공개" }, { v: "내부", l: "내부" }], "내부") + "</div>" +
       '<div class="dtop two"><figure class="lead empty nd-img"><label class="ph"><b>이미지 올리기</b><span>대표 이미지(세로 3:4, 선택)</span><input type="file" accept="image/*" hidden></label></figure>' +
       '<nav class="toc"><b>목차</b><a class="l1"><span class="no">1.</span> 개요</a><a class="l1"><span class="no">2.</span> 목적</a><a class="l1"><span class="no">3.</span> 방법</a><a class="l1"><span class="no">4.</span> 구성</a></nav></div>' +
@@ -941,6 +972,7 @@
       x.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && !e.shiftKey) { e.preventDefault(); document.execCommand("insertLineBreak"); } });
     });
     f.querySelector(".nd-img input").addEventListener("change", onPick);
+    f.addEventListener("change", function (e) { if (e.target.name === "kind") { var r0 = f.querySelector(".req"); if (r0) r0.remove(); } });
     function onPick() {
       var file = this.files[0]; if (!file) return;
       var url = URL.createObjectURL(file), im = new Image();
@@ -964,13 +996,14 @@
       var val = function (nm) { var x = f.querySelector('input[name="' + nm + '"]:checked'); return x ? x.value : ""; }, msg = $("n-msg");
       var props = { title: $("n-title").value.trim(), kind: val("kind"), scope: val("scope") || "내부", status: b.getAttribute("data-st") };
       if (!props.title) { msg.className = "msg bad"; msg.textContent = "문서 이름을 적어 주세요"; $("n-title").focus(); return; }
+      if (props.status && !props.kind) { msg.className = "msg bad"; msg.textContent = "종류를 골라 주세요"; return; }
       var body = {}; [].forEach.call(f.querySelectorAll(".nd-e"), function (x) { body[x.getAttribute("data-k")] = plainMd(x.innerText); });
       [].forEach.call(f.querySelectorAll(".nd-acts .btn"), function (x) { x.disabled = true; });
       msg.className = "msg"; msg.textContent = props.status ? "만드는 중…" : "임시 저장하는 중…";
       api("create", { props: props, body: body }).then(function (r) {
         return (pic ? api("lead", { id: r.id, data: pic, cap: "" }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : Promise.resolve()).then(function () {
           toast(props.status ? "문서를 만들었어요" : "임시 저장했어요(나만 보여요)");
-          return loadList().then(function () { location.hash = "#/d/" + r.id; });
+          return loadList().then(function () { go("#/d/" + r.id); });
         });
       }).catch(function (err) { [].forEach.call(f.querySelectorAll(".nd-acts .btn"), function (x) { x.disabled = false; }); msg.className = "msg bad"; msg.textContent = err.message; });
     });
@@ -983,7 +1016,7 @@
   function archiveDoc(id, restore) {
     api("archive", { id: id, restore: !!restore }).then(function () {
       S.arch = null; delete S.docCache[id]; toast(restore ? "되살렸어요(상태 비움 = 초안)" : "보관했어요");
-      return loadList().then(function () { location.hash = restore ? "#/d/" + id : "#/archive"; });
+      return loadList().then(function () { go(restore ? "#/d/" + id : "#/archive"); });
     }).catch(function (e) { toast(e.kind === "no_option" ? "상태에 '보관됨'을 먼저 추가해 주세요" : e.message); });
   }
   function viewArchive() {
@@ -1075,10 +1108,16 @@
       }
       S.editing = null;
     }
+    var changed = lastHash !== location.hash;
+    if (changed) { keepPos(lastHash); S.restore = S.fwd ? null : backPos(location.hash); }   // 뒤로·앞으로 가기면 읽던 자리·연 토글 되살림
+    else S.restore = curPos();                                                              // 같은 화면 다시 그리기: 지금 자리 유지
+    S.fwd = false;
     lastHash = location.hash;
     var h = location.hash.replace(/^#\/?/, ""), p = h.split("/");
     dd.style.display = "none";
-    if (p[0] === "d" && p[1]) viewDoc(p[1]);
+    if (p[0] !== "d" && S.restore) { var o0 = S.restore; S.restore = null; setTimeout(function () { restorePos(o0); }, 0); }
+    if (p[0] === "d" && p[1]) viewDoc(p[1], p[2] ? decodeURIComponent(p.slice(2).join("/")) : "");
+    else if (p[0] === "h" && p[1]) viewHist(p[1], p[2] || "");
     else if (p[0] === "s" && p[1]) viewResults(decodeURIComponent(p.slice(1).join("/")));
     else if (p[0] === "p" && p[1]) viewPos(decodeURIComponent(p[1]));
     else if (p[0] === "k" && p[1]) viewKind(decodeURIComponent(p[1]));
@@ -1091,6 +1130,120 @@
   }
   window.addEventListener("hashchange", route);
 
+  // ── 편의(12/2): 위치 기억 · 링크 복사 · / 검색 · 맨 위로 · 다음에 볼 문서 · 역사 ──
+  function go(h) { S.fwd = true; location.hash = h; }
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) S.fwd = true; }, true);
+  function curPos() { var o = { y: window.scrollY, open: [] }; [].forEach.call(main.querySelectorAll("details"), function (x, i) { if (x.open) o.open.push(i); }); return o; }
+  function keepPos(hh) { try { sessionStorage.setItem("tbw_pos:" + hh, JSON.stringify(curPos())); } catch (e) {} }
+  function backPos(hh) { try { return JSON.parse(sessionStorage.getItem("tbw_pos:" + hh) || "null"); } catch (e) { return null; } }
+  function restorePos(o) { if (!o) return; var ds = main.querySelectorAll("details"); (o.open || []).forEach(function (i) { if (ds[i]) ds[i].open = true; }); window.scrollTo(0, o.y || 0); }
+  function secText(el) { var t = el.cloneNode(true); [].forEach.call(t.querySelectorAll(".hno, .cl, .sec-ed"), function (x) { x.remove(); }); return t.textContent.replace(/\s+/g, " ").trim(); }
+  function jumpSec(sec) {
+    var el = null; [].some.call(main.querySelectorAll(".doc .body h2, .doc .body h3, .doc .body h4, .doc .body details > summary"), function (x) { if (secText(x) === sec) { el = x; return true; } return false; });
+    if (!el) return;
+    for (var p = el; p && p !== main; p = p.parentNode) if (p.tagName === "DETAILS") p.open = true;
+    setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 0);
+  }
+  var CL_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
+  function clBtn(sec, label) { return '<button type="button" class="cl" data-cl="' + esc(sec) + '" aria-label="' + label + '" title="' + label + '">' + CL_ICO + "</button>"; }
+  function copyText(u) {
+    function fallback() { var t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (x) {} t.remove(); return ok; }
+    return (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(u) : Promise.reject()).catch(function () { if (!fallback()) throw 0; });
+  }
+  main.addEventListener("click", function (e) {
+    var m = e.target.closest("[data-edm]"); if (!m) return;
+    var on = m.getAttribute("data-edm") === "1", art = main.querySelector(".doc"); if (!art) return;
+    if (!on && main.querySelector(".sed")) { toast("열린 문단을 먼저 저장하거나 취소해 주세요"); main.querySelector(".sed").scrollIntoView({ block: "start" }); return; }
+    art.classList.toggle("edm", on); S.edm = on ? location.hash.split("/")[2] : null;
+    if (!on) { var f0 = main.querySelector(".dset"); if (f0) f0.hidden = true; }
+  });
+  main.addEventListener("click", function (e) {
+    var b = e.target.closest(".cl"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = location.hash.split("/")[2] || "", sec = b.getAttribute("data-cl");
+    copyText(location.href.split("#")[0] + "#/d/" + id + (sec ? "/" + encodeURIComponent(sec) : "")).then(function () { toast("링크가 복사되었어요"); }, function () { toast("복사하지 못했어요"); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    e.preventDefault(); window.scrollTo(0, 0); q.focus(); q.select();
+  });
+  var toTop = document.createElement("button"); toTop.type = "button"; toTop.id = "totop"; toTop.setAttribute("aria-label", "맨 위로"); toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  document.body.appendChild(toTop);
+  toTop.onclick = function () { window.scrollTo({ top: 0, behavior: "smooth" }); };
+  function topChk() { var long = document.documentElement.scrollHeight > window.innerHeight * 3; toTop.classList.toggle("on", document.body.className !== "home" && long && window.scrollY > window.innerHeight * 1.2); }
+  window.addEventListener("scroll", topChk, { passive: true });
+  function nextDocs(d, kind, pos, k2) {
+    var cur = k2 && k2.order || 0;
+    var c = S.docs.filter(function (x) { return x.id !== d.id && x.status === "시행 중"; }).map(function (x) {
+      var sp = (x.pos || []).filter(function (p) { return pos.indexOf(p) >= 0; }).length;
+      return { x: x, s: (sp ? 2 : 0) + (kind && x.kind === kind ? 1 : 0) + (sp && cur && x.order > cur ? 1 : 0) };
+    }).filter(function (o) { return o.s > 0; }).sort(function (a, b) { return b.s - a.s || (a.x.order || 999) - (b.x.order || 999) || (a.x.title < b.x.title ? -1 : 1); }).slice(0, 3);
+    return c.length ? '<nav class="nx" aria-label="다음에 볼 문서"><h2 class="rh">다음에 볼 문서</h2><ol class="pl">' + c.map(function (o, i) { return '<li><a href="#/d/' + o.x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(o.x.title) + lock(o.x) + "</span>" + (o.x.kind ? '<span class="k">' + esc(o.x.kind) + "</span>" : "") + "</a></li>"; }).join("") + "</ol></nav>" : "";
+  }
+  // 역사(#/h/문서id, #/h/문서id/기록id): 웹에서 고친 기록(Notion '위키 수정 기록' 표)
+  function fmtTime(iso) { var d = new Date(iso); return isNaN(d) ? "" : fmtDate(iso) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+  function plainTxt(s) { return String(s || "").replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&"); }
+  function chars(x, y) {
+    var p = 0; while (p < x.length && p < y.length && x[p] === y[p]) p++;
+    var s2 = 0; while (s2 < x.length - p && s2 < y.length - p && x[x.length - 1 - s2] === y[y.length - 1 - s2]) s2++;
+    return [esc(x.slice(0, p)) + "<del>" + esc(x.slice(p, x.length - s2)) + "</del>" + esc(x.slice(x.length - s2)), esc(y.slice(0, p)) + "<ins>" + esc(y.slice(p, y.length - s2)) + "</ins>" + esc(y.slice(y.length - s2))];
+  }
+  function diffHtml(a, b) {
+    var A = plainTxt(a).split("\n"), B = plainTxt(b).split("\n"), n = A.length, m = B.length, i, j;
+    if (n * m > 250000) return [esc(A.join("\n")), esc(B.join("\n"))];
+    var L = []; for (i = n; i >= 0; i--) { L[i] = []; for (j = m; j >= 0; j--) L[i][j] = i === n || j === m ? 0 : A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]); }
+    var oa = [], ob = [], da = [], db = [];
+    function flush() {
+      for (var k = 0; k < Math.max(da.length, db.length); k++) {
+        var x = da[k], y = db[k];
+        if (x != null && y != null) { var c = chars(x, y); oa.push('<span class="chg">' + c[0] + "</span>"); ob.push('<span class="chg">' + c[1] + "</span>"); }
+        else if (x != null) oa.push('<span class="chg"><del>' + esc(x) + "</del></span>"); else ob.push('<span class="chg"><ins>' + esc(y) + "</ins></span>");
+      }
+      da = []; db = [];
+    }
+    i = 0; j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && A[i] === B[j]) { flush(); oa.push(esc(A[i])); ob.push(esc(B[j])); i++; j++; }
+      else if (j < m && (i === n || L[i][j + 1] >= L[i + 1][j])) db.push(B[j++]); else da.push(A[i++]);
+    }
+    flush(); return [oa.join("\n"), ob.join("\n")];
+  }
+  function viewHist(id, hid) {
+    setMode("page"); q.value = ""; var dk = docById(id); title("역사" + (dk ? " · " + dk.title : ""));
+    if (!S.ready) { main.innerHTML = '<section class="hist">' + skel() + "</section>"; return; }
+    if (!isStaff()) { main.innerHTML = note(S.user ? "수정 기록은 회사 계정으로 로그인하면 볼 수 있어요." : "수정 기록은 로그인한 뒤에 볼 수 있어요."); return; }
+    var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : "#/d/" + id) + '">← ' + (hid ? "역사" : esc(dk ? dk.title : "문서로")) + "</a></p>";
+    main.innerHTML = '<section class="hist">' + back + skel() + "</section>";
+    var here = location.hash;
+    if (!hid) {
+      api("hist", { id: id }).then(function (H) {
+        if (location.hash !== here) return;
+        main.innerHTML = '<section class="hist">' + back + '<h1 class="rt">역사 <span class="cnt">' + esc(H.doc.title) + "</span></h1>" +
+          (H.rows.length ? '<ol class="pl hl">' + H.rows.map(function (r) {
+            var inner = '<span class="t">' + esc(r.sum || r.kind) + '</span><span class="k">' + esc(r.who || "") + " · " + fmtTime(r.t).slice(5).replace("-", ".") + "</span>";
+            return "<li>" + (r.has ? '<a href="#/h/' + id + "/" + r.hid + '">' + inner + "</a>" : '<div class="hl-r">' + inner + "</div>") + "</li>";
+          }).join("") + "</ol>" : note("아직 웹에서 고친 기록이 없어요.")) + "</section>";
+      }).catch(function (e) { main.innerHTML = '<section class="hist">' + back + note(e.message, "bad") + "</section>"; });
+      return;
+    }
+    api("hist1", { hid: hid }).then(function (R) {
+      if (location.hash !== here) return;
+      var r = R.row, df = diffHtml(r.before, r.after);
+      main.innerHTML = '<section class="hist">' + back + '<h1 class="rt">' + esc(r.sum || r.kind) + "</h1>" +
+        '<p class="meta">' + esc(r.who || "") + " · " + fmtTime(r.t) + "</p>" +
+        '<div class="dif"><div><h2 class="rh">이전</h2><pre>' + (df[0] || '<span class="dim">없음</span>') + '</pre></div><div><h2 class="rh">바뀐 뒤</h2><pre>' + (df[1] || '<span class="dim">없음</span>') + "</pre></div></div>" +
+        (R.canEdit && r.rev ? '<p class="msg" id="rv-m"></p><div class="acts"><button type="button" class="btn ghost" id="rv">이 버전으로 되돌리기</button></div>' : "") + "</section>";
+      var rv = $("rv"); if (!rv) return;
+      rv.onclick = function () {
+        if (!confirm("이 문단을 '이전' 내용으로 되돌릴까요?")) return;
+        rv.disabled = true; $("rv-m").className = "msg"; $("rv-m").textContent = "되돌리는 중…";
+        api("revert", { hid: hid }).then(function () { delete S.docCache[id]; toast("되돌렸어요"); go("#/d/" + id); })
+          .catch(function (e) { rv.disabled = false; $("rv-m").className = "msg bad"; $("rv-m").textContent = e.message; });
+      };
+    }).catch(function (e) { main.innerHTML = '<section class="hist">' + back + note(e.message, "bad") + "</section>"; });
+  }
+
   // 시작: 기기에 남은 공개 목록으로 먼저 그리고, 서버 목록이 오면 바꿈
   try { S.docs = JSON.parse(store("tbw_docs") || "[]"); } catch (e) {}
   drawUser(); route();
@@ -1098,8 +1251,11 @@
   loadList().then(function () {
     var h = location.hash, typing = document.activeElement === q, v = q.value, a0 = q.selectionStart, a1 = q.selectionEnd;
     if (!/^#\/d\//.test(h) || canEdit()) route();   // 문서 화면은 편집 권한일 때만 다시 그림([편집] 단추)
+    else { var art = main.querySelector(".doc"), dd0 = docById(h.split("/")[2]), ft = art && art.querySelector(".dfoot");   // 목록이 늦게 오면 '다음에 볼 문서'만 덧붙임
+      if (ft && dd0 && !art.querySelector(".nx")) ft.insertAdjacentHTML("beforebegin", nextDocs(dd0, dd0.kind || "", dd0.pos || [], dd0)); }
     if (v && q.value !== v) { q.value = v; if (typing) { q.focus(); try { q.setSelectionRange(a0, a1); } catch (e) {} } }
     if (typing) suggest();
+    setTimeout(function () { try { if (sessionStorage.getItem("tbw_warm")) return; sessionStorage.setItem("tbw_warm", "1"); } catch (e) { return; } api("warm").catch(function () {}); }, 1200);   // 본문 검색 캐시 미리 데우기(세션당 한 번)
   })
     .catch(function () { S.ready = true; if (!S.docs.length) main.insertAdjacentHTML("beforeend", note("목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.", "bad")); });
 

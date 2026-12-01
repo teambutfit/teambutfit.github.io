@@ -86,14 +86,14 @@
   .cats a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .dtop { margin: 0 0 24px; }
   .dtop .toc { margin: 0; }
-  .lead { margin: 0 0 16px; }
-  .lead img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .lead { width: 100%; max-width: 320px; margin: 0 auto 16px; }
+  .lead img { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; object-position: center; border-radius: 8px; background: var(--box); }
   .lead figcaption { margin-top: 6px; color: var(--dim); font-size: 13px; line-height: 1.5; text-align: center; }
   @media (min-width: 700px) {
     .dtop.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px; align-items: start; }
     .dtop.two .lead { order: 2; margin: 0; }
     .dtop.two .toc { order: 1; }
-    .dtop .lead:only-child { max-width: 360px; }
+    .dtop .lead:only-child { margin: 0; }
   }
   .body > :first-child { margin-top: 0; }
   .body p { margin: 10px 0; } .body p.gap { height: 8px; margin: 0; }

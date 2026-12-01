@@ -334,6 +334,7 @@
   .hist .acts { display: flex; gap: 8px; margin-top: 18px; }
   @media (min-width: 800px) { .dif { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 699px) {
+    .nd-o .nd-l { flex-basis: 100%; } .nd-o .nd-l + .chips + .nd-l { margin: 10px 0 0; }
     .nd-img.empty { max-width: none; margin: 0 0 16px; }
     .nd-img.empty .ph { aspect-ratio: auto; height: 52px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0 16px; font-size: 14px; }
   }
@@ -342,6 +343,10 @@
     .pos-b a { padding-top: 12px; padding-bottom: 12px; }
     .toc a { padding: 9px 0; }
     .lnk { min-height: 40px; }
+    .meta a, .meta .lnk, .hist a, .body .sec-ed, .chips.sm label { position: relative; }
+    .meta a::after, .meta .lnk::after, .hist a::after, .body .sec-ed::after { content: ""; position: absolute; inset: -10px -6px; }
+    .meta .lnk { min-height: 0; }
+    .chips.sm span { height: 44px; }
     #user { height: 44px; border-radius: 22px; }
     .it { min-height: 44px; }
     .cl { width: 40px; height: 40px; }

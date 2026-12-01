@@ -370,7 +370,7 @@
   }
   // 문서 설정(편집 권한): 종류·등급·상태를 웹에서 바꿈(Notion 위키 문서 표 칸). 보관·되살리기는 따로
   var GRADES = [{ v: "1", l: "1 · 내부만" }, { v: "2", l: "2 · 누구나 봄" }, { v: "3", l: "3 · 누구나 고침" }];
-  var GRADE_TIP = "1 회사 계정만 보고 고침 · 2 누구나 보고 회사 계정이 고침 · 3 누구나 보고 로그인하면 고침";
+  var GRADE_TIP = "1 회사 계정만 보고 고침<br>2 누구나 보고, 회사 계정이 고침<br>3 누구나 보고, 로그인하면 고침";
   function docSet(d) {
     return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">종류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
       '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + '<p class="dim gtip">' + GRADE_TIP + "</p></div>" +
@@ -1220,14 +1220,14 @@
       return;
     }
     if (!S.cfg.clientId) { box.innerHTML = "<p>로그인은 준비 중이에요.</p>"; return; }
-    box.innerHTML = '<p>1등급(내부) 문서는 회사 계정(@butfitseoul.com)으로 로그인하면 보여요.</p><div id="gbtn"></div><p class="msg" id="l-msg"></p><p class="dim gtip">지금은 회사 계정으로만 로그인돼요. 다른 구글 계정이 막히면 회사 계정으로 로그인해 주세요.</p>';
+    box.innerHTML = '<p>구글 계정으로 로그인하면 3등급 문서를 고칠 수 있어요.<br>1등급(내부) 문서는 회사 계정(@butfitseoul.com)으로 로그인하면 보여요.</p><div id="gbtn"></div><p class="msg" id="l-msg"></p>';
     gsi().then(function () {
       google.accounts.id.initialize({ client_id: S.cfg.clientId, callback: function (r) {
         $("l-msg").textContent = "확인하는 중…";
         api("login", { idToken: r.credential }).then(function (j) {
           S.t = j.t; store("tbw_t", j.t); S.docCache = {}; panel.hidden = true;
           return loadList().then(route);
-        }).catch(function (e) { $("l-msg").className = "msg bad"; $("l-msg").textContent = e.kind === "auth" ? "로그인하지 못했어요. 회사 계정(@butfitseoul.com)으로 로그인해 주세요." : e.message; });
+        }).catch(function (e) { $("l-msg").className = "msg bad"; $("l-msg").textContent = e.kind === "auth" ? "로그인하지 못했어요. 잠시 뒤 다시 해 주세요." : e.message; });
       } });
       google.accounts.id.renderButton($("gbtn"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", locale: "ko" });
     }).catch(function () { box.innerHTML = "<p>구글 로그인 화면을 불러오지 못했어요.</p>"; });

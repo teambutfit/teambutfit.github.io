@@ -142,6 +142,7 @@
   .home-arc { margin-left: 14px; color: var(--dim); font-size: 14px; }
   .nd .f { display: block; margin: 0 0 18px; } .nd .f > span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
   .nd input[type=text], .nd #n-title { width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--box); font-size: 16px; }
+  .nd #n-title:focus { outline: none; border-color: #fff; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips label { position: relative; }
   .chips input { position: absolute; opacity: 0; pointer-events: none; }
@@ -248,7 +249,7 @@
   @media (max-width: 600px) {
     header { padding: 8px 12px; gap: 8px; } .logo-s img { height: 24px; } #user { padding: 0 10px; font-size: 13px; max-width: 76px; }
     main { padding: 18px 16px 80px; }
-    .sed { margin: 20px -8px; } .sed-t { font-size: 20px; } .sed-bar { top: 61px; } .sed-k { display: none; } .sed-act .btn { flex: 1; }
+    .sed { margin: 20px -8px; } .sed-t { font-size: 20px; } .sed-bar { top: 61px; flex-wrap: wrap; overflow-x: visible; } .sed-bar button { padding: 0 10px; } .sed-k { display: none; } .sed-act .btn { flex: 1; }
     .hc { grid-template-columns: 1fr; gap: 28px; margin-top: 40px; }
     .pos { margin-top: 32px; } .home .pos { flex-direction: column; gap: 4px; }
     .it { flex-direction: column; align-items: flex-start; gap: 0; padding: 9px 16px; }
@@ -273,7 +274,7 @@
   // 동작 코드는 따로 둠. 주소 끝에 1분마다 바뀌는 숫자를 붙여, 고치면 1분 안에 모든 기기에 반영
   (function () {
     var v = Math.floor(Date.now() / 60000), list = ["nfm.js", "app.js"];
-    (function next(i) { if (i >= list.length) return; var s = document.createElement("script"); s.src = list[i] + "?t=" + v; s.onload = function () { next(i + 1); }; document.body.appendChild(s); })(0);
+    (function next(i) { if (i >= list.length) return; var s = document.createElement("script"); s.src = list[i] + "?t=" + v; s.onload = function () { next(i + 1); }; s.onerror = function () { s.remove(); setTimeout(function () { var r = document.createElement("script"); r.src = list[i] + "?t=" + v + "r"; r.onload = function () { next(i + 1); }; document.body.appendChild(r); }, 800); }; document.body.appendChild(s); })(0);   // 가끔 GitHub가 잠깐 503 → 한 번 더
   })();
 </script>
 </body>

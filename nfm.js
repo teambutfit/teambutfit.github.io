@@ -212,12 +212,22 @@
   function toHtml(md, opt) {
     var st = { n: 0, toc: [] }, nodes = parse(String(md || "").replace(/\r\n?/g, "\n").split("\n")), lead = null;
     opt = opt || {};
+    // 문서 틀: 첫 제목 위 '단'(왼쪽 목차 블록, 오른쪽 대표 이미지) → 웹의 목차+대표 이미지 배치로 대신하고 단은 통째로 그리지 않음
+    var head = null;
+    function find(list, t) { for (var q = 0; q < list.length; q++) { if (list[q].t === t) return list[q]; if (list[q].kids) { var f = find(list[q].kids, t); if (f) return f; } } return null; }
+    if (opt.lead) for (var c = 0; c < nodes.length && !isHead(nodes[c]); c++) {
+      if (nodes[c].t === "columns" && (find(nodes[c].kids || [], "x-table-of-contents") || find(nodes[c].kids || [], "x-image"))) {
+        head = nodes.splice(c, 1)[0]; var im = find(head.kids || [], "x-image");
+        if (im && !isPh(im)) { var mm = media(im, opt); if (mm.src) lead = { src: mm.src, cap: mm.cap.replace(/^<figcaption>|<\/figcaption>$/g, "") }; }
+        break;
+      }
+    }
     // 문서 틀의 자리 그림(wiki-image-placeholder)은 대표·본문 어디에도 그리지 않음(없는 것처럼)
     (function prune(list) { for (var k = list.length - 1; k >= 0; k--) { if (isPh(list[k])) list.splice(k, 1); else if (list[k].kids) prune(list[k].kids); } })(nodes);
     // 대표 이미지 2: 첫 제목(개요) 바로 아래 맨 처음 블록이 이미지일 때(제목 토글이면 그 안의 첫 블록)
     function take(list, i) { var m = media(list[i], opt); if (!m.src) return false; lead = { src: m.src, cap: m.cap.replace(/^<figcaption>|<\/figcaption>$/g, "") }; list.splice(i, 1); return true; }
     function firstReal(list, i) { while (i < list.length && list[i].t === "empty") i++; return i; }
-    if (opt.lead) {
+    if (opt.lead && !head) {
       for (var i = 0; i < nodes.length && !isHead(nodes[i]); i++) if (nodes[i].t === "x-image") { take(nodes, i); break; }
       if (!lead && i < nodes.length && isHead(nodes[i])) {
         var h = nodes[i], list = h.t === "toggle" ? (h.kids || []) : nodes, j = firstReal(list, h.t === "toggle" ? 0 : i + 1);

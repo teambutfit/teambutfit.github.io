@@ -289,7 +289,7 @@
         t.no = cnt.slice(0, k + 1).map(function (x) { return x || 1; }).join(".") + "."; t.k = k;
         if (/^\s*\d+(\.\d+)*[.)]?\s/.test(t.html.replace(/<[^>]+>/g, ""))) t.no = "";   // 제목에 번호를 직접 쓴 문서는 번호를 덧붙이지 않음
       });
-      var cats = (kind ? ['<a href="#/k/' + encodeURIComponent(kind) + '">' + esc(kind) + "</a>"] : []).concat(pos.map(function (p) { return '<a href="#/p/' + encodeURIComponent(p) + '">' + esc(p) + "</a>"; }));
+      var cats = (kind ? ['<span>분류:</span><a href="#/k/' + encodeURIComponent(kind) + '">' + esc(kind) + "</a>"] : []).concat(pos.length ? ['<span class="c2">포지션:</span>'] : []).concat(pos.map(function (p) { return '<a href="#/p/' + encodeURIComponent(p) + '">' + esc(p) + "</a>"; }));
       var tocHtml = toc.length >= 2 ? '<nav class="toc"><b>목차</b>' + toc.map(function (t) { return '<a class="l' + (t.k + 1) + '" data-go="' + t.id + '">' + (t.no ? '<span class="no">' + t.no + "</span> " : "") + t.html.replace(/<a [^>]*>|<\/a>/g, "") + "</a>"; }).join("") + "</nav>" : "";
       var up = !!j.canEdit;   // 대표 이미지 올리기: 편집 권한에게만(쓰기 숨김 WRITE_ON과 따로)
       var leadHtml = r.lead ? '<figure class="lead"' + (up ? ' data-up="' + d.id + '"' : "") + '><img alt="" src="' + esc(r.lead.src) + '">' + (r.lead.cap ? "<figcaption>" + r.lead.cap + "</figcaption>" : "") + (up ? upBtn(true) : "") + "</figure>"
@@ -305,7 +305,7 @@
         (canEditDoc(d) ? (d.status !== "시행 중" && d.status !== "보관됨" ? ' <span class="draft">임시 저장 · 편집 권한만 보여요</span>' : "") + '<span class="edo-s"> · <button type="button" class="lnk" data-set>문서 설정</button><span class="arch-slot"></span></span>' : "") +
         (isStaff() ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
         (canEditDoc(d) ? docSet(d) : "") +
-        (cats.length ? '<p class="cats"><span>분류</span>' + cats.join("") + "</p>" : "") +
+        (cats.length ? '<p class="cats">' + cats.join("") + "</p>" : "") +
         (tocHtml || leadHtml ? '<div class="dtop' + (tocHtml && leadHtml && (r.lead || X.badge) ? " two" : "") + '">' + leadHtml + tocHtml + "</div>" : "") +
         '<div class="body">' + (r.html || note("아직 내용이 없어요.")) + (X.tail || "") + "</div>" + (X.tail ? "" : nextDocs(d, kind, pos, known2)) + docFoot(d, j) + "</article>";
       // 본문 제목 앞에도 같은 번호
@@ -1150,7 +1150,7 @@
   var BR_PHOTO = { "가산": "br-1.jpg", "광화문": "br-2.jpg", "도곡": "br-3.jpg", "마곡": "br-4.jpg", "마포": "br-5.jpg", "삼성": "br-6.jpg", "신도림": "br-7.jpg", "역삼GFC": "br-8.jpg", "판교": "br-9.jpg", "합정": "br-10.jpg" };   // 상도는 사진 없음(회색 카드)
   function hubHref(k) { return HUB[k].kind ? "#/k/" + encodeURIComponent(k) : "#/" + k + "/"; }
   function hubCards() {
-    return '<nav class="hubs" aria-label="갈래별 문서">' + Object.keys(HUB).filter(function (k) { return HUB[k].home; }).map(function (k) { return '<a href="' + hubHref(k) + '"><img alt="" src="' + HUB[k].icon + '"><span>' + esc(k) + "</span></a>"; }).join("") + "</nav>";
+    return '<h2 class="hub-t">TB를 이루는 것</h2><nav class="hubs" aria-label="TB를 이루는 것">' + Object.keys(HUB).filter(function (k) { return HUB[k].home; }).map(function (k) { return '<a href="' + hubHref(k) + '"><img alt="" src="' + HUB[k].icon + '"><span>' + esc(k) + "</span></a>"; }).join("") + "</nav>";
   }
   function hubItem(t, name) { var f = null; (HUB[t].groups || []).forEach(function (g) { g.items.forEach(function (it) { if (it.n === name) f = it; }); }); return f || { n: name }; }
   function docByTitle(t) { var k = norm(t), f = null; S.docs.forEach(function (d) { if (!f && norm(d.title) === k) f = d; }); return f; }

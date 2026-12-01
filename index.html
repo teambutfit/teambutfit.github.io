@@ -77,6 +77,24 @@
   .toc b { display: block; margin-bottom: 6px; }
   .toc a { display: block; padding: 3px 0; color: var(--dim); cursor: pointer; text-decoration: none; } .toc a:hover { color: var(--text); }
   .toc .l2 { padding-left: 14px; } .toc .l3 { padding-left: 28px; }
+  .toc .no, .hno { color: var(--dim); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .toc a:hover .no { color: var(--text); }
+  .cats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: -8px 0 20px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; line-height: 1.4; }
+  .cats span { color: var(--dim); font-weight: 600; margin-right: 10px; }
+  .cats a { color: var(--text); text-decoration: none; padding: 0 10px; border-left: 1px solid var(--line); }
+  .cats span + a { border-left: 0; padding-left: 0; }
+  .cats a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .dtop { margin: 0 0 24px; }
+  .dtop .toc { margin: 0; }
+  .lead { margin: 0 0 16px; }
+  .lead img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .lead figcaption { margin-top: 6px; color: var(--dim); font-size: 13px; line-height: 1.5; text-align: center; }
+  @media (min-width: 700px) {
+    .dtop.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px; align-items: start; }
+    .dtop.two .lead { order: 2; margin: 0; }
+    .dtop.two .toc { order: 1; }
+    .dtop .lead:only-child { max-width: 360px; }
+  }
   .body > :first-child { margin-top: 0; }
   .body p { margin: 10px 0; } .body p.gap { height: 8px; margin: 0; }
   .body h2 { font-size: 26px; } .body h3 { font-size: 21px; } .body h4 { font-size: 18px; } .body h5 { font-size: 16px; }
@@ -139,6 +157,10 @@
   .hcard li a:hover .t { text-decoration: underline; text-underline-offset: 3px; }
   .hcard .n { flex: none; width: 14px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
   .hcard .t { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hcard .mv { flex: none; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hcard .mv.up { color: var(--green); } .hcard .mv.dn { color: var(--dim); } .hcard .mv.nw { color: #fff; font-size: 10px; letter-spacing: .04em; }
+  .hc.upd li { animation: none; opacity: 1; transform: none; }
+  .hcard li { will-change: transform; }
   .hcard .w { flex: none; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
   .hcard .none { margin: 8px 0; color: var(--dim); font-size: 14px; }
   /* 포지션별 입구: 글자 버튼만. 초록은 고른 포지션 하나에만 */

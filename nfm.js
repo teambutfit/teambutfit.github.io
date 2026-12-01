@@ -197,7 +197,7 @@
       case "x-page": case "x-database": case "x-folder":
         var u = safeUrl(a.url), r = opt && opt.link ? opt.link(u) : null;
         return '<p><a class="card' + (r ? " in" : "") + '" href="' + esc(r || u || "#") + '"' + (r ? "" : ' target="_blank" rel="noopener"') + ">" + (b.t === "x-database" ? "🗂 " : "📄 ") + (b.text ? inline(b.text, opt) : b.t === "x-database" ? "Notion 표 보기" : "하위 문서") + "</a></p>";
-      case "x-table-of-contents": return '<div class="toc-here"></div>';
+      case "x-table-of-contents": return "";            // 웹이 위쪽에 목차를 따로 만들어서 중복을 피함
       case "x-equation": return "<pre><code>" + esc(b.text) + "</code></pre>";
       case "x-unknown": case "x-custom-block": case "x-external_object_instance":
         return '<p class="note">Notion에서만 보이는 내용이 있어요' + (safeUrl(a.url) ? ' · <a href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">Notion에서 보기</a>' : "") + "</p>";
@@ -206,10 +206,23 @@
   }
 
   // md → { html, toc }
+  // 대표 이미지: 첫 제목(## 또는 제목 토글)보다 위에 있는 첫 이미지. opt.lead가 있으면 본문에서 빼서 따로 돌려줌
+  function isHead(b) { return b.t === "h" || /^h[1-4]$/.test(b.t) || (b.t === "toggle" && /^h[1-4]$/.test((b.a || {}).heading || "")); }
   function toHtml(md, opt) {
-    var st = { n: 0, toc: [] };
-    var html = render(parse(String(md || "").replace(/\r\n?/g, "\n").split("\n")), opt || {}, st);
-    return { html: html, toc: st.toc };
+    var st = { n: 0, toc: [] }, nodes = parse(String(md || "").replace(/\r\n?/g, "\n").split("\n")), lead = null;
+    opt = opt || {};
+    // 대표 이미지 2: 첫 제목(개요) 바로 아래 맨 처음 블록이 이미지일 때(제목 토글이면 그 안의 첫 블록)
+    function take(list, i) { var m = media(list[i], opt); if (!m.src) return false; lead = { src: m.src, cap: m.cap.replace(/^<figcaption>|<\/figcaption>$/g, "") }; list.splice(i, 1); return true; }
+    function firstReal(list, i) { while (i < list.length && list[i].t === "empty") i++; return i; }
+    if (opt.lead) {
+      for (var i = 0; i < nodes.length && !isHead(nodes[i]); i++) if (nodes[i].t === "x-image") { take(nodes, i); break; }
+      if (!lead && i < nodes.length && isHead(nodes[i])) {
+        var h = nodes[i], list = h.t === "toggle" ? (h.kids || []) : nodes, j = firstReal(list, h.t === "toggle" ? 0 : i + 1);
+        if (j < list.length && list[j].t === "x-image") take(list, j);
+      }
+    }
+    var html = render(nodes, opt, st);
+    return { html: html, toc: st.toc, lead: lead };
   }
   // 검색용: 서식을 뺀 글자만
   function toText(md) {

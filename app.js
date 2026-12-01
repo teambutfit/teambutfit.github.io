@@ -127,25 +127,52 @@
     main.innerHTML = (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new">새 문서 쓰기</a></p>' : "") + posRow("") + '<div class="hc" id="hc"></div>';
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
-    if (S.ready && Date.now() - (S.homeAt || 0) > 30000) api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now(); drawCards(); }).catch(function () {});
+    if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
   }
-  // 첫 화면 카드 2개: 실시간 인기 문서(지난 7일 열람 합) · 최근 편집된 문서. 각 5개
+  function refreshHome() {
+    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now(); drawCards(); }).catch(function () {});
+  }
+  // 첫 화면을 켜 두면 1분마다 순위를 새로 받음(창이 안 보일 때는 쉼)
+  setInterval(function () { if (S.ready && document.body.className === "home" && !document.hidden) refreshHome(); }, 60000);
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 첫 화면 카드 2개: 실시간 인기 문서(지난 7일 열람 합, 어제 이 시각 대비 순위 변동) · 최근 편집된 문서. 각 5개
   var cardsKey = "";
   function drawCards() {
     var hc = $("hc"); if (!hc) return;
     if (!S.ready) { hc.innerHTML = ""; cardsKey = ""; return; }
     function pick(list) { return (list || []).map(function (x) { var d = docById(x.id); return d ? { d: d, x: x } : null; }).filter(Boolean).slice(0, 5); }
     var pop = pick(S.popular), rec = pick(S.recent);
-    var key = JSON.stringify([pop.map(function (r) { return r.d.id; }), rec.map(function (r) { return r.d.id + r.x.edited; })]);
+    var key = JSON.stringify([pop.map(function (r) { return r.d.id + (r.x.isNew ? "n" : r.x.d || 0); }), rec.map(function (r) { return r.d.id + r.x.edited; })]);
     if (key === cardsKey && hc.firstChild) return;      // 바뀐 게 없으면 다시 그리지 않음(애니메이션 반복 방지)
+    var again = !!cardsKey && !!hc.firstChild;          // 이미 그려진 카드를 고쳐 그림 → 들어오는 애니메이션 대신 자리 바꾸기
     cardsKey = key;
-    function li(r, i, right) {
-      return '<li style="--i:' + i + '"><a href="#/d/' + r.d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (r.d.icon ? esc(r.d.icon) + " " : "") + esc(r.d.title || "제목 없음") + lock(r.d) + "</span>" + (right ? '<span class="w">' + right + "</span>" : "") + "</a></li>";
+    function mv(x) {
+      if (x.isNew) return '<span class="mv nw" title="어제 이 시각에는 순위에 없었어요">NEW</span>';
+      if (x.d > 0) return '<span class="mv up" title="어제 이 시각보다 ' + x.d + '계단 올라감">▲' + x.d + "</span>";
+      if (x.d < 0) return '<span class="mv dn" title="어제 이 시각보다 ' + (-x.d) + '계단 내려감">▼' + (-x.d) + "</span>";
+      return "";
     }
-    function card(head, rows) { return '<section class="hcard">' + head + (rows.length ? "<ol>" + rows.join("") + "</ol>" : '<p class="none">아직 기록이 없어요</p>') + "</section>"; }
+    function li(r, i, right) {
+      return '<li style="--i:' + i + '" data-id="' + r.d.id + '"><a href="#/d/' + r.d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (r.d.icon ? esc(r.d.icon) + " " : "") + esc(r.d.title || "제목 없음") + lock(r.d) + "</span>" + (right ? '<span class="w">' + right + "</span>" : "") + "</a></li>";
+    }
+    function card(head, rows, cls) { return '<section class="hcard' + (cls ? " " + cls : "") + '">' + head + (rows.length ? "<ol>" + rows.join("") + "</ol>" : '<p class="none">아직 기록이 없어요</p>') + "</section>"; }
+    // FLIP: 다시 그리기 전 줄 위치를 재 두고, 새로 그린 뒤 그 차이만큼 되돌렸다가 제자리로 미끄러지게 함
+    var before = {};
+    if (again && !still) [].forEach.call(hc.querySelectorAll(".pop li[data-id]"), function (el) { before[el.getAttribute("data-id")] = el.getBoundingClientRect().top; });
     hc.innerHTML =
-      card('<h2><i class="live" aria-hidden="true"></i>실시간 인기 문서 <small>(지난 7일 누적 기준)</small></h2>', pop.map(function (r, i) { return li(r, i); })) +
+      card('<h2><i class="live" aria-hidden="true"></i>실시간 인기 문서 <small>(지난 7일 누적 기준)</small></h2>', pop.map(function (r, i) { return li(r, i, mv(r.x)); }), "pop") +
       card("<h2>최근 편집된 문서</h2>", rec.map(function (r, i) { return li(r, i, fmtDate(r.x.edited).slice(5).replace("-", ".")); }));
+    if (!again) return;
+    hc.classList.add("upd");                            // 고쳐 그릴 때는 줄이 처음부터 보임
+    if (still) return;
+    [].forEach.call(hc.querySelectorAll(".pop li[data-id]"), function (el) {
+      var t0 = before[el.getAttribute("data-id")], dy = t0 == null ? 0 : t0 - el.getBoundingClientRect().top;
+      if (t0 == null) { el.style.opacity = "0"; } else if (dy) { el.style.transform = "translateY(" + dy + "px)"; } else return;
+      el.style.transition = "none";
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        el.style.transition = "transform .6s cubic-bezier(.2,.7,.2,1), opacity .5s ease"; el.style.transform = ""; el.style.opacity = "";
+      }); });
+    });
   }
   // 포지션별 입구: 표의 '대상 포지션'(여러 선택). 순서는 '읽는 순서' 오름차순(빈 값은 맨 뒤) → 문서 이름순. 그림은 나중에 넣음
   var POS = ["프리랜서", "풀타임", "헤드", "총괄"];
@@ -164,6 +191,18 @@
     main.innerHTML = posRow(name) + '<h1 class="rt">' + esc(name) + iGa(name) + " 먼저 읽을 문서</h1>" +
       (list.length ? '<ol class="pl">' + list.map(function (d, i) {
         return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + "</span>" + (d.kind ? '<span class="k">' + esc(d.kind) + "</span>" : "") + "</a></li>";
+      }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
+  }
+  // 분류(종류)별 문서 목록. 문서 위쪽 '분류' 줄에서 들어옴
+  function viewKind(name) {
+    setMode("page"); title(name); q.value = "";
+    var list = S.docs.filter(function (d) { return d.kind === name; }).sort(function (a, b) {
+      var x = a.order == null ? Infinity : a.order, y = b.order == null ? Infinity : b.order;
+      return x - y || String(a.title || "").localeCompare(String(b.title || ""), "ko");
+    });
+    main.innerHTML = '<p class="crumb">분류</p><h1 class="rt">' + esc(name) + ' <span class="cnt">' + list.length + "건</span></h1>" +
+      (list.length ? '<ol class="pl">' + list.map(function (d, i) {
+        return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + "</span>" + ((d.pos || []).length ? '<span class="k">' + esc(d.pos.join(", ")) + "</span>" : "") + "</a></li>";
       }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
   }
   function viewResults(term) {
@@ -215,15 +254,27 @@
     main.innerHTML = '<article class="doc"><h1>' + esc(known ? known.title : "") + "</h1>" + note("불러오는 중…") + "</article>";
     fetchDoc(id).then(function (j) {
       if (location.hash !== "#/d/" + id) return;
-      var d = j.doc, r = NFM.toHtml(j.md, NOPT); title(d.title);
-      var toc = r.toc.filter(function (t) { return t.lv <= 3; });
+      var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); title(d.title);
+      var known2 = docById(d.id) || {}, kind = d.kind || known2.kind || "", pos = d.pos || known2.pos || [];
+      // 목차: ## / ### 제목(제목 토글 포함)에서 만들고 나무위키처럼 1. / 1.1. 번호
+      var toc = r.toc.filter(function (t) { return t.lv <= 3; }), top = Math.min.apply(null, toc.map(function (t) { return t.lv; }).concat([9])), cnt = [0, 0, 0, 0];
+      toc.forEach(function (t) {
+        var k = Math.min(t.lv - top, 2); cnt[k]++; for (var z = k + 1; z < cnt.length; z++) cnt[z] = 0;
+        t.no = cnt.slice(0, k + 1).map(function (x) { return x || 1; }).join(".") + "."; t.k = k;
+        if (/^\s*\d+(\.\d+)*[.)]?\s/.test(t.html.replace(/<[^>]+>/g, ""))) t.no = "";   // 제목에 번호를 직접 쓴 문서는 번호를 덧붙이지 않음
+      });
+      var cats = (kind ? ['<a href="#/k/' + encodeURIComponent(kind) + '">' + esc(kind) + "</a>"] : []).concat(pos.map(function (p) { return '<a href="#/p/' + encodeURIComponent(p) + '">' + esc(p) + "</a>"; }));
+      var tocHtml = toc.length >= 2 ? '<nav class="toc"><b>목차</b>' + toc.map(function (t) { return '<a class="l' + (t.k + 1) + '" data-go="' + t.id + '">' + (t.no ? '<span class="no">' + t.no + "</span> " : "") + t.html.replace(/<a [^>]*>|<\/a>/g, "") + "</a>"; }).join("") + "</nav>" : "";
+      var leadHtml = r.lead ? '<figure class="lead"><img alt="" src="' + esc(r.lead.src) + '">' + (r.lead.cap ? "<figcaption>" + r.lead.cap + "</figcaption>" : "") + "</figure>" : "";
       main.innerHTML = '<article class="doc">' +
-        '<p class="crumb">' + esc(badge(d)) + lock(d) + "</p>" +
-        "<h1>" + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + "</h1>" +
+        "<h1>" + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</h1>" +
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status && d.status !== "시행 중" ? " · " + esc(d.status) : "") +
         (j.canEdit && WRITE_ON ? ' · <a href="#/e/' + d.id + '">수정</a>' : "") + "</p>" +
-        (toc.length > 3 ? '<nav class="toc"><b>목차</b>' + toc.map(function (t) { return '<a class="l' + t.lv + '" data-go="' + t.id + '">' + t.html.replace(/<a [^>]*>|<\/a>/g, "") + "</a>"; }).join("") + "</nav>" : "") +
+        (cats.length ? '<p class="cats"><span>분류</span>' + cats.join("") + "</p>" : "") +
+        (tocHtml || leadHtml ? '<div class="dtop' + (tocHtml && leadHtml ? " two" : "") + '">' + leadHtml + tocHtml + "</div>" : "") +
         '<div class="body">' + (r.html || note("아직 내용이 없어요.")) + "</div></article>";
+      // 본문 제목 앞에도 같은 번호
+      toc.forEach(function (t) { var el = $(t.id); if (t.no && el && /^H\d$/.test(el.tagName)) el.insertAdjacentHTML("afterbegin", '<span class="hno">' + t.no + "</span> "); });
     }).catch(function (e) {
       main.innerHTML = '<article class="doc">' + note(e.kind === "not_found" ? (S.user ? "문서를 찾을 수 없거나 볼 권한이 없어요." : "문서를 찾을 수 없어요. 로그인하면 보이는 문서일 수 있어요.") : e.message, "bad") + "</article>";
     });
@@ -431,6 +482,7 @@
     if (p[0] === "d" && p[1]) viewDoc(p[1]);
     else if (p[0] === "s" && p[1]) viewResults(decodeURIComponent(p.slice(1).join("/")));
     else if (p[0] === "p" && p[1]) viewPos(decodeURIComponent(p[1]));
+    else if (p[0] === "k" && p[1]) viewKind(decodeURIComponent(p[1]));
     else if (p[0] === "e" && p[1]) viewEdit(p[1]);
     else if (p[0] === "new") viewEdit("");
     else if (p[0] === "misses") viewMisses();
@@ -441,8 +493,14 @@
   // 시작: 기기에 남은 공개 목록으로 먼저 그리고, 서버 목록이 오면 바꿈
   try { S.docs = JSON.parse(store("tbw_docs") || "[]"); } catch (e) {}
   drawUser(); route();
-  loadList().then(function () { var h = location.hash; if (!/^#\/d\//.test(h)) route(); if (document.activeElement === q) suggest(); })
+  // 목록이 오기 전에 검색창에 입력하던 글자·커서는 다시 그린 뒤에도 그대로 둠
+  loadList().then(function () {
+    var h = location.hash, typing = document.activeElement === q, v = q.value, a0 = q.selectionStart, a1 = q.selectionEnd;
+    if (!/^#\/d\//.test(h)) route();
+    if (v && q.value !== v) { q.value = v; if (typing) { q.focus(); try { q.setSelectionRange(a0, a1); } catch (e) {} } }
+    if (typing) suggest();
+  })
     .catch(function () { S.ready = true; if (!S.docs.length) main.insertAdjacentHTML("beforeend", note("목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.", "bad")); });
 
-  window.TBW = { diffUpdates: diffUpdates, search: search, S: S };
+  window.TBW = { diffUpdates: diffUpdates, search: search, S: S, drawCards: drawCards };
 })();

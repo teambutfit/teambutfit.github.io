@@ -682,30 +682,26 @@
     var subTag = "h" + Math.min(lvTag + 1, 5), key = draftKey(d.id, h), title0 = plainOf(NFM.inline(h.text, NOPT));
     box.innerHTML =
       '<input class="sed-t" aria-label="문단 제목" maxlength="200" value="' + esc(title0) + '">' +
-      '<div class="sed-bar" role="toolbar" aria-label="서식">' +
-        [["h", "작은 제목"], ["b", "굵게"], ["ul", "• 목록"], ["ol", "1. 목록"], ["co", "콜아웃"], ["img", "이미지"], ["ln", "문서 링크"], ["un", "실행 취소"]]
-          .map(function (b) { return '<button type="button" data-cmd="' + b[0] + '">' + b[1] + "</button>"; }).join("") +
-        '<button type="button" class="sv-m" data-cmd="sv">저장</button>' +   // 폰: 키보드가 올라와도 위에 붙어 있는 줄에서 바로 저장
-        '<input type="file" accept="image/*" hidden class="sed-file"></div>' +
+      edBar(true) +
       '<div class="sed-draft" hidden></div>' +
       '<div class="sed-b body" contenteditable="true" spellcheck="false" aria-label="문단 내용"></div>' +
       '<p class="msg sed-msg" role="status"></p>' +
       '<div class="sed-act"><button type="button" class="btn go" data-act="save">저장</button><button type="button" class="btn ghost" data-act="cancel">취소</button><span class="sed-k">⌘S 저장 · Esc 취소</span></div>';
     hEl.parentNode.insertBefore(box, hEl);
     hide.forEach(function (x) { x.hidden = true; });
-    var ed = box.querySelector(".sed-b"), ti = box.querySelector(".sed-t"), msg = box.querySelector(".sed-msg"), saving = false, uploading = 0;
+    var ed = box.querySelector(".sed-b"), ti = box.querySelector(".sed-t"), msg = box.querySelector(".sed-msg"), saving = false;
     var st = fillEditor(ed, body);
     var gaps = st.C.slice(1).map(function (c) { return c.gap.length; }); st.dgap = [""];   // Notion은 줄 하나만 띄우면 같은 블록 안 줄바꿈으로 읽음 → 새로 쓴 블록 사이는 늘 빈 줄 하나
     try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
-    if (whole) ti.hidden = true;
+    if (whole) ti.hidden = true; else ti.setAttribute("data-lv", lvTag);
     function current(imgs) { return whole ? serializeEditor(ed, st, imgs || []).replace(/^\n/, "") : headLine(h, rawHead, ti.value.replace(/\s+/g, " ").trim() || title0) + serializeEditor(ed, st, imgs || []); }
     // 임시 보관: 쓰는 동안 기기에 남겨 두고, 저장 실패·창 닫힘 뒤 다시 열면 복구 제안
     var dt = null;
-    function keepDraft() { clearTimeout(dt); dt = setTimeout(function () { var now = current(); if (now !== old) store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base })); else store(key, null); }, 600); }
+    function keepDraft() { liveToc(main.querySelector(".doc"), main.querySelector(".doc .toc")); clearTimeout(dt); dt = setTimeout(function () { var now = current(); if (now !== old) store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base })); else store(key, null); }, 600); }
     var dr = null; try { dr = JSON.parse(store(key) || "null"); } catch (e) {}
     if (dr && dr.md != null) {
       var bar = box.querySelector(".sed-draft"), when = new Date(dr.at);
-      bar.innerHTML = "<span>저장하지 않은 글이 있어요 (" + (when.getMonth() + 1) + "/" + when.getDate() + " " + ("0" + when.getHours()).slice(-2) + ":" + ("0" + when.getMinutes()).slice(-2) + ')</span><button type="button" data-dr="1">이어 쓰기</button><button type="button" data-dr="0">버리기</button>';
+      bar.innerHTML = "<span>저장하지 않은 글이 있어요 (" + (when.getMonth() + 1) + "/" + when.getDate() + " " + ("0" + when.getHours()).slice(-2) + ":" + ("0" + when.getMinutes()).slice(-2) + ')' + (dr.base && j.base && dr.base !== j.base ? ' · 그 뒤 다른 곳에서 바뀌었어요. 이어 쓰면 그 수정을 덮어써요' : '') + '</span><button type="button" data-dr="1">이어 쓰기</button><button type="button" data-dr="0">버리기</button>';
       bar.hidden = false;
       bar.onclick = function (e) {
         var b = e.target.closest("[data-dr]"); if (!b) return;
@@ -714,7 +710,7 @@
         bar.hidden = true; ed.focus();
       };
     }
-    function close() { clearTimeout(dt); box.remove(); hide.forEach(function (x) { x.hidden = false; }); document.removeEventListener("keydown", onKey, true); if (S.editing === guard) S.editing = null; }
+    function close() { clearTimeout(dt); box.remove(); hide.forEach(function (x) { x.hidden = false; }); liveToc(main.querySelector(".doc"), main.querySelector(".doc .toc")); document.removeEventListener("keydown", onKey, true); if (S.editing === guard) S.editing = null; }
     // 편집 중 나가기(뒤로 가기·다른 문서·새로고침·탭 닫기): 글을 곧바로 기기에 남기고 확인
     var guard = { dirty: function () { return box.isConnected && current() !== old; }, flush: function () { clearTimeout(dt); if (box.isConnected && current() !== old) store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base })); } };
     S.editing = guard;
@@ -726,7 +722,7 @@
     function say(t, bad) { msg.className = "msg sed-msg" + (bad ? " bad" : ""); msg.innerHTML = t; }
     function save() {
       if (saving) return;
-      if (uploading) { say("이미지를 올리는 중이에요. 잠시 뒤 저장해 주세요."); return; }
+      if (up.n) { say("이미지를 올리는 중이에요. 잠시 뒤 저장해 주세요."); return; }
       var imgs = [], now = current(imgs);
       if (now === old) { store(key, null); close(); toast("바뀐 내용이 없어요"); return; }
       saving = true; say("저장하는 중…"); store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base }));
@@ -740,127 +736,10 @@
         } else say(esc(e.message) + '<br><span class="dim">쓰신 글은 이 기기에 남겨 두었어요.</span>', true);
       });
     }
-    // 단추줄
-    var savedRange = null;
-    function keepSel() { var s = window.getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) savedRange = s.getRangeAt(0).cloneRange(); }
-    function restoreSel() { if (document.activeElement !== ed) ed.focus(); if (savedRange) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(savedRange); savedRange = null; } }
-    // Chrome은 목록·제목으로 바꾸면 커서를 줄 맨 앞으로 보냄 → 글자 위치로 기억했다가 되돌림
-    function keepCaret(fn) {
-      var s = window.getSelection(), off = -1;
-      if (s.rangeCount && s.isCollapsed && ed.contains(s.anchorNode)) { var r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); off = r.toString().length; }
-      fn();
-      if (off < 0) return;
-      var w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), n, left = off;
-      while ((n = w.nextNode())) { if (left <= n.nodeValue.length) { var r2 = document.createRange(); r2.setStart(n, left); r2.collapse(true); s.removeAllRanges(); s.addRange(r2); return; } left -= n.nodeValue.length; }
-    }
-    function topBlock() { var s = window.getSelection(), n = s.rangeCount ? s.anchorNode : null; while (n && n.parentNode !== ed) n = n.parentNode; return n && n.parentNode === ed ? n : null; }
-    var bar2 = box.querySelector(".sed-bar");
-    bar2.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });   // 누를 때 편집 상자 커서를 잃지 않게
-    bar2.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-cmd]"); if (!b) return;
-      var c = b.getAttribute("data-cmd");
-      if (c === "sv") { save(); return; }
-      if (c !== "img" && c !== "ln") restoreSel();
-      if (c === "h") { var tb = topBlock(), isH = tb && /^H[2-6]$/.test(tb.tagName); keepCaret(function () { document.execCommand("formatBlock", false, isH ? "<p>" : "<" + subTag + ">"); }); }
-      else if (c === "b") document.execCommand("bold");
-      else if (c === "ul") keepCaret(function () { document.execCommand("insertUnorderedList"); });
-      else if (c === "ol") keepCaret(function () { document.execCommand("insertOrderedList"); });
-      else if (c === "un") document.execCommand("undo");
-      else if (c === "co") toggleCallout();
-      else if (c === "img") { keepSel(); box.querySelector(".sed-file").click(); }
-      else if (c === "ln") { keepSel(); openLinkPick(); }
-      keepDraft();
-    });
-    function toggleCallout() {
-      var tb = topBlock(); if (!tb) { document.execCommand("insertHTML", false, '<div class="callout c-gray_bg" data-icon="💡"><span class="ico" contenteditable="false">💡</span><div class="callout-b"><p><br></p></div></div>'); return; }
-      if (tb.nodeType === 1 && tb.classList.contains("callout")) {
-        var inner = tb.querySelector(".callout-b") || tb, frag = document.createDocumentFragment();
-        [].slice.call(inner.childNodes).forEach(function (x) { if (!(x.classList && x.classList.contains("ico"))) frag.appendChild(x); });
-        tb.parentNode.replaceChild(frag, tb); return;
-      }
-      if (tb.nodeType === 1 && tb.classList.contains("lockbox")) return;
-      var co = document.createElement("div"); co.className = "callout c-gray_bg"; co.setAttribute("data-icon", "💡");
-      co.innerHTML = '<span class="ico" contenteditable="false">💡</span><div class="callout-b"></div>';
-      ed.replaceChild(co, tb);
-      var p = tb.nodeType === 1 && /^(P|H\d|UL|OL|DIV)$/.test(tb.tagName) ? tb : (function () { var x = document.createElement("p"); x.appendChild(tb); return x; })();
-      co.querySelector(".callout-b").appendChild(p);
-      var r = document.createRange(); r.selectNodeContents(p); r.collapse(false); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-    }
-    // 이미지: 긴 변 1600px JPEG로 줄여 먼저 올리고, 저장 때 그 자리에 이미지 블록
-    box.querySelector(".sed-file").addEventListener("change", function () {
-      var f = this.files[0]; this.value = ""; if (!f) return;
-      var url = URL.createObjectURL(f), im = new Image();
-      im.onload = function () {
-        var sc = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
-        cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc);
-        var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
-        var fig = document.createElement("figure"); fig.className = "newimg"; fig.contentEditable = "false";
-        fig.innerHTML = '<img alt="" src="' + url + '"><input placeholder="이미지 설명(선택)" maxlength="300"><span class="up-st">올리는 중…</span>';
-        restoreSel(); var tb = topBlock();
-        if (tb && tb.nextSibling) ed.insertBefore(fig, tb.nextSibling); else ed.appendChild(fig);
-        if (!fig.nextSibling) fig.insertAdjacentHTML("afterend", "<p><br></p>");
-        uploading++;
-        api("img", { data: cv.toDataURL("image/jpeg", 0.85).split(",")[1] }).then(function (r) {
-          fig.setAttribute("data-fid", r.fid); fig.querySelector(".up-st").remove(); keepDraft();
-        }).catch(function (e) { fig.querySelector(".up-st").textContent = "올리지 못했어요: " + e.message; }).then(function () { uploading--; });
-      };
-      im.onerror = function () { toast("이 사진은 열 수 없어요"); };
-      im.src = url;
-    });
-    // 다른 문서 링크: 위키 문서를 찾아 고르기
-    function openLinkPick() {
-      var pk = document.createElement("div"); pk.className = "lpick";
-      pk.innerHTML = '<div class="lpick-in"><input type="search" placeholder="연결할 문서 이름" aria-label="문서 찾기"><div class="lpick-l"></div><button type="button" class="btn ghost">닫기</button></div>';
-      document.body.appendChild(pk);
-      var inp = pk.querySelector("input"), list = pk.querySelector(".lpick-l");
-      function draw() {
-        var v = inp.value.trim(), hits = v ? search(v) : S.docs.slice().sort(function (a, b) { return a.title < b.title ? -1 : 1; });
-        list.innerHTML = hits.slice(0, 30).map(function (x) { return '<button type="button" data-id="' + x.id + '">' + esc(x.title) + (x.kind ? ' <span class="dim">' + esc(x.kind) + "</span>" : "") + "</button>"; }).join("") || '<p class="dim">찾는 문서가 없어요</p>';
-      }
-      inp.addEventListener("input", draw); draw(); inp.focus(); setTimeout(function () { if (document.activeElement !== inp) inp.focus(); }, 50);
-      function done() { pk.remove(); }
-      pk.addEventListener("click", function (e) {
-        var b = e.target.closest("[data-id]");
-        if (!b) { if (e.target === pk || e.target.closest(".btn")) { done(); restoreSel(); } return; }
-        var x = docById(b.getAttribute("data-id")), u = x && /notion\.(so|com|site)/.test(x.src || "") ? x.src : "https://www.notion.so/" + x.id;
-        done(); restoreSel();
-        var s = window.getSelection();
-        if (s.rangeCount && !s.isCollapsed) document.execCommand("createLink", false, "#/d/" + x.id);
-        else document.execCommand("insertHTML", false, '<a class="in" href="#/d/' + x.id + '" data-u="' + esc(u) + '">' + esc(x.title) + "</a>&nbsp;");
-        keepDraft();
-      });
-      pk.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); done(); restoreSel(); } });
-    }
-    // 붙여넣기: 글자·줄바꿈·목록만(카톡·Notion·구글 문서·웹페이지)
-    ed.addEventListener("paste", function (e) {
-      var cd = e.clipboardData; if (!cd) return;
-      e.preventDefault();
-      var html = cd.getData("text/html"), text = cd.getData("text/plain"), out = cleanPaste(html, text);
-      if (out.single != null) document.execCommand("insertText", false, out.single);
-      else insertBlocks(out.html);
-      keepDraft();
-    });
-    // 여러 줄 붙여넣기: 브라우저 insertHTML은 목록 안에서 모양이 뒤엉킴 → 지금 줄을 커서에서 나누고 그 사이에 블록을 끼움
-    function insertBlocks(html) {
-      var s = window.getSelection(); if (!s.rangeCount) return;
-      var r = s.getRangeAt(0); r.deleteContents();
-      var tb = topBlock(), tmp = document.createElement("div"); tmp.innerHTML = html;
-      var nodes = [].slice.call(tmp.childNodes); if (!nodes.length) return;
-      var lastNode = nodes[nodes.length - 1];
-      if (!tb || tb.nodeType !== 1 || tb.classList.contains("lockbox")) { nodes.forEach(function (n) { ed.appendChild(n); }); }
-      else {
-        var tail = document.createRange(); tail.setStart(r.startContainer, r.startOffset); tail.setEnd(tb, tb.childNodes.length);
-        var rest = tail.extractContents(), restBox = rest.firstChild && rest.firstChild.nodeType === 1 && rest.childNodes.length === 1 && rest.firstChild.tagName === tb.tagName ? rest.firstChild : null;
-        var after = tb.nextSibling;
-        nodes.forEach(function (n) { ed.insertBefore(n, after); });
-        if (rest.textContent.trim()) { var rb = restBox || (function () { var x = document.createElement(/^(UL|OL)$/.test(tb.tagName) ? tb.tagName : "P"); x.appendChild(rest); return x; })(); ed.insertBefore(rb, after); }
-        if (!tb.textContent.trim() && !tb.querySelector("img")) tb.remove();
-      }
-      var rr = document.createRange(); rr.selectNodeContents(lastNode); rr.collapse(false); s.removeAllRanges(); s.addRange(rr);
-    }
-    ed.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
-    ed.addEventListener("input", keepDraft); ti.addEventListener("input", keepDraft);
-    ed.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) e.preventDefault(); });
+    // 단추줄(문단 편집·새 문서 공용)
+    var up = { n: 0 };
+    var T = edTools(box.querySelector(".sed-bar"), box.querySelector(".sed-file"), function () { return ed; }, function () { keepDraft(); }, up, { sv: function () { save(); } });
+    T.bind(ed); ti.addEventListener("input", keepDraft);
     // 단축키: 한글 조합 중에는 아무것도 가로채지 않음
     var pend = false;
     function savePending() { if (!pend) return; pend = false; save(); }
@@ -887,6 +766,158 @@
     });
     box.scrollIntoView({ block: "start" });
     ed.focus();
+  }
+  // ── 편집 단추줄(12/2): 문단 편집·새 문서가 같은 단추줄을 씀. 큰 제목 = ##, 작은 제목 = ###(화면에서는 h3·h4)
+  function edBar(sv) {
+    return '<div class="sed-bar" role="toolbar" aria-label="서식">' +
+      [["h3", "큰 제목"], ["h4", "작은 제목"], ["b", "굵게"], ["ul", "• 목록"], ["ol", "1. 목록"], ["co", "콜아웃"], ["img", "이미지"], ["ln", "문서 링크"], ["un", "실행 취소"]]
+        .map(function (b) { return '<button type="button" data-cmd="' + b[0] + '">' + b[1] + "</button>"; }).join("") +
+      (sv ? '<button type="button" class="sv-m" data-cmd="sv">저장</button>' : "") +
+      '<input type="file" accept="image/*" hidden class="sed-file"></div>';
+  }
+  // getEd() = 지금 쓰는 편집 상자, changed() = 글이 바뀔 때, up.n = 올리는 중인 이미지 수, x.sv = 저장
+  function edTools(bar, file, getEd, changed, up, x) {
+    x = x || {};
+    var savedRange = null, savedEd = null;
+    function keepSel() { var e = getEd(), s = window.getSelection(); savedEd = e; savedRange = e && s.rangeCount && e.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null; }
+    function restoreSel() { var e = savedEd || getEd(); savedEd = null; if (!e) return; if (document.activeElement !== e) e.focus(); if (savedRange) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(savedRange); savedRange = null; } }
+    // Chrome은 목록·제목으로 바꾸면 커서를 줄 맨 앞으로 보냄 → 글자 위치로 기억했다가 되돌림
+    function keepCaret(fn) {
+      var ed = getEd(), s = window.getSelection(), off = -1;
+      if (s.rangeCount && s.isCollapsed && ed.contains(s.anchorNode)) { var r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); off = r.toString().length; }
+      fn();
+      if (off < 0) return;
+      var w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), n, left = off;
+      while ((n = w.nextNode())) { if (left <= n.nodeValue.length) { var r2 = document.createRange(); r2.setStart(n, left); r2.collapse(true); s.removeAllRanges(); s.addRange(r2); return; } left -= n.nodeValue.length; }
+    }
+    function topBlock() { var ed = getEd(), s = window.getSelection(), n = s.rangeCount ? s.anchorNode : null; while (n && n.parentNode !== ed) n = n.parentNode; return n && ed && n.parentNode === ed ? n : null; }
+    bar.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });   // 누를 때 편집 상자 커서를 잃지 않게
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cmd]"); if (!b) return;
+      var c = b.getAttribute("data-cmd");
+      if (c === "sv") { if (x.sv) x.sv(); return; }
+      if (!getEd()) { toast("글을 쓸 칸을 먼저 눌러 주세요"); return; }
+      if (c !== "img" && c !== "ln") restoreSel();
+      if (c === "h3" || c === "h4") { var tb = topBlock(), same = tb && tb.tagName === c.toUpperCase(); keepCaret(function () { document.execCommand("formatBlock", false, same ? "<p>" : "<" + c + ">"); }); }
+      else if (c === "b") document.execCommand("bold");
+      else if (c === "ul") keepCaret(function () { document.execCommand("insertUnorderedList"); });
+      else if (c === "ol") keepCaret(function () { document.execCommand("insertOrderedList"); });
+      else if (c === "un") document.execCommand("undo");
+      else if (c === "co") { if (getEd().closest(".callout")) { toast("콜아웃 안에는 콜아웃을 넣을 수 없어요"); return; } toggleCallout(); }
+      else if (c === "img") { keepSel(); file.click(); }
+      else if (c === "ln") { keepSel(); openLinkPick(); }
+      changed();
+    });
+    function toggleCallout() {
+      var ed = getEd(), tb = topBlock(); if (!tb) { document.execCommand("insertHTML", false, '<div class="callout c-gray_bg" data-icon="💡"><span class="ico" contenteditable="false">💡</span><div class="callout-b"><p><br></p></div></div>'); return; }
+      if (tb.nodeType === 1 && tb.classList.contains("callout")) {
+        var inner = tb.querySelector(".callout-b") || tb, frag = document.createDocumentFragment();
+        [].slice.call(inner.childNodes).forEach(function (x) { if (!(x.classList && x.classList.contains("ico"))) frag.appendChild(x); });
+        tb.parentNode.replaceChild(frag, tb); return;
+      }
+      if (tb.nodeType === 1 && tb.classList.contains("lockbox")) return;
+      var co = document.createElement("div"); co.className = "callout c-gray_bg"; co.setAttribute("data-icon", "💡");
+      co.innerHTML = '<span class="ico" contenteditable="false">💡</span><div class="callout-b"></div>';
+      ed.replaceChild(co, tb);
+      var p = tb.nodeType === 1 && /^(P|H\d|UL|OL|DIV)$/.test(tb.tagName) ? tb : (function () { var x = document.createElement("p"); x.appendChild(tb); return x; })();
+      co.querySelector(".callout-b").appendChild(p);
+      var r = document.createRange(); r.selectNodeContents(p); r.collapse(false); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    // 이미지: 긴 변 1600px JPEG로 줄여 먼저 올리고, 저장 때 그 자리에 이미지 블록
+    file.addEventListener("change", function () {
+      var f = this.files[0]; this.value = ""; if (!f) return;
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var sc = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
+        cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc);
+        var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+        var fig = document.createElement("figure"); fig.className = "newimg"; fig.contentEditable = "false";
+        fig.innerHTML = '<img alt="" src="' + url + '"><input placeholder="이미지 설명(선택)" maxlength="300"><span class="up-st">올리는 중…</span>';
+        restoreSel(); var ed = getEd(), tb = topBlock();
+        if (tb && tb.nextSibling) ed.insertBefore(fig, tb.nextSibling); else ed.appendChild(fig);
+        if (!fig.nextSibling) fig.insertAdjacentHTML("afterend", "<p><br></p>");
+        fig.querySelector("input").addEventListener("input", changed);
+        up.n++;
+        api("img", { data: cv.toDataURL("image/jpeg", 0.85).split(",")[1] }).then(function (r) {
+          fig.setAttribute("data-fid", r.fid); fig.querySelector(".up-st").remove(); changed();
+        }).catch(function (e) { fig.querySelector(".up-st").textContent = "올리지 못했어요: " + e.message; }).then(function () { up.n--; });
+      };
+      im.onerror = function () { toast("이 사진은 열 수 없어요"); };
+      im.src = url;
+    });
+    // 다른 문서 링크: 위키 문서를 찾아 고르기
+    function openLinkPick() {
+      var pk = document.createElement("div"); pk.className = "lpick";
+      pk.innerHTML = '<div class="lpick-in"><input type="search" placeholder="연결할 문서 이름" aria-label="문서 찾기"><div class="lpick-l"></div><button type="button" class="btn ghost">닫기</button></div>';
+      document.body.appendChild(pk);
+      var inp = pk.querySelector("input"), list = pk.querySelector(".lpick-l");
+      function draw() {
+        var v = inp.value.trim(), hits = v ? search(v) : S.docs.slice().sort(function (a, b) { return a.title < b.title ? -1 : 1; });
+        list.innerHTML = hits.slice(0, 30).map(function (x) { return '<button type="button" data-id="' + x.id + '">' + esc(x.title) + (x.kind ? ' <span class="dim">' + esc(x.kind) + "</span>" : "") + "</button>"; }).join("") || '<p class="dim">찾는 문서가 없어요</p>';
+      }
+      inp.addEventListener("input", draw); draw(); inp.focus(); setTimeout(function () { if (document.activeElement !== inp) inp.focus(); }, 50);
+      function done() { pk.remove(); }
+      pk.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-id]");
+        if (!b) { if (e.target === pk || e.target.closest(".btn")) { done(); restoreSel(); } return; }
+        var x = docById(b.getAttribute("data-id")), u = x && /notion\.(so|com|site)/.test(x.src || "") ? x.src : "https://www.notion.so/" + x.id;
+        done(); restoreSel();
+        var s = window.getSelection();
+        if (s.rangeCount && !s.isCollapsed) document.execCommand("createLink", false, "#/d/" + x.id);
+        else document.execCommand("insertHTML", false, '<a class="in" href="#/d/' + x.id + '" data-u="' + esc(u) + '">' + esc(x.title) + "</a>&nbsp;");
+        changed();
+      });
+      pk.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); done(); restoreSel(); } });
+    }
+    // 여러 줄 붙여넣기: 브라우저 insertHTML은 목록 안에서 모양이 뒤엉킴 → 지금 줄을 커서에서 나누고 그 사이에 블록을 끼움
+    function insertBlocks(html) {
+      var ed = getEd(), s = window.getSelection(); if (!s.rangeCount) return;
+      var r = s.getRangeAt(0); r.deleteContents();
+      var tb = topBlock(), tmp = document.createElement("div"); tmp.innerHTML = html;
+      var nodes = [].slice.call(tmp.childNodes); if (!nodes.length) return;
+      var lastNode = nodes[nodes.length - 1];
+      if (!tb || tb.nodeType !== 1 || tb.classList.contains("lockbox")) { nodes.forEach(function (n) { ed.appendChild(n); }); }
+      else {
+        var tail = document.createRange(); tail.setStart(r.startContainer, r.startOffset); tail.setEnd(tb, tb.childNodes.length);
+        var rest = tail.extractContents(), restBox = rest.firstChild && rest.firstChild.nodeType === 1 && rest.childNodes.length === 1 && rest.firstChild.tagName === tb.tagName ? rest.firstChild : null;
+        var after = tb.nextSibling;
+        nodes.forEach(function (n) { ed.insertBefore(n, after); });
+        if (rest.textContent.trim()) { var rb = restBox || (function () { var x = document.createElement(/^(UL|OL)$/.test(tb.tagName) ? tb.tagName : "P"); x.appendChild(rest); return x; })(); ed.insertBefore(rb, after); }
+        if (!tb.textContent.trim() && !tb.querySelector("img")) tb.remove();
+      }
+      var rr = document.createRange(); rr.selectNodeContents(lastNode); rr.collapse(false); s.removeAllRanges(); s.addRange(rr);
+    }
+    // 편집 상자 하나에 붙여넣기·끌어 놓기·링크 누름 처리를 붙임
+    function bind(ed) {
+      ed.addEventListener("paste", function (e) {
+        var cd = e.clipboardData; if (!cd) return;
+        e.preventDefault();
+        var out = cleanPaste(cd.getData("text/html"), cd.getData("text/plain"));
+        if (out.single != null) document.execCommand("insertText", false, out.single);
+        else insertBlocks(out.html);
+        changed();
+      });
+      ed.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
+      ed.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) e.preventDefault(); });
+      ed.addEventListener("input", changed);
+    }
+    return { bind: bind };
+  }
+  // 목차를 쓰는 중에도 바로 갱신: 화면의 제목(h2~h4)과 열린 문단 제목 칸에서 나무위키식 1. / 1.1. 번호
+  function liveToc(scope, nav) {
+    if (!scope || !nav) return;
+    var hs = [].filter.call(scope.querySelectorAll("h2, h3, h4, .sed-t"), function (x) {
+      return !x.hidden && !x.closest("[hidden], .hub-tail, .lockbox, .callout, nav") && (x.tagName === "INPUT" ? x.value.trim() : secText(x));
+    });
+    if (hs.length < 2) return;
+    function lv(x) { return x.tagName === "INPUT" ? +x.getAttribute("data-lv") : +x.tagName.slice(1); }
+    var top = Math.min.apply(null, hs.map(lv)), cnt = [0, 0, 0];
+    nav.innerHTML = "<b>목차</b>" + hs.map(function (x, i) {
+      var k = Math.min(lv(x) - top, 2), t = x.tagName === "INPUT" ? x.value.trim() : secText(x); cnt[k]++; for (var z = k + 1; z < 3; z++) cnt[z] = 0;
+      var no = /^\s*\d+(\.\d+)*[.)]?\s/.test(t) ? "" : cnt.slice(0, k + 1).map(function (c) { return c || 1; }).join(".") + ".";
+      return '<a class="l' + (k + 1) + '" data-ti="' + i + '" role="button">' + (no ? '<span class="no">' + no + "</span> " : "") + esc(t) + "</a>";
+    }).join("");
+    nav.onclick = function (e) { var a = e.target.closest("[data-ti]"); if (!a) return; e.preventDefault(); e.stopPropagation(); var el = hs[+a.getAttribute("data-ti")]; if (el && el.isConnected) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
   }
   function cleanPaste(html, text) {
     function para(t) { return "<p>" + esc(t).replace(/\n/g, "<br>") + "</p>"; }
@@ -951,29 +982,69 @@
     });
     return out.map(function (x) { return Array.isArray(x) ? x.join("\n") : x; }).join("\n\n");
   }
+  // 새 문서 임시 보관(12/2): 이 기기에 자동으로. 칸 하나에 글 하나(만들기를 누르면 비움)
+  var NEW_KEY = "tbw_new";
   function viewNew(name) {
     setMode("page"); q.value = ""; title("새 문서");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     if (!canEdit()) { main.innerHTML = note(S.user ? "이 계정에는 문서를 만들 권한이 없어요." : "로그인한 뒤에 만들 수 있어요.", "bad"); return; }
-    function ed(k, ph) { return '<div class="nd-e" contenteditable="true" data-k="' + k + '" data-ph="' + esc(ph) + '"></div>'; }
+    function ed(k, ph) { return '<div class="nd-e sed-b body" contenteditable="true" spellcheck="false" data-k="' + k + '" data-ph="' + esc(ph) + '"></div>'; }
     main.innerHTML = '<form class="nd2" id="nd" autocomplete="off">' +
+      '<p class="nd-auto" role="status"><span>이 기기에 자동 보관 중이에요 · [만들기]를 눌러야 위키에 올라가요</span><button type="button" class="lnk" data-nd="clear" hidden>새로 쓰기</button></p>' +
       '<input id="n-title" class="nd-t" maxlength="200" placeholder="문서 이름" aria-label="문서 이름" value="' + esc(name || "") + '">' +
       '<div class="nd-o"><span class="nd-l">종류<em class="req"> · 골라 주세요</em></span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), "") +
       '<span class="nd-l">공개 범위</span>' + chipRow("scope", [{ v: "공개", l: "공개" }, { v: "내부", l: "내부" }], "내부") + "</div>" +
       '<div class="dtop two"><figure class="lead empty nd-img"><label class="ph"><b>이미지 올리기</b><span>대표 이미지(세로 3:4, 선택)</span><input type="file" accept="image/*" hidden></label></figure>' +
       '<nav class="toc"><b>목차</b><a class="l1"><span class="no">1.</span> 개요</a><a class="l1"><span class="no">2.</span> 목적</a><a class="l1"><span class="no">3.</span> 방법</a><a class="l1"><span class="no">4.</span> 구성</a></nav></div>' +
-      '<div class="body nd-b"><h3><span class="hno">1.</span> 개요</h3>' + ed("s1", "이게 무엇인지 짧게.") +
-      '<h3><span class="hno">2.</span> 목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + ed("co", "가장 핵심이 되는 한마디.") + "</div></div>" + ed("s2", "왜 하는지.") +
-      '<h3><span class="hno">3.</span> 방법</h3>' + ed("s3", "어떻게 하는지. 줄 앞에 - 를 쓰면 목록") +
-      '<h3><span class="hno">4.</span> 구성</h3>' + ed("s4", "구체적으로 무엇이 있는지, 다른 문서 링크.") + "</div>" +
-      '<p class="msg" id="n-msg"></p><div class="acts nd-acts"><button type="button" class="btn ghost" data-st="">임시 저장</button><button type="button" class="btn go" data-st="시행 중">만들기</button></div></form>';
-    var f = $("nd"), pic = null;
-    [].forEach.call(f.querySelectorAll(".nd-e"), function (x) {
-      x.addEventListener("paste", function (e) { var t = e.clipboardData && e.clipboardData.getData("text/plain"); if (t == null) return; e.preventDefault(); document.execCommand("insertText", false, t); });
-      x.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && !e.shiftKey) { e.preventDefault(); document.execCommand("insertLineBreak"); } });
-    });
+      edBar(false) +
+      '<div class="body nd-b"><h3>개요</h3>' + ed("s1", "이게 무엇인지 짧게.") +
+      '<h3>목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + ed("co", "가장 핵심이 되는 한마디.") + "</div></div>" + ed("s2", "왜 하는지.") +
+      '<h3>방법</h3>' + ed("s3", "어떻게 하는지.") +
+      '<h3>구성</h3>' + ed("s4", "구체적으로 무엇이 있는지, 다른 문서 링크.") + "</div>" +
+      '<p class="msg" id="n-msg" role="status"></p><div class="acts nd-acts"><button type="button" class="btn ghost" data-st="">초안으로 올리기</button><button type="button" class="btn go" data-st="시행 중">만들기</button></div></form>';
+    var f = $("nd"), pic = null, cur = null, busy = false, up = { n: 0 }, dt = null, auto = f.querySelector(".nd-auto span"), clr = f.querySelector('[data-nd="clear"]');
+    var eds = [].slice.call(f.querySelectorAll(".nd-e"));
+    try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
+    function toc() { liveToc(f.querySelector(".nd-b"), f.querySelector(".toc")); }
+    function val(nm) { var x = f.querySelector('input[name="' + nm + '"]:checked'); return x ? x.value : ""; }
+    function snap() { var b = {}; eds.forEach(function (x) { b[x.getAttribute("data-k")] = x.innerHTML; }); return { t: $("n-title").value, kind: val("kind"), scope: val("scope"), b: b, at: Date.now() }; }
+    function hasText() { return !!($("n-title").value.trim() && $("n-title").value.trim() !== (name || "")) || eds.some(function (x) { return x.textContent.trim() || x.querySelector("img"); }); }
+    function hm(t) { var w = new Date(t); return ("0" + w.getHours()).slice(-2) + ":" + ("0" + w.getMinutes()).slice(-2); }
+    function keep(now) {
+      clearTimeout(dt);
+      function go1() { if (busy === "done") return; if (hasText()) { var o = snap(); store(NEW_KEY, JSON.stringify(o)); auto.textContent = "이 기기에 자동 보관했어요(" + hm(o.at) + ") · [만들기]를 눌러야 위키에 올라가요"; clr.hidden = false; } }
+      if (now) go1(); else dt = setTimeout(go1, 700);
+    }
+    function changed() { toc(); keep(); }
+    function put(o) {
+      $("n-title").value = o.t || name || "";
+      ["kind", "scope"].forEach(function (nm) { var r = f.querySelector('input[name="' + nm + '"][value="' + (o[nm] || "") + '"]'); if (r) { r.checked = true; if (nm === "kind") { var r0 = f.querySelector(".req"); if (r0) r0.remove(); } } });
+      eds.forEach(function (x) {
+        x.innerHTML = (o.b || {})[x.getAttribute("data-k")] || "";
+        // 기기에 남긴 이미지는 미리보기 주소가 끊김 → 올려 둔 것은 자리표시로, 못 올린 것은 버림
+        [].forEach.call(x.querySelectorAll("figure.newimg"), function (g) { if (!g.getAttribute("data-fid")) { g.remove(); return; } var im = g.querySelector("img"); if (im) im.outerHTML = '<span class="nd-imgk">이미지(올려 둠)</span>'; var st = g.querySelector(".up-st"); if (st) st.remove(); });
+      });
+      auto.textContent = "쓰던 글을 불러왔어요(" + hm(o.at) + ") · [만들기]를 눌러야 위키에 올라가요"; clr.hidden = false; toc();
+    }
+    var T = edTools(f.querySelector(".sed-bar"), f.querySelector(".sed-file"), function () { return cur; }, changed, up);
+    eds.forEach(function (x) { T.bind(x); x.addEventListener("focus", function () { cur = x; }); });
+    $("n-title").addEventListener("input", function () { keep(); });
+    // 다시 열면 이어 쓰기
+    var dr = null; try { dr = JSON.parse(store(NEW_KEY) || "null"); } catch (e) {}
+    if (dr && dr.b) {
+      if (!name || !dr.t || dr.t === name) put(dr);
+      else { auto.innerHTML = "다른 새 문서를 쓰던 글이 있어요(" + esc(dr.t) + ") "; var lb = document.createElement("button"); lb.type = "button"; lb.className = "lnk"; lb.textContent = "불러오기"; lb.onclick = function () { put(dr); }; auto.appendChild(lb); }
+    }
+    clr.onclick = function () {
+      if (hasText() && !confirm("쓰던 글을 지우고 새로 쓸까요?")) return;
+      store(NEW_KEY, null); eds.forEach(function (x) { x.innerHTML = ""; }); $("n-title").value = name || ""; clr.hidden = true;
+      auto.textContent = "이 기기에 자동 보관 중이에요 · [만들기]를 눌러야 위키에 올라가요"; toc();
+    };
+    // 다른 화면으로 가거나 창을 닫을 때: 글을 곧바로 기기에 남기고 확인
+    var guard = { dirty: function () { return f.isConnected && busy !== "done" && hasText(); }, flush: function () { if (f.isConnected) keep(true); }, msg: "쓰던 새 문서가 있어요. 이 화면을 떠날까요?\n(글은 이 기기에 남아 있어 [새 문서]를 다시 열면 이어 쓸 수 있어요)" };
+    S.editing = guard;
     f.querySelector(".nd-img input").addEventListener("change", onPick);
-    f.addEventListener("change", function (e) { if (e.target.name === "kind") { var r0 = f.querySelector(".req"); if (r0) r0.remove(); } });
+    f.addEventListener("change", function (e) { if (e.target.name === "kind") { var r0 = f.querySelector(".req"); if (r0) r0.remove(); } if (e.target.name) keep(); });
     function onPick() {
       var file = this.files[0]; if (!file) return;
       var url = URL.createObjectURL(file), im = new Image();
@@ -990,23 +1061,30 @@
       im.onerror = function () { toast("이 사진은 열 수 없어요"); };
       im.src = url;
     }
-    $("n-title").focus();
+    toc(); if (!$("n-title").value) $("n-title").focus(); else eds[0].focus();
     f.addEventListener("submit", function (e) { e.preventDefault(); });
     f.querySelector(".nd-acts").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-st]"); if (!b) return;
-      var val = function (nm) { var x = f.querySelector('input[name="' + nm + '"]:checked'); return x ? x.value : ""; }, msg = $("n-msg");
+      var b = e.target.closest("[data-st]"); if (!b || busy) return;   // 누르는 중 두 번 눌러도 한 번만
+      var msg = $("n-msg");
       var props = { title: $("n-title").value.trim(), kind: val("kind"), scope: val("scope") || "내부", status: b.getAttribute("data-st") };
       if (!props.title) { msg.className = "msg bad"; msg.textContent = "문서 이름을 적어 주세요"; $("n-title").focus(); return; }
       if (props.status && !props.kind) { msg.className = "msg bad"; msg.textContent = "종류를 골라 주세요"; return; }
-      var body = {}; [].forEach.call(f.querySelectorAll(".nd-e"), function (x) { body[x.getAttribute("data-k")] = plainMd(x.innerText); });
+      if (up.n) { msg.className = "msg"; msg.textContent = "이미지를 올리는 중이에요. 잠시 뒤 눌러 주세요."; return; }
+      var imgs = [], body = {}; eds.forEach(function (x) { body[x.getAttribute("data-k")] = serBlock(x, imgs); });
+      keep(true); busy = true;
       [].forEach.call(f.querySelectorAll(".nd-acts .btn"), function (x) { x.disabled = true; });
-      msg.className = "msg"; msg.textContent = props.status ? "만드는 중…" : "임시 저장하는 중…";
-      api("create", { props: props, body: body }).then(function (r) {
+      msg.className = "msg"; msg.textContent = props.status ? "만드는 중…" : "초안으로 올리는 중…";
+      api("create", { props: props, body: body, imgs: imgs }).then(function (r) {
+        busy = "done"; store(NEW_KEY, null); if (S.editing === guard) S.editing = null;
         return (pic ? api("lead", { id: r.id, data: pic, cap: "" }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : Promise.resolve()).then(function () {
-          toast(props.status ? "문서를 만들었어요" : "임시 저장했어요(나만 보여요)");
+          toast(props.status ? "문서를 만들었어요" : "초안으로 올렸어요(편집하는 분만 보여요)");
           return loadList().then(function () { go("#/d/" + r.id); });
         });
-      }).catch(function (err) { [].forEach.call(f.querySelectorAll(".nd-acts .btn"), function (x) { x.disabled = false; }); msg.className = "msg bad"; msg.textContent = err.message; });
+      }).catch(function (err) {
+        if (busy === "done") { toast(err.message); return; }
+        busy = false; [].forEach.call(f.querySelectorAll(".nd-acts .btn"), function (x) { x.disabled = false; });
+        msg.className = "msg bad"; msg.innerHTML = "만들지 못했어요: " + esc(err.message) + '<br><span class="dim">쓰신 글은 이 기기에 남아 있어요. 다시 눌러 주세요.</span>';
+      });
     });
   }
   function checkArchive() {
@@ -1105,7 +1183,7 @@
     if (g && location.hash !== lastHash) {
       if (g.dirty()) {
         g.flush();
-        if (!confirm("편집 중인 글이 있어요. 이 화면을 떠날까요?\n(쓰던 글은 이 기기에 남아 있어 다시 [편집]을 누르면 이어 쓸 수 있어요)")) { history.replaceState(null, "", lastHash || "#/"); return; }
+        if (!confirm(g.msg || "편집 중인 글이 있어요. 이 화면을 떠날까요?\n(쓰던 글은 이 기기에 남아 있어 다시 [편집]을 누르면 이어 쓸 수 있어요)")) { history.replaceState(null, "", lastHash || "#/"); return; }
       }
       S.editing = null;
     }

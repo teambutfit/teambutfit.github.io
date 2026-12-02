@@ -33,7 +33,7 @@
     var pre = first && window.TBW_PRE && TBW_PRE.api === API && TBW_PRE.t === S.t ? TBW_PRE.p : null; window.TBW_PRE = null;
     return (pre ? pre.then(function (j) { if (!j || !j.ok) throw 0; return j; }).catch(function () { return api("list"); }) : api("list")).then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true; store("tbw_lv", j.user ? String(j.user.level) : null);
-      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {}; if (typeof j.contrib === "number") S.contrib = j.contrib;
+      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {}; if (typeof j.contrib === "number") S.contrib = j.contrib; if (j.map) S.map = j.map;
       if (S.t && !j.user) { S.t = ""; store("tbw_t", null); dropUserHome(); }   // 로그인 기한이 끝남
       saveHome();
       drawUser(); favSync(); drawCount();
@@ -189,7 +189,7 @@
     var el = $("hcnt"); if (!el) return;
     var c = null; try { c = JSON.parse(store("tbw_cnt") || "null"); } catch (e) {}
     if (S.ready) { var s = S.docs.filter(function (d) { return d.status === "SOP" && d.grade !== "1"; }).length; c = { s: s, c: typeof S.contrib === "number" ? S.contrib : c && c.c }; store("tbw_cnt", JSON.stringify(c)); }
-    el.textContent = c && typeof c.s === "number" ? "SOP " + c.s.toLocaleString() + "개" + (typeof c.c === "number" ? " · 기여 " + c.c.toLocaleString() + "회" : "") : "";
+    el.innerHTML = c && typeof c.s === "number" ? '<a href="#/map">SOP ' + c.s.toLocaleString() + "개</a>" + (typeof c.c === "number" ? " · 기여 " + c.c.toLocaleString() + "회" : "") : "";
   }
   function viewHome() {
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
@@ -294,7 +294,7 @@
     if (p[0] === "k" && p[1]) { try { cur = decodeURIComponent(p[1]); } catch (e) {} }
     else if (p[0] === "p" || p[0] === "b") cur = "조직";
     else if (p[0] === "d" && p[1]) { var d0 = docById(p[1]); cur = d0 && d0.kind || ""; }
-    else if (p[0] === "recent" || p[0] === "new" || p[0] === "archive" || p[0] === "fav" || p[0] === "my") cur = p[0];
+    else if (p[0] === "recent" || p[0] === "new" || p[0] === "archive" || p[0] === "fav" || p[0] === "my" || p[0] === "map") cur = p[0];
     else if (p[0] === "w") cur = "new";
     return { p: p, cur: cur };
   }
@@ -320,7 +320,7 @@
     function ln(h, t, on) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + esc(t) + "</a>"; }
     mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() + (canWrite() && c !== "new" ? '<div class="m-wrw"><a class="m-wr" href="#/new">글쓰기</a></div>' : "") +
       (S.user ? '<nav aria-label="내 글" class="m-fav"><a href="' + (S.my && S.my.draft.length ? "#/my/draft" : "#/my/made") + '" class="m-my' + (c === "my" ? ' on" aria-current="page' : "") + '">내 글' + myCnt() + "</a>" + '<a href="#/fav"' + (c === "fav" ? ' class="on" aria-current="page"' : "") + ">" + esc(FAV_T) + (S.fav && S.fav.length ? '<span class="m-cnt">' + S.fav.length + "</span>" : "") + "</a></nav>" : "") +
-      '<nav aria-label="' + MENU_T.kind + '">' + mt("kind") + KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, c === x.k); }).join("") + "</nav>" +
+      '<nav aria-label="SOP 지도">' + ln("#/map", "SOP 지도", c === "map") + "</nav>" +
       '<nav aria-label="' + MENU_T.wiki + '">' + mt("wiki") + ln("#/recent", "최근 바뀐 문서", c === "recent") +
       '<button type="button" data-m="rep">제보</button>' + ln(guideHref(), WIKI_GUIDE, false) + (ce ? ln("#/archive", "보관함", c === "archive") : "") + "</nav>";
   }
@@ -414,7 +414,7 @@
       var x = a.order == null ? Infinity : a.order, y = b.order == null ? Infinity : b.order;
       return x - y || String(a.title || "").localeCompare(String(b.title || ""), "ko");
     });
-    main.innerHTML = '<p class="crumb">분류</p><h1 class="rt">' + esc(name) + ' <span class="cnt">' + list.length + "건</span></h1>" +
+    main.innerHTML = '<p class="crumb"><a href="#/map">SOP 지도</a> › ' + esc(name) + '</p><h1 class="rt">' + esc(name) + ' <span class="cnt">' + list.length + "건</span></h1>" +
       (list.length ? '<ol class="pl">' + list.map(function (d, i) {
         return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + "</span>" + ((d.pos || []).length ? '<span class="k">' + esc(d.pos.join(", ")) + "</span>" : "") + "</a></li>";
       }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
@@ -1568,7 +1568,7 @@
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     if (!canWrite()) { main.innerHTML = note("로그인한 뒤에 만들 수 있어요.", "bad"); return; }
     var co = isStaff(), sopL = co ? "SOP로 올리기" : "검토 요청";   // 회사 밖 계정: 등급 3 고정, [SOP로 올리기] 대신 [검토 요청](임시 저장 + 제보 한 줄)
-    var W = { id: wid || "", base: null, savedAt: 0, kind: "", grade: "1" };
+    var W = { id: wid || "", base: null, savedAt: 0, kind: S.pendKind || "", grade: "1" }; S.pendKind = "";
     function key() { return W.id ? NEW_KEY + ":" + W.id : NEW_KEY; }
     if (wid && !store(NEW_KEY + ":" + wid)) { location.replace("#/d/" + wid); return; }   // 이 기기에 쓰던 칸이 없으면 문서 화면에서 문단 편집
     function ed(k, ph) { return '<div class="nd-e sed-b body" contenteditable="true" spellcheck="false" data-k="' + k + '" data-ph="' + esc(ph) + '"></div>'; }
@@ -1723,6 +1723,176 @@
       var b = e.target.closest("[data-w]"); if (!b) return; var k = b.getAttribute("data-w");
       if (k === "draft") saveDraft(); else if (k === "pub") openPub(); else if (k === "list") go("#/my/draft");
     });
+  }
+  // SOP 지도(12/3 a): 철학 띠 + 제품·서비스·운영·조직 네 묶음. 회사 계정은 [지도 편집]으로 순서(↑↓·PC 끌기)·소제목·지도에서 빼기를 고침
+  // 저장 위치 = 문서 표 '읽는 순서'(숫자) · '지도 소제목' · '지도에서 빼기'. 묶음은 다섯으로 고정, 더 나누는 것은 묶음 안 소제목만
+  var MAP_KINDS = ["제품", "서비스", "운영", "조직"], MAP_LIM = 20;
+  function fmtDay(iso) { var d = new Date(iso); return isNaN(d) ? "" : fmtDate(iso) + "(" + "일월화수목금토"[d.getDay()] + ")"; }
+  function mapSort(a, b) { var x = a.order == null ? Infinity : a.order, y = b.order == null ? Infinity : b.order; return x - y || String(a.title || "").localeCompare(String(b.title || ""), "ko"); }
+  function mapBuild(kind) {   // 묶음 하나의 모델: blocks[0] = 소제목 없는 문서, 이어서 소제목별. off = 지도에서 뺀 문서
+    var docs = S.docs.filter(function (d) { return d.kind === kind; }).sort(mapSort), blocks = [{ name: "", docs: [] }], by = {}, off = [];
+    docs.forEach(function (d) {
+      if (d.moff) { off.push(d.id); return; }
+      var nm = d.msub || ""; if (!nm) { blocks[0].docs.push(d.id); return; }
+      if (!by[nm]) { by[nm] = { name: nm, docs: [] }; blocks.push(by[nm]); }
+      by[nm].docs.push(d.id);
+    });
+    return { kind: kind, blocks: blocks, off: off };
+  }
+  function mapOrds(ids) {   // 위치대로 '읽는 순서'를 다시 매김: 이미 맞는 줄은 그대로 두고 옮긴 줄만 사이값(없으면 +10)
+    var out = {}, prev = 0, i, n = ids.length;
+    ids.forEach(function (id) { var o = docById(id).order; if (o != null && o > prev) { out[id] = o; prev = o; } else out[id] = null; });
+    for (i = 0; i < n; i++) {
+      if (out[ids[i]] != null) continue;
+      var k = i; while (k < n && out[ids[k]] == null) k++;
+      var pv = i ? out[ids[i - 1]] : 0, nx = k < n ? out[ids[k]] : null, m = k - i;
+      for (var t = 1; t <= m; t++) out[ids[i + t - 1]] = Math.round((nx != null ? pv + (nx - pv) * t / (m + 1) : pv + 10 * t) * 1e4) / 1e4;
+      i = k - 1;
+    }
+    return out;
+  }
+  function mapDiff(E) {   // 바뀐 문서 줄만 [{id, ord, sub, off}]
+    var items = [];
+    MAP_KINDS.forEach(function (k) {
+      var M = E[k], ids = [], subOf = {};
+      M.blocks.forEach(function (b) { b.docs.forEach(function (id) { ids.push(id); subOf[id] = b.name; }); });
+      var ords = mapOrds(ids);
+      ids.forEach(function (id) { var d = docById(id); if (ords[id] !== d.order || subOf[id] !== (d.msub || "") || d.moff) items.push({ id: id, ord: ords[id], sub: subOf[id], off: false }); });
+      M.off.forEach(function (id) { var d = docById(id); if (!d.moff) items.push({ id: id, off: true }); });
+    });
+    return items;
+  }
+  function mapRow(d, ed) {
+    var tag = d.status === "임시 저장" ? ' <span class="draft">· 임시 저장</span>' : "";
+    return '<a href="#/d/' + d.id + '">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + tag + "</a>";
+  }
+  function viewMap() {
+    setMode("page"); q.value = ""; title("SOP 지도");
+    if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
+    var staff = isStaff(), E = null, M0 = S.map || {}, guard = null;
+    function phil() {
+      var all = S.docs.filter(function (d) { return d.kind === "철학"; }).sort(mapSort), p = M0.phil && docById(M0.phil.id) || all[0];
+      return { main: p, line: p && M0.phil && M0.phil.id === p.id ? M0.phil.line : "", rest: all.filter(function (d) { return !p || d.id !== p.id; }) };
+    }
+    function head(total) {
+      var meta = "이 지도에 " + total + "개" + (M0.at ? " · 마지막 수정 " + fmtDay(M0.at) + (M0.by ? " · <b class=\"un\">" + esc(M0.by) + "</b>" : "") : "");
+      return '<div class="map-top"><div><h1 class="rt">SOP 지도</h1><p class="map-meta">' + meta + '</p></div>' + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">지도 편집</button>' : "") + "</div>";
+    }
+    function philBand() {
+      var P = phil(); if (!P.main && !P.rest.length) return "";
+      return '<div class="map-ph"><span class="map-lb">철학</span>' + (P.main ? '<a class="map-pt" href="#/d/' + P.main.id + '">' + esc(P.main.title) + "</a>" : "") + (P.line ? '<p class="map-pl">' + esc(P.line) + "</p>" : "") +
+        (P.rest.length ? '<p class="map-po">' + P.rest.map(function (d) { return '<a href="#/d/' + d.id + '">' + esc(d.title) + "</a>"; }).join(" · ") + "</p>" : "") + "</div>";
+    }
+    // ── 보기
+    function colView(kind) {
+      var Mk = mapBuild(kind), n = Mk.blocks.reduce(function (s, b) { return s + b.docs.length; }, 0), hasSub = Mk.blocks.length > 1, more = n > MAP_LIM, h = "";
+      h += '<section class="map-col" id="map-' + kind + '"><h2 class="map-h">' + esc(kind) + ' <span class="n">' + n + "</span></h2>";
+      if (kind === "조직") h += '<ul class="map-l map-hubs"><li><a href="#/p/">포지션 <span class="n">11</span></a></li><li><a href="#/b/">지점 <span class="n">11</span></a></li></ul>';
+      Mk.blocks.forEach(function (b, bi) {
+        var ids = b.docs, lim = more ? (bi === 0 ? (hasSub ? 5 : 15) : 3) : ids.length;
+        if (bi > 0) h += '<h3 class="map-sub">' + esc(b.name) + "</h3>";
+        if (ids.length) h += '<ul class="map-l">' + ids.slice(0, lim).map(function (id) { return "<li>" + mapRow(docById(id)) + "</li>"; }).join("") + "</ul>";
+      });
+      if (!n) h += '<p class="map-none">아직 문서가 없어요' + (canWrite() ? ' · <a href="#/new" data-newk="' + kind + '">글쓰기</a>' : "") + "</p>";
+      if (more) h += '<a class="map-all" href="' + hubHref(kind) + '">모두 보기 ' + n + " →</a>";
+      return h + "</section>";
+    }
+    // ── 편집
+    function rowEd(M, bi, di, id) {
+      var d = docById(id), b = M.blocks[bi], first = bi === 0 && di === 0, last = bi === M.blocks.length - 1 && di === b.docs.length - 1;
+      return '<li class="map-er" data-k="' + M.kind + '" data-id="' + id + '" draggable="true"><span class="map-dh" aria-hidden="true">⠿</span><span class="map-et">' + mapRow(d) + '</span><span class="map-ea"><button type="button" data-map="up" data-k="' + M.kind + '" data-b="' + bi + '" data-d="' + di + '" aria-label="위로"' + (first ? " disabled" : "") + '>↑</button><button type="button" data-map="dn" data-k="' + M.kind + '" data-b="' + bi + '" data-d="' + di + '" aria-label="아래로"' + (last ? " disabled" : "") + '>↓</button><button type="button" class="map-x" data-map="off" data-k="' + M.kind + '" data-id="' + id + '">빼기</button></span></li>';
+    }
+    function colEdit(kind) {
+      var M = E[kind], h = '<section class="map-col" id="map-' + kind + '"><h2 class="map-h">' + esc(kind) + "</h2>";
+      M.blocks.forEach(function (b, bi) {
+        if (bi > 0) h += '<div class="map-sh"><input class="map-si" value="' + esc(b.name) + '" maxlength="40" data-map="ren" data-k="' + kind + '" data-b="' + bi + '" aria-label="소제목 이름"><span class="map-ea"><button type="button" data-map="sup" data-k="' + kind + '" data-b="' + bi + '" aria-label="소제목 위로"' + (bi === 1 ? " disabled" : "") + '>↑</button><button type="button" data-map="sdn" data-k="' + kind + '" data-b="' + bi + '" aria-label="소제목 아래로"' + (bi === M.blocks.length - 1 ? " disabled" : "") + '>↓</button><button type="button" data-map="sdel" data-k="' + kind + '" data-b="' + bi + '" aria-label="소제목 지우기">✕</button></span></div>';
+        h += '<ul class="map-l map-el">' + b.docs.map(function (id, di) { return rowEd(M, bi, di, id); }).join("") + "</ul>";
+      });
+      h += '<div class="map-add" data-k="' + kind + '"><button type="button" class="map-ab" data-map="sadd" data-k="' + kind + '">+ 소제목</button></div>';
+      if (M.off.length) h += '<p class="map-sub">지도에서 뺀 문서</p><ul class="map-l map-el map-offl">' + M.off.map(function (id) { return '<li class="map-er off"><span class="map-et">' + mapRow(docById(id)) + '</span><span class="map-ea"><button type="button" class="map-x" data-map="on" data-k="' + kind + '" data-id="' + id + '">넣기</button></span></li>'; }).join("") + "</ul>";
+      return h + "</section>";
+    }
+    function dirtyN() { return E ? mapDiff(E).length + E._ren : 0; }
+    function draw() {
+      var y = window.scrollY, total = S.docs.filter(function (d) { return MAP_KINDS.indexOf(d.kind) >= 0 && !d.moff; }).length;
+      var cols = MAP_KINDS.map(function (k) { return E ? colEdit(k) : colView(k); }).join("");
+      main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + philBand() +
+        (E ? "" : '<nav class="map-q" aria-label="묶음 바로가기">' + MAP_KINDS.map(function (k) { return '<a href="#" data-q="' + k + '">' + k + "</a>"; }).join("") + "</nav>") +
+        '<div class="map-grid">' + cols + "</div>" +
+        (M0.at ? '<p class="map-foot">지도 마지막 수정 ' + fmtDay(M0.at) + " " + hmOf(M0.at) + (M0.by ? ' · <b class="un">' + esc(M0.by) + "</b>" : "") + (staff ? ' · <a href="#/h/map">역사</a>' : "") + "</p>" : "") + "</div>" +
+        (E ? '<div class="map-bar" role="toolbar" aria-label="지도 편집"><span class="map-bn">지도 편집 중 · 바뀐 곳 <b class="nn">' + dirtyN() + '</b></span><button type="button" class="btn ghost" data-map="cancel">취소</button><button type="button" class="btn map-sv" data-map="save">저장</button></div>' : "");
+      window.scrollTo(0, y);
+    }
+    function find(kind, bi, di) { return E[kind].blocks[bi].docs; }
+    function moveDoc(kind, id, tb, ti) {   // id를 같은 묶음 안 tb번째 블록 ti번째 자리로
+      var M = E[kind];
+      M.blocks.forEach(function (b) { var i = b.docs.indexOf(id); if (i >= 0) { b.docs.splice(i, 1); if (b === M.blocks[tb] && i < ti) ti--; } });
+      M.off = M.off.filter(function (x) { return x !== id; });
+      M.blocks[tb].docs.splice(Math.max(0, ti), 0, id);
+    }
+    function exitEdit() { E = null; if (S.editing === guard) S.editing = null; guard = null; draw(); }
+    function save() {
+      var items = mapDiff(E); if (!items.length && !E._ren) { exitEdit(); return; }
+      var sv = document.querySelector(".map-sv"); if (sv) { sv.disabled = true; sv.textContent = "저장 중…"; }
+      var cnt = {}; items.forEach(function (it) { var k = docById(it.id).kind; cnt[k] = (cnt[k] || 0) + 1; });
+      var sum = "SOP 지도: " + Object.keys(cnt).map(function (k) { return k + " " + cnt[k] + "곳"; }).join(" · ") + " 바꿈";
+      api("mapsave", { ver: M0.at || "", items: items, sum: sum }).then(function (r) {
+        items.forEach(function (it) { var d = docById(it.id); if (!d) return; if (it.off) { d.moff = true; return; } d.order = it.ord; d.msub = it.sub; d.moff = false; });
+        S.map = M0 = Object.assign({}, M0, { at: r.at, by: r.by }); toast("SOP 지도를 저장했어요"); exitEdit(); loadList();
+      }, function (err) {
+        if (sv) { sv.disabled = false; sv.textContent = "저장"; }
+        if (err && err.kind === "conflict") askBar("다른 분이 먼저 고쳤어요. 새로 불러올까요?", [{ l: "새로 불러오기", v: 1, go: 1 }, { l: "계속 고치기", v: 0, esc: 1 }]).then(function (v) { if (v) loadList().then(function () { M0 = S.map || {}; exitEdit(); }); });
+        else toast("저장하지 못했어요: " + (err && err.message || ""));
+      });
+    }
+    main.onclick = function (e) {
+      var q0 = e.target.closest("[data-q]"); if (q0 && !E) { e.preventDefault(); var t = $("map-" + q0.getAttribute("data-q")); if (t) t.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }); return; }
+      var nk = e.target.closest("[data-newk]"); if (nk) S.pendKind = nk.getAttribute("data-newk");
+      var b = e.target.closest("[data-map]"); if (!b) return; var a = b.getAttribute("data-map"), k = b.getAttribute("data-k"), bi = +b.getAttribute("data-b"), di = +b.getAttribute("data-d"), id = b.getAttribute("data-id");
+      if (a === "edit") {
+        E = {}; E._ren = 0; MAP_KINDS.forEach(function (kk) { E[kk] = mapBuild(kk); });
+        guard = { dirty: function () { return !!E && dirtyN() > 0; }, flush: function () {}, msg: "바꾼 것을 버릴까요?", leave: "버리기", top: 1 }; S.editing = guard; draw(); return;
+      }
+      if (!E) return;
+      var M = E[k];
+      if (a === "up" || a === "dn") {
+        var bl = M.blocks[bi], ids = bl.docs, id0 = ids[di];
+        if (a === "up") { if (di > 0) { ids.splice(di, 1); ids.splice(di - 1, 0, id0); } else if (bi > 0) { ids.splice(di, 1); M.blocks[bi - 1].docs.push(id0); } }
+        else { if (di < ids.length - 1) { ids.splice(di, 1); ids.splice(di + 1, 0, id0); } else if (bi < M.blocks.length - 1) { ids.splice(di, 1); M.blocks[bi + 1].docs.unshift(id0); } }
+        draw();
+      } else if (a === "off") { M.blocks.forEach(function (bl) { var i = bl.docs.indexOf(id); if (i >= 0) bl.docs.splice(i, 1); }); M.off.push(id); draw(); }
+      else if (a === "on") { M.off = M.off.filter(function (x) { return x !== id; }); M.blocks[0].docs.push(id); draw(); }
+      else if (a === "sup" && bi > 1) { var s1 = M.blocks.splice(bi, 1)[0]; M.blocks.splice(bi - 1, 0, s1); draw(); }
+      else if (a === "sdn" && bi < M.blocks.length - 1) { var s2 = M.blocks.splice(bi, 1)[0]; M.blocks.splice(bi + 1, 0, s2); draw(); }
+      else if (a === "sdel") { var s3 = M.blocks.splice(bi, 1)[0]; s3.docs.forEach(function (x) { M.blocks[0].docs.push(x); }); draw(); }
+      else if (a === "sadd") {
+        var box = b.parentNode; box.innerHTML = '<input class="map-si" maxlength="40" placeholder="소제목 이름" aria-label="새 소제목 이름">'; var inp = box.querySelector("input"); inp.focus();
+        inp.onkeydown = function (ev) { if (ev.key === "Enter") { ev.preventDefault(); var nm = inp.value.trim(); if (nm) { M.blocks.push({ name: nm, docs: [] }); } draw(); } else if (ev.key === "Escape") draw(); };
+        inp.onblur = function () { var nm = inp.value.trim(); if (nm) M.blocks.push({ name: nm, docs: [] }); draw(); };
+      }
+      else if (a === "cancel") { if (dirtyN() > 0) askBar("바꾼 것을 버릴까요?", [{ l: "버리기", v: 1, go: 1 }, { l: "계속 고치기", v: 0, esc: 1 }]).then(function (v) { if (v) exitEdit(); }); else exitEdit(); }
+      else if (a === "save") save();
+    };
+    main.onchange = function (e) {
+      var i = e.target.closest("[data-map='ren']"); if (!i || !E) return; var M = E[i.getAttribute("data-k")], b = M.blocks[+i.getAttribute("data-b")], nm = i.value.trim();
+      if (!nm) { i.value = b.name; return; } if (nm !== b.name) { b.name = nm; E._ren = (E._ren || 0); draw(); }
+    };
+    // PC 끌기: 같은 묶음 안에서만(다른 묶음으로는 놓이지 않음)
+    var drag = null;
+    main.ondragstart = function (e) { var li = e.target.closest && e.target.closest(".map-er[data-id]"); if (!li || !E) return; drag = { k: li.getAttribute("data-k"), id: li.getAttribute("data-id") }; try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", drag.id); } catch (x) {} li.classList.add("dragging"); };
+    main.ondragover = function (e) {
+      if (!drag) return; var li = e.target.closest && e.target.closest(".map-er[data-id]"); [].forEach.call(main.querySelectorAll(".drop-b,.drop-a"), function (x) { x.classList.remove("drop-b", "drop-a"); });
+      if (!li) return; e.preventDefault(); var r = li.getBoundingClientRect(); li.classList.add(e.clientY < r.top + r.height / 2 ? "drop-b" : "drop-a");
+    };
+    main.ondrop = function (e) {
+      if (!drag) return; var li = e.target.closest && e.target.closest(".map-er[data-id]"); if (!li) return; e.preventDefault();
+      if (li.getAttribute("data-k") !== drag.k) { toast("종류는 문서 설정에서 바꿔요"); drag = null; draw(); return; }
+      var M = E[drag.k], tid = li.getAttribute("data-id"), r = li.getBoundingClientRect(), after = e.clientY >= r.top + r.height / 2, tb = 0, ti = 0;
+      M.blocks.forEach(function (b, bi) { var i = b.docs.indexOf(tid); if (i >= 0) { tb = bi; ti = i; } });
+      if (tid !== drag.id) moveDoc(drag.k, drag.id, tb, ti + (after ? 1 : 0)); drag = null; draw();
+    };
+    main.ondragend = function () { drag = null; [].forEach.call(main.querySelectorAll(".dragging,.drop-b,.drop-a"), function (x) { x.classList.remove("dragging", "drop-b", "drop-a"); }); };
+    draw();
   }
   // 내 글(12/2 x): 내가 쓴 글 · 편집한 글 · 임시 저장된 글
   var MY_TABS = [["made", "내가 쓴 글"], ["edited", "편집한 글"], ["draft", "임시 저장된 글"]];
@@ -1901,6 +2071,7 @@
     else S.restore = curPos();                                                              // 같은 화면 다시 그리기: 지금 자리 유지
     S.fwd = false;
     lastHash = location.hash;
+    main.onclick = main.onchange = main.ondragstart = main.ondragover = main.ondrop = main.ondragend = null;   // 지도 화면의 이벤트 정리
     document.documentElement.classList.remove("writing"); if ($("wbar")) $("wbar").remove(); if ($("pub")) $("pub").remove(); if ($("pubbk")) $("pubbk").remove();   // (12/2 x) 글쓰기 화면의 상단바 버튼·층 정리
     var h = location.hash.replace(/^#\/?/, ""), p = h.split("/");
     dd.style.display = "none";
@@ -1916,6 +2087,7 @@
     else if (p[0] === "new") viewNew(p[1] ? decodeURIComponent(p.slice(1).join("/")) : "");
     else if (p[0] === "w" && p[1]) viewNew("", p[1]);
     else if (p[0] === "my") viewMy(p[1] || "made");
+    else if (p[0] === "map") viewMap();
     else if (p[0] === "guide") viewGuide();
     else if (p[0] === "archive") viewArchive();
     else if (p[0] === "recent") viewRecent();
@@ -2088,7 +2260,7 @@
     setMode("page"); q.value = ""; var dk = docById(id); title("역사" + (dk ? " · " + dk.title : ""));
     if (!S.ready) { main.innerHTML = '<section class="hist">' + skel() + "</section>"; return; }
     if (!isStaff()) { main.innerHTML = S.user ? note("수정 기록은 회사 계정으로 로그인하면 볼 수 있어요.") : '<h1 class="rt">역사</h1><p class="state">수정 기록은 <a href="#" data-login>로그인</a>한 뒤에 볼 수 있어요.</p>'; return; }
-    var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : "#/d/" + id) + '">← ' + (hid ? "역사" : esc(dk ? dk.title : "문서로")) + "</a></p>";
+    var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : id === "map" ? "#/map" : "#/d/" + id) + '">← ' + (hid ? "역사" : id === "map" ? "SOP 지도" : esc(dk ? dk.title : "문서로")) + "</a></p>";
     main.innerHTML = '<section class="hist">' + back + skel() + "</section>";
     var here = location.hash;
     if (!hid) {

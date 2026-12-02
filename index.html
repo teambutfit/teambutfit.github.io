@@ -175,6 +175,9 @@
   .nd-resume { margin: 0 0 var(--sp-3); border: var(--bw) solid var(--line); border-radius: var(--r-md); } .nd-resume[hidden] { display: none; }
   .nd-resume button { position: relative; } .nd-resume button::after { content: ""; position: absolute; inset: -5px -2px; } .nd-resume button[data-r="go"] { background: var(--white); color: var(--black); border-color: var(--white); }
   .hcnt { margin: var(--sp-4) 0 0; height: 20px; line-height: 20px; text-align: center; color: var(--dim); font-size: var(--fs-sm); font-weight: 400; font-variant-numeric: tabular-nums; }
+  /* (12/2 r) 메뉴 항목 아이콘: 글자보다 한 단계 어둡게, 현재 항목만 조금 밝게 */
+  #menu .mi { flex: none; width: 20px; height: 20px; margin-right: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--dim); opacity: .5; }
+  #menu a.on .mi { opacity: .8; } @media (hover: hover) { #menu nav a:hover .mi, #menu nav button:hover .mi { opacity: .75; } }
   .m-cnt { margin-left: auto; color: var(--dim); font-size: var(--fs-sm); font-weight: 400; }
   .mytabs { display: flex; border-bottom: var(--bw) solid var(--line); margin: 0 0 var(--sp-3); }
   .mytabs a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 var(--sp-4); color: var(--dim); font-size: var(--fs-base); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
@@ -213,20 +216,19 @@
     .map-h { font-size: var(--fs-2xl); padding-bottom: var(--sp-2); border-bottom: var(--bw) solid var(--line); margin-bottom: var(--sp-1); }
     .map-l a { padding: 11px 0; min-height: 22px; }
   }
-  .hcnt { height: auto; min-height: 20px; } .hcnt span { display: block; } .hc-i { margin-bottom: 2px; color: var(--btn-text); } .hc-n { color: var(--dim); }
-  /* (12/3 i) 대문 버튼: 폭 = 검색 상자, 높이 48, 15px/500, 알약. 위계 = 글쓰기(조금 밝은 면) 주, 볼트 묶음(회색 글자) 보조. 초록 없음(아래 'SOP 문서 N개' 링크만 초록) */
-  .hbtns { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sp-2); width: 100%; max-width: 600px; margin: 12px auto 0; box-sizing: border-box; }
-  .hbtns.one { grid-template-columns: 1fr; max-width: 196px; }
-  .hb-v { display: flex; align-items: stretch; min-width: 0; height: 48px; box-sizing: border-box; background: var(--box); border: var(--bw) solid var(--line); border-radius: 999px; overflow: hidden; }
-  .hb-a { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; color: #D6D6DB; font-size: var(--fs-base); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .15s; }
-  .hb-sep { flex: none; width: 1px; margin: 14px 0; background: var(--line); }
-  .hb-ic { flex: none; fill: none; stroke: var(--dim); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .hb-w { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); height: 48px; box-sizing: border-box; background: var(--gray-2); border: var(--bw) solid var(--btn-line); border-radius: 999px; color: var(--text); font-size: var(--fs-base); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .15s; }
-  .hb-pn { flex: none; fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  @media (hover: hover) { .hb-a:hover { background: var(--gray-2); color: var(--text); } .hb-w:hover { background: var(--line); } }
-  .hb-a:active { background: var(--line); color: var(--text); } .hb-w:active { background: var(--line); }
+  /* (12/3 n) 대문 위계: 소개 두 줄(검색 상자 위, 사이트 소개) → 검색 상자(주인공, 흰 테두리 56px) → 낮은 단추 줄(40px · 14px · 회색 글자 · 옅은 테두리, 올리면 밝게). 볼트 둘은 한 알약, 글쓰기는 따로 */
+  .hsrch .hcnt { min-height: 42px; margin: 0 0 var(--sp-5); } .hcnt span { display: block; } .hc-i { margin-bottom: 2px; color: var(--btn-text); font-size: var(--fs-base); font-weight: 500; } .hc-n { color: var(--dim); }
+  .hbtns { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); width: 100%; max-width: 600px; margin: var(--sp-6) auto 0; box-sizing: border-box; }
+  .hb-v { display: flex; align-items: stretch; min-width: 0; max-width: 100%; height: 40px; box-sizing: border-box; background: none; border: var(--bw) solid var(--btn-line); border-radius: 999px; overflow: hidden; }
+  .hb-a { flex: none; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 16px; color: var(--btn-text); font-size: var(--fs-md); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s; }
+  .hb-sep { flex: none; width: 1px; margin: 12px 0; background: var(--btn-line); }
+  .hb-ic { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; opacity: .75; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .hb-w { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; box-sizing: border-box; background: none; border: var(--bw) solid var(--btn-line); border-radius: 999px; color: var(--btn-text); font-size: var(--fs-md); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; }
+  .hb-pn { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .hb-a:hover { background: var(--box); color: var(--text); } .hb-w:hover { background: var(--box); color: var(--text); border-color: var(--line-strong); } .hb-v:has(.hb-a:hover) { border-color: var(--line-strong); } }
+  .hb-a:active, .hb-w:active { background: var(--hover); color: var(--text); }
   .hb-a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; } .hb-w:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  @media (max-width: 480px) { .hbtns { grid-template-columns: 1fr; } .hbtns.one { max-width: none; } }
+  @media (max-width: 480px) { .hbtns { margin-top: var(--sp-5); } .hb-a, .hb-w { padding: 0 14px; font-size: var(--fs-sm); } .hb-v, .hb-w { height: var(--touch); } }   /* 휴대폰: 글자는 작게, 손가락 높이 44는 지킴. 볼트 묶음 한 줄 + 글쓰기 다음 줄 가운데 */
   .map-bar { position: fixed; top: var(--hd); left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); height: 48px; padding: 0 max(var(--sp-4), calc((100% - 1120px) / 2)); background: var(--panel); border-bottom: var(--bw) solid var(--line); }
   .map-bn { margin-right: auto; color: var(--dim); font-size: var(--fs-md); } .map-bn .nn { color: var(--text); font-weight: 400; }
   .map-bar .btn { height: 34px; font-weight: 500; } .map-bar .btn:disabled { opacity: .5; }
@@ -455,8 +457,9 @@
   .body pre { background: var(--gray-1); border-radius: var(--r-md); padding: 14px; overflow-x: auto; } .body pre code { background: none; padding: 0; }
   .body figure { margin: 14px 0; } .body img, .body video { max-width: 100%; height: auto; border-radius: var(--r-md); display: block; } .body img.inl { display: inline; max-height: 1.4em; border-radius: var(--r-xs); }
   .body figcaption, .note { color: var(--dim); font-size: var(--fs-sm); }
-  .tbl { overflow-x: auto; margin: 14px 0; } .tbl table { border-collapse: collapse; min-width: 100%; font-size: var(--fs-base); }
-  .tbl th, .tbl td { border: var(--bw) solid var(--line); padding: var(--sp-2) var(--sp-3); text-align: left; vertical-align: top; overflow-wrap: break-word; } .tbl th { background: var(--gray-2); font-weight: 700; }
+  /* (12/2 q) 나무위키식 표: 내용 폭만큼(가득 채우지 않음), 칸 여백 5·10px, 줄 간격 1.5, 머리 줄 가운데 */
+  .tbl { overflow-x: auto; margin: 14px 0; } .tbl table { border-collapse: collapse; width: auto; max-width: 100%; font-size: var(--fs-base); line-height: 1.5; }
+  .tbl th, .tbl td { border: var(--bw) solid var(--line); padding: 5px 10px; text-align: left; vertical-align: middle; overflow-wrap: break-word; } .tbl th { background: var(--gray-2); font-weight: 700; text-align: center; }
   .callout { display: flex; gap: 10px; padding: 14px var(--sp-4); border-radius: var(--r-md); margin: 14px 0; background: var(--box); border-left: var(--bw-accent) solid var(--green); } .callout .ico { flex: none; width: 1.4em; text-align: center; line-height: 1.7; } .callout ul, .callout ol { margin: 0; } .callout p { margin: 0; } .callout-b { min-width: 0; flex: 1; } .callout-b > * + * { margin-top: var(--sp-2) !important; }
   .card, .file { display: inline-block; max-width: 100%; padding: var(--sp-2) 14px; border: var(--bw) solid var(--line); border-radius: var(--r-md); text-decoration: none !important; font-size: var(--fs-md); }
   .cols { display: flex; gap: var(--sp-5); margin: 10px 0; } .col { min-width: 0; flex: 1 1 0; } .col > :first-child { margin-top: 0; }
@@ -526,8 +529,15 @@
   @keyframes hc-in { from { opacity: 0; transform: translateX(-14px); } }
   @keyframes hc-pulse { 50% { opacity: .35; } }
   /* (12/3 n) 대문 숫자: 7초마다 살짝 튀어오름(3px), 두 숫자는 0.18초 차이 */
-  .hc-v { font-style: normal; display: inline-block; animation: hc-bump 7s ease-out 2s infinite; } .hc-v2 { animation-delay: 2.18s; }
-  @keyframes hc-bump { 0%, 90%, 100% { transform: none; } 93% { transform: translateY(-3px); } 96% { transform: translateY(0.5px); } }
+  /* (12/2 q) 단 쌤 "애니메이션이 안 보여" → 7초·3px는 너무 약했음. 숫자를 굵고 밝게, 4.5초마다 6px 튀고 살짝 커짐 */
+  /* (12/2 r) 하단 저작권·버전: 가운데, 작고 흐리게. 글쓰기 중엔 숨김 */
+  /* (12/2 r) 하단: 1줄 = 제보 단추(햄버거에서 옮김), 2줄 = 저작권·버전(작고 흐리게). 글쓰기 중엔 숨김 */
+  .ft { padding: var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); font-family: var(--font-body); text-align: center; }
+  .ft-rep { display: block; margin: 0 auto 2px; padding: 0; border: 0; background: none; color: var(--dim); opacity: .6; font-family: inherit; font-size: 11px; line-height: 1.5; letter-spacing: .02em; cursor: pointer; }   /* (12/2 r) 제보하기만 윗줄 따로, 저작권·버전은 아랫줄 */ @media (hover: hover) { .ft-rep:hover { text-decoration: underline; text-underline-offset: 2px; } } .ft-rep:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+  .ft-c { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px var(--sp-3); color: var(--dim); opacity: .6; font-size: 11px; line-height: 1.5; letter-spacing: .02em; }
+  .ft-v { font-variant-numeric: tabular-nums; } html.writing .ft { display: none; }
+  .hc-v { font-style: normal; font-weight: 800; color: var(--white); display: inline-block; transform-origin: 50% 100%; animation: hc-bump 4.5s cubic-bezier(.3,.7,.4,1) 1.2s infinite; } .hc-v2 { animation-delay: 1.45s; }
+  @keyframes hc-bump { 0%, 80%, 100% { transform: none; } 86% { transform: translateY(-6px) scale(1.15); } 92% { transform: translateY(1px) scale(.98); } 96% { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .hcard li { animation: none; opacity: 1; transform: none; } .hcard .live { animation: none; } .hc-v { animation: none; } }
 
   @media (max-width: 600px) {
@@ -728,7 +738,7 @@
   .m-ck { display: block; margin: var(--sp-3) 0; font-size: var(--fs-sm); line-height: 1.5; } .m-ck input { width: 18px; height: 18px; vertical-align: -3px; margin: 0 6px 0 0; }
   .m-rep .btn { width: 100%; min-height: var(--touch); margin-top: var(--sp-2); } .m-thx { color: var(--green); font-weight: 700; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .hsrch { min-height: calc(100vh - var(--hd) - 98px); min-height: calc(100svh - var(--hd) - 98px); display: flex; flex-direction: column; justify-content: center; padding-bottom: 14vh; }
+  .hsrch { min-height: calc(100vh - var(--hd) - 164px); min-height: calc(100svh - var(--hd) - 164px);   /* (12/2 r) 하단 줄(제보하기·저작권·버전, 휴대폰에선 두 줄 약 63px)만큼 줄임 */ display: flex; flex-direction: column; justify-content: center; padding-bottom: 14vh; }
   .hsrch .sb { position: relative; width: 100%; max-width: 600px; margin: 0 auto; }
   .hsrch .sb input { height: 56px; padding-left: 52px; font-size: var(--fs-xl); border-color: var(--white); color: var(--white); }
   .hsrch .sb input:focus { border-color: var(--white); box-shadow: 0 0 0 1px var(--white); }
@@ -805,6 +815,7 @@
 <div id="menu" role="dialog" aria-label="메뉴" hidden></div>
 <div id="login" hidden><div id="login-b"></div></div>
 <div class="lay"><main id="main"><div class="skel pre-sk" aria-label="불러오는 중"><i class="sk" style="width:46%"></i><i class="sk big"></i><i class="sk" style="width:88%"></i><i class="sk" style="width:64%"></i><i class="sk" style="width:76%"></i></div></main><aside id="side" class="sidebar" aria-label="인기 문서 · 최근 편집된 문서"><section class="hcard sfav" id="sfav" hidden></section><div class="hc" id="hc"></div></aside></div>
+<footer class="ft" id="ft"><button type="button" class="ft-rep" id="ft-rep">제보하기</button><p class="ft-c"><span>© 2026 BUTFITSEOUL. All rights reserved.</span><span class="ft-v">TB WIKI v1203r</span></p></footer><!-- (12/2 r) 하단 저작권·버전. 배포할 때마다 v 뒤 묶음 번호를 바꿈 -->
 <script>
   // 동작 코드는 따로 둠. 주소 끝에 1분마다 바뀌는 숫자를 붙여, 고치면 1분 안에 모든 기기에 반영
   // (12/2) 첫 목록 요청을 app.js를 받기 전에 먼저 보냄(휴대폰에서 대기 시간 겹치기). app.js가 이 답을 이어받음

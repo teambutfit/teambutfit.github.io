@@ -556,7 +556,8 @@
     });
     return box.innerHTML;
   }
-  function withFootnotes(html) {
+  function withFootnotes(html, cap) {   // cap = 대표 이미지 캡션(본문과 따로 그려짐): 같은 각주 처리를 걸고 withFootnotes.cap에 담음. 번호 매김은 원문 순서(대표 이미지가 맨 위)
+    withFootnotes.cap = null;
     if (html.indexOf("각주") < 0) return html;
     var box = document.createElement("div"); box.innerHTML = html;
     var hs = [].filter.call(box.querySelectorAll("h2, h3, h4"), function (x) { return x.textContent.trim() === "각주"; }), h = hs[hs.length - 1]; if (!h) return html;   // 화면의 제목 태그는 Notion 제목보다 한 단계 아래(##→h3)일 수 있음
@@ -571,7 +572,7 @@
     if (!n0) return html;
     var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes = [], nd, seen = {};
     while ((nd = w.nextNode())) { if (h.compareDocumentPosition(nd) & Node.DOCUMENT_POSITION_PRECEDING && /\[\d{1,3}\]/.test(nd.nodeValue) && !(nd.parentNode.closest && nd.parentNode.closest("pre, code, blockquote, a, summary, .toc"))) nodes.push(nd); }
-    nodes.forEach(function (t) {
+    function conv(t) {
       var parts = t.nodeValue.split(/(\[\d{1,3}\])/), fr = document.createDocumentFragment(), hit = false;
       parts.forEach(function (p) {
         var m = /^\[(\d{1,3})\]$/.exec(p);
@@ -579,7 +580,9 @@
         else if (p) fr.appendChild(document.createTextNode(p));
       });
       if (hit) t.parentNode.replaceChild(fr, t);
-    });
+    }
+    if (cap) { var cb = document.createElement("div"); cb.innerHTML = cap; var cw = document.createTreeWalker(cb, NodeFilter.SHOW_TEXT), cn, cl = []; while ((cn = cw.nextNode())) if (/\[\d{1,3}\]/.test(cn.nodeValue) && !(cn.parentNode.closest && cn.parentNode.closest("a"))) cl.push(cn); cl.forEach(conv); withFootnotes.cap = cb.innerHTML; }
+    nodes.forEach(conv);
     return box.innerHTML;
   }
   function fnGo(id) {
@@ -597,9 +600,9 @@
   var fnTip = null, fnCur = null, fnT = 0, fnDown = false;
   function fnSel() { var s = window.getSelection && window.getSelection(); return !!(fnTip && s && s.rangeCount && !s.isCollapsed && fnTip.contains(s.anchorNode)); }
   function fnHide(force) { clearTimeout(fnT); if (!fnTip || !fnTip.classList.contains("on")) return; if (!force && (fnDown || fnSel())) return; fnTip.classList.remove("on"); fnCur = null; }
-  function fnLater() { clearTimeout(fnT); fnT = setTimeout(function () { fnHide(false); }, 250); }
+  function fnLater() { clearTimeout(fnT); fnT = setTimeout(function () { fnHide(false); }, 400); }   // 시간으로 버팀(호버 범위는 숫자 글자 상자 그대로)
   function fnShow(a) {
-    if (!window.matchMedia || !window.matchMedia("(hover: hover)").matches) return;
+    if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     clearTimeout(fnT);
     if (fnCur === a && fnTip && fnTip.classList.contains("on")) return;   // 이미 열려 있으면 다시 그리지 않음(글자 선택이 풀리지 않게)
     if (fnSel()) return;
@@ -624,9 +627,10 @@
     var c0 = el.cloneNode(true), b = c0.querySelector(".fnb"); if (b) b.remove();
     fnTip.innerHTML = c0.innerHTML; fnTip.classList.add("on");
     var r = a.getBoundingClientRect(), w = fnTip.offsetWidth, hgt = fnTip.offsetHeight, up = r.top > hgt + 64, left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-    fnTip.classList.toggle("dn", !up); fnTip.style.left = Math.round(left) + "px"; fnTip.style.top = Math.round(up ? r.top - hgt - 8 : r.bottom + 8) + "px";
+    fnTip.classList.toggle("dn", !up); fnTip.style.left = Math.round(left) + "px"; fnTip.style.top = Math.round(up ? r.top - hgt - 4 : r.bottom + 4) + "px";
   }
-  document.addEventListener("mouseover", function (e) { var a = e.target.closest && e.target.closest("a[data-fn]"); if (a) fnShow(a); });
+  function fnBusy(e) { var s = window.getSelection && window.getSelection(); return !!(e && e.buttons) || !!(s && !s.isCollapsed && s.toString().trim() && !(fnTip && s.anchorNode && fnTip.contains(s.anchorNode))); }   // 끌기·글자 선택 중에는 열지 않음
+  document.addEventListener("mouseover", function (e) { var a = e.target.closest && e.target.closest("a[data-fn]"); if (a && !fnBusy(e)) fnShow(a); });
   document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("a[data-fn]") && !(e.relatedTarget && fnTip && fnTip.contains(e.relatedTarget))) fnLater(); });
   document.addEventListener("focusin", function (e) { var a = e.target.closest && e.target.closest("a[data-fn]"); if (a) fnShow(a); });
   document.addEventListener("focusout", function (e) { if (e.target.closest && e.target.closest("a[data-fn]") && !(e.relatedTarget && fnTip && fnTip.contains(e.relatedTarget))) fnLater(); });
@@ -646,7 +650,7 @@
     fetchDoc(id).then(function (j) {
       if (location.hash !== here) return;
       if (j._pf) { delete j._pf; api("hit", { id: id }).catch(function () {}); }
-      var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); r.html = withFootnotes(r.html); if (d.imgv) r.html = imgStyles(r.html, d.imgv); title(d.title);
+      var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); r.html = withFootnotes(r.html, r.lead && r.lead.cap); if (r.lead && withFootnotes.cap != null) r.lead.cap = withFootnotes.cap; if (d.imgv) r.html = imgStyles(r.html, d.imgv); title(d.title);
       var known2 = docById(d.id) || {}, kind = d.kind || known2.kind || "", pos = d.pos || known2.pos || [];
       // 목차: ## / ### 제목(제목 토글 포함)에서 만들고 나무위키처럼 1. / 1.1. 번호
       var toc = r.toc.filter(function (t) { return t.lv <= 3; }), cnt = [0, 0, 0, 0];

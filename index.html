@@ -125,16 +125,15 @@
   html { scrollbar-gutter: stable; }
   /* (12/2 y) 각주: 본문 [n] = 위첨자 링크(링크 초록), 문서 끝 '각주' 줄. 제목·각주로 스크롤할 때 상단바에 가리지 않게 */
   .doc [id] { scroll-margin-top: calc(var(--hd) + 16px); }
-  .body sup.fnr { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; top: -.5em; margin: 0 1px; border-radius: var(--r-sm); transition: background .4s; }
-  .body sup.fnr a { position: relative; padding: 0 1px; color: var(--dim); font-weight: 400; text-decoration: none; }   /* (12/2 z2) 평소엔 보조 글자 회색, 올리거나 초점일 때만 링크 초록 */
-  .body sup.fnr a:focus-visible, .body a.fnb:focus-visible { color: var(--green); } @media (hover: hover) { .body sup.fnr a:hover, .body a.fnb:hover { color: var(--green); } }
-  .body sup.fnr a::after, .fnb::after { content: ""; position: absolute; inset: -12px -8px; }
+  .body sup.fnr, figcaption sup.fnr { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; top: -.5em; margin: 0 1px; border-radius: var(--r-sm); transition: background .4s; }
+  .body sup.fnr a, figcaption sup.fnr a { position: relative; padding: 0 1px; color: var(--dim); font-weight: 400; text-decoration: none; }   /* (12/2 z2) 평소엔 보조 글자 회색, 올리거나 초점일 때만 링크 초록 */
+  .body sup.fnr a:focus-visible, figcaption sup.fnr a:focus-visible, .body a.fnb:focus-visible { color: var(--green); } @media (hover: hover) { .body sup.fnr a:hover, figcaption sup.fnr a:hover, .body a.fnb:hover { color: var(--green); } }
+  @media (pointer: coarse) { .body sup.fnr a::after, figcaption sup.fnr a::after, .fnb::after { content: ""; position: absolute; inset: -12px -8px; } }   /* (12/3 d) 마우스에서는 호버 범위를 넓히지 않음: 글자 선택·끌기가 방해받지 않게 */
   .body a.fnb { position: relative; margin-right: 2px; color: var(--dim); font-weight: 400; text-decoration: none; }
   .body .fn { font-size: var(--fs-md); line-height: 1.6; border-radius: var(--r-sm); transition: background .4s; }
   .fn-hl { background: var(--hover); }
   #fnpop { display: none; position: fixed; z-index: 50; max-width: 320px; padding: 10px 12px; background: var(--gray-2); border: var(--bw) solid var(--gray-3); border-radius: var(--r-md); box-shadow: 0 8px 28px rgba(0, 0, 0, .5); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); user-select: text; }   /* (12/2 z3) 마우스를 올려 안의 링크를 누르고 글자를 복사할 수 있음 */
-  #fnpop::before, #fnpop::after { content: ""; position: absolute; left: 0; right: 0; height: 14px; }   /* 위첨자와 말풍선 사이 틈을 보이지 않는 다리로 메움 */
-  #fnpop::before { top: -14px; } #fnpop::after { bottom: -14px; } #fnpop.dn::before { top: -14px; }
+
   #fnpop a { color: var(--green); }
   #fnpop.on { display: block; } @media (hover: none) { #fnpop { display: none !important; } }
   @media (prefers-reduced-motion: reduce) { .body sup.fnr, .body .fn { transition: none; } }   /* (12/2 x) 긴 문서에서 스크롤바가 생겨도 글 시작점이 움직이지 않게 */

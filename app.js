@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z19";
+  var APP_VER = "1203z20";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -2483,6 +2483,9 @@
   function posKey(s) { return norm(s).replace(/코치$/, ""); }
   function posFits(d, p) { var ps = d.pos || []; return !p || !ps.length || ps.some(function (x) { return posKey(x) === posKey(p); }); }
   function rposList() { var o = []; HUB.p.groups.forEach(function (g) { g.items.forEach(function (it) { o.push(it); }); }); return o; }
+  // (12/3 z20 단 쌤 "포지션 그리고 순서도 좀 생각해서 배치해줘") 로드맵 고르기 묶음 = 맡는 범위가 커지는 순서. 코치(프리랜서 → 풀타임 → 헤드) → 지점 총괄(GM 1개 지점 → SGM 2개 지점) → 운영실(SV 3개+ 지점 → SV 팀장 → 운영실장, 그 뒤 운영실 직무)
+  // (z20 단 쌤 "디아블로 같은 게임에서 스킬트리 타는 그런 느낌으로") 줄기 = 코치 → 지점 총괄 → 운영실(SV → 팀장 → 실장), 곁가지 = 운영실 직무(점선)
+  var RPOS_G = [{ h: "코치", n: ["프리랜서", "풀타임", "헤드"] }, { h: "지점 총괄", n: ["GM", "SGM"] }, { h: "운영실", n: ["SV", "SV 팀장", "운영실장"] }, { h: "운영실 직무", n: ["운영지원 매니저", "영업기획 매니저", "제품팀"], br: 1 }];
   // (12/3 z18) 읽은 문서: 문서 화면을 열면 이 기기에 id를 남김(최대 500개, 로그인과 상관없음)
   function readIds() { try { var a = JSON.parse(store("tbw_read") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function markRead(id) { var a = readIds().filter(function (x) { return x !== id; }); a.unshift(id); store("tbw_read", JSON.stringify(a.slice(0, 500))); }
@@ -2492,6 +2495,7 @@
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     var staff = isStaff(), E = null, M0 = S.map || {}, guard = null, RD = {};
     var RP = store("tbw_rpos") || ""; if (!rposList().some(function (it) { return it.n === RP; })) RP = "";   // (z18) 고른 포지션. "" = 전체
+    var RPO = false;   // (z20) 포지션 고르기 펼침
     function fit(d) { return !!d && (!!E || posFits(d, RP)); }   // 편집 중에는 거르지 않음(순서가 꼬이지 않게)
     function phil() {
       var all = S.docs.filter(function (d) { return d.kind === "철학" && fit(d); }).sort(mapSort), p0 = M0.phil && docById(M0.phil.id), p = p0 && fit(p0) ? p0 : all[0];
@@ -2499,7 +2503,7 @@
     }
     function head(total) {
       var meta = "문서 " + total + "개" + (M0.at ? " · 마지막 수정 " + fmtDay(M0.at) + (M0.by ? " · <b class=\"un\">" + esc(M0.by) + "</b>" : "") : "");
-      return '<div class="map-top"><div><h1 class="rt">팀버핏 로드맵</h1>' + (E ? "" : '<p class="map-int">내 포지션을 고르면 그에 맞는 문서만 보여요. 처음이라면 1부터 차례로 읽어 보세요.</p>') + '<p class="map-meta">' + meta + '</p></div>' + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
+      return '<div class="map-top"><div><h1 class="rt">팀버핏 로드맵</h1>' + '<p class="map-meta">' + meta + '</p></div>' + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
     }
     function philBand() {
       var P = phil(); if (!P.main && !P.rest.length) return "";
@@ -2523,12 +2527,28 @@
     }
     // ── 편집
     function mapFit(Mk) { if (RP) Mk.blocks.forEach(function (b) { b.docs = b.docs.filter(function (id) { return fit(docById(id)); }); }); return Mk; }
-    // (z18) 포지션 고르기 줄: '전체' + 포지션 허브와 같은 배지(코치 → 운영실 순서). 휴대폰은 이 줄 안에서만 가로로 밀어 넘김
+    // (z20 단 쌤 "전체는 TB 로고로", "화살표 같은 걸로 쭉 펼쳐서 포지션 고를 수 있게") 접힌 단추 하나(지금 고른 것 + ⌄) → 누르면 아래로 펼쳐져 묶음별 배지. 고르면 접힘
     function posPick() {
-      var it = [{ n: "", l: "전체", src: HUB.p.icon }].concat(rposList().map(function (x) { return { n: x.n, l: x.n, src: "b-" + x.b + ".svg" }; }));
-      return '<div class="map-pos" role="group" aria-label="포지션 고르기">' + it.map(function (x) {
-        return '<button type="button" class="mp-b" data-rpos="' + esc(x.n) + '" aria-pressed="' + (x.n === RP) + '"><img alt="" src="' + x.src + '"><span>' + esc(x.l) + "</span></button>";
-      }).join("") + "</div>";
+      var byN = {}; rposList().forEach(function (x) { byN[x.n] = x; });
+      function bt(n, l, src) { return '<button type="button" class="mp-b" data-rpos="' + esc(n) + '" aria-pressed="' + (n === RP) + '"><img alt="" src="' + src + '"><span>' + esc(l) + "</span></button>"; }
+      var cur = RP && byN[RP] ? { l: RP, src: "b-" + byN[RP].b + ".svg" } : { l: "전체", src: "tb-logo.svg" };
+      var h = '<div class="map-pos' + (RPO ? " on" : "") + '"><button type="button" class="mp-t" data-rpo aria-expanded="' + RPO + '" aria-controls="mp-p"><span class="mp-tl">포지션</span><img alt="" src="' + cur.src + '"' + (RP ? "" : ' class="lg"') + "><b>" + esc(cur.l) + '</b><svg class="mp-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+      if (RPO) {
+        // 스킬트리: 줄기에서 고른 포지션까지 지나온 칸·선은 초록(pass), 고른 칸은 빛남, 그 뒤는 흐리게(lock). 곁가지는 따로
+        var trunk = []; RPOS_G.forEach(function (g) { if (!g.br) g.n.forEach(function (n) { if (byN[n]) trunk.push(n); }); });
+        var si = trunk.indexOf(RP);
+        function st(n) { var k = trunk.indexOf(n); return si < 0 || k < 0 ? "" : k < si ? " pass" : k > si ? " lock" : ""; }
+        function nd(n, l, src) { return '<button type="button" class="mp-b' + st(n) + '" data-rpos="' + esc(n) + '" aria-pressed="' + (n === RP) + '"><img alt="" src="' + src + '"><span>' + esc(l) + "</span></button>"; }
+        h += '<div id="mp-p" class="mp-p" role="group" aria-label="포지션 고르기"><div class="mp-g mp-all"><div class="mp-r">' + nd("", "전체", "tb-logo.svg") + "</div></div>";
+        RPOS_G.forEach(function (g) {
+          var its = g.n.filter(function (n) { return byN[n]; }); if (!its.length) return;
+          var lit = !g.br && si >= 0 && its.some(function (n) { return trunk.indexOf(n) <= si; }), selB = g.br && its.indexOf(RP) >= 0;
+          h += '<div class="mp-g' + (g.br ? " br" : "") + (lit || selB ? " lit" : "") + '"><p class="mp-h">' + esc(g.h) + '</p><div class="mp-r">' + its.map(function (n) { return nd(n, n, "b-" + byN[n].b + ".svg"); }).join("") + "</div></div>";
+        });
+        h += "</div>";
+      }
+      return h + "</div>";
+
     }
     // (z18) 읽기 순서 = 1 철학(대표 → 나머지) → 2 제품 … 5 조직, 묶음 안은 위에서부터. 지도에서 뺀 문서는 빼고 셈
     function readOrder() {
@@ -2594,7 +2614,8 @@
     }
     main.onclick = function (e) {
       var q0 = e.target.closest("[data-q]"); if (q0 && !E) { e.preventDefault(); var t = $("map-" + q0.getAttribute("data-q")); if (t) t.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }); return; }
-      var rp = e.target.closest("[data-rpos]"); if (rp && !E) { RP = rp.getAttribute("data-rpos"); store("tbw_rpos", RP || null); draw(); var fb = main.querySelector('[data-rpos="' + RP + '"]'); if (fb) try { fb.focus({ preventScroll: true }); } catch (x) {} return; }   // (z18) 포지션 고르기
+      var ro = e.target.closest("[data-rpo]"); if (ro && !E) { RPO = !RPO; draw(); var ft = main.querySelector("[data-rpo]"); if (ft) try { ft.focus({ preventScroll: true }); } catch (x) {} return; }   // (z20) 펼치기·접기
+      var rp = e.target.closest("[data-rpos]"); if (rp && !E) { RP = rp.getAttribute("data-rpos"); RPO = false; store("tbw_rpos", RP || null); draw(); var fb = main.querySelector("[data-rpo]"); if (fb) try { fb.focus({ preventScroll: true }); } catch (x) {} return; }   // (z18) 포지션 고르기 → (z20) 고르면 접힘
       var nk = e.target.closest("[data-newk]"); if (nk) S.pendKind = nk.getAttribute("data-newk");
       var b = e.target.closest("[data-map]"); if (!b) return; var a = b.getAttribute("data-map"), k = b.getAttribute("data-k"), bi = +b.getAttribute("data-b"), di = +b.getAttribute("data-d"), id = b.getAttribute("data-id");
       if (a === "edit") {

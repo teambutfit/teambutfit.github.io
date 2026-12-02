@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z16"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z16b"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -1013,8 +1013,8 @@
   @keyframes m-in { from { transform: translateX(100%); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0); } }
   @keyframes m-out { to { transform: translateX(100%); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0); } }
   @media (prefers-reduced-motion: reduce) { .hsrch .hbtns { transition: none; } #menu:not([hidden]), #menu.m-out { animation: none; } }
-  /* (12/3 z15 단 쌤) 메뉴 이름 = 대문 검색 자리 표시('무엇이든 물어보세요')와 같은 초록 물결 */
-  #menu .m-pi .nm-w { color: transparent; background: linear-gradient(90deg, var(--ph) 0 44%, var(--green) 47% 53%, var(--ph) 56% 100%) 100% 0 / 300% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: phw var(--ph-wave) linear .5s infinite; }
+  /* (12/3 z15 단 쌤) 메뉴 이름 = 대문 검색 자리 표시('무엇이든 물어보세요')와 같은 초록 물결. (z16b 단 쌤 "녹색의 폭이 너무 좁아") 이름은 짧아서 띠를 이름 폭만큼(진한 초록 ≈ 72%, 번짐 포함 ≈ 이름 전체) */
+  #menu .m-pi .nm-w { color: transparent; background: linear-gradient(90deg, var(--ph) 0 30%, var(--green) 38% 62%, var(--ph) 70% 100%) 100% 0 / 300% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: phw var(--ph-wave) linear .5s infinite; }
   @media (prefers-reduced-motion: reduce) { #menu .m-pi .nm-w { animation: none; background: none; color: var(--green); } }
   /* (12/3 z15 단 쌤 "초심자가 한눈에 어디서부터 알아 나갈지") 팀버핏 로드맵: 숫자판 없앰, 단계 번호 1 철학 → 2~5 묶음 */
   .map-int { margin: 0 0 4px; color: var(--text); font-size: var(--fs-sm); line-height: 1.6; }

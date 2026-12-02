@@ -202,7 +202,6 @@
     cardsKey = key;
     try { if (!performance.getEntriesByName("tbw-cards").length) performance.mark("tbw-cards"); } catch (e) {}   // 첫 카드 표시 시각(속도 재기용)
     function mv(x) {
-      if (x.isNew) return '<span class="mv nw" title="어제 이 시각에는 순위에 없었어요">NEW</span>';
       if (x.d > 0) return '<span class="mv up" title="어제 이 시각보다 ' + x.d + '계단 올라감">▲' + x.d + "</span>";
       if (x.d < 0) return '<span class="mv dn" title="어제 이 시각보다 ' + (-x.d) + '계단 내려감">▼' + (-x.d) + "</span>";
       return "";
@@ -307,7 +306,7 @@
       var dev = store("tbw_dev"); if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); store("tbw_dev", dev); }
       $("m-rs").disabled = true; m.className = "msg"; m.textContent = "보내는 중…";
       api("report", { msg: t.slice(0, 1000), doc: d && $("m-rd") && $("m-rd").checked ? d.id : "", dev: dev }).then(function () {
-        store("tbw_rp", String(Date.now())); f.innerHTML = '<h2>제보</h2><p class="m-thx">고마워요, 확인할게요.</p>';
+        store("tbw_rp", String(Date.now())); f.innerHTML = '<h2>제보</h2><p class="m-thx">보냈어요. 확인할게요.</p>';
       }).catch(function (er) { $("m-rs").disabled = false; m.className = "msg bad"; m.textContent = er.message; });
     };
     $("m-rt").focus();
@@ -351,11 +350,13 @@
     var tm = function (d) { var t = new Date(d.edited).getTime(); return isNaN(t) ? 0 : t; };
     var rr = {}; (S.recent || []).forEach(function (x, i) { rr[x.id] = i; }); var rk = function (d) { return d.id in rr ? rr[d.id] : 999; };   // 같은 날이면 서버의 최근 편집 순서
     var list = S.docs.filter(function (d) { return d.edited && d.status !== "보관됨"; }).sort(function (a, b) { return tm(b) - tm(a) || rk(a) - rk(b); }).slice(0, 50);
+    var dayN = {}; list.forEach(function (d) { var k = fmtDate(d.edited); dayN[k] = (dayN[k] || 0) + 1; });   // (12/2 p) 같은 날 둘 이상이면 시각도 표시
+    var when = function (d) { var k = fmtDate(d.edited), w = new Date(d.edited); return k + (dayN[k] > 1 && /T|:/.test(String(d.edited)) ? " " + ("0" + w.getHours()).slice(-2) + ":" + ("0" + w.getMinutes()).slice(-2) : ""); };
     main.innerHTML = '<h1 class="rt">최근 바뀐 문서</h1>' + (list.length ? '<ol class="pl">' + list.map(function (d, i) {
-      return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="k">' + esc(fmtDate(d.edited)) + "</span></a></li>";
+      return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="k">' + esc(when(d)) + "</span></a></li>";
     }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
     if (canEdit()) {   // (12/2) 제보 목록: 편집 권한자만
-      var h1 = main.querySelector(".rt"); h1.insertAdjacentHTML("afterend", '<details class="reps" id="reps"><summary>제보 <b>…</b>건</summary><ol></ol></details>');
+      var h1 = main.querySelector(".pl") || main.querySelector(".rt"); h1.insertAdjacentHTML(main.querySelector(".pl") ? "afterend" : "afterend", '<details class="reps" id="reps" style="margin-top:var(--sp-5)"><summary>제보 <b>…</b>건</summary><ol></ol></details>');
       api("reports").then(function (j) {
         var bx = $("reps"); if (!bx) return; var l = j.reports || [];
         // (12/2) 제보마다 [확인함] → Notion '위키 수정 기록' '처리' 체크. 확인한 제보는 아래 '확인한 제보'에 접힘
@@ -573,7 +574,7 @@
           window.scrollTo(0, Math.max(0, tg.getBoundingClientRect().top + window.scrollY - A.top));
           if (!A.quiet) tg.insertAdjacentHTML(hs[0] ? "beforeend" : "afterbegin", '<span class="saved-k" role="status">저장했어요</span>');
           tg.classList.add("just-saved"); setTimeout(function () { var k = tg.querySelector(".saved-k"); if (k) k.remove(); tg.classList.remove("just-saved"); }, 2600);
-        } else toast("저장했어요");
+        }
       } else if (S.restore) { restorePos(S.restore); S.restore = null; } else if (sec) jumpSec(sec);
       if (canEditDoc(d)) {
         addSectionEdits(j);
@@ -665,7 +666,7 @@
     api("fav_toggle", { id: id }).then(function (r) {
       S.fav = (S.fav || []).filter(function (f) { return f.id !== id; });
       if (r.on) { var d = docById(id) || {}; S.fav.unshift({ id: id, title: d.title || (main.querySelector(".doc h1") || {}).textContent || "", kind: d.kind || "", edited: d.edited || "", status: d.status || "", t: new Date().toISOString() }); }
-      drawFav(); toast(r.on ? "즐겨찾기에 담았어요" : "즐겨찾기에서 뺐어요");
+      drawFav();
     }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; });
   }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-fav]"); if (b) { e.preventDefault(); favToggle(b); } });
@@ -821,7 +822,6 @@
           fig.classList.remove("empty", "broken");
           fig.innerHTML = '<img alt="" src="' + data + '">' + (c ? "<figcaption>" + esc(c) + "</figcaption>" : "") + upBtn(true);
           var top = fig.parentNode; if (top && top.querySelector(".toc")) top.classList.add("two");
-          toast("올렸어요");
         }).catch(function (e) {
           ok.disabled = false; ok.textContent = "다시 올리기";
           msg.textContent = e.kind === "forbidden" ? "이 계정에는 편집 권한이 없어요." : e.kind === "not_found" ? "문서를 찾지 못했어요. 새로 고친 뒤 다시 해 주세요." : (e.message || "올리지 못했어요. 잠시 뒤 다시 해 주세요.");
@@ -1094,7 +1094,7 @@
       if (saving) return;
       if (up.n) { say("이미지를 올리는 중이에요. 잠시 뒤 저장해 주세요."); return; }
       var imgs = [], now = current(imgs);
-      if (now === base0) { store(key, null); close(); if (then) then(); else toast("바뀐 내용이 없어요"); return; }
+      if (now === base0) { store(key, null); close(); if (then) then(); return; }
       saving = true; store(key, JSON.stringify({ t: ti.value, md: serializeEditor(ed, st, []), at: Date.now(), base: j.base }));
       var secN = whole ? "" : (ti.value.replace(/\s+/g, " ").trim() || title0);
       if (!then && !imgs.length && j.md.indexOf(old) >= 0 && j.md.indexOf(old) === j.md.lastIndexOf(old)) {
@@ -1162,7 +1162,7 @@
   if (window.visualViewport) { var kbF = function () { var v = window.visualViewport, h = Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop)); document.documentElement.style.setProperty("--kb", h + "px"); }; visualViewport.addEventListener("resize", kbF); visualViewport.addEventListener("scroll", kbF); }
   function edBar(sv) {
     return '<div class="sed-bar" role="toolbar" aria-label="서식">' +
-      [["h3", "큰 제목"], ["h4", "작은 제목"], ["b", "B", "굵게"], ["ul", "• 목록"], ["ol", "1. 목록"], ["co", "콜아웃"], ["img", "이미지"], ["ln", "링크", "문서 링크"], ["un", "↶", "실행 취소"]]
+      [["h3", "큰 제목"], ["h4", "작은 제목"], ["b", "B", "굵게"], ["ul", "• 목록"], ["ol", "1. 목록"], ["co", "콜아웃"], ["img", "이미지"], ["ln", "링크", "문서 링크"], ["un", "↶ 되돌리기", "실행 취소(Ctrl+Z)"]]
         .map(function (b) { return '<button type="button" data-cmd="' + b[0] + '"' + (b[2] ? ' title="' + b[2] + '" aria-label="' + b[2] + '"' : "") + ">" + b[1] + "</button>"; }).join("") +
       (sv ? '<button type="button" class="sv-m" data-cmd="sv">저장</button>' : "") +
       '<input type="file" accept="image/*" hidden class="sed-file"></div>';
@@ -1639,7 +1639,7 @@
         g.flush();
         var target = location.hash; history.replaceState(null, "", lastHash || "#/");
         if ($("askbar")) return;
-        var bt = g.save ? [{ l: "저장", v: "s", go: 1 }, { l: "버리기", v: "d" }, { l: "계속 쓰기", v: "c" }] : [{ l: "계속 쓰기", v: "c", esc: 1 }, { l: g.leave || "나가기", v: "d", go: 1 }];
+        var bt = g.save ? [{ l: "저장", v: "s", go: 1 }, { l: "버리기", v: "d" }, { l: "계속 쓰기", v: "c" }] : [{ l: "계속 쓰기", v: "c", esc: 1 }, { l: g.leave || "나가기", v: "d" }];
         askBar(g.msg || "저장 안 한 내용이 있어요", bt).then(function (v) {
           function goOn() { if (S.editing === g) S.editing = null; location.hash = target; }
           if (v === "s") g.save(goOn); else if (v === "d") { if (g.discard) g.discard(); goOn(); }
@@ -1863,7 +1863,7 @@
       };
       function doRv() {
         rv.disabled = true; $("rv-m").className = "msg"; $("rv-m").textContent = "되돌리는 중…";
-        api("revert", { hid: hid }).then(function () { delete S.docCache[id]; toast("되돌렸어요"); go("#/d/" + id); })
+        api("revert", { hid: hid }).then(function () { delete S.docCache[id]; go("#/d/" + id); })
           .catch(function (e) { rv.disabled = false; $("rv-m").className = "msg bad"; $("rv-m").textContent = e.message; });
       }
     }).catch(function (e) { main.innerHTML = '<section class="hist">' + back + note(e.message, "bad") + "</section>"; });

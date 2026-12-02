@@ -11,7 +11,9 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function attrs(str) { var o = {}, m, re = /([\w-]+)="([^"]*)"/g; while ((m = re.exec(str || ""))) o[m[1]] = m[2].replace(/&quot;/g, '"').replace(/&amp;/g, "&"); return o; }
   function colorClass(c) { return c && /^[a-z_]+$/.test(c) ? " c-" + c : ""; }
-  function safeUrl(u) { u = String(u || "").trim(); return /^(https?:|mailto:|tel:|#)/i.test(u) ? u : ""; }
+  // Notion이 Slack 메시지 링크를 slackMessage://호스트/채널/ts/ts 로 저장함 → 원래 https 주소로(12/3 k)
+  function slackUrl(u) { var m = /^slackMessage:\/\/([\w.-]+\.slack\.com)\/([A-Z0-9]+)\/(\d+)\.(\d+)(?:[\/?#].*)?$/i.exec(u); return m ? "https://" + m[1] + "/archives/" + m[2] + "/p" + m[3] + m[4] : ""; }
+  function safeUrl(u) { u = String(u || "").trim(); if (/^slackMessage:/i.test(u)) return slackUrl(u); return /^(https?:|mailto:|tel:|#)/i.test(u) ? u : ""; }
 
   // ── 한 줄 안의 서식 ─────────────────────────────────────────────
   function inline(src, opt) {
@@ -40,7 +42,7 @@
     s = s.replace(/<date([^>]*?)\/?>/g, function (_, a) { var x = attrs(a); return ph(esc((x.start || "") + (x["start-time"] ? " " + x["start-time"] : "") + (x.end ? " ~ " + x.end : ""))); });
     s = s.replace(/<link-preview([^>]*?)\/?>/g, function (_, a) { var x = attrs(a); return ph(link(x.url) + esc(x.url || "") + "</a>"); });
     s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, u) { if (/wiki-image-placeholder/i.test(u)) return ""; return ph('<img class="inl" loading="lazy" alt="' + esc(alt) + '" src="' + esc(safeUrl(u)) + '">'); });
-    s = s.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, t, u) { return ph(link(u)) + t + ph("</a>"); });
+    s = s.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, t, u) { return safeUrl(u) ? ph(link(u)) + t + ph("</a>") : t; });
     s = s.replace(/\[\^(https?:[^\]\s]+)\]/g, function (_, u) { return ph(link(u, "cite") + "출처</a>"); });
     s = esc(s);
     s = s.replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+?)\*/g, "<em>$1</em>").replace(/~~([^~]+?)~~/g, "<s>$1</s>");

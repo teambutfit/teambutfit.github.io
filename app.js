@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z15";
+  var APP_VER = "1203z16";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -338,7 +338,11 @@
         (st ? '<small class="dim">만든 문서 ' + st.created + " · 고친 횟수 " + st.edits + ' · <span class="hn">' + HEART_SVG + st.helpful + "</span></small>" : "") +
         '</div><button type="button" class="m-out" data-m="out">로그아웃</button></div>';
     }
-    if (S.t && !S.ready) return '<div class="m-prof"><span class="dim">로그인 확인 중…</span></div>';
+    if (S.t && !S.ready) {   // (12/3 z16 단 쌤 "로그인 확인 중이 너무 오래 뜰 때가 있어") 서버 답(차가울 때 10초 넘음)을 기다리는 동안 지난번 이름·사진·왕관을 먼저 보여 줌
+      var u0 = null, lv0 = +(store("tbw_lv") || 0); try { u0 = JSON.parse(store("tbw_ui") || "null"); } catch (e) {}
+      if (u0 && u0.n) return '<div class="m-prof m-chk">' + av({ n: u0.n, p: u0.pic }, "m-av") + '<div class="m-pi"><b><span class="nm-w">' + esc(u0.n) + "</span>" + (lv0 ? crown(lv0 >= 2) : "") + '</b><span class="dim">확인 중…</span></div></div>';
+      return '<div class="m-prof"><span class="dim">로그인 확인 중…</span></div>';
+    }
     return '<div class="m-prof"><button type="button" class="btn m-in" data-m="login">로그인</button></div>';
   }
   var MENU_T = { kind: "팀버핏 SOP", wiki: "위키" };   // (12/2 v) 메뉴 묶음 제목. 한 단어만 바꾸려면 여기
@@ -350,6 +354,7 @@
   function mi(k) { return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">' + MI[k] + "</svg>"; }
   function myCnt() { var n = S.my ? S.my.draft.length : 0; return n ? '<span class="m-cnt">임시 저장 ' + n + "</span>" : ""; }
   function drawMenu() {
+    S.menuPre = !!(S.t && !S.ready);   // (12/3 z16) 로그인 확인 전에 그린 메뉴면, 서버 답이 온 뒤 다시 그림(drawUser)
     var mn = $("menu"); if (!mn) return;
     if (!mn.hidden && mn.classList.contains("rep")) return;   // 제보를 쓰는 중이면 다시 그리지 않음
     var c = navCur().cur, ce = canEdit();
@@ -2511,6 +2516,7 @@
   }
   function drawUser() {
     drawNav();
+    if (S.ready && S.menuPre) { S.menuPre = false; var mm = $("menu"); if (mm && !mm.hidden && !mm.classList.contains("rep")) drawMenu(); }   // (12/3 z16) 열어 둔 메뉴의 '확인 중…'을 실제 정보로 바꿈
     // 로그인하면 이름 대신 사람 모양 아이콘(단 쌤 12/1). 이름은 마우스를 올리면 보임
     if (S.user) {
       var nm = S.user.name || S.user.email.split("@")[0];

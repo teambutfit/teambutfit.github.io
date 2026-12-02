@@ -25,7 +25,7 @@
     if (lv < 2) docs = docs.filter(function (d) { return d.grade !== "1" && d.status !== "임시 저장"; });
     docs.forEach(function (d) { ok[d.id] = 1; });
     var f = function (l) { return (l || []).filter(function (x) { return ok[x.id]; }); };
-    store(hkey(lv, !!S.user), JSON.stringify({ docs: docs, popular: f(S.popular), recent: f(S.recent), at: Date.now() }));
+    store(hkey(lv, !!S.user), JSON.stringify({ docs: docs, popular: f(S.popular), recent: f(S.recent), pq: S.pq || [], at: Date.now() }));
   }
   function dropUserHome() { [1, 2, 3].forEach(function (n) { store(hkey(n, true), null); }); }
   // index.html이 app.js를 받기 전에 먼저 보낸 첫 목록 요청이 있으면 그 답을 씀(같은 주소·같은 로그인일 때만)
@@ -33,7 +33,7 @@
     var pre = first && window.TBW_PRE && TBW_PRE.api === API && TBW_PRE.t === S.t ? TBW_PRE.p : null; window.TBW_PRE = null;
     return (pre ? pre.then(function (j) { if (!j || !j.ok) throw 0; return j; }).catch(function () { return api("list"); }) : api("list")).then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true; store("tbw_lv", j.user ? String(j.user.level) : null);
-      S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now(); S.body = {};
+      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.homeAt = Date.now(); S.body = {};
       if (S.t && !j.user) { S.t = ""; store("tbw_t", null); dropUserHome(); }   // 로그인 기한이 끝남
       saveHome();
       drawUser(); favSync();
@@ -115,26 +115,19 @@
         .catch(function () { if (norm(q.value) === k && !hits.length) draw([]); });
     }, 250);
   }
-  // (12/2) 최근 검색어: 이 기기에만(localStorage) 5개. 로그인과 무관. 검색창이 비어 있을 때 보여 줌
-  var RQ_KEY = "tbw_rq";
-  function rqList() { try { var a = JSON.parse(store(RQ_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x; }).slice(0, 5) : []; } catch (e) { return []; } }
-  function rqSave(t) { t = String(t || "").trim().slice(0, 50); if (!t) return; var k = norm(t); store(RQ_KEY, JSON.stringify([t].concat(rqList().filter(function (x) { return norm(x) !== k; })).slice(0, 5))); }
+  // (12/2 r) 실시간 인기 검색어: 검색창이 비어 있을 때 최근 7일 많이 찾은 말 10개. 누르면 바로 검색. 데이터가 없으면 목록 없음
+  // 옛 '최근 검색어'(기기 기록)는 없앰 → 남아 있던 기록도 지움
+  store("tbw_rq", null);
   function drawRecent() {
-    var l = rqList(); sel = -1;
+    var l = (S.pq || []).filter(function (t) { return typeof t === "string" && t; }).slice(0, 10); sel = -1;
     if (!l.length || document.activeElement !== q) { dd.style.display = "none"; return; }
-    dd.innerHTML = '<div class="dd-h rq-h"><span>최근 검색어</span><button type="button" class="rq-all" data-rqall>전체 지우기</button></div>' +
-      l.map(function (t, i) { return '<div class="rq"><a class="it" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="it-t">' + esc(t) + '</span></a><button type="button" class="rq-x" data-rqx="' + i + '" aria-label="\u2018' + esc(t) + '\u2019 지우기">\u00d7</button></div>'; }).join("");
+    dd.innerHTML = '<div class="dd-h pq-h">실시간 인기 검색어</div>' +
+      l.map(function (t, i) { return '<a class="it pq" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="pq-n">' + (i + 1) + '</span><span class="it-t">' + esc(t) + "</span></a>"; }).join("");
     dd.style.display = "block";
   }
-  dd.addEventListener("mousedown", function (e) { if (e.target.closest("[data-rqx],[data-rqall]")) e.preventDefault(); });   // 지우기를 눌러도 검색창 포커스 유지
-  dd.addEventListener("click", function (e) {
-    var x = e.target.closest("[data-rqx],[data-rqall]"); if (!x) return;
-    e.preventDefault(); e.stopPropagation();
-    if (x.hasAttribute("data-rqall")) store(RQ_KEY, null);
-    else { var l = rqList(); l.splice(+x.getAttribute("data-rqx"), 1); store(RQ_KEY, l.length ? JSON.stringify(l) : null); }
-    if (!rqList().length) dd.style.display = "none"; else drawRecent();
-    q.focus();
-  });
+  // 검색어 기록(서버는 검색어·날짜별 횟수만 셈). 결과 화면을 열거나 제안·결과에서 문서를 누를 때, 같은 말은 한 번만
+  var qLogged = {};
+  function rqSave(t) { t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 30); var k = norm(t); if (k.length < 2 || qLogged[k]) return; qLogged[k] = 1; api("qlog", { q: t }).catch(function () {}); }
   function mark() { [].forEach.call(dd.querySelectorAll(".it"), function (el, i) { el.classList.toggle("on", i === sel); }); }
   q.addEventListener("input", suggest);
   q.addEventListener("focus", suggest);
@@ -180,7 +173,7 @@
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
   }
   function refreshHome() {
-    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.homeAt = Date.now(); drawCards(); }).catch(function () {});
+    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.homeAt = Date.now(); drawCards(); }).catch(function () {});
   }
   // 첫 화면을 켜 두면 1분마다 순위를 새로 받음(창이 안 보일 때는 쉼)
   setInterval(function () { if (S.ready && document.body.className === "home" && !document.hidden) refreshHome(); }, 60000);
@@ -1876,7 +1869,7 @@
   // 시작: 기기에 남은 공개 목록으로 먼저 그리고, 서버 목록이 오면 바꿈
   store("tbw_docs", null);   // 옛 키(12/2 이전) 정리
   var hadTok = !!S.t;
-  try { var H0 = JSON.parse(store(hkey(+(store("tbw_lv") || 0), hadTok)) || "null"); if (H0 && H0.docs) { S.docs = H0.docs; S.popular = H0.popular || []; S.recent = H0.recent || []; S.cached = true; } } catch (e) {}
+  try { var H0 = JSON.parse(store(hkey(+(store("tbw_lv") || 0), hadTok)) || "null"); if (H0 && H0.docs) { S.docs = H0.docs; S.popular = H0.popular || []; S.recent = H0.recent || []; S.pq = H0.pq || []; S.cached = true; } } catch (e) {}
   drawUser(); route();
   // 목록이 오기 전에 검색창에 입력하던 글자·커서는 다시 그린 뒤에도 그대로 둠
   loadList(true).then(function () {

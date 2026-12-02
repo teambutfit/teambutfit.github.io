@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z20"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z21"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -206,9 +206,10 @@
   .map-foot { margin: var(--sp-6) 0 0; color: var(--dim); font-size: var(--fs-sm); } .map-foot a { color: var(--green); text-decoration: none; } .un { font-weight: 700; }
   @media (min-width: 1200px) {
     .map-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5) 32px; padding-top: 40px; margin-top: 0; }
-    .map-grid::before { content: ""; position: absolute; top: 24px; left: calc((100% - 96px) / 8); right: calc((100% - 96px) / 8); height: 1px; background: var(--line); }
-    .map-grid::after { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 24px; background: var(--line); }
-    .map-col { position: relative; } .map-col::before { content: ""; position: absolute; top: -16px; left: 50%; width: 1px; height: 16px; background: var(--line); }
+    /* (z21 단 쌤 "트리 형식의 선으로 잇는 거랑 실제 텍스트들이랑 정렬이 안 맞아") 선을 칸 가운데가 아니라 왼쪽 단계 번호 원 가운데(11px)에 맞춤. 줄기도 위 철학 번호 원 아래로 */
+    .map-grid::before { content: ""; position: absolute; top: 24px; left: 11px; right: calc((100% - 96px) / 4 - 11px); height: 1px; background: var(--line); }
+    .map-grid::after { content: ""; position: absolute; top: 0; left: 11px; width: 1px; height: 24px; background: var(--line); }
+    .map-col { position: relative; } .map-col::before { content: ""; position: absolute; top: -16px; left: 11px; width: 1px; height: 16px; background: var(--line); }
   }
   @media (max-width: 700px) {
     .map-grid { grid-template-columns: 1fr; gap: 32px 0; margin-top: var(--sp-4); }
@@ -1056,28 +1057,30 @@
   .map-pos.on .mp-cv { transform: rotate(180deg); }
   .mp-p { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-2); border: var(--bw) solid var(--line); border-radius: var(--r-md); animation: mpIn .18s ease-out; }
   @keyframes mpIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-  /* (z20 스킬트리) 묶음 사이 세로 선, 묶음 안 배지 사이 가로 선. 지나온 길 = 초록, 고른 칸 = 초록 테두리(빛 효과 없이 미니멀, 단 쌤 "게임 느낌 안 나게"), 그 뒤 = 흐림, 곁가지(운영실 직무) = 점선 */
-  .mp-g { position: relative; text-align: center; }
-  .mp-g + .mp-g { padding-top: 22px; }
-  .mp-g + .mp-g::before { content: ""; position: absolute; top: 0; left: 50%; height: 20px; border-left: 2px solid var(--line-strong); transform: translateX(-1px); }
-  .mp-g.br::before { border-left-style: dashed; }
-  .mp-g.lit::before { border-left-color: var(--green); }
-  .mp-r .mp-b { position: relative; }
-  .mp-r .mp-b img { position: relative; z-index: 1; }
-  .mp-r .mp-b + .mp-b::before { content: ""; position: absolute; z-index: 0; top: 30px; right: 50%; width: 100%; border-top: 2px solid var(--line-strong); }
-  .mp-g.br .mp-r .mp-b + .mp-b::before { border-top-style: dashed; }
-  .mp-r .mp-b.pass + .mp-b::before, .mp-r .mp-b.pass + .mp-b[aria-pressed="true"]::before { border-top-color: var(--green); }
-  .mp-b.pass { color: var(--text); }
-  .mp-b.lock { opacity: .45; }
+  /* (z21 단 쌤 "직급체계라는 느낌이 안 들게 수평적으로") 펼친 판 = 배지를 같은 크기로 고르게 늘어놓음(선·순위·흐림 없음) */
+  .mp-flat .mp-r { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
   .mp-h { margin: 0 0 2px 4px; color: var(--dim); font-size: 12px; }
-  .mp-r { display: inline-flex; gap: 2px; }
-  .mp-all .mp-b img { width: 52px; }
+  .mp-flat .mp-b:first-child img { width: 52px; }
   /* (12/3 z20 단 쌤 "팀버핏 로드맵 이거 좌측이 아니라 중앙에 텍스트가 배치되는 게 맞을 거 같아", 안내 문구는 뺌) 머리(제목·문서 수·포지션 단추·진행 줄)는 가운데, [편집]은 오른쪽 위에 따로. 목록은 왼쪽 그대로 */
   .map .map-top { position: relative; display: block; text-align: center; padding: 0 64px; }
+  /* (z21 단 쌤 "팀버핏 로드맵이라는 텍스트에 디자인 요소를 조금만") 제목 위 초록 나침반(메뉴 로드맵 아이콘과 같은 모양). 바늘은 그릴 때 한 번 흔들리고 멈춤 */
+  .map-ic { display: block; width: 34px; height: 34px; margin: 0 auto 6px; color: var(--green); }
+  .map-ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+  .map-ic .ndl { transform-box: view-box; transform-origin: 12px 12px; animation: mapNdl 1.1s cubic-bezier(.3, 1.4, .5, 1) both; }
+  @keyframes mapNdl { 0% { transform: rotate(-80deg); } 55% { transform: rotate(14deg); } 80% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+  @media (prefers-reduced-motion: reduce) { .map-ic .ndl { animation: none; } }
   .map .map-top .map-eb { position: absolute; top: 0; right: 0; margin-top: 6px; }
-  .map .map-pos { text-align: center; }
-  .map .mp-p { text-align: left; }
-  .map .mp-h { text-align: center; margin-left: 0; }
+
+  /* (z21 단 쌤 "포지션 선택 버튼은 중앙이 아닌 게 나을 것 같아") 포지션 칸 = 원래 철학 자리. 왼쪽 정렬, 위에만 선(아래 철학 칸이 선을 이어 받음) */
+  .map-pb { padding: var(--sp-4) 0; border-top: var(--bw) solid var(--line); }
+  .map-pb .map-pos { margin: 0; }
+  .map-pc { display: flex; align-items: flex-start; gap: 14px; margin-top: var(--sp-4); }
+  .map-pc > img { flex: none; width: 64px; height: 64px; object-fit: contain; }
+  .map-pci { min-width: 0; }
+  .map-pn { color: var(--text); font-size: 22px; font-weight: 600; text-decoration: none; } .map-pn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .map-pd { margin: 6px 0 0; color: var(--text); font-size: var(--fs-lg); line-height: 1.55; } .map-pd.ld { color: var(--dim); font-size: var(--fs-base); } .map-pd a { color: var(--green); text-decoration: none; }
+  .map-pm { display: inline-block; margin-top: 4px; padding: 10px 0; color: var(--green); font-size: var(--fs-base); text-decoration: none; } .map-pm:hover { text-decoration: underline; }
+  @media (max-width: 600px) { .map-pc > img { width: 52px; height: 52px; } .map-pn { font-size: 19px; } }
 
   .map .map-prog { justify-content: center; }
   @media (prefers-reduced-motion: reduce) { .mp-p { animation: none; } .mp-cv { transition: none; } }

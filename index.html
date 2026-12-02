@@ -56,7 +56,7 @@
     /* 프로필 사진 필터: none = 컬러, grayscale(1) = 흑백(12/2 단 쌤: 컬러) */
     --avatar-filter: none;
     /* 대문 검색 상자(12/2): 자리 표시 글자 색 · 물결(그린) 한 번 지나가는 주기 */
-    --ph: #d6d6db; --ph-wave: 4s;
+    --ph: #d6d6db; --ph-wave: 3.4s;
     /* 대문 버튼 줄(12/2): 검색 상자보다 한 단계 낮게 */
     --btn-line: #46454e; --line-strong: #6E6D75; --btn-text: #A9A8B0;
     /* 목록 글자 굵기(12/2 o): 햄버거 항목·사이드바·목록의 문서 제목 = 본문과 같은 Regular, 섹션 제목은 살짝 */
@@ -726,7 +726,7 @@
     color: transparent; background: linear-gradient(90deg, var(--ph) 0 44%, var(--green) 47% 53%, var(--ph) 56% 100%) 100% 0 / 300% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: phw var(--ph-wave) linear .5s infinite; }   /* 물결 폭 ≈ 글자 폭의 36% */
   .hsrch .sb input:not(:placeholder-shown) ~ .sb-ph { visibility: hidden; animation: none; }
   .hsrch .sb input:focus ~ .sb-ph { animation: none; background: none; color: var(--dim); }   /* 누르면 물결 멈추고 흐린 자리 표시만 */
-  @keyframes phw { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+  @keyframes phw { 0% { background-position: 100% 0; } 70.6%, 100% { background-position: 0 0; } }   /* (12/3 e) 물결 2.4초(속도 그대로) + 쉬는 시간 1초 = 3.4초 */
   @media (prefers-reduced-motion: reduce) { .hsrch .sb-ph { animation: none; background: none; color: var(--ph); } }
   /* (12/2 j) 볼트 버튼 두 개: 작은 외곽선 버튼, 한 줄 두 칸(휴대폰 포함) */
   .home-vb { display: flex; justify-content: center; align-items: center; gap: var(--sp-2); margin: var(--sp-5) 0 0; font-size: var(--fs-sm); white-space: nowrap; }

@@ -140,7 +140,7 @@
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".sb")) dd.style.display = "none"; });
 
-  function setMode(m) { document.body.className = m; window.scrollTo(0, 0); }
+  function setMode(m) { document.body.className = m; window.scrollTo(0, 0); if (window.topChk) window.topChk(); }
   function title(t) { document.title = t ? t + " · TB WIKI" : "TB WIKI"; }
   function note(msg, kind) { return '<p class="state' + (kind ? " " + kind : "") + '">' + esc(msg) + "</p>"; }
   function fmtDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -675,7 +675,7 @@
   }
   function docFoot(d, j) {
     var so = j.social || { likes: 0, editors: [] }, liked = store("tbw_like:" + d.id) === "1";
-    var h = '<footer class="dfoot"><button type="button" class="help' + (liked ? " on" : "") + '" data-like aria-pressed="' + liked + '" aria-label="도움이 됐어요" title="도움이 됐어요">' + HEART_SVG + "<b>" + (so.likes || 0) + "</b></button>";
+    var h = '<footer class="dfoot"><button type="button" class="help' + (liked ? " on" : "") + '" data-like aria-pressed="' + liked + '" aria-label="도움이 됐어요" title="도움이 됐어요">' + HEART_SVG + "<b" + (so.likes ? "" : " hidden") + ">" + (so.likes || 0) + "</b></button>";
     var eds = so.editors || [];
     if (so.creator || eds.length) {
       h += '<div class="ppl">';
@@ -696,7 +696,7 @@
       var undo = store("tbw_like:" + d.id) === "1"; b.disabled = true;   // 같은 기기에서 한 번만(다시 누르면 취소). 누가 눌렀는지는 안 남김
       api("like", { id: d.id, undo: undo }).then(function (r) {
         store("tbw_like:" + d.id, undo ? null : "1"); b.classList.toggle("on", !undo); b.setAttribute("aria-pressed", String(!undo));
-        b.querySelector("b").textContent = r.likes; if (j.social) j.social.likes = r.likes;
+        var lb = b.querySelector("b"); lb.textContent = r.likes; lb.hidden = !r.likes; if (j.social) j.social.likes = r.likes;
         if (!undo) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }   // (12/2 o) 안내 박스 대신 짧은 하트 팝
       }).catch(function (e2) { toast(e2.message); }).then(function () { b.disabled = false; });
     };
@@ -1711,10 +1711,9 @@
         else subOff.push(canWrite() ? '<a href="#/new/' + encodeURIComponent(x.t) + '">' + esc(x.t) + "</a>" : esc(x.t));
       });
       var kd = S.docs.filter(function (d) { return d.kind === H.kind && !hubT[norm(d.title)]; }).sort(function (a, c) { return (a.order || 999) - (c.order || 999) || (a.title < c.title ? -1 : 1); });
-      tail += (kd.length ? '<ol class="pl">' + kd.map(function (d, i) { return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</span></a></li>"; }).join("") + "</ol>" :
+      tail += (kd.length ? '<ol class="pl">' + kd.map(function (d, i) { return '<li><a href="#/d/' + d.id + '"><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</span></a></li>"; }).join("") + "</ol>" :
         S.ready ? '<p class="gl">아직 이 분류의 문서가 없어요' + (canWrite() ? ' · <a class="hub-new" href="#/new">글쓰기</a>' : "") + "</p>" : grayLine("불러오는 중…"));
       if (subOn.length) tail += '<ol class="pl sub-l">' + subOn.join("") + "</ol>";
-      if (subOff.length) tail += '<p class="gl sub-off">아직 없음 · ' + subOff.join(" · ") + "</p>";
     } else if (!name) {
       tail += H.groups.map(function (g) {
         if (t === "b") return '<div class="brc">' + g.items.map(function (x) { var ph = BR_PHOTO[x.n]; return '<a href="#/b/' + encodeURIComponent(x.n) + '">' + (ph ? '<img alt="" loading="lazy" src="' + ph + '">' : "") + "<span>" + esc(x.n) + "</span></a>"; }).join("") + "</div>";
@@ -1792,14 +1791,14 @@
   document.body.appendChild(toTop);
   toTop.onclick = function () { window.scrollTo({ top: 0, behavior: "smooth" }); };
   function topChk() { toTop.classList.toggle("on", document.body.className !== "home" && window.scrollY > 400); }
-  window.addEventListener("scroll", topChk, { passive: true });
+  window.addEventListener("scroll", topChk, { passive: true }); window.addEventListener("hashchange", function () { setTimeout(topChk, 60); }); window.addEventListener("resize", topChk); topChk(); window.topChk = topChk;
   function nextDocs(d, kind, pos, k2) {
     var cur = k2 && k2.order || 0;
     var c = S.docs.filter(function (x) { return x.id !== d.id && x.status === "SOP"; }).map(function (x) {
       var sp = (x.pos || []).filter(function (p) { return pos.indexOf(p) >= 0; }).length;
       return { x: x, s: (sp ? 2 : 0) + (kind && x.kind === kind ? 1 : 0) + (sp && cur && x.order > cur ? 1 : 0) };
     }).filter(function (o) { return o.s > 0; }).sort(function (a, b) { return b.s - a.s || (a.x.order || 999) - (b.x.order || 999) || (a.x.title < b.x.title ? -1 : 1); }).slice(0, 3);
-    return c.length ? '<nav class="nx" aria-label="다음에 볼 문서"><h2 class="rh">다음에 볼 문서</h2><ol class="pl">' + c.map(function (o, i) { return '<li><a href="#/d/' + o.x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(o.x.title) + lock(o.x) + "</span>" + (o.x.kind ? '<span class="k">' + esc(o.x.kind) + "</span>" : "") + "</a></li>"; }).join("") + "</ol></nav>" : "";
+    return c.length ? '<nav class="nx" aria-label="다음에 볼 문서"><h2 class="rh">다음에 볼 문서</h2><ol class="pl">' + c.map(function (o, i) { return '<li><a href="#/d/' + o.x.id + '"><span class="t">' + esc(o.x.title) + lock(o.x) + "</span>" + (o.x.kind ? '<span class="k">' + esc(o.x.kind) + "</span>" : "") + "</a></li>"; }).join("") + "</ol></nav>" : "";
   }
   // 역사(#/h/문서id, #/h/문서id/기록id): 웹에서 고친 기록(Notion '위키 수정 기록' 표)
   function fmtTime(iso) { var d = new Date(iso); return isNaN(d) ? "" : fmtDate(iso) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
@@ -1832,7 +1831,7 @@
   function viewHist(id, hid) {
     setMode("page"); q.value = ""; var dk = docById(id); title("역사" + (dk ? " · " + dk.title : ""));
     if (!S.ready) { main.innerHTML = '<section class="hist">' + skel() + "</section>"; return; }
-    if (!isStaff()) { main.innerHTML = S.user ? note("수정 기록은 회사 계정으로 로그인하면 볼 수 있어요.") : '<p class="state">수정 기록은 <a href="#" data-login>로그인</a>한 뒤에 볼 수 있어요.</p>'; return; }
+    if (!isStaff()) { main.innerHTML = S.user ? note("수정 기록은 회사 계정으로 로그인하면 볼 수 있어요.") : '<h1 class="rt">역사</h1><p class="state">수정 기록은 <a href="#" data-login>로그인</a>한 뒤에 볼 수 있어요.</p>'; return; }
     var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : "#/d/" + id) + '">← ' + (hid ? "역사" : esc(dk ? dk.title : "문서로")) + "</a></p>";
     main.innerHTML = '<section class="hist">' + back + skel() + "</section>";
     var here = location.hash;

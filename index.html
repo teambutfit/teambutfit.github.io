@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203s"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203t"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -292,6 +292,8 @@
   .sfav { margin-bottom: var(--sp-5); padding-bottom: var(--sp-5); border-bottom: var(--bw) solid var(--line); } .sfav h2 a { color: inherit; text-decoration: none; }
   .help b { margin-left: 6px; font-variant-numeric: tabular-nums; } .help.on .hrt { fill: var(--heart); stroke: var(--heart); }   /* (12/2 o) 누르면 빨간 채움(알약 바탕은 그대로) */
   .help.pop .hrt { animation: hrt-pop .3s ease-out; } @keyframes hrt-pop { 50% { transform: scale(1.35); } }
+  /* (12/3 t) 하트 옆 설명 글자. 누르면 글자도 진하게 */
+  .help-t { margin-left: 2px; color: var(--dim); font-size: var(--fs-sm); font-weight: 500; } .help.on .help-t { color: var(--text); }
   @media (prefers-reduced-motion: reduce) { .help.pop .hrt { animation: none; } }
   .ppl { display: flex; flex-wrap: wrap; gap: 10px var(--sp-6); align-items: center; font-size: var(--fs-md); }
   .pg { display: inline-flex; align-items: center; gap: var(--sp-2); } .pl-l { color: var(--dim); font-size: var(--fs-sm); } .pn { font-weight: 700; }

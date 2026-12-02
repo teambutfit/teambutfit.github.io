@@ -806,15 +806,21 @@
     var mn = $("menu"); if (mn && !mn.hidden && !mn.classList.contains("rep")) { var a = mn.querySelector('.m-fav a[href="#/fav"]'); if (a) a.innerHTML = mi("fav") + esc(FAV_T) + (S.fav && S.fav.length ? '<span class="m-cnt">' + S.fav.length + "</span>" : "");   /* (12/2 r) 첫 링크(내 글)를 덮던 것 고침 */ }
     if (location.hash === "#/fav") viewFav();
   }
+  var favBusy = null;
   function favToggle(b) {
     var id = b.getAttribute("data-fav");
     if (!S.user) { toast("로그인하면 즐겨찾기할 수 있어요"); setTimeout(function () { if (panel.hidden) openPanel(); }, 0); return; }
-    if (b.disabled) return; b.disabled = true;
-    api("fav_toggle", { id: id }).then(function (r) {
+    // (12/3 t) 누르는 즉시 담기/빼기(서버 답 1~3초 안 기다림). 서버가 다르게 답하면 맞추고, 실패하면 되돌림
+    favBusy = favBusy || {}; if (favBusy[id]) return; favBusy[id] = 1;
+    var prev = (S.fav || []).slice(), want = !isFav(id);
+    function put(on) {
       S.fav = (S.fav || []).filter(function (f) { return f.id !== id; });
-      if (r.on) { var d = docById(id) || {}; S.fav.unshift({ id: id, title: d.title || (main.querySelector(".doc h1") || {}).textContent || "", kind: d.kind || "", edited: d.edited || "", status: d.status || "", t: new Date().toISOString() }); }
+      if (on) { var old = prev.filter(function (f) { return f.id === id; })[0], d = docById(id) || {}; S.fav.unshift(old || { id: id, title: d.title || (main.querySelector(".doc h1") || {}).textContent || "", kind: d.kind || "", edited: d.edited || "", status: d.status || "", t: new Date().toISOString() }); }
       drawFav();
-    }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; });
+    }
+    put(want);
+    api("fav_toggle", { id: id }).then(function (r) { if (!!r.on !== want) put(!!r.on); })
+      .catch(function (e) { S.fav = prev; drawFav(); toast(e.message); }).then(function () { delete favBusy[id]; });
   }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-fav]"); if (b) { e.preventDefault(); favToggle(b); } });
   function viewFav() {
@@ -829,7 +835,7 @@
   }
   function docFoot(d, j) {
     var so = j.social || { likes: 0, editors: [] }, liked = store("tbw_like:" + d.id) === "1";
-    var h = '<footer class="dfoot"><button type="button" class="help' + (liked ? " on" : "") + '" data-like aria-pressed="' + liked + '" aria-label="도움이 됐어요" title="도움이 됐어요">' + HEART_SVG + "<b" + (so.likes ? "" : " hidden") + ">" + (so.likes || 0) + "</b></button>";
+    var h = '<footer class="dfoot"><button type="button" class="help' + (liked ? " on" : "") + '" data-like aria-pressed="' + liked + '" title="도움이 됐어요">' + HEART_SVG + '<span class="help-t">도움이 됐어요</span><b' + (so.likes ? "" : " hidden") + ">" + (so.likes || 0) + "</b></button>";
     var eds = so.editors || [];
     if (so.creator || eds.length) {
       h += '<div class="ppl">';
@@ -846,13 +852,16 @@
     var f = main.querySelector(".dfoot"); if (!f) return;
     f.onclick = function (e) {
       if (e.target.closest("[data-more]")) { var all = f.querySelector(".ppl-all"); all.hidden = !all.hidden; return; }
-      var b = e.target.closest("[data-like]"); if (!b || b.disabled) return;
-      var undo = store("tbw_like:" + d.id) === "1"; b.disabled = true;   // 같은 기기에서 한 번만(다시 누르면 취소). 누가 눌렀는지는 안 남김
+      var b = e.target.closest("[data-like]"); if (!b || b.dataset.busy) return;
+      var undo = store("tbw_like:" + d.id) === "1";   // 같은 기기에서 한 번만(다시 누르면 취소). 누가 눌렀는지는 안 남김
+      // (12/3 t) 누르는 즉시 켜고 숫자 ±1(서버 답 1~3초 안 기다림). 서버 숫자로 맞추고, 실패하면 되돌림
+      var lb = b.querySelector("b"), n0 = parseInt(lb.textContent, 10) || 0;
+      function setL(on, n) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); lb.textContent = n; lb.hidden = !n; store("tbw_like:" + d.id, on ? "1" : null); }
+      setL(!undo, Math.max(0, n0 + (undo ? -1 : 1))); b.dataset.busy = "1";
+      if (!undo) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }   // (12/2 o) 짧은 하트 팝
       api("like", { id: d.id, undo: undo }).then(function (r) {
-        store("tbw_like:" + d.id, undo ? null : "1"); b.classList.toggle("on", !undo); b.setAttribute("aria-pressed", String(!undo));
-        var lb = b.querySelector("b"); lb.textContent = r.likes; lb.hidden = !r.likes; if (j.social) j.social.likes = r.likes;
-        if (!undo) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }   // (12/2 o) 안내 박스 대신 짧은 하트 팝
-      }).catch(function (e2) { toast(e2.message); }).then(function () { b.disabled = false; });
+        lb.textContent = r.likes; lb.hidden = !r.likes; if (j.social) j.social.likes = r.likes;
+      }).catch(function (e2) { setL(undo, n0); toast(e2.message); }).then(function () { delete b.dataset.busy; });
     };
   }
   // 프로필(#/u/이메일 앞부분): 회사 계정만. 남의 프로필은 숫자와 문서 목록만

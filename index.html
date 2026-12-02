@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z13"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z14"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -960,6 +960,8 @@
   .dsh-bars li a { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 7px 0; font-size: var(--fs-md); color: inherit; text-decoration: none; } @media (hover: hover) { .dsh-bars li a:hover .dsh-k { color: var(--green); } }
   .dsh-k { color: var(--text); } .dsh-v { color: var(--dim); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
   .dsh-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; } .dsh-bar i { display: block; height: 100%; } .dsh-bar i.s { background: var(--green); } .dsh-bar i.r { background: var(--line-strong); }
+  /* (12/3 z14 단 쌤 "내 프로필만 녹색인 이유를 모르겠어. 이름만 녹색으로") 메뉴 프로필: 이름 초록, '내 프로필'은 보조 회색 */
+  #menu .m-pi b { color: var(--green); } #menu .m-pi a { color: var(--menu-dim); } @media (hover: hover) { #menu .m-pi a:hover { color: var(--text); } }
   /* (12/3 z13) 숫자 칸 = 누르는 단추, 펼친 목록, 활동 칸, 범례 */
   button.dsh-c, a.dsh-c { font: inherit; text-align: left; background: none; color: inherit; cursor: pointer; text-decoration: none; } button.dsh-c:disabled { cursor: default; } @media (hover: hover) { button.dsh-c:not(:disabled):hover, a.dsh-c:hover { background: var(--hover); } }
   .dsh-c[aria-expanded="true"] { border-color: var(--white); }

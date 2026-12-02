@@ -1,6 +1,16 @@
 // TB WIKI 웹: 검색 · 문서 읽기 · 쓰기(새 문서·수정·삭제) · 구글 로그인. 설계: TB_WIKI_웹_설계.md
 (function () {
   "use strict";
+  // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
+  // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
+  var APP_VER = "1203z2";
+  try {
+    var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
+    if (!vm || vm.content !== APP_VER) {
+      var vk = "tbw_vr_" + APP_VER;
+      if (!sessionStorage.getItem(vk)) { sessionStorage.setItem(vk, "1"); vu.searchParams.set("v", APP_VER); location.replace(vu.toString()); return; }
+    } else if (vu.searchParams.has("v")) { vu.searchParams.delete("v"); history.replaceState(history.state, "", vu.pathname + vu.search + vu.hash); }
+  } catch (e) {}
   var API = "https://script.google.com/macros/s/AKfycbx1cyW3A7mH1uV_fGaE3WZkbq52VRRdGrIPuFqe-3uBCmKPVbwlBFIq7BICj6Yl-n4/exec";
   var esc = NFM.esc, $ = function (id) { return document.getElementById(id); };
   var S = { docs: [], user: null, cfg: {}, t: store("tbw_t") || "", opts: null, docCache: {}, ready: false };

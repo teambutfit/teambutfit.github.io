@@ -168,8 +168,12 @@
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
     // 로그인 정보를 받기 전에도 지난번 권한만큼 줄 자리를 미리 잡아 둠(나중에 끼어들며 아래가 밀리지 않게)
     var lv = S.user ? S.user.level : (!S.ready && S.t ? +(store("tbw_lv") || 0) : 0), ghost = S.user ? "" : ' style="visibility:hidden"';
-    main.innerHTML = (lv >= 2 ? '<p class="gbs"' + ghost + ">" + askBtn("볼트에게 묻기") + '<a class="gb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트</a></p>' : "") +
-      hubCards() + '<div class="hc" id="hc"></div>' + (canEdit() ? '<p class="home-ed"><a href="#/new">새 문서</a><i></i><a href="#/archive">보관함</a></p>' : "");   // 쓰기 손잡이는 대문 맨 아래 한 곳만(12/2 읽기 모드)
+    // (12/2 BI) 대문 = 철학 초록 면(대표 한 문장) → 1~4 칸 → 맨 아래 한 줄. 인기·최근은 넓은 화면 오른쪽 사이드바(#side)
+    var ph = KIND_CONF.filter(function (x) { return x.wide; })[0], rest = KIND_CONF.filter(function (x) { return !x.wide; });
+    var foot = (lv >= 2 ? [askBtn("볼트에게 묻기", "ft"), '<a href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트</a>'] : []).concat(['<a href="' + guideHref() + '">' + WIKI_GUIDE + "</a>"]).concat(canEdit() ? ['<a href="#/archive">보관함</a>'] : []);
+    main.innerHTML = (ph ? '<a class="phil" href="' + hubHref(ph.k) + '"><span class="phil-k"><b>0</b>' + esc(ph.k) + "</span><strong>" + esc(HOME_LINE) + "</strong></a>" : "") +
+      '<nav class="k4" aria-label="분류">' + rest.map(function (x, i) { return '<a href="' + hubHref(x.k) + '"><b aria-hidden="true">' + (i + 1) + "</b><span>" + esc(x.k) + "</span></a>"; }).join("") + "</nav>" +
+      '<p class="home-ed"' + (lv >= 2 ? ghost : "") + ">" + foot.join("<i></i>") + "</p>";
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
@@ -244,6 +248,43 @@
       }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
   }
   // 분류(종류)별 문서 목록. 문서 위쪽 '분류' 줄에서 들어옴
+  // ── (12/2) 상단바 · 메뉴 · 최근 바뀐 문서 ─────────────────────────
+  var HOME_LINE = "Expanding Your Capacity for Life";   // 대문 철학 면 대표 한 문장. 단 쌤이 고르면 여기만 바꿈
+  var WIKI_GUIDE = "위키 안내";                          // 분류 밖 안내 문서. 없으면 빈 문서 규칙(권한자는 새 문서, 아니면 빈 목록)
+  function guideHref() { var d = docByTitle(WIKI_GUIDE); return d ? "#/d/" + d.id : canEdit() ? "#/new/" + encodeURIComponent(WIKI_GUIDE) : "#/k/" + encodeURIComponent(WIKI_GUIDE); }
+  function drawNav() {
+    var tn = $("tnav"), mn = $("menu"); if (!tn || !mn) return;
+    var p = location.hash.replace(/^#\/?/, "").split("/"), cur = "";
+    if (p[0] === "k" && p[1]) { try { cur = decodeURIComponent(p[1]); } catch (e) {} if (cur === "응대") cur = "운영"; }
+    else if (p[0] === "p" || p[0] === "b") cur = "조직";
+    else if (p[0] === "d" && p[1]) { var d0 = docById(p[1]); cur = d0 && d0.kind === "응대" ? "운영" : d0 && d0.kind || ""; }
+    else if (p[0] === "recent") cur = "recent";
+    function ln(h, t, on) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + esc(t) + "</a>"; }
+    var kinds = KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, cur === x.k); }).join(""), rec = ln("#/recent", "최근 바뀐 문서", cur === "recent");
+    var k1 = kinds + "<i></i>" + rec; if (tn.innerHTML !== k1) tn.innerHTML = k1;
+    $("tnew").hidden = !canEdit();
+    mn.innerHTML = "<nav>" + kinds + "</nav><nav>" + rec + ln(guideHref(), WIKI_GUIDE, false) + (canEdit() ? ln("#/new", "새 문서", false) : "") + "</nav>";
+    document.documentElement.classList.toggle("side", document.body.className === "home" || (p[0] === "d" && !!p[1]));
+  }
+  function menuOpen(on) { var m = $("menu"); if (!m) return; m.hidden = !on; document.documentElement.classList.toggle("mopen", on); $("mbtn").setAttribute("aria-expanded", on ? "true" : "false"); if (on) srOpen(false); }
+  function srOpen(on) { document.documentElement.classList.toggle("sopen", on); $("sbtn").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { menuOpen(false); q.focus(); } else dd.style.display = "none"; }
+  $("mbtn").addEventListener("click", function () { menuOpen($("menu").hidden); });
+  $("sbtn").addEventListener("click", function () { srOpen(!document.documentElement.classList.contains("sopen")); });
+  $("menu").addEventListener("click", function (e) { if (e.target.closest("a")) menuOpen(false); });
+  document.addEventListener("click", function (e) {
+    if (!$("menu").hidden && !e.target.closest("#menu, #mbtn")) menuOpen(false);
+    if (document.documentElement.classList.contains("sopen") && !e.target.closest(".sb, #sbtn")) srOpen(false);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!$("menu").hidden) { menuOpen(false); $("mbtn").focus(); } else if (document.documentElement.classList.contains("sopen") && !q.value) srOpen(false); });
+  function viewRecent() {
+    setMode("page"); title("최근 바뀐 문서"); q.value = "";
+    var tm = function (d) { var t = new Date(d.edited).getTime(); return isNaN(t) ? 0 : t; };
+    var rr = {}; (S.recent || []).forEach(function (x, i) { rr[x.id] = i; }); var rk = function (d) { return d.id in rr ? rr[d.id] : 999; };   // 같은 날이면 서버의 최근 편집 순서
+    var list = S.docs.filter(function (d) { return d.edited && d.status !== "보관됨"; }).sort(function (a, b) { return tm(b) - tm(a) || rk(a) - rk(b); }).slice(0, 50);
+    main.innerHTML = '<h1 class="rt">최근 바뀐 문서</h1>' + (list.length ? '<ol class="pl">' + list.map(function (d, i) {
+      return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="k">' + esc(fmtDate(d.edited)) + "</span></a></li>";
+    }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
+  }
   function viewKind(name) {
     setMode("page"); title(name); q.value = "";
     var list = S.docs.filter(function (d) { return d.kind === name; }).sort(function (a, b) {
@@ -1361,6 +1402,7 @@
     }).catch(function () {});
   }
   function drawUser() {
+    drawNav();
     // 로그인하면 이름 대신 사람 모양 아이콘(단 쌤 12/1). 이름은 마우스를 올리면 보임
     if (S.user) {
       var nm = S.user.name || S.user.email.split("@")[0];
@@ -1463,9 +1505,12 @@
     else if (p[0] === "e" && p[1]) location.replace("#/d/" + p[1]);
     else if (p[0] === "new") viewNew(p[1] ? decodeURIComponent(p.slice(1).join("/")) : "");
     else if (p[0] === "archive") viewArchive();
+    else if (p[0] === "recent") viewRecent();
     else if (p[0] === "misses") viewMisses();
     else if (p[0] === "u") viewProfile(decodeURIComponent(p[1] || "me"));
     else viewHome();
+    if (changed) { srOpen(false); menuOpen(false); } drawNav();
+    if (p[0] === "d" && p[1]) drawCards();   // 넓은 화면 문서 옆 사이드바(좁으면 CSS로 숨김)
   }
   window.addEventListener("hashchange", route);
 
@@ -1665,6 +1710,7 @@
     else if (!/^#\/d\//.test(h) || canEdit()) route();   // 문서 화면은 편집 권한일 때만 다시 그림([편집] 단추)
     else { var art = main.querySelector(".doc"), dd0 = docById(h.split("/")[2]), ft = art && art.querySelector(".dfoot");   // 목록이 늦게 오면 '다음에 볼 문서'만 덧붙임
       if (ft && dd0 && !art.querySelector(".nx")) ft.insertAdjacentHTML("beforebegin", nextDocs(dd0, dd0.kind || "", dd0.pos || [], dd0)); }
+    drawNav(); drawCards();
     if (v && q.value !== v) { q.value = v; if (typing) { q.focus(); try { q.setSelectionRange(a0, a1); } catch (e) {} } }
     if (typing) suggest();
     setTimeout(function () { try { if (sessionStorage.getItem("tbw_warm")) return; sessionStorage.setItem("tbw_warm", "1"); } catch (e) { return; } api("warm").catch(function () {}); }, 1200);   // 본문 검색 캐시 미리 데우기(세션당 한 번)
@@ -1673,8 +1719,8 @@
 
   // 대문 큰 로고: 누르면 위키 주소 복사(이동 없음). 위쪽 작은 로고는 대문으로 이동만
   document.querySelector(".logo-s").addEventListener("click", function (e) {
-    if (document.body.className !== "home") return;
-    e.preventDefault();
+    if (document.body.className === "home") { e.preventDefault(); window.scrollTo(0, 0); }
+    return;   // (12/2 BI) 작은 로고 = 대문으로만. 아래 주소 복사는 쓰지 않음
     var u = "https://teambutfit.github.io/";
     function fallback() { var t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (x) {} t.remove(); return ok; }
     (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(u) : Promise.reject()).catch(function () { if (!fallback()) throw 0; })

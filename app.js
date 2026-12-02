@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z9";
+  var APP_VER = "1203z10";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -193,11 +193,11 @@
   function note(msg, kind) { return '<p class="state' + (kind ? " " + kind : "") + '">' + esc(msg) + "</p>"; }
   function fmtDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   // 쓰기: 문단 편집·새 문서·보관은 편집 권한(level 3)에게만(12/1 밤). 옛 원문 편집 화면(#/e/)은 없앰
-  function canEdit() { return !!S.user && S.user.level >= 2; }   // 보관·제보 목록 = 회사 계정(12/2 등급 개편)
+  function canEdit() { return !!S.user && S.user.level >= 2; }   // 보관·제보 목록 = 버핏서울 계정(12/2 등급 개편)
   function canWrite() { return !!S.user; }   // (12/2) 새 문서 = 로그인한 누구나. 회사 밖 계정은 등급 3·임시 저장 고정(서버도 같은 규칙)
 
   // ── 화면: 첫 화면 · 검색 결과 ───────────────────────────────────
-  // 대문 버튼(12/2): 회사 계정(level 2 이상)에게만. 볼트에게 물어보기 = Slack 볼트 봇 대화창, 버핏볼트 열기 = ERP
+  // 대문 버튼(12/2): 버핏서울 계정(level 2 이상)에게만. 볼트에게 물어보기 = Slack 볼트 봇 대화창, 버핏볼트 열기 = ERP
   var VOLT_SLACK = "https://butfitseoul.slack.com/app_redirect?channel=U09LY06TVU4", VOLT_ERP = "https://erp.butfitvolt.com";
   function isStaff() { return !!S.user && S.user.level >= 2; }
   function askBtn(label, cls) { return '<a class="' + (cls || "gb") + '" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">' + label + "</a>"; }
@@ -223,8 +223,8 @@
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
     // 로그인 정보를 받기 전에도 지난번 권한만큼 줄 자리를 미리 잡아 둠(나중에 끼어들며 아래가 밀리지 않게)
     var lv = S.user ? S.user.level : (!S.ready && S.t ? +(store("tbw_lv") || 0) : 0), ghost = "";   // (12/2 o) 지난번 권한(기기 기억)대로 바로 그림 → 서버 확인 뒤 다시 그려 보정
-    // (12/2) 버튼 줄 = 글쓰기(로그인한 누구나) · 볼트에게 물어보기 · 버핏볼트 열기(회사 계정만). 비로그인이면 줄 없음
-    // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(회사 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
+    // (12/2) 버튼 줄 = 글쓰기(로그인한 누구나) · 볼트에게 물어보기 · 버핏볼트 열기(버핏서울 계정만). 비로그인이면 줄 없음
+    // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(버핏서울 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
     dockSearch(false);
     // (12/3 n) 위계: 소개 두 줄(사이트 소개) → 검색 상자(주인공) → 낮은 단추 줄. 소개는 단추에 붙어 보이지 않게 검색 상자 위로
     main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +
@@ -328,10 +328,12 @@
     return { p: p, cur: cur };
   }
   function curDoc() { var p = location.hash.replace(/^#\/?/, "").split("/"); return p[0] === "d" && p[1] ? docById(p[1]) : null; }
+  // (12/3 z10 단 쌤) 버핏서울 계정 = 금색 왕관, 구글 계정 = 은색 왕관. 이름 옆에 붙임
+  function crown(g) { return '<svg class="crown ' + (g ? "cr-g" : "cr-s") + '" viewBox="0 0 24 24" role="img" aria-label="' + (g ? "버핏서울 계정" : "구글 계정") + '"><title>' + (g ? "버핏서울 계정" : "구글 계정") + '</title><path d="M3.5 8.5l4.6 3.9L12 5.5l3.9 6.9 4.6-3.9-1.8 8.7H5.3z"/><rect x="5.3" y="18.6" width="13.4" height="1.9" rx=".95"/></svg>'; }
   function mProf() {
     if (S.user) {
       var nm = S.user.name || S.user.email.split("@")[0], st = S.meStat;
-      return '<div class="m-prof">' + av({ n: nm, p: S.user.pic }, "m-av") + '<div class="m-pi"><b>' + esc(nm) + "</b>" +
+      return '<div class="m-prof">' + av({ n: nm, p: S.user.pic }, "m-av") + '<div class="m-pi"><b>' + esc(nm) + crown(S.user.level >= 2) + "</b>" +
         (isStaff() ? '<a href="#/u/' + encodeURIComponent(S.user.uid || S.user.email.split("@")[0]) + '">내 프로필</a>' : '<span class="dim">' + esc(S.user.email) + "</span>") +
         (st ? '<small class="dim">만든 문서 ' + st.created + " · 고친 횟수 " + st.edits + ' · <span class="hn">' + HEART_SVG + st.helpful + "</span></small>" : "") +
         '</div><button type="button" class="m-out" data-m="out">로그아웃</button></div>';
@@ -541,7 +543,7 @@
       main.innerHTML = '<h1 class="rt">' + esc(term) + (body ? ' <span class="cnt">' + n + "건</span>" : "") + "</h1>" +
         (hits.length ? '<div class="res">' + hits.map(function (d) { return item(d, byId[d.id]); }).join("") + "</div>" : "") +
         (more.length ? '<h2 class="rh">본문에서</h2><div class="res">' + more.map(function (h) { return item(docById(h.id), h); }).join("") + "</div>" : "") +
-        (!body ? note(S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : !n ? note("찾는 문서가 없어요. 다른 말로 찾아보세요." + (S.user ? "" : " 회사 계정으로 로그인하면 내부 문서까지 찾아요.")) + '<p class="home-act"><a class="btn ghost" href="#/">대문으로</a></p>' + (isStaff() ? '<p class="home-act">' + askBtn("볼트에게 물어볼까요?", "btn ghost").replace("data-ask", 'data-q="' + esc(term) + '" data-ask') + "</p>" : "") + (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new/' + encodeURIComponent(term) + '">\u2018' + esc(term) + '\u2019 문서 만들기</a></p>' : "") : "");
+        (!body ? note(S.ready ? "본문에서 찾는 중…" : "불러오는 중…") : !n ? note("찾는 문서가 없어요. 다른 말로 찾아보세요." + (S.user ? "" : " 버핏서울 계정으로 로그인하면 내부 문서까지 찾아요.")) + '<p class="home-act"><a class="btn ghost" href="#/">대문으로</a></p>' + (isStaff() ? '<p class="home-act">' + askBtn("볼트에게 물어볼까요?", "btn ghost").replace("data-ask", 'data-q="' + esc(term) + '" data-ask') + "</p>" : "") + (canEdit() ? '<p class="home-act"><a class="btn ghost" href="#/new/' + encodeURIComponent(term) + '">\u2018' + esc(term) + '\u2019 문서 만들기</a></p>' : "") : "");
     }
     draw(null);
     if (!S.ready) return;
@@ -828,12 +830,12 @@
     });
   }
   // 문서 설정(편집 권한): 종류·등급·상태를 웹에서 바꿈(Notion 위키 문서 표 칸). 보관·되살리기는 따로
-  var GRADES = [{ v: "1", n: "1", l: "회사 계정만 보고 고침" }, { v: "2", n: "2", l: "누구나 보고, 회사 계정이 고침" }, { v: "3", n: "3", l: "누구나 보고, 로그인하면 고침" }];   // (12/2 w) 등급 버튼 안에 번호 + 설명
+  var GRADES = [{ v: "1", n: "1", l: "버핏서울 계정만 보고 고침" }, { v: "2", n: "2", l: "누구나 보고, 버핏서울 계정이 고침" }, { v: "3", n: "3", l: "누구나 보고, 로그인하면 고침" }];   // (12/2 w) 등급 버튼 안에 번호 + 설명
   
   function docSet(d) {
     return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">분류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
       (!isStaff() ? "" : '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + "</div>") +   // (12/2) 회사 밖 계정은 종류만
-      (d.status === "보관됨" || !isStaff() ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장: 회사 계정만 봐요<br>SOP: 등급대로 공개되는 표준이에요<br>보관됨: 목록·검색에서 빠져요(⋯ 메뉴의 보관)</p></div>') +
+      (d.status === "보관됨" || !isStaff() ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장: 버핏서울 계정만 봐요<br>SOP: 등급대로 공개되는 표준이에요<br>보관됨: 목록·검색에서 빠져요(⋯ 메뉴의 보관)</p></div>') +
       '<p class="msg dset-m"></p><div class="acts"><button type="submit" class="btn">저장</button><button type="button" class="btn ghost" data-x>닫기</button></div></form>';
   }
   function bindSet(d) {
@@ -857,7 +859,7 @@
     };
   }
   // ── 사람·도움이 됐어요(12/2) ──────────────────────────────────
-  // 사진: 구글 프로필 사진(흑백), 없으면 이름 첫 글자. 회사 계정이면 누르면 그 사람 프로필(#/u/이메일 앞부분)
+  // 사진: 구글 프로필 사진(흑백), 없으면 이름 첫 글자. 버핏서울 계정이면 누르면 그 사람 프로필(#/u/이메일 앞부분)
   // (12/2 단 쌤) 사진이 없으면 이름 한 글자: 한글은 성을 뺀 이름 첫 글자('김단'→'단', '박민규'→'민'), 영문은 첫 글자 대문자. 이름도 없으면 사람 아이콘
   var USER_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
   function ini(n) {
@@ -918,9 +920,22 @@
         '<button type="button" class="fav-b on" data-fav="' + f.id + '" aria-pressed="true" aria-label="즐겨찾기에서 빼기" title="즐겨찾기에서 빼기">' + BM_SVG + "</button></li>";
     }).join("") + "</ol>" : note("문서 제목 옆 북마크를 누르면 여기에 모여요"));
   }
+  // (12/3 z10 단 쌤) '도움이 됐어요' 줄 오른쪽에 분류·등급. PC는 올리면, 모바일은 누르면 설명이 뜸
+  var KIND_DESC = { "철학": "왜 이 일을 하는지 적어요. 모든 판단의 기준이에요.", "제품": "어디서 누가 해도 같아야 하는 표준이에요. 점검표로 관리해요.", "서비스": "최저선은 지키고 지향점은 높여 가는 것이에요. 관찰과 피드백으로 관리해요.", "운영": "제품·서비스 기준을 현장에서 지키게 하는 실행 절차예요. 주기·절차·이행 기록으로 관리해요.", "조직": "포지션·담당자·지점, 평가·조치, 교육·인증을 적어요." };
+  function dMeta(d) {
+    var g = GRADES.filter(function (x) { return x.v === String(d.grade || ""); })[0], ok = KINDS.indexOf(d.kind) >= 0;
+    function b(lab, head, desc) { return '<button type="button" class="dm" aria-expanded="false">' + esc(lab) + '<span class="dm-tip" role="tooltip"><b>' + esc(head) + "</b>" + esc(desc) + "</span></button>"; }
+    var h = (ok ? b(d.kind, "분류 · " + d.kind, KIND_DESC[d.kind] || "") : b("미분류", "분류 없음", "아직 분류가 정해지지 않은 문서예요.")) + (g ? b(g.n + "등급", g.n + "등급", g.l) : "");
+    return '<span class="dmeta">' + h + "</span>";
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest(".dm") : null;
+    [].forEach.call(document.querySelectorAll('.dm[aria-expanded="true"]'), function (x) { if (x !== t) x.setAttribute("aria-expanded", "false"); });
+    if (t) t.setAttribute("aria-expanded", t.getAttribute("aria-expanded") === "true" ? "false" : "true");
+  });
   function docFoot(d, j) {
     var so = j.social || { likes: 0, editors: [] }, liked = store("tbw_like:" + d.id) === "1";
-    var h = '<footer class="dfoot"><button type="button" class="help' + (liked ? " on" : "") + '" data-like aria-pressed="' + liked + '" title="도움이 됐어요">' + HEART_SVG + '<span class="help-t">도움이 됐어요</span><b' + (so.likes ? "" : " hidden") + ">" + (so.likes || 0) + "</b></button>";
+    var h = '<footer class="dfoot"><div class="df-r"><button type="button" class="help' + (liked ? " on" : "") + '" data-like aria-pressed="' + liked + '" title="도움이 됐어요">' + HEART_SVG + '<span class="help-t">도움이 됐어요</span><b' + (so.likes ? "" : " hidden") + ">" + (so.likes || 0) + "</b></button>" + dMeta(d) + "</div>";
     var eds = so.editors || [];
     if (so.creator || eds.length) {
       h += '<div class="ppl">';
@@ -949,19 +964,19 @@
       }).catch(function (e2) { setL(undo, n0); toast(e2.message); }).then(function () { delete b.dataset.busy; });
     };
   }
-  // 프로필(#/u/이메일 앞부분): 회사 계정만. 남의 프로필은 숫자와 문서 목록만
+  // 프로필(#/u/이메일 앞부분): 버핏서울 계정만. 남의 프로필은 숫자와 문서 목록만
   function viewProfile(u) {
     setMode("page"); q.value = ""; title("프로필");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
-    if (!isStaff()) { main.innerHTML = '<section class="prof">' + note(S.user ? "프로필은 회사 계정(@butfitseoul.com)으로 로그인하면 볼 수 있어요." : "프로필은 로그인한 뒤에 볼 수 있어요.") + (S.user ? "" : '<p><button type="button" class="btn" id="p-login">로그인</button></p>') + "</section>"; var pl = $("p-login"); if (pl) pl.onclick = function (e) { e.stopPropagation(); openPanel(); }; return; }
+    if (!isStaff()) { main.innerHTML = '<section class="prof">' + note(S.user ? "프로필은 버핏서울 계정(@butfitseoul.com)으로 로그인하면 볼 수 있어요." : "프로필은 로그인한 뒤에 볼 수 있어요.") + (S.user ? "" : '<p><button type="button" class="btn" id="p-login">로그인</button></p>') + "</section>"; var pl = $("p-login"); if (pl) pl.onclick = function (e) { e.stopPropagation(); openPanel(); }; return; }
     main.innerHTML = note("불러오는 중…");
     api("profile", { u: u }).then(function (P) {
       if (location.hash.indexOf("#/u/") !== 0) return;
       title(P.name);
-      var tags = [P.staff ? "회사 계정" : "", P.editor ? "편집 권한" : ""].concat(P.pos || []).filter(Boolean);
+      var tags = [P.staff ? "버핏서울 계정" : "", P.editor ? "모든 권한 부여됨" : ""].concat(P.pos || []).filter(Boolean);
       function li(list, fn) { return list.length ? '<ol class="pl">' + list.map(fn).join("") + "</ol>" : '<p class="state">아직 없어요</p>'; }
       main.innerHTML = '<section class="prof"><div class="prof-h">' + av({ n: P.name, p: P.pic }, "big") +
-        '<div class="prof-n"><h1>' + esc(P.name) + "</h1>" + (tags.length ? '<p class="prof-t">' + tags.map(esc).join('<i></i>') + "</p>" : "") + (P.email ? '<p class="prof-e">' + esc(P.email) + "</p>" : "") + "</div></div>" +
+        '<div class="prof-n"><h1>' + esc(P.name) + crown(!!P.staff) + "</h1>" + (tags.length ? '<p class="prof-t">' + tags.map(esc).join('<i></i>') + "</p>" : "") + (P.email ? '<p class="prof-e">' + esc(P.email) + "</p>" : "") + "</div></div>" +
         '<div class="stats"><div><b>' + P.stats.created + "</b><span>만든 문서</span></div><div><b>" + P.stats.edits + "</b><span>고친 횟수</span></div><div><b>" + P.stats.helpful + '</b><span class="hn" aria-label="도움이 됐어요" title="도움이 됐어요">' + HEART_SVG + "</span></div></div>" +
         '<h2 class="rh">만든 문서</h2>' + li(P.mine, function (x, i) { return '<li><a href="#/d/' + x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(x.title) + '</span>' + (x.likes ? '<span class="k hn" title="도움이 됐어요">' + HEART_SVG + x.likes + "</span>" : "") + "</a></li>"; }) +
         '<h2 class="rh">최근 고친 문서</h2>' + li(P.recent, function (x, i) { return '<li><a href="#/d/' + x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(x.title) + '</span><span class="k">' + fmtDate(new Date(x.t).toISOString()) + "</span></a></li>"; }) +
@@ -1111,7 +1126,7 @@
   // ── 문단 편집(12/1 밤, 나무위키식 + 보이는 그대로 쓰기) ─────────────
   // 제목 옆 [편집] → 그 제목부터 같은 급 이상 다음 제목 전까지만 편집 상자로. 저장하면 그 문단 글자만 Notion에 바꿔 넣음(update_content)
   // 손대지 않은 블록은 원문 글자를 그대로 돌려보냄(왕복 손실 0). 표·DB·이미지처럼 여기서 못 고치는 블록은 '바꿀 수 없는 상자'로 보존
-  // 등급(12/2 단 쌤 확정): 1 내부만 보고 고침 / 2 누구나 보고 회사 계정이 고침 / 3 누구나 보고 로그인한 누구나 고침. 서버도 같은 규칙
+  // 등급(12/2 단 쌤 확정): 1 내부만 보고 고침 / 2 누구나 보고 버핏서울 계정이 고침 / 3 누구나 보고 로그인한 누구나 고침. 서버도 같은 규칙
   function canEditDoc(d) { return !!S.user && !!d && (d.grade === "3" ? S.user.level >= 1 : S.user.level >= 2); }
   function plainOf(html) { var x = document.createElement("div"); x.innerHTML = html; return x.textContent.replace(/\s+/g, " ").trim(); }
   function draftKey(id, h) { return "tbw_draft:" + id + ":" + plainOf(NFM.inline(h.text, NOPT)); }
@@ -2201,7 +2216,7 @@
       if (k === "draft") saveDraft(); else if (k === "pub") openPub(); else if (k === "list") go("#/my/draft");
     });
   }
-  // SOP 지도(12/3 a): 철학 띠 + 제품·서비스·운영·조직 네 묶음. 회사 계정은 [지도 편집]으로 순서(↑↓·PC 끌기)·소제목·지도에서 빼기를 고침
+  // SOP 지도(12/3 a): 철학 띠 + 제품·서비스·운영·조직 네 묶음. 버핏서울 계정은 [지도 편집]으로 순서(↑↓·PC 끌기)·소제목·지도에서 빼기를 고침
   // 저장 위치 = 문서 표 '읽는 순서'(숫자) · '지도 소제목' · '지도에서 빼기'. 묶음은 다섯으로 고정, 더 나누는 것은 묶음 안 소제목만
   var MAP_KINDS = ["제품", "서비스", "운영", "조직"], MAP_LIM = 20;
   function fmtDay(iso) { var d = new Date(iso); return isNaN(d) ? "" : fmtDate(iso) + "(" + "일월화수목금토"[d.getDay()] + ")"; }
@@ -2477,8 +2492,8 @@
     panel.hidden = false;
     var box = $("login-b");
     if (S.user) {
-      var roleText = S.user.level >= 2 ? "회사 계정 · 모든 등급 보고 고침" : "구글 계정 · 3등급 문서를 고칠 수 있어요";
-      box.innerHTML = '<div class="me-h">' + av({ n: S.user.name || S.user.email, p: S.user.pic }) + "<p><b>" + esc(S.user.name || "") + "</b><br>" + esc(S.user.email) + '<br><span class="dim">' + roleText + "</span></p></div>" +
+      var roleText = S.user.level >= 2 ? "버핏서울 계정 · 모든 등급 보고 고침" : "구글 계정 · 3등급 문서를 고칠 수 있어요";
+      box.innerHTML = '<div class="me-h">' + av({ n: S.user.name || S.user.email, p: S.user.pic }) + "<p><b>" + esc(S.user.name || "") + crown(S.user.level >= 2) + "</b><br>" + esc(S.user.email) + '<br><span class="dim">' + roleText + "</span></p></div>" +
         (isStaff() ? '<div class="me-c" id="me-c"><span class="dim">내 기여 불러오는 중…</span></div><a class="btn" id="me-p" href="#/u/' + encodeURIComponent(S.user.uid || S.user.email.split("@")[0]) + '">내 프로필</a>' : "") +
         '<button class="btn ghost" id="out">로그아웃</button>';
       var mp = $("me-p"); if (mp) mp.onclick = function () { panel.hidden = true; };
@@ -2500,7 +2515,7 @@
       return;
     }
     if (!S.cfg.clientId) { box.innerHTML = "<p>로그인은 준비 중이에요.</p>"; return; }
-    box.innerHTML = '<p>구글 계정으로 로그인하면 3등급 문서를 고칠 수 있어요.<br>1등급(내부) 문서는 회사 계정(@butfitseoul.com)으로 로그인하면 보여요.</p><div id="gbtn"></div><p class="msg" id="l-msg"></p>';
+    box.innerHTML = '<p>구글 계정으로 로그인하면 3등급 문서를 고칠 수 있어요.<br>1등급(내부) 문서는 버핏서울 계정(@butfitseoul.com)으로 로그인하면 보여요.</p><div id="gbtn"></div><p class="msg" id="l-msg"></p>';
     gsi().then(function () {
       google.accounts.id.initialize({ client_id: S.cfg.clientId, callback: function (r) {
         $("l-msg").textContent = "확인하는 중…";
@@ -2638,7 +2653,7 @@
       var rel = S.docs.filter(function (d) { return (!self || d.id !== self.id) && ((d.pos || []).some(function (p) { return tags.indexOf(p) >= 0; }) || (t === "b" && d.title.indexOf(name) >= 0)); })
         .sort(function (a, b) { return (a.order || 999) - (b.order || 999) || (a.title < b.title ? -1 : 1); });
       tail += '<h4 class="hub-h">관련 문서</h4>' + (rel.length ? '<ol class="pl">' + rel.map(function (d, i) { return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(d.title) + lock(d) + "</span>" + (d.kind ? '<span class="k">' + esc(d.kind) + "</span>" : "") + "</a></li>"; }).join("") + "</ol>" : grayLine("아직 연결된 문서가 없어요")) +
-        '<h4 class="hub-h">관련 인물</h4><div class="ppl-hub">' + (isStaff() ? grayLine("불러오는 중…") : grayLine(S.user ? "회사 계정으로 로그인하면 보여요" : "로그인하면 보여요")) + "</div>";
+        '<h4 class="hub-h">관련 인물</h4><div class="ppl-hub">' + (isStaff() ? grayLine("불러오는 중…") : grayLine(S.user ? "버핏서울 계정으로 로그인하면 보여요" : "로그인하면 보여요")) + "</div>";
     }
     tail += "</div>";
     function people() {
@@ -2743,7 +2758,7 @@
   function viewHist(id, hid) {
     setMode("page"); q.value = ""; var dk = docById(id); title("역사" + (dk ? " · " + dk.title : ""));
     if (!S.ready) { main.innerHTML = '<section class="hist">' + skel() + "</section>"; return; }
-    if (!isStaff()) { main.innerHTML = S.user ? note("수정 기록은 회사 계정으로 로그인하면 볼 수 있어요.") : '<h1 class="rt">역사</h1><p class="state">수정 기록은 <a href="#" data-login>로그인</a>한 뒤에 볼 수 있어요.</p>'; return; }
+    if (!isStaff()) { main.innerHTML = S.user ? note("수정 기록은 버핏서울 계정으로 로그인하면 볼 수 있어요.") : '<h1 class="rt">역사</h1><p class="state">수정 기록은 <a href="#" data-login>로그인</a>한 뒤에 볼 수 있어요.</p>'; return; }
     var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : id === "map" ? "#/map" : "#/d/" + id) + '">← ' + (hid ? "역사" : id === "map" ? "한눈에 보기" : esc(dk ? dk.title : "문서로")) + "</a></p>";
     main.innerHTML = '<section class="hist">' + back + skel() + "</section>";
     var here = location.hash;

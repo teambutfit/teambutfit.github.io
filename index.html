@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z9"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z10"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -948,6 +948,17 @@
   @keyframes dd-roll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
   .hsrch .sb .dd .dd-f { border-top-color: var(--line); }
   @media (hover: hover) { #menu .m-pi a:hover { background: none; text-decoration: underline; text-underline-offset: 3px; } }   /* (12/3 z9 단 쌤) '내 프로필'에 올리면 회색 판이 이름까지 덮던 것 → 밑줄만 */
+  .crown { display: inline-block; width: .95em; height: .95em; margin-left: .3em; vertical-align: -.08em; fill: currentColor; flex: none; } .cr-g { color: #E6B422; } .cr-s { color: #BCC2CB; }   /* (12/3 z10 단 쌤) 버핏서울 계정 금색 왕관 · 구글 계정 은색 왕관 */
+  /* (12/3 z10 단 쌤 "각주와 같은 색으로, 링크가 있는 문서는 밑줄") 본문 속 위키 문서 링크: 초록 → 각주 회색 + 늘 밑줄, 올리면 초록 */
+  .body a.in, .body a[href^="#/d/"] { color: var(--dim); text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  @media (hover: hover) { .body a.in:hover, .body a[href^="#/d/"]:hover { color: var(--green); text-decoration: underline; } } .body a.in:focus-visible, .body a[href^="#/d/"]:focus-visible { color: var(--green); }
+  /* (12/3 z10 단 쌤) 문서 아래 '도움이 됐어요' 줄 오른쪽 분류·등급. 올리면(PC)·누르면(모바일) 설명 */
+  .df-r { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); } .df-r .help { flex: none; }
+  .dmeta { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .dm { position: relative; height: 30px; padding: 0 12px; border-radius: var(--r-pill); border: var(--bw) solid var(--line); background: none; color: var(--dim); font: inherit; font-size: var(--fs-sm); cursor: default; }
+  .dm-tip { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 30; width: max-content; max-width: min(260px, 80vw); padding: 10px 12px; border-radius: 12px; background: var(--box); border: var(--bw) solid var(--line); color: var(--text); font-size: var(--fs-sm); line-height: 1.5; text-align: left; white-space: normal; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .dm-tip b { display: block; margin-bottom: 2px; color: var(--white); font-weight: 600; }
+  .dm[aria-expanded="true"] .dm-tip { display: block; } @media (hover: hover) { .dm:hover .dm-tip, .dm:focus-visible .dm-tip { display: block; } .dm:hover { color: var(--text); } }
   /* (12/3 z9 단 쌤) 3개·1명 숫자 통통 튀는 움직임 되살림. 띠가 얇아 위가 잘리지 않게 조금 작게 튐 */
   .dd-f .hc-v { animation-name: hc-bump-s; } @keyframes hc-bump-s { 0%, 80%, 100% { transform: none; } 86% { transform: translateY(-3px) scale(1.1); } 92% { transform: translateY(.5px) scale(.98); } 96% { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .hsrch .sb .dd { animation: none; } }

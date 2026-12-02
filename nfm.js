@@ -158,7 +158,7 @@
       case "empty": return '<p class="gap"></p>';
       case "h": case "h1": case "h2": case "h3": case "h4":
         var lv = b.t === "h" ? b.lv : +b.t.slice(1), txt = b.t === "h" ? inline(b.text, opt) : title, id = "s" + (++st.n);
-        st.toc.push({ lv: lv, id: id, html: txt });
+        st.toc.push({ lv: lv, id: id, html: txt, gb: /gray/.test(String(a.color || "")) });   // (12/3 z6) 회색 큰 제목 = 문서 뼈대
         return "<h" + (lv + 1) + ' id="' + id + '">' + txt + "</h" + (lv + 1) + ">";
       case "hr": return "<hr>";
       case "code": return '<pre><code>' + esc(b.text) + "</code></pre>";

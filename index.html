@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tb-ver" content="1203s"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -533,7 +534,7 @@
   /* (12/2 r) 하단 저작권·버전: 가운데, 작고 흐리게. 글쓰기 중엔 숨김 */
   /* (12/2 r) 하단: 1줄 = 제보 단추(햄버거에서 옮김), 2줄 = 저작권·버전(작고 흐리게). 글쓰기 중엔 숨김 */
   .ft { padding: var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); font-family: var(--font-body); text-align: center; }
-  .ft-rep { display: block; margin: 0 auto 2px; padding: 0; border: 0; background: none; color: var(--dim); opacity: .6; font-family: inherit; font-size: 11px; line-height: 1.5; letter-spacing: .02em; cursor: pointer; }   /* (12/2 r) 제보하기만 윗줄 따로, 저작권·버전은 아랫줄 */ @media (hover: hover) { .ft-rep:hover { text-decoration: underline; text-underline-offset: 2px; } } .ft-rep:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+  .ft-rep { display: block; margin: 2px auto 0; padding: 0; border: 0; background: none; color: var(--dim); opacity: .6; font-family: inherit; font-size: 11px; line-height: 1.5; letter-spacing: .02em; cursor: pointer; }   /* (12/2 r) 제보하기만 윗줄 따로, 저작권·버전은 아랫줄 */ @media (hover: hover) { .ft-rep:hover { text-decoration: underline; text-underline-offset: 2px; } } .ft-rep:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
   .ft-c { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px var(--sp-3); color: var(--dim); opacity: .6; font-size: 11px; line-height: 1.5; letter-spacing: .02em; }
   .ft-v { font-variant-numeric: tabular-nums; } html.writing .ft { display: none; }
   .hc-v { font-style: normal; font-weight: 800; color: var(--white); display: inline-block; transform-origin: 50% 100%; animation: hc-bump 4.5s cubic-bezier(.3,.7,.4,1) 1.2s infinite; } .hc-v2 { animation-delay: 1.45s; }
@@ -901,7 +902,7 @@
 <div id="menu" role="dialog" aria-label="메뉴" hidden></div>
 <div id="login" hidden><div id="login-b"></div></div>
 <div class="lay"><main id="main"><div class="skel pre-sk" aria-label="불러오는 중"><i class="sk" style="width:46%"></i><i class="sk big"></i><i class="sk" style="width:88%"></i><i class="sk" style="width:64%"></i><i class="sk" style="width:76%"></i></div></main><aside id="side" class="sidebar" aria-label="인기 문서 · 최근 편집된 문서"><section class="hcard sfav" id="sfav" hidden></section><div class="hc" id="hc"></div></aside></div>
-<footer class="ft" id="ft"><button type="button" class="ft-rep" id="ft-rep">제보하기</button><p class="ft-c"><span>© 2026 BUTFITSEOUL. All rights reserved.</span><span class="ft-v">TB WIKI v1203s</span></p></footer><!-- (12/2 r) 하단 저작권·버전. 배포할 때마다 v 뒤 묶음 번호를 바꿈 -->
+<footer class="ft" id="ft"><p class="ft-c"><span>© 2026 BUTFITSEOUL. All rights reserved.</span></p><button type="button" class="ft-rep" id="ft-rep">제보하기</button></footer><!-- (12/2 r) 하단 저작권·버전. 배포할 때마다 v 뒤 묶음 번호를 바꿈 -->
 <script>
   // 동작 코드는 따로 둠. 주소 끝에 1분마다 바뀌는 숫자를 붙여, 고치면 1분 안에 모든 기기에 반영
   // (12/2) 첫 목록 요청을 app.js를 받기 전에 먼저 보냄(휴대폰에서 대기 시간 겹치기). app.js가 이 답을 이어받음

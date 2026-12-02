@@ -206,8 +206,8 @@
       if (x.d < 0) return '<span class="mv dn" title="어제 이 시각보다 ' + (-x.d) + '계단 내려감">▼' + (-x.d) + "</span>";
       return "";
     }
-    function li(r, i, right) {
-      return '<li style="--i:' + i + '" data-id="' + r.d.id + '"><a href="#/d/' + r.d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (r.d.icon ? esc(r.d.icon) + " " : "") + esc(r.d.title || "제목 없음") + lock(r.d) + "</span>" + (right ? '<span class="w">' + right + "</span>" : "") + "</a></li>";
+    function li(r, i, right, norank) {
+      return '<li style="--i:' + i + '" data-id="' + r.d.id + '"><a href="#/d/' + r.d.id + '">' + (norank ? "" : '<b class="n">' + (i + 1) + "</b>") + '<span class="t">' + (r.d.icon ? esc(r.d.icon) + " " : "") + esc(r.d.title || "제목 없음") + lock(r.d) + "</span>" + (right ? '<span class="w">' + right + "</span>" : "") + "</a></li>";
     }
     function card(head, rows, cls) { return '<section class="hcard' + (cls ? " " + cls : "") + '">' + head + (rows.length ? "<ol>" + rows.join("") + "</ol>" : '<p class="none">아직 기록이 없어요</p>') + "</section>"; }
     // FLIP: 다시 그리기 전 줄 위치를 재 두고, 새로 그린 뒤 그 차이만큼 되돌렸다가 제자리로 미끄러지게 함
@@ -215,7 +215,7 @@
     if (again && !still) [].forEach.call(hc.querySelectorAll(".pop li[data-id]"), function (el) { before[el.getAttribute("data-id")] = el.getBoundingClientRect().top; });
     hc.innerHTML =
       card('<h2><i class="live" aria-hidden="true"></i>실시간 인기 문서 <small>(지난 7일 누적 기준)</small></h2>', pop.map(function (r, i) { return li(r, i, mv(r.x)); }), "pop") +
-      card("<h2>최근 편집된 문서</h2>", rec.map(function (r, i) { return li(r, i, fmtDate(r.x.edited).slice(5).replace("-", ".")); }));
+      card("<h2>최근 편집된 문서</h2>", rec.map(function (r, i) { return li(r, i, fmtDate(r.x.edited).slice(5).replace("-", "."), true); }));
     if (!again) return;
     hc.classList.add("upd");                            // 고쳐 그릴 때는 줄이 처음부터 보임
     if (still) return;
@@ -353,7 +353,7 @@
     var dayN = {}; list.forEach(function (d) { var k = fmtDate(d.edited); dayN[k] = (dayN[k] || 0) + 1; });   // (12/2 p) 같은 날 둘 이상이면 시각도 표시
     var when = function (d) { var k = fmtDate(d.edited), w = new Date(d.edited); return k + (dayN[k] > 1 && /T|:/.test(String(d.edited)) ? " " + ("0" + w.getHours()).slice(-2) + ":" + ("0" + w.getMinutes()).slice(-2) : ""); };
     main.innerHTML = '<h1 class="rt">최근 바뀐 문서</h1>' + (list.length ? '<ol class="pl">' + list.map(function (d, i) {
-      return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="k">' + esc(when(d)) + "</span></a></li>";
+      return '<li><a href="#/d/' + d.id + '"><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="k">' + esc(when(d)) + "</span></a></li>";
     }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
     if (canEdit()) {   // (12/2) 제보 목록: 편집 권한자만
       var h1 = main.querySelector(".pl") || main.querySelector(".rt"); h1.insertAdjacentHTML(main.querySelector(".pl") ? "afterend" : "afterend", '<details class="reps" id="reps" style="margin-top:var(--sp-5)"><summary>제보 <b>…</b>건</summary><ol></ol></details>');
@@ -512,7 +512,7 @@
     clearTimeout(pfT); pfT = setTimeout(function () { fetchDoc(id, false, true).catch(function () {}); }, e.type === "mouseover" ? 80 : 0);
   }
   document.addEventListener("mouseover", pfFrom); document.addEventListener("touchstart", pfFrom, { passive: true }); document.addEventListener("focusin", pfFrom);
-  function skel() { return '<div class="skel" aria-label="불러오는 중"><i class="sk" style="width:34%"></i><i class="sk big"></i><i class="sk" style="width:92%"></i><i class="sk" style="width:86%"></i><i class="sk" style="width:64%"></i><p class="sk-t">불러오는 중…</p></div>'; }
+  function skel() { return '<div class="skel" aria-label="불러오는 중"><i class="sk" style="width:34%"></i><i class="sk big"></i><i class="sk" style="width:92%"></i><i class="sk" style="width:86%"></i><i class="sk" style="width:64%"></i></div>'; }
   function viewDoc(id, sec, X) {
     setMode("page"); q.value = ""; var known = docById(id), here = location.hash; X = X || {};
     title(known ? known.title : "");
@@ -543,11 +543,11 @@
       S.leadCap = r.lead ? String(r.lead.cap || "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&") : "";
       var ce = canEditDoc(d); if (S.edm !== d.id) S.edm = null;   // 다른 문서로 가면 읽기 모드로
       main.innerHTML = '<article class="doc' + (ce && S.edm ? " edm" : "") + '" data-id="' + d.id + '">' + (X.crumb || "") +
-        '<div class="dh"><h1>' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</h1>" + '<button type="button" class="fav-b" data-fav="' + d.id + '" aria-pressed="false" aria-label="즐겨찾기" title="즐겨찾기">' + BM_SVG + "</button>" + (ce ? '<button type="button" class="edm-b" data-edm="1">✎ 편집</button>' : "") +
+        '<div class="dh"><h1>' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</h1>" + '<button type="button" class="fav-b" data-fav="' + d.id + '" aria-pressed="false" aria-label="즐겨찾기" title="즐겨찾기">' + BM_SVG + "</button>" + (ce ? '<button type="button" class="edm-b" data-edm="1" aria-label="편집" title="편집"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>' : "") +
         (ce ? '<div class="more"><button type="button" class="more-b" data-mm aria-label="더보기" aria-expanded="false">⋯</button><div class="more-m" hidden><button type="button" data-set>문서 설정</button>' + (isStaff() ? '<a href="#/h/' + d.id + '">역사</a>' : "") + '<span class="arch-slot"></span></div></div>' : "") + "</div>" +
         (ce ? '<p class="edbar">편집 중<i></i><button type="button" data-edm="0">편집 끝내기</button></p>' : "") +
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status === "보관됨" ? " · 보관됨" : "") +
-        (canEditDoc(d) && d.status === "임시 저장" ?  ' <span class="draft">임시 저장 · ' + (isStaff() ? "회사 계정만 보여요" : "나와 회사 계정만 보여요") + '</span>' : "") +
+        (canEditDoc(d) && d.status === "임시 저장" ?  ' <span class="draft">· 임시 저장</span>' : "") +
         (isStaff() && !ce ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
         (d.status === "보관됨" ? '<p class="arch-note">보관된 문서예요. 목록과 검색에는 나오지 않아요.</p>' : "") +
         (canEditDoc(d) ? docSet(d) : "") +
@@ -1712,15 +1712,15 @@
       // (12/2 o) 실제 문서 목록 먼저 → 있는 하위 입구(아이콘) → 아직 없는 하위 입구는 회색 한 줄로
       var subOn = [], subOff = [];
       (H.subs || []).forEach(function (x) {
-        if (x.hub) { subOn.push('<a href="' + hubHref(x.hub) + '"><img alt="" src="' + HUB[x.hub].icon + '"><span>' + esc(HUB[x.hub].title) + "</span></a>"); return; }
+        if (x.hub) { subOn.push('<li><a href="' + hubHref(x.hub) + '"><span class="t">' + esc(HUB[x.hub].title) + "</span></a></li>"); return; }
         var dx = docByTitle(x.t); hubT[norm(x.t)] = 1;
-        if (dx) subOn.push('<a href="#/d/' + dx.id + '"><img alt="" src="' + H.icon + '"><span>' + esc(x.t) + "</span></a>");
+        if (dx) subOn.push('<li><a href="#/d/' + dx.id + '"><span class="t">' + esc(x.t) + "</span></a></li>");
         else subOff.push(canWrite() ? '<a href="#/new/' + encodeURIComponent(x.t) + '">' + esc(x.t) + "</a>" : esc(x.t));
       });
       var kd = S.docs.filter(function (d) { return d.kind === H.kind && !hubT[norm(d.title)]; }).sort(function (a, c) { return (a.order || 999) - (c.order || 999) || (a.title < c.title ? -1 : 1); });
       tail += (kd.length ? '<ol class="pl">' + kd.map(function (d, i) { return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</span></a></li>"; }).join("") + "</ol>" :
         S.ready ? '<p class="gl">아직 이 분류의 문서가 없어요' + (canWrite() ? ' · <a class="hub-new" href="#/new">글쓰기</a>' : "") + "</p>" : grayLine("불러오는 중…"));
-      if (subOn.length) tail += '<div class="bdg pin hub-sub">' + subOn.join("") + "</div>";
+      if (subOn.length) tail += '<ol class="pl sub-l">' + subOn.join("") + "</ol>";
       if (subOff.length) tail += '<p class="gl sub-off">아직 없음 · ' + subOff.join(" · ") + "</p>";
     } else if (!name) {
       tail += H.groups.map(function (g) {
@@ -1773,6 +1773,10 @@
     function fallback() { var t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (x) {} t.remove(); return ok; }
     return (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(u) : Promise.reject()).catch(function () { if (!fallback()) throw 0; });
   }
+  main.addEventListener("click", function (e) {   // (12/2 q) 문장 속 '로그인' 링크 → 로그인 창
+    var l = e.target.closest("[data-login]"); if (!l) return;
+    e.preventDefault(); setTimeout(function () { if (panel.hidden) openPanel(); }, 0);
+  });
   main.addEventListener("click", function (e) {
     var m = e.target.closest("[data-edm]"); if (!m) return;
     var on = m.getAttribute("data-edm") === "1", art = main.querySelector(".doc"); if (!art) return;
@@ -1794,7 +1798,7 @@
   var toTop = document.createElement("button"); toTop.type = "button"; toTop.id = "totop"; toTop.setAttribute("aria-label", "맨 위로"); toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   document.body.appendChild(toTop);
   toTop.onclick = function () { window.scrollTo({ top: 0, behavior: "smooth" }); };
-  function topChk() { var long = document.documentElement.scrollHeight > window.innerHeight * 3; toTop.classList.toggle("on", document.body.className !== "home" && long && window.scrollY > window.innerHeight * 1.2); }
+  function topChk() { toTop.classList.toggle("on", document.body.className !== "home" && window.scrollY > 400); }
   window.addEventListener("scroll", topChk, { passive: true });
   function nextDocs(d, kind, pos, k2) {
     var cur = k2 && k2.order || 0;
@@ -1835,7 +1839,7 @@
   function viewHist(id, hid) {
     setMode("page"); q.value = ""; var dk = docById(id); title("역사" + (dk ? " · " + dk.title : ""));
     if (!S.ready) { main.innerHTML = '<section class="hist">' + skel() + "</section>"; return; }
-    if (!isStaff()) { main.innerHTML = note(S.user ? "수정 기록은 회사 계정으로 로그인하면 볼 수 있어요." : "수정 기록은 로그인한 뒤에 볼 수 있어요."); return; }
+    if (!isStaff()) { main.innerHTML = S.user ? note("수정 기록은 회사 계정으로 로그인하면 볼 수 있어요.") : '<p class="state">수정 기록은 <a href="#" data-login>로그인</a>한 뒤에 볼 수 있어요.</p>'; return; }
     var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : "#/d/" + id) + '">← ' + (hid ? "역사" : esc(dk ? dk.title : "문서로")) + "</a></p>";
     main.innerHTML = '<section class="hist">' + back + skel() + "</section>";
     var here = location.hash;

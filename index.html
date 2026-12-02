@@ -63,7 +63,9 @@
     --heart: #FF3B5C; --fw-list: 500; --fw-sec: 500;   /* (12/2 p) 목록·사이드바 500 */
     --fw-h1: 700; --fw-h3: 500; --fw-no: 500; --no: var(--dim);   /* 문서 제목 700 · 소제목 500 · 번호는 회색 500(초록은 링크만) */   /* 볼드는 사용자 이름 하나만(12/2 단 쌤). 섹션 제목은 회색으로 구분 */
     /* 편집 서식 단추줄 높이(12/2) */
-    --bar-h: 40px; }
+    --bar-h: 40px;
+    /* (12/2 q) 디자인 검토 D6~D19: 머리 글 굵기·줄 간격 · 아이콘 단추 크기(손가락 44) */
+    --fw-meta: 500; --lh-meta: 1.6; --ico-btn: var(--touch); }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-weight: 500; font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
@@ -519,7 +521,6 @@
   .arch-note { margin: var(--sp-1) 0 14px; padding: var(--sp-2) var(--sp-3); border-left: var(--bw-accent) solid var(--line); background: var(--box); border-radius: var(--r-sm); color: var(--dim); font-size: var(--fs-md); }
   .saved-k { display: inline-block; margin-left: 10px; padding: 1px 9px; border: var(--bw) solid var(--line); border-radius: var(--r-md); color: var(--white); font-size: var(--fs-xs); font-weight: 600; vertical-align: middle; }
   .just-saved { background: var(--hover); border-radius: var(--r-sm); transition: background 1.2s ease; }
-  .sk-t { margin: 14px 0 0; color: var(--dim); font-size: var(--fs-md); }
   .gtip { flex-basis: 100%; margin: var(--sp-1) 0 0; font-size: var(--fs-xs); line-height: 1.5; }
   .doc .lead.empty { max-width: none; display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-3); padding: 6px var(--sp-2) 6px 14px; border: var(--bw) dashed var(--line); border-radius: var(--r-md); }
   .doc .lead.empty .ph { aspect-ratio: auto; border: 0; flex: 1; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 2px var(--sp-2); font-size: var(--fs-md); text-align: left; }
@@ -615,6 +616,38 @@
   .body h2, .body h3:not(.dm) { padding-bottom: 6px; border-bottom: var(--bw) solid var(--line); }   /* (12/2 p) 큰 소제목 아래 1px 선 */
   /* 허브(분류·포지션·지점) 제목 = 왼쪽 초록 막대 하나 */
   .hub-only .dh { border-left: var(--bw-accent) solid var(--green); padding: var(--sp-1) 0 var(--sp-1) var(--sp-3); margin: var(--sp-1) 0 var(--sp-4); } .hub-only .dh h1 { margin: 0; font-weight: var(--fw-h1); font-size: var(--fs-h1); line-height: 1.2; }
+
+  /* ── (12/2 q) 디자인 검토 D6~D19 ── */
+  /* D6 분류 줄: 값·이름 500, 줄 간격 1.6 */
+  .cats { font-size: var(--fs-md); line-height: var(--lh-meta); }
+  .cats span, .cats a { font-weight: var(--fw-meta); }
+  /* D7 링크 복사: 손가락 화면에선 제목(h1) 옆 하나만, 44px */
+  @media (hover: none) { .body .cl { display: none; } .doc h1 .cl { width: var(--ico-btn); height: var(--ico-btn); margin: -8px -8px -8px -4px; } }
+  /* D8 문서 도구: 즐겨찾기 · 편집(연필) · 더보기 모두 아이콘 44, 테두리 없음 */
+  .dh { gap: 0; }
+  .fav-b, .edm-b, .more-b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--ico-btn); height: var(--ico-btn); margin-top: -4px; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--dim); font-weight: var(--fw-meta); }
+  .more { margin-top: -4px; } .more-b { margin-top: 0; }
+  .fav-b:hover, .edm-b:hover, .more-b:hover, .more-b[aria-expanded="true"] { background: var(--hover); color: var(--text); }
+  .fav-b.on { color: var(--white); }
+  .edm-b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .fav-l .fav-b { margin-top: 0; }
+  /* D9 콜아웃: 상자 토큰 배경, 선은 --line, 모서리 4 */
+  .callout, .callout.c-gray_bg { background: var(--box); border-left-color: var(--line); border-radius: var(--r-sm); }
+  /* D10 문서 하단: 선 하나, 링크는 굵기 500 · 밑줄 없이 색(내부 초록 · 외부 흰색+↗) */
+  .nx .pl li:last-child a { border-bottom: 0; }
+  .body a { font-weight: var(--fw-meta); text-decoration: none; } .body a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /* D11 하트: 테두리 없이 아이콘 + 숫자 */
+  .help { border: 0; padding: 0 var(--sp-2) 0 0; background: none; } .help b { font-weight: var(--fw-meta); }
+  /* D12 분류 허브: 초록 막대 없음, 하위 분류는 글자 목록 */
+  .hub-only .dh { border-left: 0; padding: 0; margin: var(--sp-1) 0 var(--sp-4); }
+  .body .pl.sub-l { margin-top: var(--sp-4); } .pl.sub-l a { padding: var(--sp-3) 0; }
+  /* D13~D14 목록: 순번은 회색 500, 구분선은 본문 왼쪽부터 */
+  .body .pl { padding-left: 0; margin: 0; } .body .pl li { margin: 0; }   /* 구분선 시작 = 본문 왼쪽(D13) */
+  .pl .n { font-weight: var(--fw-no); color: var(--dim); }
+  /* D16 대문 버튼: 휴대폰에서 높이 44 */
+  @media (max-width: 600px) { .home-vb a { height: var(--touch); } .home-vb a::after { top: 0; bottom: 0; } }
+  /* D19 임시 저장 표시: 날짜와 같은 회색 글자 */
+  .draft { display: inline; margin: 0; padding: 0; border: 0; border-radius: 0; color: inherit; font-size: inherit; }
 </style>
 </head>
 <body class="home">

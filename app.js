@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z21";
+  var APP_VER = "1203z22";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -2482,10 +2482,13 @@
   // 이름 맞추기: 문서 칸 값과 포지션 이름이 다르게 적혀도 같게 봄(띄어쓰기·끝 '코치' 무시, 예: '헤드코치' = '헤드')
   function posKey(s) { return norm(s).replace(/코치$/, ""); }
   function posFits(d, p) { var ps = d.pos || []; return !p || !ps.length || ps.some(function (x) { return posKey(x) === posKey(p); }); }
+  var RPOS_L = { "프리랜서": "프리랜서 코치", "풀타임": "풀타임 코치", "헤드": "헤드 코치" };
+  function rposL(n) { return RPOS_L[n] || n; }
   function rposList() { var o = []; HUB.p.groups.forEach(function (g) { g.items.forEach(function (it) { o.push(it); }); }); return o; }
   // (12/3 z20 단 쌤 "포지션 그리고 순서도 좀 생각해서 배치해줘") 로드맵 고르기 묶음 = 맡는 범위가 커지는 순서. 코치(프리랜서 → 풀타임 → 헤드) → 지점 총괄(GM 1개 지점 → SGM 2개 지점) → 운영실(SV 3개+ 지점 → SV 팀장 → 운영실장, 그 뒤 운영실 직무)
   // (z21 단 쌤 "스킬트리 형식은 잊어줘", "직급체계라는 느낌이 안 들게 수평적으로") 묶음 이름·선 없이 한 판. 순서만 가까운 일끼리(코치 → 지점 총괄 → 운영실)
-  var RPOS_G = [{ n: ["프리랜서", "풀타임", "헤드", "GM", "SGM", "SV", "SV 팀장", "운영실장", "운영지원 매니저", "영업기획 매니저", "제품팀"] }];
+  // (z22 단 쌤 "운영실장이 제일 뒤에 있어야 해. 두 줄로 나누고, 아랫줄을 SV SV팀장 운영지원매니저 영업기획매니저 제품팀 …") 윗줄 = 전체 + 지점, 아랫줄 = 운영실(운영실장 맨 뒤)
+  var RPOS_G = [{ n: ["", "프리랜서", "풀타임", "헤드", "GM", "SGM"] }, { n: ["SV", "SV 팀장", "운영지원 매니저", "영업기획 매니저", "제품팀", "운영실장"] }];
   // (12/3 z18) 읽은 문서: 문서 화면을 열면 이 기기에 id를 남김(최대 500개, 로그인과 상관없음)
   function readIds() { try { var a = JSON.parse(store("tbw_read") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function markRead(id) { var a = readIds().filter(function (x) { return x !== id; }); a.unshift(id); store("tbw_read", JSON.stringify(a.slice(0, 500))); }
@@ -2513,7 +2516,8 @@
     }
     function philBand() {
       var P = phil(); if (!P.main && !P.rest.length) return "";
-      return '<div class="map-ph"><span class="map-lb"><b class="map-st">1</b>철학</span>' + (P.main ? '<a class="map-pt' + (RD[P.main.id] ? " rd" : "") + '" href="#/d/' + P.main.id + '">' + (RD[P.main.id] ? '<span class="map-ck" role="img" aria-label="읽음">' + CK_SVG + "</span>" : "") + esc(P.main.title) + "</a>" : "") + (P.line ? '<p class="map-pl">' + esc(P.line) + "</p>" : "") +
+      // (z22 단 쌤 "01 철학을 맨 왼쪽에 배치하고, 팀버핏 로고를 가운데 두고 팀버핏은 50분··· 이거는 가운데에 그대로 배치")
+      return '<div class="map-ph"><span class="map-lb"><b class="map-st">1</b>철학</span><img class="map-phl" alt="TEAM BUTFIT" src="tb-logo.svg">' + (P.main ? '<a class="map-pt' + (RD[P.main.id] ? " rd" : "") + '" href="#/d/' + P.main.id + '">' + (RD[P.main.id] ? '<span class="map-ck" role="img" aria-label="읽음">' + CK_SVG + "</span>" : "") + esc(P.main.title) + "</a>" : "") + (P.line ? '<p class="map-pl">' + esc(P.line) + "</p>" : "") +
         (P.rest.length ? '<p class="map-po">' + P.rest.map(function (d) { return '<a href="#/d/' + d.id + '"' + (RD[d.id] ? ' class="rd"' : "") + ">" + (RD[d.id] ? '<span class="map-ck" role="img" aria-label="읽음">' + CK_SVG + "</span>" : "") + esc(d.title) + "</a>"; }).join(" · ") + "</p>" : "") + "</div>";
     }
     // ── 보기
@@ -2537,13 +2541,14 @@
     function posPick() {
       var byN = {}; rposList().forEach(function (x) { byN[x.n] = x; });
       function bt(n, l, src) { return '<button type="button" class="mp-b" data-rpos="' + esc(n) + '" aria-pressed="' + (n === RP) + '"><img alt="" src="' + src + '"><span>' + esc(l) + "</span></button>"; }
-      var cur = RP && byN[RP] ? { l: RP, src: "b-" + byN[RP].b + ".svg" } : { l: "전체", src: "tb-logo.svg" };
-      var h = '<div class="map-pos' + (RPO ? " on" : "") + '"><button type="button" class="mp-t" data-rpo aria-expanded="' + RPO + '" aria-controls="mp-p"><span class="mp-tl">포지션</span><img alt="" src="' + cur.src + '"' + (RP ? "" : ' class="lg"') + "><b>" + esc(cur.l) + '</b><svg class="mp-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+      var cur = RP && byN[RP] ? { l: rposL(RP), src: "b-" + byN[RP].b + ".svg" } : { l: "전체", src: "tb-logo.svg" };
+      // (z22 단 쌤 "포지션 선택 이 기본값이고, 포지션 선택 버튼을 누르면 애니메이션과 함께 창이 열리면서 포지션 선택 가능") 안 골랐을 땐 단추에 '포지션 선택'만
+      var h = '<div class="map-pos' + (RPO ? " on" : "") + '"><button type="button" class="mp-t" data-rpo aria-expanded="' + RPO + '" aria-controls="mp-p">' + (RP ? '<span class="mp-tl">포지션</span><img alt="" src="' + cur.src + '"><b>' + esc(cur.l) + "</b>" : "<b>포지션 선택</b>") + '<svg class="mp-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
       if (RPO) {
         // (z21) 펼치면 '전체' + 포지션 배지를 한 판에 고르게(줄 바꿈만, 위아래 순위·선 없음)
-        var all = [bt("", "전체", "tb-logo.svg")];
-        RPOS_G.forEach(function (g) { g.n.forEach(function (n) { if (byN[n]) all.push(bt(n, n, "b-" + byN[n].b + ".svg")); }); });
-        h += '<div id="mp-p" class="mp-p mp-flat" role="group" aria-label="포지션 고르기"><div class="mp-r">' + all.join("") + "</div></div>";
+        h += '<div id="mp-p" class="mp-p mp-flat" role="group" aria-label="포지션 고르기">' + RPOS_G.map(function (g) {
+          return '<div class="mp-r">' + g.n.map(function (n) { return n === "" ? bt("", "전체", "tb-logo.svg") : byN[n] ? bt(n, rposL(n), "b-" + byN[n].b + ".svg") : ""; }).join("") + "</div>";
+        }).join("") + "</div>";
       }
 
       return h + "</div>";
@@ -2551,12 +2556,13 @@
     }
     // (z21 단 쌤 "철학이 있는 칸에 포지션 설명 같은 걸 넣어주자", "철학은 한 칸 아래로") 고른 포지션 = 배지 + 이름 + 포지션 문서 목적 첫 문장(철학 줄과 같은 방식) + 포지션 문서로 가기
     function posCard() {
-      if (!RP) return "";
+      // (z22 단 쌤 "처음 페이지 진입 시, 포지션 미선택 시 팀버핏 로드맵 안내문구가 빈 칸에 뜨도록")
+      if (!RP) return '<div class="map-pc map-pg"><p class="map-pd">내 포지션을 고르면 그에 맞는 문서만 보여요. 처음이라면 1 철학부터 차례로 읽어 보세요.</p></div>';
       var it = rposList().filter(function (x) { return x.n === RP; })[0], d = docByTitle(RP), line = d ? PDL[d.id] : null;
       if (d && line === undefined) fetchDoc(d.id).then(function (j) { PDL[d.id] = purposeLine(j.md); var el = $("map-pd"); if (el && el.getAttribute("data-id") === d.id) { if (PDL[d.id]) el.textContent = PDL[d.id]; else el.hidden = true; el.classList.remove("ld"); } }, function () { PDL[d.id] = ""; var el = $("map-pd"); if (el) el.hidden = true; });
       var desc = d ? '<p class="map-pd' + (line === undefined ? " ld" : "") + '" id="map-pd" data-id="' + d.id + '"' + (line === "" ? " hidden" : "") + ">" + (line ? esc(line) : line === undefined ? "불러오는 중…" : "") + "</p>"
         : '<p class="map-pd ld">아직 포지션 문서가 없어요' + (canWrite() ? ' · <a href="#/new/' + encodeURIComponent(RP) + '">글쓰기</a>' : "") + "</p>";
-      return '<div class="map-pc">' + (it ? '<img alt="" src="b-' + it.b + '.svg">' : "") + '<div class="map-pci"><a class="map-pn" href="#/p/' + encodeURIComponent(RP) + '">' + esc(RP) + "</a>" + desc + (d ? '<a class="map-pm" href="#/p/' + encodeURIComponent(RP) + '">포지션 문서 보기 →</a>' : "") + "</div></div>";
+      return '<div class="map-pc">' + (it ? '<img alt="" src="b-' + it.b + '.svg">' : "") + '<div class="map-pci"><a class="map-pn" href="#/p/' + encodeURIComponent(RP) + '">' + esc(rposL(RP)) + "</a>" + desc + (d ? '<a class="map-pm" href="#/p/' + encodeURIComponent(RP) + '">포지션 문서 보기 →</a>' : "") + "</div></div>";
     }
     // (z18) 읽기 순서 = 1 철학(대표 → 나머지) → 2 제품 … 5 조직, 묶음 안은 위에서부터. 지도에서 뺀 문서는 빼고 셈
     function readOrder() {

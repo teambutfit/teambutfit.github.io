@@ -33,7 +33,7 @@
     var pre = first && window.TBW_PRE && TBW_PRE.api === API && TBW_PRE.t === S.t ? TBW_PRE.p : null; window.TBW_PRE = null;
     return (pre ? pre.then(function (j) { if (!j || !j.ok) throw 0; return j; }).catch(function () { return api("list"); }) : api("list")).then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true; store("tbw_lv", j.user ? String(j.user.level) : null);
-      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {}; if (typeof j.contrib === "number") S.contrib = j.contrib; if (j.map) S.map = j.map; S.review = j.review || null;
+      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {}; if (typeof j.contrib === "number") S.contrib = j.contrib; if (typeof j.people === "number") S.people = j.people; if (j.map) S.map = j.map; S.review = j.review || null;
       if (S.t && !j.user) { S.t = ""; store("tbw_t", null); dropUserHome(); }   // 로그인 기한이 끝남
       saveHome();
       drawUser(); favSync(); drawCount();
@@ -188,8 +188,9 @@
   function drawCount() {
     var el = $("hcnt"); if (!el) return;
     var c = null; try { c = JSON.parse(store("tbw_cnt") || "null"); } catch (e) {}
-    if (S.ready) { var s = S.docs.filter(function (d) { return d.status === "SOP" && d.grade !== "1"; }).length; c = { s: s, c: typeof S.contrib === "number" ? S.contrib : c && c.c }; store("tbw_cnt", JSON.stringify(c)); }
-    el.innerHTML = c && typeof c.s === "number" ? '<a href="#/map">SOP ' + c.s.toLocaleString() + "개</a>" + (typeof c.c === "number" ? " · 기여 " + c.c.toLocaleString() + "회" : "") : "";
+    if (S.ready) { var s = S.docs.filter(function (d) { return d.status === "SOP" && d.grade !== "1"; }).length; c = { s: s, p: typeof S.people === "number" ? S.people : c && c.p }; store("tbw_cnt", JSON.stringify(c)); }
+    // (12/3 g) 위키백과 대문 꼴: 소개 한 줄 + 'SOP 문서 N개와 최근 기여자 N명'(최근 30일 동안 쓰거나 고친 서로 다른 사람 수, 서버가 숫자만 줌)
+    el.innerHTML = c && typeof c.s === "number" ? '<span class="hc-i">우리 모두가 만들어 가는 팀버핏 SOP</span><span class="hc-n"><a href="#/map">SOP 문서 ' + c.s.toLocaleString() + "개</a>" + (typeof c.p === "number" ? "와 최근 기여자 " + c.p.toLocaleString() + "명" : "") + "</span>" : "";
   }
   function viewHome() {
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
@@ -206,7 +207,7 @@
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
   }
   function refreshHome() {
-    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); if (typeof j.contrib === "number") S.contrib = j.contrib; drawCards(); drawCount(); }).catch(function () {});
+    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); if (typeof j.contrib === "number") S.contrib = j.contrib; if (typeof j.people === "number") S.people = j.people; drawCards(); drawCount(); }).catch(function () {});
   }
   // 첫 화면을 켜 두면 1분마다 순위를 새로 받음(창이 안 보일 때는 쉼)
   setInterval(function () { if (S.ready && document.body.className === "home" && !document.hidden) refreshHome(); }, 60000);
@@ -526,7 +527,7 @@
         var j0 = lc.j; j0._pf = 1; S.docCache[id] = j0;
         api("doc", { id: id, pf: 1 }).then(function (j) {
           S.docCache[id] = j; keepLocal(id, j);
-          if (j.base !== j0.base && location.hash.indexOf(id) >= 0 && !main.querySelector(".sed") && !S.editing) { S.restore = curPos(); route(); }
+          if ((j.base !== j0.base || j.md !== j0.md) && location.hash.indexOf(id) >= 0 && !main.querySelector(".sed") && !S.editing) { S.restore = curPos(); route(); }
         }).catch(function (e) { if (e.kind === "not_found") { delete S.docCache[id]; store("tbw_dc_" + id, null); } });
         return Promise.resolve(j0);
       }

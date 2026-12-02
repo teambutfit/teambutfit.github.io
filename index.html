@@ -122,7 +122,18 @@
   .gb:hover { border-color: var(--gray-4); }
   .nd2 .nd-t { width: 100%; border: 0; border-bottom: var(--bw) solid var(--line); background: none; padding: var(--sp-2) 0 10px; font-size: var(--fs-h1); font-weight: var(--fw-h1); color: var(--white); border-radius: 0; }
   .nd2 .nd-t:focus { outline: none; border-color: var(--white); }
-  html { scrollbar-gutter: stable; }   /* (12/2 x) 긴 문서에서 스크롤바가 생겨도 글 시작점이 움직이지 않게 */
+  html { scrollbar-gutter: stable; }
+  /* (12/2 y) 각주: 본문 [n] = 위첨자 링크(링크 초록), 문서 끝 '각주' 줄. 제목·각주로 스크롤할 때 상단바에 가리지 않게 */
+  .doc [id] { scroll-margin-top: calc(var(--hd) + 16px); }
+  .body sup.fnr { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; top: -.5em; margin: 0 1px; border-radius: var(--r-sm); transition: background .4s; }
+  .body sup.fnr a { position: relative; padding: 0 1px; color: var(--green); font-weight: 400; text-decoration: none; }
+  .body sup.fnr a::after, .fnb::after { content: ""; position: absolute; inset: -12px -8px; }
+  .body a.fnb { position: relative; margin-right: 2px; color: var(--green); font-weight: 400; text-decoration: none; }
+  .body .fn { font-size: var(--fs-md); line-height: 1.6; border-radius: var(--r-sm); transition: background .4s; }
+  .fn-hl { background: var(--hover); }
+  #fnpop { display: none; position: fixed; z-index: 50; max-width: 320px; padding: 10px 12px; background: var(--gray-2); border: var(--bw) solid var(--gray-3); border-radius: var(--r-md); box-shadow: 0 8px 28px rgba(0, 0, 0, .5); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); pointer-events: none; }
+  #fnpop.on { display: block; } @media (hover: none) { #fnpop { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .body sup.fnr, .body .fn { transition: none; } }   /* (12/2 x) 긴 문서에서 스크롤바가 생겨도 글 시작점이 움직이지 않게 */
   /* (12/2 x) 글쓰기: 상단바 오른쪽 버튼 · 올리기 층 · 이어 쓰기 막대 · 내 글 */
   html.writing #sbtn { display: none; }
   .wbar { margin-left: auto; margin-right: 4px; display: flex; align-items: center; gap: var(--sp-2); }

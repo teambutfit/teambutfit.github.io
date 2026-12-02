@@ -544,6 +544,60 @@
   }
   document.addEventListener("mouseover", pfFrom); document.addEventListener("touchstart", pfFrom, { passive: true }); document.addEventListener("focusin", pfFrom);
   function skel() { return '<div class="skel" aria-label="불러오는 중"><i class="sk" style="width:34%"></i><i class="sk big"></i><i class="sk" style="width:92%"></i><i class="sk" style="width:86%"></i><i class="sk" style="width:64%"></i></div>'; }
+  // 각주(12/2 y, 나무위키식): 문서 끝에 제목 '각주'(h2) 절이 있고 그 아래 문단이 "[숫자] "로 시작할 때만, 본문의 [숫자]를 위첨자 링크로 바꿈. 코드·인용·링크 안은 그대로
+  function withFootnotes(html) {
+    if (html.indexOf("각주") < 0) return html;
+    var box = document.createElement("div"); box.innerHTML = html;
+    var hs = [].filter.call(box.querySelectorAll("h2, h3, h4"), function (x) { return x.textContent.trim() === "각주"; }), h = hs[hs.length - 1]; if (!h) return html;   // 화면의 제목 태그는 Notion 제목보다 한 단계 아래(##→h3)일 수 있음
+    var hl = +h.tagName.slice(1), fns = {}, n0 = 0, el = h.nextElementSibling;
+    while (el && !(/^H[1-6]$/.test(el.tagName) && +el.tagName.slice(1) <= hl)) {
+      if (el.tagName === "P") {
+        var w0 = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t0 = w0.nextNode(), m0 = t0 && /^\s*\[(\d{1,3})\]\s*/.exec(t0.nodeValue);
+        if (m0 && !fns[m0[1]]) { fns[m0[1]] = el; n0++; t0.nodeValue = t0.nodeValue.slice(m0[0].length); el.id = "fn-" + m0[1]; el.className = (el.className ? el.className + " " : "") + "fn"; var b0 = document.createElement("a"); b0.className = "fnb"; b0.href = "#fn-" + m0[1]; b0.setAttribute("data-fnb", m0[1]); b0.textContent = "[" + m0[1] + "]"; t0.parentNode.insertBefore(b0, t0); t0.parentNode.insertBefore(document.createTextNode(" "), t0); }
+      }
+      el = el.nextElementSibling;
+    }
+    if (!n0) return html;
+    var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes = [], nd, seen = {};
+    while ((nd = w.nextNode())) { if (h.compareDocumentPosition(nd) & Node.DOCUMENT_POSITION_PRECEDING && /\[\d{1,3}\]/.test(nd.nodeValue) && !(nd.parentNode.closest && nd.parentNode.closest("pre, code, blockquote, a, summary, .toc"))) nodes.push(nd); }
+    nodes.forEach(function (t) {
+      var parts = t.nodeValue.split(/(\[\d{1,3}\])/), fr = document.createDocumentFragment(), hit = false;
+      parts.forEach(function (p) {
+        var m = /^\[(\d{1,3})\]$/.exec(p);
+        if (m && fns[m[1]]) { hit = true; var s = document.createElement("sup"), a = document.createElement("a"); s.className = "fnr"; a.href = "#fn-" + m[1]; a.setAttribute("data-fn", m[1]); a.setAttribute("aria-label", "각주 " + m[1]); a.textContent = "[" + m[1] + "]"; if (!seen[m[1]]) { seen[m[1]] = 1; a.id = "fnr-" + m[1]; } s.appendChild(a); fr.appendChild(s); }
+        else if (p) fr.appendChild(document.createTextNode(p));
+      });
+      if (hit) t.parentNode.replaceChild(fr, t);
+    });
+    return box.innerHTML;
+  }
+  function fnGo(id) {
+    var el = document.getElementById(id); if (!el) return;
+    el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+    var t = el.classList.contains("fnb") || el.tagName === "A" ? el.closest("sup") || el : el; t.classList.add("fn-hl"); setTimeout(function () { t.classList.remove("fn-hl"); }, 1600);
+  }
+  document.addEventListener("click", function (e) {   // 주소(#/…)가 바뀌어 화면이 다시 그려지지 않게 직접 처리
+    var a = e.target.closest && e.target.closest("a[data-fn], a[data-fnb]"); if (!a) return;
+    e.preventDefault(); e.stopImmediatePropagation(); S.fwd = false;
+    fnGo(a.hasAttribute("data-fn") ? "fn-" + a.getAttribute("data-fn") : "fnr-" + a.getAttribute("data-fnb"));
+  }, true);
+  // PC: 위첨자에 마우스를 올리면 각주 글이 말풍선으로(휴대폰은 눌러서 내려가기만)
+  var fnTip = null;
+  function fnHide() { if (fnTip) fnTip.classList.remove("on"); }
+  function fnShow(a) {
+    if (!window.matchMedia || !window.matchMedia("(hover: hover)").matches) return;
+    var el = document.getElementById("fn-" + a.getAttribute("data-fn")); if (!el) return;
+    if (!fnTip) { fnTip = document.createElement("div"); fnTip.id = "fnpop"; fnTip.setAttribute("role", "tooltip"); document.body.appendChild(fnTip); }
+    var c = el.cloneNode(true), b = c.querySelector(".fnb"); if (b) b.remove();
+    fnTip.innerHTML = c.innerHTML; fnTip.classList.add("on");
+    var r = a.getBoundingClientRect(), w = fnTip.offsetWidth, hgt = fnTip.offsetHeight, left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    fnTip.style.left = Math.round(left) + "px"; fnTip.style.top = Math.round(r.top > hgt + 64 ? r.top - hgt - 8 : r.bottom + 8) + "px";
+  }
+  document.addEventListener("mouseover", function (e) { var a = e.target.closest && e.target.closest("a[data-fn]"); if (a) fnShow(a); });
+  document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("a[data-fn]")) fnHide(); });
+  document.addEventListener("focusin", function (e) { var a = e.target.closest && e.target.closest("a[data-fn]"); if (a) fnShow(a); });
+  document.addEventListener("focusout", fnHide);
+  window.addEventListener("scroll", fnHide, { passive: true });
   function viewDoc(id, sec, X) {
     setMode("page"); q.value = ""; var known = docById(id), here = location.hash; X = X || {};
     title(known ? known.title : "");
@@ -551,7 +605,7 @@
     fetchDoc(id).then(function (j) {
       if (location.hash !== here) return;
       if (j._pf) { delete j._pf; api("hit", { id: id }).catch(function () {}); }
-      var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); title(d.title);
+      var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); r.html = withFootnotes(r.html); title(d.title);
       var known2 = docById(d.id) || {}, kind = d.kind || known2.kind || "", pos = d.pos || known2.pos || [];
       // 목차: ## / ### 제목(제목 토글 포함)에서 만들고 나무위키처럼 1. / 1.1. 번호
       var toc = r.toc.filter(function (t) { return t.lv <= 3; }), cnt = [0, 0, 0, 0];
@@ -1339,6 +1393,7 @@
     var top = Math.min.apply(null, out), g = null, gs = [];
     items.forEach(function (x, i) {
       var nm = String(x.t || "").replace(/^[^가-힣A-Za-z]+/, "").replace(/\s+/g, " ").trim();
+      if (x.lv === top && nm === "각주") { g = null; return; }   // (12/2 y) 문서 끝 '각주'는 뼈대 밖 맨 위 제목
       if (x.lv === top && SKN.test(nm)) { x.sk = true; g = []; gs.push(g); } else if (g) g.push(i);
     });
     gs.forEach(function (g) {

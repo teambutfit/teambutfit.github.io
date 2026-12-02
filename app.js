@@ -581,23 +581,53 @@
     e.preventDefault(); e.stopImmediatePropagation(); S.fwd = false;
     fnGo(a.hasAttribute("data-fn") ? "fn-" + a.getAttribute("data-fn") : "fnr-" + a.getAttribute("data-fnb"));
   }, true);
-  // PC: 위첨자에 마우스를 올리면 각주 글이 말풍선으로(휴대폰은 눌러서 내려가기만)
-  var fnTip = null;
-  function fnHide() { if (fnTip) fnTip.classList.remove("on"); }
+  // PC: 위첨자에 마우스를 올리면 각주 글이 말풍선으로(휴대폰은 눌러서 내려가기만).
+  // 말풍선으로 마우스를 옮겨도 열려 있음(둘 다 벗어나고 250ms 뒤 닫힘), 안의 링크는 누르고 글자는 드래그로 복사, Esc·바깥 클릭·스크롤로 닫힘(글자 선택 중엔 유지), 키보드 초점으로도 열리고 Tab으로 안 링크까지 감(12/2 z3)
+  var fnTip = null, fnCur = null, fnT = 0, fnDown = false;
+  function fnSel() { var s = window.getSelection && window.getSelection(); return !!(fnTip && s && s.rangeCount && !s.isCollapsed && fnTip.contains(s.anchorNode)); }
+  function fnHide(force) { clearTimeout(fnT); if (!fnTip || !fnTip.classList.contains("on")) return; if (!force && (fnDown || fnSel())) return; fnTip.classList.remove("on"); fnCur = null; }
+  function fnLater() { clearTimeout(fnT); fnT = setTimeout(function () { fnHide(false); }, 250); }
   function fnShow(a) {
     if (!window.matchMedia || !window.matchMedia("(hover: hover)").matches) return;
+    clearTimeout(fnT);
+    if (fnCur === a && fnTip && fnTip.classList.contains("on")) return;   // 이미 열려 있으면 다시 그리지 않음(글자 선택이 풀리지 않게)
+    if (fnSel()) return;
     var el = document.getElementById("fn-" + a.getAttribute("data-fn")); if (!el) return;
-    if (!fnTip) { fnTip = document.createElement("div"); fnTip.id = "fnpop"; fnTip.setAttribute("role", "tooltip"); document.body.appendChild(fnTip); }
-    var c = el.cloneNode(true), b = c.querySelector(".fnb"); if (b) b.remove();
-    fnTip.innerHTML = c.innerHTML; fnTip.classList.add("on");
-    var r = a.getBoundingClientRect(), w = fnTip.offsetWidth, hgt = fnTip.offsetHeight, left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-    fnTip.style.left = Math.round(left) + "px"; fnTip.style.top = Math.round(r.top > hgt + 64 ? r.top - hgt - 8 : r.bottom + 8) + "px";
+    if (!fnTip) {
+      fnTip = document.createElement("div"); fnTip.id = "fnpop"; fnTip.setAttribute("role", "dialog"); fnTip.setAttribute("aria-label", "각주 내용"); document.body.appendChild(fnTip);
+      fnTip.addEventListener("mouseenter", function () { clearTimeout(fnT); });
+      fnTip.addEventListener("mouseleave", fnLater);
+      fnTip.addEventListener("mousedown", function () { fnDown = true; });
+      fnTip.addEventListener("focusin", function () { clearTimeout(fnT); });
+      fnTip.addEventListener("keydown", function (e) {
+        var ls = [].slice.call(fnTip.querySelectorAll("a[href]"));
+        if (e.key === "Escape") { e.preventDefault(); var c = fnCur; fnHide(true); if (c) c.focus(); }
+        else if (e.key === "Tab" && ls.length) {
+          if (e.shiftKey && document.activeElement === ls[0]) { e.preventDefault(); if (fnCur) fnCur.focus(); }
+          else if (!e.shiftKey && document.activeElement === ls[ls.length - 1]) { e.preventDefault(); var c2 = fnCur; fnHide(true); if (c2) c2.focus(); }
+        }
+      });
+      fnTip.addEventListener("click", function (e) { if (e.target.closest("a[href^='#/']")) fnHide(true); });
+    }
+    fnCur = a;
+    var c0 = el.cloneNode(true), b = c0.querySelector(".fnb"); if (b) b.remove();
+    fnTip.innerHTML = c0.innerHTML; fnTip.classList.add("on");
+    var r = a.getBoundingClientRect(), w = fnTip.offsetWidth, hgt = fnTip.offsetHeight, up = r.top > hgt + 64, left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    fnTip.classList.toggle("dn", !up); fnTip.style.left = Math.round(left) + "px"; fnTip.style.top = Math.round(up ? r.top - hgt - 8 : r.bottom + 8) + "px";
   }
   document.addEventListener("mouseover", function (e) { var a = e.target.closest && e.target.closest("a[data-fn]"); if (a) fnShow(a); });
-  document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("a[data-fn]")) fnHide(); });
+  document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("a[data-fn]") && !(e.relatedTarget && fnTip && fnTip.contains(e.relatedTarget))) fnLater(); });
   document.addEventListener("focusin", function (e) { var a = e.target.closest && e.target.closest("a[data-fn]"); if (a) fnShow(a); });
-  document.addEventListener("focusout", fnHide);
-  window.addEventListener("scroll", fnHide, { passive: true });
+  document.addEventListener("focusout", function (e) { if (e.target.closest && e.target.closest("a[data-fn]") && !(e.relatedTarget && fnTip && fnTip.contains(e.relatedTarget))) fnLater(); });
+  document.addEventListener("mouseup", function () { fnDown = false; });
+  document.addEventListener("keydown", function (e) {
+    if (!fnTip || !fnTip.classList.contains("on")) return;
+    if (e.key === "Escape" && !fnTip.contains(document.activeElement)) fnHide(true);
+    else if (e.key === "Tab" && !e.shiftKey && document.activeElement === fnCur) { var l0 = fnTip.querySelector("a[href]"); if (l0) { e.preventDefault(); l0.focus(); } }   // 위첨자에서 Tab → 말풍선 안 첫 링크
+  });
+  document.addEventListener("mousedown", function (e) { if (fnTip && fnTip.classList.contains("on") && !fnTip.contains(e.target) && !(e.target.closest && e.target.closest("a[data-fn]"))) { fnDown = false; fnHide(true); } });
+  window.addEventListener("scroll", function () { fnHide(false); }, { passive: true });
+  window.addEventListener("hashchange", function () { fnHide(true); });
   function viewDoc(id, sec, X) {
     setMode("page"); q.value = ""; var known = docById(id), here = location.hash; X = X || {};
     title(known ? known.title : "");

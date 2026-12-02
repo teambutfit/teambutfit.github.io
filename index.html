@@ -126,9 +126,10 @@
   /* (12/2 y) 각주: 본문 [n] = 위첨자 링크(링크 초록), 문서 끝 '각주' 줄. 제목·각주로 스크롤할 때 상단바에 가리지 않게 */
   .doc [id] { scroll-margin-top: calc(var(--hd) + 16px); }
   .body sup.fnr { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; top: -.5em; margin: 0 1px; border-radius: var(--r-sm); transition: background .4s; }
-  .body sup.fnr a { position: relative; padding: 0 1px; color: var(--green); font-weight: 400; text-decoration: none; }
+  .body sup.fnr a { position: relative; padding: 0 1px; color: var(--dim); font-weight: 400; text-decoration: none; }   /* (12/2 z2) 평소엔 보조 글자 회색, 올리거나 초점일 때만 링크 초록 */
+  .body sup.fnr a:focus-visible, .body a.fnb:focus-visible { color: var(--green); } @media (hover: hover) { .body sup.fnr a:hover, .body a.fnb:hover { color: var(--green); } }
   .body sup.fnr a::after, .fnb::after { content: ""; position: absolute; inset: -12px -8px; }
-  .body a.fnb { position: relative; margin-right: 2px; color: var(--green); font-weight: 400; text-decoration: none; }
+  .body a.fnb { position: relative; margin-right: 2px; color: var(--dim); font-weight: 400; text-decoration: none; }
   .body .fn { font-size: var(--fs-md); line-height: 1.6; border-radius: var(--r-sm); transition: background .4s; }
   .fn-hl { background: var(--hover); }
   #fnpop { display: none; position: fixed; z-index: 50; max-width: 320px; padding: 10px 12px; background: var(--gray-2); border: var(--bw) solid var(--gray-3); border-radius: var(--r-md); box-shadow: 0 8px 28px rgba(0, 0, 0, .5); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); pointer-events: none; }

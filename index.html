@@ -385,8 +385,16 @@
   .lockbox { position: relative; margin: var(--sp-3) 0; padding: 10px var(--sp-3) 26px; border: var(--bw) dashed var(--line); border-radius: var(--r-md); user-select: none; -webkit-user-select: none; }
   .lockbox a, .lockbox details { pointer-events: none; }
   .lock-l { position: absolute; right: 10px; bottom: 4px; color: var(--dim); font-size: var(--fs-xs); }
-  .newimg { margin: var(--sp-3) 0; } .newimg img { display: block; max-width: 100%; max-height: 360px; border-radius: var(--r-md); }
-  .newimg input { width: 100%; margin-top: 6px; height: 40px; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: var(--r-sm); background: var(--bg); font-size: var(--fs-base); }
+  .newimg { margin: var(--sp-3) auto; } .newimg img { display: block; width: 100%; height: auto; border-radius: var(--r-md); }   /* (12/3 b) 미리보기 높이 제한을 뺌: 쓰는 화면과 SOP 화면이 같아 보이게 */
+  .newimg[data-w="m"] { width: 75%; } .newimg[data-w="s"] { width: max(50%, 200px); } .newimg[data-al="l"] { margin-left: 0; margin-right: auto; }
+  .newimg.sel img { outline: 2px solid var(--white); outline-offset: 2px; } .newimg.flash { animation: im-fl .22s; } @keyframes im-fl { 50% { background: var(--hover); } }
+  .newimg input { text-align: inherit; }
+  .sed-bar[hidden] { display: none; } .img-bar button { font-size: var(--fs-sm); color: var(--menu-dim); } .img-bar button.on { background: var(--white); color: var(--black); } .img-bar button:disabled { opacity: .35; cursor: default; } .img-bar .sep { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--line); } .img-bar .im-done { margin-left: auto; color: var(--text); }
+  #undo-t { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3) 0 var(--sp-4); min-height: 44px; background: var(--gray-2); border: var(--bw) solid var(--gray-3); border-radius: var(--r-md); font-size: var(--fs-md); } #undo-t button { height: 44px; padding: 0 var(--sp-2); border: 0; background: none; color: var(--green); font-family: var(--font-body); font-size: var(--fs-md); cursor: pointer; }
+  .body figure.w-m { width: 75%; } .body figure.w-s { width: max(50%, 200px); } .body figure.w-m, .body figure.w-s { margin-left: auto; margin-right: auto; } .body figure.al-l { margin-left: 0; margin-right: auto; }
+  .body figure.w-m img, .body figure.w-s img { width: auto; max-width: 100%; } .body figure.w-m:not(.al-l) figcaption, .body figure.w-s:not(.al-l) figcaption { text-align: center; }
+  @media (max-width: 480px) { .newimg input { font-size: 16px; } }
+  .newimg input { width: 100%; margin-top: 6px; height: 44px; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: var(--r-sm); background: var(--bg); font-size: var(--fs-base); }
   .up-st { display: block; color: var(--dim); font-size: var(--fs-sm); margin-top: var(--sp-1); }
   .sed-msg { margin: 0; padding: 0 var(--sp-4); font-size: var(--fs-md); } .sed-msg:empty { display: none; }
   .sed-act { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-4); }

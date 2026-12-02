@@ -545,6 +545,17 @@
   document.addEventListener("mouseover", pfFrom); document.addEventListener("touchstart", pfFrom, { passive: true }); document.addEventListener("focusin", pfFrom);
   function skel() { return '<div class="skel" aria-label="불러오는 중"><i class="sk" style="width:34%"></i><i class="sk big"></i><i class="sk" style="width:92%"></i><i class="sk" style="width:86%"></i><i class="sk" style="width:64%"></i></div>'; }
   // 각주(12/2 y, 나무위키식): 문서 끝에 제목 '각주'(h2) 절이 있고 그 아래 문단이 "[숫자] "로 시작할 때만, 본문의 [숫자]를 위첨자 링크로 바꿈. 코드·인용·링크 안은 그대로
+  // 이미지 크기·정렬(12/3 b): 문서 표 '이미지 표시' 칸 = 파일열쇠:크기,정렬;… (열쇠 = 이미지 주소 ? 앞 경로의 파일 id 마디, 주소가 다시 발급돼도 그대로)
+  function imgStyles(html, v) {
+    var m = {}; String(v || "").split(";").forEach(function (s) { var i = s.indexOf(":"); if (i > 0) m[s.slice(0, i)] = s.slice(i + 1); });
+    if (!Object.keys(m).length) return html;
+    var box = document.createElement("div"); box.innerHTML = html;
+    [].forEach.call(box.querySelectorAll("figure img"), function (im) {
+      var a = String(im.getAttribute("src") || "").split("?")[0].split("/"), z = m[a[a.length - 2]]; if (!z) return;
+      var p = z.split(","), fg = im.closest("figure"); if (p[0] === "m") fg.classList.add("w-m"); else if (p[0] === "s") fg.classList.add("w-s"); if (p[1] === "l" && p[0] !== "l") fg.classList.add("al-l");
+    });
+    return box.innerHTML;
+  }
   function withFootnotes(html) {
     if (html.indexOf("각주") < 0) return html;
     var box = document.createElement("div"); box.innerHTML = html;
@@ -635,7 +646,7 @@
     fetchDoc(id).then(function (j) {
       if (location.hash !== here) return;
       if (j._pf) { delete j._pf; api("hit", { id: id }).catch(function () {}); }
-      var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); r.html = withFootnotes(r.html); title(d.title);
+      var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); r.html = withFootnotes(r.html); if (d.imgv) r.html = imgStyles(r.html, d.imgv); title(d.title);
       var known2 = docById(d.id) || {}, kind = d.kind || known2.kind || "", pos = d.pos || known2.pos || [];
       // 목차: ## / ### 제목(제목 토글 포함)에서 만들고 나무위키처럼 1. / 1.1. 번호
       var toc = r.toc.filter(function (t) { return t.lv <= 3; }), cnt = [0, 0, 0, 0];
@@ -1061,7 +1072,7 @@
     }
     if (el.classList.contains("newimg")) {
       var fid = el.getAttribute("data-fid"); if (!fid) return "";
-      imgs.push({ fid: fid, cap: ((el.querySelector("input") || {}).value || "").trim() });
+      imgs.push({ fid: fid, cap: ((el.querySelector("input") || {}).value || "").trim(), sz: (el.getAttribute("data-w") || "l") + "," + (el.getAttribute("data-al") || "c") });
       return "⟦img:" + fid + "⟧";
     }
     if (tag === "HR") return "---";
@@ -1316,7 +1327,7 @@
       else if (c === "ol") keepCaret(function () { document.execCommand("insertOrderedList"); });
       else if (c === "un") document.execCommand("undo");
       else if (c === "co") { if (getEd().closest(".callout")) { toast("콜아웃 안에는 콜아웃을 넣을 수 없어요"); return; } toggleCallout(); }
-      else if (c === "img") { keepSel(); file.click(); }
+      else if (c === "img") { var e0 = getEd(); if (e0 && (e0.closest(".callout") || e0.getAttribute("data-k") === "s1" || e0.getAttribute("data-k") === "co")) { toast("개요 그림은 대표 이미지로 올려 주세요"); return; } keepSel(); file.click(); }
       else if (c === "ln") { keepSel(); openLinkPick(); }
       changed();
     });
@@ -1335,27 +1346,86 @@
       co.querySelector(".callout-b").appendChild(p);
       var r = document.createRange(); r.selectNodeContents(p); r.collapse(false); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
     }
-    // 이미지: 긴 변 1600px JPEG로 줄여 먼저 올리고, 저장 때 그 자리에 이미지 블록
+    // 이미지(12/3 b): 여러 장 · 커서 자리 · 이미지 막대(크기 3단계 · 정렬 · ↑↓ · 바꾸기 · 지우기) · 올릴 때 긴 변 2000px로(작으면 그대로)
+    // 사진은 JPEG 품질 0.85, 투명 배경 PNG·도식은 PNG 그대로. 크기·정렬은 figure 속성 data-w(s·m·l) · data-al(c·l)로 갖고 있다가 저장 때 서버가 '이미지 표시' 칸에 기록
+    var selFig = null, repl = null, imgBar = document.createElement("div");
+    imgBar.className = "sed-bar img-bar"; imgBar.hidden = true; imgBar.setAttribute("role", "toolbar"); imgBar.setAttribute("aria-label", "이미지");
+    imgBar.innerHTML = [["w:s", "작게"], ["w:m", "중간"], ["w:l", "전체"], "-", ["al:c", "가운데"], ["al:l", "왼쪽"], "-", ["up", "↑", "위로"], ["dn", "↓", "아래로"], "-", ["rep", "바꾸기"], ["del", "지우기"]].map(function (b) { return b === "-" ? '<i class="sep" aria-hidden="true"></i>' : '<button type="button" data-im="' + b[0] + '"' + (b[2] ? ' aria-label="' + b[2] + '"' : "") + ">" + b[1] + "</button>"; }).join("") + '<button type="button" class="im-done" data-im="done">완료</button>';
+    bar.parentNode.insertBefore(imgBar, bar.nextSibling);
+    function imgRefresh() {
+      if (!selFig) return; var w = selFig.getAttribute("data-w") || "l", al = selFig.getAttribute("data-al") || "c";
+      [].forEach.call(imgBar.querySelectorAll("[data-im]"), function (b) {
+        var k = b.getAttribute("data-im"), on = k === "w:" + w || (k === "al:" + al), dis = (k.indexOf("al:") === 0 && w === "l") || (k === "up" && !selFig.previousElementSibling) || (k === "dn" && !selFig.nextElementSibling);
+        b.classList.toggle("on", on); b.disabled = dis;
+      });
+    }
+    function imgSelect(f) { if (selFig && selFig !== f) selFig.classList.remove("sel"); selFig = f; f.classList.add("sel"); bar.hidden = true; imgBar.hidden = false; imgRefresh(); }
+    function imgClear() { if (selFig) selFig.classList.remove("sel"); selFig = null; imgBar.hidden = true; bar.hidden = false; }
+    imgBar.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });
+    imgBar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-im]"); if (!b || !selFig || b.disabled) return; var k = b.getAttribute("data-im"), f = selFig, par = f.parentNode;
+      if (k.indexOf("w:") === 0) { f.setAttribute("data-w", k.slice(2)); if (k === "w:l") f.setAttribute("data-al", "c"); }
+      else if (k.indexOf("al:") === 0) f.setAttribute("data-al", k.slice(3));
+      else if (k === "up" || k === "dn") { var sib = k === "up" ? f.previousElementSibling : f.nextElementSibling; if (sib) { par.insertBefore(f, k === "up" ? sib : sib.nextSibling); f.classList.add("flash"); setTimeout(function () { f.classList.remove("flash"); }, 220); f.scrollIntoView({ block: "nearest" }); } }
+      else if (k === "rep") { repl = f; file.multiple = false; file.click(); }
+      else if (k === "del") { var nx = f.nextSibling; f.remove(); imgClear(); undoToast("이미지를 뺐어요", function () { par.insertBefore(f, nx); changed(); }); }
+      else if (k === "done") { imgClear(); return; }
+      imgRefresh(); changed();
+    });
+    document.addEventListener("mousedown", function (e) { if (selFig && imgBar.isConnected && !e.target.closest("figure.newimg, .sed-bar")) imgClear(); });
+    function undoToast(msg, fn) {
+      var t = $("undo-t"); if (t) t.remove(); t = document.createElement("div"); t.id = "undo-t"; t.setAttribute("role", "status");
+      t.innerHTML = "<span></span><button type=\"button\">되돌리기</button>"; t.firstChild.textContent = msg; document.body.appendChild(t);
+      var h = setTimeout(function () { t.remove(); }, 5000); t.querySelector("button").onclick = function () { clearTimeout(h); t.remove(); fn(); };
+    }
+    function imgPrep(f) {   // → Promise {url, b64, mime}
+      return new Promise(function (ok, no) {
+        var url = URL.createObjectURL(f), im = new Image();
+        im.onload = function () {
+          var sc = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * sc), h = Math.round(im.naturalHeight * sc), cv = document.createElement("canvas"), png = f.type === "image/png", d;
+          cv.width = w; cv.height = h; var cx = cv.getContext("2d");
+          if (png) { cx.drawImage(im, 0, 0, w, h); d = cv.toDataURL("image/png"); if (d.length > 8.5e6) png = false; }
+          if (!png) { cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h); d = cv.toDataURL("image/jpeg", 0.85); }
+          ok({ url: url, b64: d.split(",")[1], mime: png ? "image/png" : "image/jpeg" });
+        };
+        im.onerror = function () { no(new Error("이 사진은 열 수 없어요")); };
+        im.src = url;
+      });
+    }
+    function placeFig(fig, after) {   // 커서 자리: 문단 맨 앞이면 위, 가운데면 문단을 둘로 나눠 그 사이, 끝이면 아래, 커서가 없으면 칸 맨 끝
+      var ed = getEd(), s = window.getSelection(), tb = topBlock();
+      if (after) { after.parentNode.insertBefore(fig, after.nextSibling); return; }
+      if (!tb || (tb.nodeType === 1 && (tb.classList.contains("newimg") || tb.classList.contains("lockbox")))) { ed.insertBefore(fig, tb ? tb.nextSibling : null); return; }
+      if (tb.tagName === "P" && s.rangeCount && ed.contains(s.anchorNode)) {
+        var r = s.getRangeAt(0), pre = document.createRange(), post = document.createRange(); pre.selectNodeContents(tb); pre.setEnd(r.startContainer, r.startOffset); post.selectNodeContents(tb); post.setStart(r.endContainer, r.endOffset);
+        var atStart = !pre.toString().trim(), atEnd = !post.toString().trim();
+        if (atStart && !atEnd) { ed.insertBefore(fig, tb); return; }
+        if (!atEnd) { var np = document.createElement("p"); np.appendChild(post.extractContents()); ed.insertBefore(np, tb.nextSibling); ed.insertBefore(fig, np); return; }
+      }
+      ed.insertBefore(fig, tb.nextSibling);
+    }
+    file.multiple = true;
     file.addEventListener("change", function () {
-      var f = this.files[0]; this.value = ""; if (!f) return;
-      var url = URL.createObjectURL(f), im = new Image();
-      im.onload = function () {
-        var sc = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
-        cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc);
-        var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
-        var fig = document.createElement("figure"); fig.className = "newimg"; fig.contentEditable = "false";
-        fig.innerHTML = '<img alt="" src="' + url + '"><input placeholder="이미지 설명(선택)" maxlength="300"><span class="up-st">올리는 중…</span>';
-        restoreSel(); var ed = getEd(), tb = topBlock();
-        if (tb && tb.nextSibling) ed.insertBefore(fig, tb.nextSibling); else ed.appendChild(fig);
-        if (!fig.nextSibling) fig.insertAdjacentHTML("afterend", "<p><br></p>");
-        fig.querySelector("input").addEventListener("input", changed);
-        up.n++;
-        api("img", { data: cv.toDataURL("image/jpeg", 0.85).split(",")[1] }).then(function (r) {
-          fig.setAttribute("data-fid", r.fid); fig.querySelector(".up-st").remove(); changed();
-        }).catch(function (e) { fig.querySelector(".up-st").textContent = "올리지 못했어요: " + e.message; }).then(function () { up.n--; });
-      };
-      im.onerror = function () { toast("이 사진은 열 수 없어요"); };
-      im.src = url;
+      var fs = [].slice.call(this.files || []); this.value = ""; file.multiple = true; var rp = repl; repl = null; if (!fs.length) return;
+      restoreSel(); var chain = Promise.resolve(), prev = null;
+      (rp ? [fs[0]] : fs).forEach(function (f) {
+        chain = chain.then(function () {
+          return imgPrep(f).then(function (P) {
+            var fig = rp || document.createElement("figure");
+            if (rp) { var im0 = fig.querySelector("img, .nd-imgk"); if (im0) im0.outerHTML = '<img alt="" src="' + P.url + '">'; fig.removeAttribute("data-fid"); if (!fig.querySelector(".up-st")) fig.insertAdjacentHTML("beforeend", '<span class="up-st">올리는 중…</span>'); }
+            else {
+              fig.className = "newimg"; fig.contentEditable = "false"; fig.setAttribute("data-w", "l"); fig.setAttribute("data-al", "c");
+              fig.innerHTML = '<img alt="" src="' + P.url + '"><input placeholder="설명(선택) · 출처는 [1]처럼" maxlength="300"><span class="up-st">올리는 중…</span>';
+              placeFig(fig, prev); prev = fig; var ed2 = getEd(); if (!fig.nextSibling) ed2.insertAdjacentHTML("beforeend", "<p><br></p>");
+              fig.querySelector("input").addEventListener("input", changed);
+            }
+            up.n++;
+            api("img", { data: P.b64, mime: P.mime }).then(function (r) { fig.setAttribute("data-fid", r.fid); var st = fig.querySelector(".up-st"); if (st) st.remove(); changed(); })
+              .catch(function (e) { var st = fig.querySelector(".up-st"); if (st) st.textContent = "올리지 못했어요: " + e.message; }).then(function () { up.n--; });
+          }, function (e) { toast(e.message); });
+        });
+      });
+      chain.then(function () { if (prev) { imgSelect(prev); prev.scrollIntoView({ block: "nearest" }); } else if (rp) imgSelect(rp); changed(); });
     });
     // 다른 문서 링크: 위키 문서를 찾아 고르기
     function openLinkPick() {
@@ -1410,7 +1480,8 @@
         changed();
       });
       ed.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
-      ed.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) e.preventDefault(); });
+      ed.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) e.preventDefault(); var fg = e.target.closest("figure.newimg"); if (fg && ed.contains(fg)) imgSelect(fg); else if (selFig) imgClear(); });
+      ed.addEventListener("keydown", function (e) { if (e.key === "Escape" && selFig) { e.preventDefault(); imgClear(); } });
       ed.addEventListener("input", changed);
     }
     return { bind: bind };
@@ -1814,7 +1885,7 @@
     }
     function dirtyN() { return E ? mapDiff(E).length + E._ren : 0; }
     function draw() {
-      var y = window.scrollY, total = S.docs.filter(function (d) { return MAP_KINDS.indexOf(d.kind) >= 0 && !d.moff; }).length;
+      var y = window.scrollY, total = S.docs.filter(function (d) { return (MAP_KINDS.indexOf(d.kind) >= 0 || d.kind === "철학") && !d.moff; }).length;   // 철학 문서도 지도에 보이므로 셈에 넣음
       var cols = MAP_KINDS.map(function (k) { return E ? colEdit(k) : colView(k); }).join("");
       main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + philBand() +
         (E ? "" : '<nav class="map-q" aria-label="묶음 바로가기">' + MAP_KINDS.map(function (k) { return '<a href="#" data-q="' + k + '">' + k + "</a>"; }).join("") + "</nav>") +

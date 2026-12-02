@@ -346,8 +346,21 @@
       var h1 = main.querySelector(".rt"); h1.insertAdjacentHTML("afterend", '<details class="reps" id="reps"><summary>제보 <b>…</b>건</summary><ol></ol></details>');
       api("reports").then(function (j) {
         var bx = $("reps"); if (!bx) return; var l = j.reports || [];
-        bx.querySelector("b").textContent = l.length;
-        bx.querySelector("ol").innerHTML = l.length ? l.map(function (r) { return "<li><p>" + esc(r.msg) + '</p><span class="dim">' + esc(fmtDate(r.t)) + (r.doc ? " · " + esc(r.doc) : "") + (r.who ? " · " + esc(r.who) : "") + "</span></li>"; }).join("") : '<li class="dim">아직 제보가 없어요</li>';
+        // (12/2) 제보마다 [확인함] → Notion '위키 수정 기록' '처리' 체크. 확인한 제보는 아래 '확인한 제보'에 접힘
+        function row(r) { return '<li data-rp="' + esc(r.id || "") + '"><p>' + esc(r.msg) + '</p><span class="rp-m"><span class="dim">' + esc(fmtDate(r.t)) + (r.doc ? " · " + esc(r.doc) : "") + (r.who ? " · " + esc(r.who) : "") + "</span>" + (r.done || !r.id ? "" : '<button type="button" class="btn ghost sm" data-rpd>확인함</button>') + "</span></li>"; }
+        function draw() {
+          var open = l.filter(function (r) { return !r.done; }), done = l.filter(function (r) { return r.done; });
+          bx.querySelector("b").textContent = open.length;
+          bx.querySelector("ol").innerHTML = (open.length ? open.map(row).join("") : '<li class="dim">' + (l.length ? "새 제보가 없어요" : "아직 제보가 없어요") + "</li>") +
+            (done.length ? '<li class="rp-dn"><details><summary>확인한 제보 ' + done.length + "건</summary><ol>" + done.map(row).join("") + "</ol></details></li>" : "");
+        }
+        draw();
+        bx.onclick = function (e) {
+          var b = e.target.closest("[data-rpd]"); if (!b) return; var li = b.closest("[data-rp]"), id = li.getAttribute("data-rp");
+          b.disabled = true; b.textContent = "…";
+          api("repdone", { id: id }).then(function () { l.forEach(function (r) { if (r.id === id) r.done = true; }); draw(); })
+            .catch(function (er) { b.disabled = false; b.textContent = "확인함"; toast((er && er.message) || "표시하지 못했어요"); });
+        };
       }).catch(function () { var bx = $("reps"); if (bx) bx.querySelector("b").textContent = "?"; });
     }
   }
@@ -497,7 +510,11 @@
       var d = j.doc, r = NFM.toHtml(j.md, Object.assign({ lead: true }, NOPT)); title(d.title);
       var known2 = docById(d.id) || {}, kind = d.kind || known2.kind || "", pos = d.pos || known2.pos || [];
       // 목차: ## / ### 제목(제목 토글 포함)에서 만들고 나무위키처럼 1. / 1.1. 번호
-      var toc = r.toc.filter(function (t) { return t.lv <= 3; }), top = Math.min.apply(null, toc.map(function (t) { return t.lv; }).concat([9])), cnt = [0, 0, 0, 0];
+      var toc = r.toc.filter(function (t) { return t.lv <= 3; }), cnt = [0, 0, 0, 0];
+      // 12/2(#49): 뼈대(개요·목적·방법·구성) 칸 안의 제목은 한 단계 낮춰 3.1. / 3.1.1. (저장 형식은 그대로, 표시만)
+      var its = toc.map(function (t) { return { lv: t.lv, t: t.html.replace(/<[^>]+>/g, "") }; }), elv = skLv(its);
+      toc.forEach(function (t, i) { t.dm = elv[i] > t.lv; t.sk = its[i].sk; t.lv = elv[i]; });
+      var top = Math.min.apply(null, toc.map(function (t) { return t.lv; }).concat([9]));
       toc.forEach(function (t) {
         var k = Math.min(t.lv - top, 2); cnt[k]++; for (var z = k + 1; z < cnt.length; z++) cnt[z] = 0;
         t.no = cnt.slice(0, k + 1).map(function (x) { return x || 1; }).join(".") + "."; t.k = k;
@@ -525,7 +542,8 @@
         (tocHtml || leadHtml ? '<div class="dtop' + (tocHtml && leadHtml && (r.lead || X.badge) ? " two" : "") + '">' + leadHtml + tocHtml + "</div>" : "") +
         '<div class="body">' + (r.html || note("아직 내용이 없어요.")) + (X.tail || "") + "</div>" + (X.tail ? "" : nextDocs(d, kind, pos, known2)) + docFoot(d, j) + "</article>";
       // 본문 제목 앞에도 같은 번호
-      toc.forEach(function (t) { var el = $(t.id); if (t.no && el && /^H\d$/.test(el.tagName)) el.insertAdjacentHTML("afterbegin", '<span class="hno">' + t.no + "</span> "); });
+      toc.forEach(function (t) { var el = $(t.id); if (t.dm && el && /^H\d$/.test(el.tagName)) el.classList.add("dm"); if (t.no && el && /^H\d$/.test(el.tagName)) el.insertAdjacentHTML("afterbegin", '<span class="hno">' + t.no + "</span> "); });
+      if (toc.some(function (t) { return t.sk; })) main.querySelector(".doc").classList.add("sk");
       // 제목·소제목 옆 링크 복사
       var h1 = main.querySelector(".doc h1"); if (h1) h1.insertAdjacentHTML("beforeend", clBtn("", "이 문서 링크 복사"));
       [].forEach.call(main.querySelectorAll(".doc .body h2[id], .doc .body h3[id], .doc .body h4[id], .doc .body details[id] > summary"), function (el) {
@@ -1227,6 +1245,22 @@
     }
     return { bind: bind };
   }
+  // 문서 뼈대 제목(가장 큰 급의 개요·목적·방법·구성·관련 문서) 아래 칸 안 제목은 뼈대보다 한 단계 낮게 보이게(#49, 12/2)
+  // items = [{lv, t}] 저장된 급 → 화면 급 배열. 칸마다 가장 큰 칸 안 제목이 뼈대+1이 되도록 칸 전체를 같은 만큼 내림(이미 ###로 쓴 칸은 그대로)
+  var SKN = /^(개요|목적|방법|구성|관련 ?문서)$/;
+  function skLv(items) {
+    var out = items.map(function (x) { return x.lv; }); if (!items.length) return out;
+    var top = Math.min.apply(null, out), g = null, gs = [];
+    items.forEach(function (x, i) {
+      var nm = String(x.t || "").replace(/^[^가-힣A-Za-z]+/, "").replace(/\s+/g, " ").trim();
+      if (x.lv === top && SKN.test(nm)) { x.sk = true; g = []; gs.push(g); } else if (g) g.push(i);
+    });
+    gs.forEach(function (g) {
+      if (!g.length) return; var mn = Math.min.apply(null, g.map(function (i) { return out[i]; })), sh = Math.max(0, top + 1 - mn);
+      g.forEach(function (i) { out[i] += sh; });
+    });
+    return out;
+  }
   // 목차를 쓰는 중에도 바로 갱신: 화면의 제목(h2~h4)과 열린 문단 제목 칸에서 나무위키식 1. / 1.1. 번호
   function liveToc(scope, nav) {
     if (!scope || !nav) return;
@@ -1235,9 +1269,10 @@
     });
     if (hs.length < 2) return;
     function lv(x) { return x.tagName === "INPUT" ? +x.getAttribute("data-lv") : +x.tagName.slice(1); }
-    var top = Math.min.apply(null, hs.map(lv)), cnt = [0, 0, 0];
+    var el2 = skLv(hs.map(function (x) { return { lv: lv(x), t: x.tagName === "INPUT" ? x.value : secText(x) }; }));
+    var top = Math.min.apply(null, el2), cnt = [0, 0, 0];
     nav.innerHTML = "<b>목차</b>" + hs.map(function (x, i) {
-      var k = Math.min(lv(x) - top, 2), t = x.tagName === "INPUT" ? x.value.trim() : secText(x); cnt[k]++; for (var z = k + 1; z < 3; z++) cnt[z] = 0;
+      var k = Math.min(el2[i] - top, 2), t = x.tagName === "INPUT" ? x.value.trim() : secText(x); cnt[k]++; for (var z = k + 1; z < 3; z++) cnt[z] = 0;
       var no = /^\s*\d+(\.\d+)*[.)]?\s/.test(t) ? "" : cnt.slice(0, k + 1).map(function (c) { return c || 1; }).join(".") + ".";
       return '<a class="l' + (k + 1) + '" data-ti="' + i + '" role="button">' + (no ? '<span class="no">' + no + "</span> " : "") + esc(t) + "</a>";
     }).join("");

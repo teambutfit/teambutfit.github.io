@@ -168,12 +168,11 @@
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
     // 로그인 정보를 받기 전에도 지난번 권한만큼 줄 자리를 미리 잡아 둠(나중에 끼어들며 아래가 밀리지 않게)
     var lv = S.user ? S.user.level : (!S.ready && S.t ? +(store("tbw_lv") || 0) : 0), ghost = S.user ? "" : ' style="visibility:hidden"';
-    // (12/2 BI) 대문 = 철학 초록 면(대표 한 문장) → 1~4 칸 → 맨 아래 한 줄. 인기·최근은 넓은 화면 오른쪽 사이드바(#side)
-    var ph = KIND_CONF.filter(function (x) { return x.wide; })[0], rest = KIND_CONF.filter(function (x) { return !x.wide; });
-    var foot = (lv >= 2 ? [askBtn("볼트에게 묻기", "ft"), '<a href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트</a>'] : []).concat(['<a href="' + guideHref() + '">' + WIKI_GUIDE + "</a>"]).concat(canEdit() ? ['<a href="#/archive">보관함</a>'] : []);
-    main.innerHTML = (ph ? '<a class="home-phil" href="' + hubHref(ph.k) + '"><span class="home-phil-k"><b>0</b>' + esc(ph.k) + "</span><strong>" + esc(HOME_LINE) + "</strong></a>" : "") +
-      '<nav class="home-cats" aria-label="분류">' + rest.map(function (x, i) { return '<a href="' + hubHref(x.k) + '"><b aria-hidden="true">' + (i + 1) + "</b><span>" + esc(x.k) + "</span></a>"; }).join("") + "</nav>" +
-      '<p class="home-ed"' + (lv >= 2 ? ghost : "") + ">" + foot.join("<i></i>") + "</p>";
+    // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(회사 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
+    dockSearch(false);
+    main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +
+      (lv >= 2 ? '<p class="home-vb"' + ghost + ">" + askBtn("볼트에게 묻기", "vb") + '<i></i><a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트</a></p>' : "") + "</section>";
+    dockSearch(true);
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
@@ -252,30 +251,88 @@
   var HOME_LINE = "Expanding Your Capacity for Life";   // 대문 철학 면 대표 한 문장. 단 쌤이 고르면 여기만 바꿈
   var WIKI_GUIDE = "위키 안내";                          // 분류 밖 안내 문서. 없으면 빈 문서 규칙(권한자는 새 문서, 아니면 빈 목록)
   function guideHref() { var d = docByTitle(WIKI_GUIDE); return d ? "#/d/" + d.id : canEdit() ? "#/new/" + encodeURIComponent(WIKI_GUIDE) : "#/k/" + encodeURIComponent(WIKI_GUIDE); }
-  function drawNav() {
-    var tn = $("tnav"), mn = $("menu"); if (!tn || !mn) return;
+  // (12/2 i) 상단바 = 로고 · (대문 밖) 돋보기 · 햄버거. 분류·최근·글쓰기·프로필·제보는 햄버거 패널 안으로
+  var X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function navCur() {
     var p = location.hash.replace(/^#\/?/, "").split("/"), cur = "";
     if (p[0] === "k" && p[1]) { try { cur = decodeURIComponent(p[1]); } catch (e) {} if (cur === "응대") cur = "운영"; }
     else if (p[0] === "p" || p[0] === "b") cur = "조직";
     else if (p[0] === "d" && p[1]) { var d0 = docById(p[1]); cur = d0 && d0.kind === "응대" ? "운영" : d0 && d0.kind || ""; }
-    else if (p[0] === "recent") cur = "recent";
+    else if (p[0] === "recent" || p[0] === "new" || p[0] === "archive") cur = p[0];
+    return { p: p, cur: cur };
+  }
+  function curDoc() { var p = location.hash.replace(/^#\/?/, "").split("/"); return p[0] === "d" && p[1] ? docById(p[1]) : null; }
+  function mProf() {
+    if (S.user) {
+      var nm = S.user.name || S.user.email.split("@")[0], st = S.meStat;
+      return '<div class="m-prof">' + av({ n: nm, p: S.user.pic }, "m-av") + '<div class="m-pi"><b>' + esc(nm) + "</b>" +
+        (isStaff() ? '<a href="#/u/' + encodeURIComponent(S.user.uid || S.user.email.split("@")[0]) + '">내 프로필</a>' : '<span class="dim">' + esc(S.user.email) + "</span>") +
+        (st ? '<small class="dim">만든 문서 ' + st.created + " · 고친 횟수 " + st.edits + " · 도움이 됐어요 " + st.helpful + "</small>" : "") +
+        '</div><button type="button" class="m-out" data-m="out">로그아웃</button></div>';
+    }
+    if (S.t && !S.ready) return '<div class="m-prof"><span class="dim">로그인 확인 중…</span></div>';
+    return '<div class="m-prof"><button type="button" class="btn m-in" data-m="login">로그인</button></div>';
+  }
+  function drawMenu() {
+    var mn = $("menu"); if (!mn) return;
+    if (!mn.hidden && mn.classList.contains("rep")) return;   // 제보를 쓰는 중이면 다시 그리지 않음
+    var c = navCur().cur, ce = canEdit();
     function ln(h, t, on) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + esc(t) + "</a>"; }
-    var kinds = KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, cur === x.k); }).join(""), rec = ln("#/recent", "최근 바뀐 문서", cur === "recent");
-    var k1 = kinds + "<i></i>" + rec; if (tn.innerHTML !== k1) tn.innerHTML = k1;
-    $("tnew").hidden = !canEdit();
-    mn.innerHTML = "<nav>" + kinds + "</nav><nav>" + rec + ln(guideHref(), WIKI_GUIDE, false) + (canEdit() ? ln("#/new", "새 문서", false) : "") + "</nav>";
+    mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() +
+      '<nav aria-label="분류">' + KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, c === x.k); }).join("") + "</nav>" +
+      '<nav aria-label="위키">' + ln("#/recent", "최근 바뀐 문서", c === "recent") + (ce ? ln("#/new", "글쓰기", c === "new") : "") +
+      '<button type="button" data-m="rep">제보</button>' + ln(guideHref(), WIKI_GUIDE, false) + (ce ? ln("#/archive", "보관함", c === "archive") : "") + "</nav>";
+  }
+  function drawRep() {
+    var mn = $("menu"), d = curDoc(); mn.classList.add("rep");
+    mn.innerHTML = '<div class="m-top"><button type="button" class="m-bk" data-m="back" aria-label="메뉴로 돌아가기">← 메뉴</button><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" +
+      '<form class="m-rep" id="m-rep"><h2>제보</h2><label class="sr" for="m-rt">제보 내용</label><textarea id="m-rt" maxlength="1000" rows="5" placeholder="무엇이 틀렸나요? 어떤 문서가 필요한가요?" required></textarea>' +
+      (d ? '<label class="m-ck"><input type="checkbox" id="m-rd" checked> 지금 보던 문서 함께 보내기<br><span class="dim">' + esc(d.title || "") + "</span></label>" : "") +
+      '<button type="submit" class="btn" id="m-rs">보내기</button><p class="msg" id="m-rm" role="status"></p></form>';
+    var f = $("m-rep"); f.onsubmit = function (e) {
+      e.preventDefault(); var t = $("m-rt").value.trim(), m = $("m-rm"); if (!t) return;
+      if (Date.now() - +(store("tbw_rp") || 0) < 60000) { m.className = "msg bad"; m.textContent = "1분 뒤에 다시 보내 주세요"; return; }
+      var dev = store("tbw_dev"); if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); store("tbw_dev", dev); }
+      $("m-rs").disabled = true; m.className = "msg"; m.textContent = "보내는 중…";
+      api("report", { msg: t.slice(0, 1000), doc: d && $("m-rd") && $("m-rd").checked ? d.id : "", dev: dev }).then(function () {
+        store("tbw_rp", String(Date.now())); f.innerHTML = '<h2>제보</h2><p class="m-thx">고마워요, 확인할게요.</p>';
+      }).catch(function (er) { $("m-rs").disabled = false; m.className = "msg bad"; m.textContent = er.message; });
+    };
+    $("m-rt").focus();
+  }
+  function drawNav() {
+    var mn = $("menu"); if (mn && mn.hidden) drawMenu();
+    var p = navCur().p;
     document.documentElement.classList.toggle("side", document.body.className === "home" || (p[0] === "d" && !!p[1]));
   }
-  function menuOpen(on) { var m = $("menu"); if (!m) return; m.hidden = !on; document.documentElement.classList.toggle("mopen", on); $("mbtn").setAttribute("aria-expanded", on ? "true" : "false"); if (on) srOpen(false); }
-  function srOpen(on) { document.documentElement.classList.toggle("sopen", on); $("sbtn").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { menuOpen(false); q.focus(); } else dd.style.display = "none"; }
+  function menuOpen(on) {
+    var m = $("menu"); if (!m) return;
+    if (on) { m.classList.remove("rep"); m.hidden = true; drawMenu(); }
+    m.hidden = !on; document.documentElement.classList.toggle("mopen", on); $("mbtn").setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) { srOpen(false); var x = m.querySelector(".m-x"); if (x) x.focus();
+      if (S.user && isStaff() && !S.meStat) api("profile", { u: "me" }).then(function (P) { S.meStat = P.stats; if (!m.hidden && !m.classList.contains("rep")) { var pr = m.querySelector(".m-prof"); if (pr) pr.outerHTML = mProf(); } }).catch(function () {}); }
+    else m.classList.remove("rep");
+  }
+  function srOpen(on) { if (on && document.body.className === "home") { q.focus(); return; } document.documentElement.classList.toggle("sopen", on); $("sbtn").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { menuOpen(false); q.focus(); } else dd.style.display = "none"; }
+  // 대문: 검색 상자를 본문 가운데로 옮겨 씀(같은 상자라 제안·최근 검색어 그대로). 다른 화면으로 가면 상단바로 되돌림
+  function dockSearch(home) { var sb = document.querySelector(".sb"), slot = $("hslot"); if (!sb) return; if (home && slot) { if (sb.parentNode !== slot) slot.appendChild(sb); } else if (sb.parentNode !== $("sbtn").parentNode) $("sbtn").parentNode.insertBefore(sb, $("sbtn")); }
+  function logout() { S.t = ""; store("tbw_t", null); dropUserHome(); S.docCache = {}; S.meStat = null; panel.hidden = true; loadList().then(route); }
   $("mbtn").addEventListener("click", function () { menuOpen($("menu").hidden); });
   $("sbtn").addEventListener("click", function () { srOpen(!document.documentElement.classList.contains("sopen")); });
-  $("menu").addEventListener("click", function (e) { if (e.target.closest("a")) menuOpen(false); });
+  $("menu").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-m]"), k = b && b.getAttribute("data-m");
+    if (k === "x") { menuOpen(false); $("mbtn").focus(); }
+    else if (k === "rep") drawRep();
+    else if (k === "back") { $("menu").classList.remove("rep"); drawMenu(); }
+    else if (k === "out") { menuOpen(false); logout(); }
+    else if (k === "login") { menuOpen(false); setTimeout(function () { if (panel.hidden) openPanel(); }, 0); }
+    else if (e.target.closest("a")) menuOpen(false);
+  });
   document.addEventListener("click", function (e) {
     if (!$("menu").hidden && !e.target.closest("#menu, #mbtn")) menuOpen(false);
     if (document.documentElement.classList.contains("sopen") && !e.target.closest(".sb, #sbtn")) srOpen(false);
   });
-  document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!$("menu").hidden) { menuOpen(false); $("mbtn").focus(); } else if (document.documentElement.classList.contains("sopen") && !q.value) srOpen(false); });
+  document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!$("menu").hidden) { menuOpen(false); $("mbtn").focus(); } else if (document.documentElement.classList.contains("sopen")) { srOpen(false); $("sbtn").focus(); } });
   function viewRecent() {
     setMode("page"); title("최근 바뀐 문서"); q.value = "";
     var tm = function (d) { var t = new Date(d.edited).getTime(); return isNaN(t) ? 0 : t; };
@@ -284,6 +341,14 @@
     main.innerHTML = '<h1 class="rt">최근 바뀐 문서</h1>' + (list.length ? '<ol class="pl">' + list.map(function (d, i) {
       return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="k">' + esc(fmtDate(d.edited)) + "</span></a></li>";
     }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
+    if (canEdit()) {   // (12/2) 제보 목록: 편집 권한자만
+      var h1 = main.querySelector(".rt"); h1.insertAdjacentHTML("afterend", '<details class="reps" id="reps"><summary>제보 <b>…</b>건</summary><ol></ol></details>');
+      api("reports").then(function (j) {
+        var bx = $("reps"); if (!bx) return; var l = j.reports || [];
+        bx.querySelector("b").textContent = l.length;
+        bx.querySelector("ol").innerHTML = l.length ? l.map(function (r) { return "<li><p>" + esc(r.msg) + '</p><span class="dim">' + esc(fmtDate(r.t)) + (r.doc ? " · " + esc(r.doc) : "") + (r.who ? " · " + esc(r.who) : "") + "</span></li>"; }).join("") : '<li class="dim">아직 제보가 없어요</li>';
+      }).catch(function () { var bx = $("reps"); if (bx) bx.querySelector("b").textContent = "?"; });
+    }
   }
   function viewKind(name) {
     setMode("page"); title(name); q.value = "";
@@ -1435,7 +1500,7 @@
           (P.recent.length ? '<div class="me-r">' + P.recent.slice(0, 3).map(function (x) { return '<a href="#/d/' + x.id + '">' + esc(x.title) + "</a>"; }).join("") + "</div>" : "");
         c.onclick = function (e) { if (e.target.closest("a")) panel.hidden = true; };
       }).catch(function () { var c = $("me-c"); if (c) c.innerHTML = ""; });
-      $("out").onclick = function () { S.t = ""; store("tbw_t", null); dropUserHome(); S.docCache = {}; panel.hidden = true; loadList().then(route); };
+      $("out").onclick = logout;
       return;
     }
     if (inApp()) {
@@ -1497,6 +1562,7 @@
     dd.style.display = "none";
     if (p[0] !== "d" && S.restore) { var o0 = S.restore; S.restore = null; setTimeout(function () { restorePos(o0); }, 0); }
     var hn = S.hlNext; S.hlNext = null;
+    if (p[0] && p[0] !== "") dockSearch(false);
     if (p[0] === "d" && p[1]) { viewDoc(p[1], p[2] ? decodeURIComponent(p.slice(2).join("/")) : ""); if (hn && hn.id === p[1] && !p[2] && Date.now() - hn.at < 10000) hlRun(p[1], hn.term); }
     else if (p[0] === "h" && p[1]) viewHist(p[1], p[2] || "");
     else if (p[0] === "s" && p[1]) viewResults(decodeURIComponent(p.slice(1).join("/")));
@@ -1618,7 +1684,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
     var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-    e.preventDefault(); window.scrollTo(0, 0); q.focus(); q.select();
+    e.preventDefault(); window.scrollTo(0, 0); srOpen(true); q.select();
   });
   var toTop = document.createElement("button"); toTop.type = "button"; toTop.id = "totop"; toTop.setAttribute("aria-label", "맨 위로"); toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   document.body.appendChild(toTop);

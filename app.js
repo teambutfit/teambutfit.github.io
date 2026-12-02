@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z10";
+  var APP_VER = "1203z11";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -429,33 +429,51 @@
     }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
     repsBox();
   }
-  // (12/3 z6 단 쌤) 모든 문서: 목차 모양(종류 → 문서) + 필터(찾기·종류·포지션·상태·등급) + 정렬(목차순·이름순·최근 수정순). 필터는 이 기기에 기억
+  // (12/3 z11 단 쌤 "나무위키 분류 페이지로 가자") 모든 문서 = 나무위키 분류 문서 모양.
+  // 분류마다 '"운영" 분류에 속하는 문서' + 전체 N개 문서 + 첫 글자(숫자 → 영문 → ㄱ~ㅎ) 묶음을 여러 단으로. 분류 칩·찾기는 위에, 포지션·상태·등급은 '더 좁히기' 안에
+  var CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", CHO1 = { "ㄲ": "ㄱ", "ㄸ": "ㄷ", "ㅃ": "ㅂ", "ㅆ": "ㅅ", "ㅉ": "ㅈ" };
+  function firstKey(t) {
+    var s = String(t || "").replace(/^[\s\[\](){}"'「『<]+/, ""), c = s.charAt(0), n = s.charCodeAt(0);
+    if (!c) return { k: "기타", o: 3 };
+    if (n >= 0xAC00 && n <= 0xD7A3) { var j = CHO.charAt(Math.floor((n - 0xAC00) / 588)); return { k: CHO1[j] || j, o: 2 }; }
+    if (/[ㄱ-ㅎ]/.test(c)) return { k: CHO1[c] || c, o: 2 };
+    if (/[0-9]/.test(c)) return { k: c, o: 0 };
+    if (/[a-z]/i.test(c)) return { k: c.toUpperCase(), o: 1 };
+    return { k: "기타", o: 3 };
+  }
   function viewAll() {
     setMode("page"); title("모든 문서"); q.value = "";
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
-    var F = { q: "", k: "", pos: "", st: "", g: "", sort: "toc" }; try { var sv = JSON.parse(store("tbw_allf") || "null"); if (sv) Object.keys(F).forEach(function (k) { if (sv[k] != null && k !== "q") F[k] = sv[k]; }); } catch (e) {}
+    var F = { q: "", k: "", pos: "", st: "", g: "" }; try { var sv = JSON.parse(store("tbw_allf") || "null"); if (sv) Object.keys(F).forEach(function (k) { if (sv[k] != null && k !== "q") F[k] = sv[k]; }); } catch (e) {}
     var all = S.docs.filter(function (d) { return d.status !== "보관됨"; });
-    var kinds = KINDS.filter(function (k) { return all.some(function (d) { return d.kind === k; }); }), noKind = all.some(function (d) { return KINDS.indexOf(d.kind) < 0; });
+    var kinds = KINDS.filter(function (k) { return all.some(function (d) { return d.kind === k; }); });
     var poss = []; all.forEach(function (d) { (d.pos || []).forEach(function (p) { if (poss.indexOf(p) < 0) poss.push(p); }); }); poss.sort(function (a, b) { return a.localeCompare(b, "ko"); });
     var hasDraft = all.some(function (d) { return d.status !== "SOP"; }), staff = isStaff();
     if (F.k && F.k !== "-" && kinds.indexOf(F.k) < 0) F.k = ""; if (F.pos && poss.indexOf(F.pos) < 0) F.pos = "";
     function chips(nm, list) { return '<div class="af-c" role="group">' + list.map(function (o) { return '<button type="button" data-f="' + nm + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (F[nm] === o[0]) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
     function row(lab, html) { return '<div class="af-r"><span class="af-l">' + lab + "</span>" + html + "</div>"; }
-    main.innerHTML = '<h1 class="rt">모든 문서</h1>' +
-      '<div class="af" id="af"><input type="search" class="af-q" id="af-q" placeholder="목차에서 찾기" aria-label="목차에서 찾기">' +
-      row("분류", chips("k", [["", "전체"]].concat(kinds.map(function (k) { return [k, k]; }), [["-", "미분류"]]))) +   // (12/3 z9 단 쌤) 종류 → 분류, 미분류는 늘 맨 끝
-      (poss.length ? row("포지션", '<select class="af-s" data-f="pos" aria-label="포지션"><option value="">전체</option>' + poss.map(function (p) { return '<option value="' + esc(p) + '"' + (F.pos === p ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("") + "</select>") : "") +
+    var more = (poss.length ? row("포지션", '<select class="af-s" data-f="pos" aria-label="포지션"><option value="">전체</option>' + poss.map(function (p) { return '<option value="' + esc(p) + '"' + (F.pos === p ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("") + "</select>") : "") +
       (hasDraft ? row("상태", chips("st", [["", "전체"], ["SOP", "SOP"], ["임시 저장", "임시 저장"]])) : "") +
-      (staff ? row("등급", chips("g", [["", "전체"], ["1", "1"], ["2", "2"], ["3", "3"]])) : "") +
-      row("정렬", chips("sort", [["toc", "목차순"], ["name", "이름순"], ["recent", "최근 수정순"]])) +
-      '</div><p class="af-n dim" id="af-n" role="status"></p><div class="atoc" id="atoc"></div>';
-    var box = $("atoc"), cnt = $("af-n"), af = $("af");
-    function tm(d) { var t = new Date(d.edited).getTime(); return isNaN(t) ? 0 : t; }
-    function item(d, no) {
-      return '<li><a href="#/d/' + d.id + '"><span class="no">' + no + '</span><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + (d.status !== "SOP" ? ' <span class="draft">임시 저장</span>' : "") + '</span><span class="k">' + esc(F.sort === "recent" ? fmtDate(d.edited) : (d.pos || []).join(", ")) + "</span></a></li>";
+      (staff ? row("등급", chips("g", [["", "전체"], ["1", "1"], ["2", "2"], ["3", "3"]])) : "");
+    main.innerHTML = '<h1 class="rt">모든 문서</h1>' +
+      '<div class="af" id="af"><input type="search" class="af-q" id="af-q" placeholder="문서 이름으로 찾기" aria-label="문서 이름으로 찾기">' +
+      row("분류", chips("k", [["", "전체"]].concat(kinds.map(function (k) { return [k, k]; }), [["-", "미분류"]]))) +
+      (more ? '<details class="af-more"' + (F.pos || F.st || F.g ? " open" : "") + '><summary>더 좁히기<span class="af-on" id="af-on"></span></summary><div class="af-mb">' + more + "</div></details>" : "") +
+      '</div><div class="ns" id="atoc"></div>';
+    var box = $("atoc"), af = $("af");
+    function item(d) { return '<li><a href="#/d/' + d.id + '">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + "</a>" + (d.status !== "SOP" ? ' <span class="draft">임시 저장</span>' : "") + "</li>"; }
+    function cols(l) {
+      var gs = {}, ks = [];
+      l.forEach(function (d) { var f = firstKey(d.title); if (!gs[f.k]) { gs[f.k] = { k: f.k, o: f.o, l: [] }; ks.push(gs[f.k]); } gs[f.k].l.push(d); });
+      ks.sort(function (a, b) { return a.o - b.o || a.k.localeCompare(b.k, "ko"); });
+      return '<div class="ns-c">' + ks.map(function (g) {
+        g.l.sort(function (a, b) { return String(a.title || "").localeCompare(String(b.title || ""), "ko"); });
+        return '<section class="ns-g"><h3>' + esc(g.k) + '</h3><ul>' + g.l.map(item).join("") + "</ul></section>";
+      }).join("") + "</div>";
     }
     function draw() {
-      var qq = F.q.trim().toLowerCase();
+      var qq = F.q.trim().toLowerCase(), on = (F.pos ? 1 : 0) + (F.st ? 1 : 0) + (F.g ? 1 : 0), aon = $("af-on");
+      if (aon) aon.textContent = on ? " · " + on + "개" : "";
       var l = all.filter(function (d) {
         if (F.k === "-" ? KINDS.indexOf(d.kind) >= 0 : F.k && d.kind !== F.k) return false;
         if (F.pos && (d.pos || []).indexOf(F.pos) < 0) return false;
@@ -464,21 +482,14 @@
         if (qq && (String(d.title || "") + " " + String(d.alias || "") + " " + (d.pos || []).join(" ")).toLowerCase().indexOf(qq) < 0) return false;
         return true;
       });
-      cnt.textContent = "문서 " + l.length + "개" + (l.length !== all.length ? " · 전체 " + all.length + "개 중" : "");
       if (!l.length) { box.innerHTML = note("조건에 맞는 문서가 없어요"); return; }
-      if (F.sort !== "toc") {
-        l.sort(F.sort === "recent" ? function (a, b) { return tm(b) - tm(a); } : function (a, b) { return String(a.title || "").localeCompare(String(b.title || ""), "ko"); });
-        box.innerHTML = '<ol class="at-l">' + l.map(function (d, i) { return item(d, (i + 1) + "."); }).join("") + "</ol>"; return;
-      }
       var gs = kinds.map(function (k) { return { k: k, l: l.filter(function (d) { return d.kind === k; }) }; });
-      gs.push({ k: "미분류", l: l.filter(function (d) { return KINDS.indexOf(d.kind) < 0; }) });
-      var gi = 0;
+      gs.push({ k: "", l: l.filter(function (d) { return KINDS.indexOf(d.kind) < 0; }) });
       box.innerHTML = gs.filter(function (g) { return g.l.length; }).map(function (g) {
-        gi++; g.l.sort(mapSort);
-        return '<section class="at-g"><h2 class="at-h"><span class="no">' + gi + '.</span>' + esc(g.k) + ' <span class="cnt">' + g.l.length + '</span></h2><ol class="at-l">' + g.l.map(function (d, i) { return item(d, gi + "." + (i + 1) + "."); }).join("") + "</ol></section>";
+        return '<section class="ns-s"><h2 class="ns-h">' + (g.k ? '"' + esc(g.k) + '" 분류에 속하는 문서' : "분류가 없는 문서") + '</h2><p class="ns-n">전체 ' + g.l.length + "개 문서</p>" + cols(g.l) + "</section>";
       }).join("");
     }
-    function save() { try { store("tbw_allf", JSON.stringify({ k: F.k, pos: F.pos, st: F.st, g: F.g, sort: F.sort })); } catch (e) {} }
+    function save() { try { store("tbw_allf", JSON.stringify({ k: F.k, pos: F.pos, st: F.st, g: F.g })); } catch (e) {} }
     af.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-f]"); if (!b) return; var nm = b.getAttribute("data-f");
       F[nm] = b.getAttribute("data-v"); [].forEach.call(af.querySelectorAll('button[data-f="' + nm + '"]'), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
@@ -1658,8 +1669,7 @@
     function imgRefresh() {
       if (!selFig) return; var w = selFig.getAttribute("data-w") || "l", al = selFig.getAttribute("data-al") || "c";
       [].forEach.call(imgBar.querySelectorAll("[data-im]"), function (b) {
-        var full = w === "l" || +w >= 100, k = b.getAttribute("data-im"), on = !full && k === "al:" + al, dis = (k === "ed" && !selFig._src) || (k.indexOf("al:") === 0 && full);
-        if (k.indexOf("al:") === 0) b.title = full ? "사진을 줄이면 자리를 고를 수 있어요" : b.getAttribute("aria-label");
+        var full = w === "l" || +w >= 100, k = b.getAttribute("data-im"), on = !full && k === "al:" + al, dis = k === "ed" && !selFig._src;   // (12/3 z11 단 쌤 "처음 첨부한 뒤 바로 정렬 버튼이 활성화되지 않는데") 정렬은 늘 켬
         b.classList.toggle("on", on); b.disabled = dis;
       });
     }
@@ -1735,7 +1745,7 @@
     imgBar.addEventListener("click", function (e) {
       var b = e.target.closest("[data-im]"); if (!b || !selFig || b.disabled) return; var k = b.getAttribute("data-im"), f = selFig, par = f.parentNode;
       if (k.indexOf("w:") === 0) { f.setAttribute("data-w", k.slice(2)); if (k === "w:l") f.setAttribute("data-al", "c"); }
-      else if (k.indexOf("al:") === 0) f.setAttribute("data-al", k.slice(3));
+      else if (k.indexOf("al:") === 0) { var w0 = f.getAttribute("data-w") || "l"; if (w0 === "l" || +w0 >= 100) setW(f, 60); f.setAttribute("data-al", k.slice(3)); }   // (z11) 꽉 찬 사진이면 60%로 줄이며 자리 잡음
       else if (k === "up" || k === "dn") { var sib = k === "up" ? f.previousElementSibling : f.nextElementSibling; if (sib) { par.insertBefore(f, k === "up" ? sib : sib.nextSibling); f.classList.add("flash"); setTimeout(function () { f.classList.remove("flash"); }, 220); f.scrollIntoView({ block: "nearest" }); } }
       else if (k === "rep") { repl = f; file.multiple = false; file.click(); }
       else if (k === "ed") { var src = f._src; if (!src) return; imgEdit(src, {}).then(function (out) { if (!out) return; addFiles([out], f); }); return; }
@@ -1793,7 +1803,8 @@
             fig._src = f;   // 편집(자르기·돌리기)할 원본. 문서에서 다시 불러온 그림은 없음 → 편집 단추 흐리게
             if (rp) { var im0 = fig.querySelector("img, .nd-imgk"); if (im0) im0.outerHTML = '<img alt="" src="' + P.url + '">'; fig.removeAttribute("data-fid"); if (!fig.querySelector(".up-st")) fig.insertAdjacentHTML("beforeend", '<span class="up-st">올리는 중…</span>'); }
             else {
-              fig.className = "newimg"; fig.contentEditable = "false"; fig.setAttribute("data-w", "l"); fig.setAttribute("data-al", "c");
+              // (12/3 z11 단 쌤 "기본값을 꽉 찬 사진으로 쓰는 사람은 거의 없을 거 같은데") 새 사진은 60%·가운데로 들어감
+              fig.className = "newimg wp"; fig.contentEditable = "false"; fig.setAttribute("data-w", "60"); fig.setAttribute("data-al", "c"); fig.style.setProperty("--w", "60%");
               fig.innerHTML = '<img alt="" src="' + P.url + '"><input class="cap" placeholder="사진 설명과 출처" aria-label="사진 설명과 출처" maxlength="300"><span class="up-st">올리는 중…</span>';
               placeFig(fig, prev); prev = fig; var ed2 = getEd(); if (!fig.nextSibling) ed2.insertAdjacentHTML("beforeend", "<p><br></p>");
               fig.querySelector("input").addEventListener("input", changed);

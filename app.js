@@ -548,7 +548,7 @@
         '<div class="body">' + (r.html || note("아직 내용이 없어요.")) + (X.tail || "") + "</div>" + (X.tail ? "" : nextDocs(d, kind, pos, known2)) + docFoot(d, j) + "</article>";
       // 본문 제목 앞에도 같은 번호
       toc.forEach(function (t) { var el = $(t.id); if (t.dm && el && /^H\d$/.test(el.tagName)) el.classList.add("dm"); if (t.no && el && /^H\d$/.test(el.tagName)) el.insertAdjacentHTML("afterbegin", '<span class="hno">' + t.no + "</span> "); });
-      if (toc.some(function (t) { return t.sk; })) main.querySelector(".doc").classList.add("sk");
+      if (toc.some(function (t) { return t.sk; })) main.querySelector(".doc").classList.add("skd");   // 뼈대 문서 표시(.sk는 불러오기 줄무늬라 이름을 나눔, 12/2)
       drawFav();
       // 제목·소제목 옆 링크 복사
       var h1 = main.querySelector(".doc h1"); if (h1) h1.insertAdjacentHTML("beforeend", clBtn("", "이 문서 링크 복사"));

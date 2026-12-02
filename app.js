@@ -155,7 +155,7 @@
   function canEdit() { return !!S.user && S.user.level >= 2; }   // 새 문서·보관 = 회사 계정(12/2 등급 개편)
 
   // ── 화면: 첫 화면 · 검색 결과 ───────────────────────────────────
-  // 대문 버튼(12/2): 회사 계정(level 2 이상)에게만. 볼트에게 묻기 = Slack 볼트 봇 대화창, 버핏볼트 = ERP
+  // 대문 버튼(12/2): 회사 계정(level 2 이상)에게만. 볼트에게 물어보기 = Slack 볼트 봇 대화창, 버핏볼트 열기 = ERP
   var VOLT_SLACK = "https://butfitseoul.slack.com/app_redirect?channel=U09LY06TVU4", VOLT_ERP = "https://erp.butfitvolt.com";
   function isStaff() { return !!S.user && S.user.level >= 2; }
   function askBtn(label, cls) { return '<a class="' + (cls || "gb") + '" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">' + label + "</a>"; }
@@ -171,7 +171,7 @@
     // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(회사 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
     dockSearch(false);
     main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +
-      (lv >= 2 ? '<p class="home-vb"' + ghost + ">" + askBtn("볼트에게 묻기", "vb") + '<i></i><a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트</a></p>' : "") + "</section>";
+      (lv >= 2 ? '<p class="home-vb"' + ghost + ">" + askBtn("볼트에게 물어보기", "vb") + '<i></i><a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기</a></p>' : "") + "</section>";
     dockSearch(true);
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)

@@ -168,12 +168,12 @@
   function viewHome() {
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
     // 로그인 정보를 받기 전에도 지난번 권한만큼 줄 자리를 미리 잡아 둠(나중에 끼어들며 아래가 밀리지 않게)
-    var lv = S.user ? S.user.level : (!S.ready && S.t ? +(store("tbw_lv") || 0) : 0), ghost = S.user ? "" : ' style="visibility:hidden"';
+    var lv = S.user ? S.user.level : (!S.ready && S.t ? +(store("tbw_lv") || 0) : 0), ghost = "";   // (12/2 o) 지난번 권한(기기 기억)대로 바로 그림 → 서버 확인 뒤 다시 그려 보정
     // (12/2) 버튼 줄 = 글쓰기(로그인한 누구나) · 볼트에게 물어보기 · 버핏볼트 열기(회사 계정만). 비로그인이면 줄 없음
     // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(회사 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
     dockSearch(false);
     main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +
-      (lv >= 1 ? '<p class="home-vb' + (lv >= 2 ? " three" : "") + '"' + ghost + '><a class="vb vw" href="#/new">글쓰기</a>' + (lv >= 2 ? askBtn("볼트에게 물어보기", "vb") + '<a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기</a>' : "") + "</p>" : "") + "</section>";
+      (lv >= 1 ? '<p class="home-vb' + (lv >= 2 ? " three" : "") + '"' + ghost + '>' + (lv >= 2 ? '<a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기</a>' + askBtn("볼트에게 물어보기", "vb") : "") + '<a class="vb vw" href="#/new">글쓰기</a></p>' : "") + "</section>";
     dockSearch(true);
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
@@ -252,7 +252,14 @@
   // ── (12/2) 상단바 · 메뉴 · 최근 바뀐 문서 ─────────────────────────
   var HOME_LINE = "Expanding Your Capacity for Life";   // 대문 철학 면 대표 한 문장. 단 쌤이 고르면 여기만 바꿈
   var WIKI_GUIDE = "위키 안내";                          // 분류 밖 안내 문서. 없으면 빈 문서 규칙(권한자는 새 문서, 아니면 빈 목록)
-  function guideHref() { var d = docByTitle(WIKI_GUIDE); return d ? "#/d/" + d.id : canWrite() ? "#/new/" + encodeURIComponent(WIKI_GUIDE) : "#/k/" + encodeURIComponent(WIKI_GUIDE); }
+  function guideHref() { var d = docByTitle(WIKI_GUIDE); return d ? "#/d/" + d.id : "#/guide"; }
+  // (12/2 o) 위키 안내 문서가 아직 없으면 새 글 틀 대신 읽기 화면에 회색 한 줄(편집 권한자에게만 작게 '이 문서 쓰기')
+  function viewGuide() {
+    var d = S.ready ? docByTitle(WIKI_GUIDE) : null; if (d) { location.replace("#/d/" + d.id); return; }
+    setMode("page"); q.value = ""; title(WIKI_GUIDE);
+    main.innerHTML = '<article class="doc hub-only"><div class="dh"><h1>' + esc(WIKI_GUIDE) + '</h1></div><div class="body">' + grayLine(S.ready ? "위키 안내는 준비 중이에요" : "불러오는 중…") + "</div>" +
+      (S.ready && canEdit() ? '<p class="hub-write"><a href="#/new/' + encodeURIComponent(WIKI_GUIDE) + '">이 문서 쓰기</a></p>' : "") + "</article>";
+  }
   // (12/2 i) 상단바 = 로고 · (대문 밖) 돋보기 · 햄버거. 분류·최근·글쓰기·프로필·제보는 햄버거 패널 안으로
   var HEART_SVG = '<svg class="hrt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
   var BM_SVG = '<svg class="bm" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>';
@@ -283,7 +290,7 @@
     var c = navCur().cur, ce = canEdit();
     function ln(h, t, on) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + esc(t) + "</a>"; }
     mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() +
-      (S.user ? '<nav aria-label="내 문서" class="m-fav">' + ln("#/fav", "즐겨찾기" + (S.fav ? " " + S.fav.length : ""), c === "fav") + "</nav>" : "") +
+      (S.user ? '<nav aria-label="내 문서" class="m-fav">' + ln("#/fav", FAV_T + (S.fav ? " " + S.fav.length : ""), c === "fav") + "</nav>" : "") +
       '<nav aria-label="분류">' + KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, c === x.k); }).join("") + "</nav>" +
       '<nav aria-label="위키">' + ln("#/recent", "최근 바뀐 문서", c === "recent") + (canWrite() ? ln("#/new", "글쓰기", c === "new") : "") +
       '<button type="button" data-m="rep">제보</button>' + ln(guideHref(), WIKI_GUIDE, false) + (ce ? ln("#/archive", "보관함", c === "archive") : "") + "</nav>";
@@ -632,6 +639,7 @@
     var a = ' class="av' + (cls ? " " + cls : "") + '" data-i="' + esc(i) + '" title="' + esc(p.n || "") + '"';
     return p.u && isStaff() ? '<a' + a + ' href="#/u/' + encodeURIComponent(p.u) + '">' + inner + "</a>" : "<span" + a + ">" + inner + "</span>";
   }
+  var FAV_T = "즐겨찾기한 문서";   // (12/2 o) 목록 이름: 햄버거·#/fav 제목·사이드바·탭 제목 모두 이 말
   // ── 즐겨찾기(12/2): 로그인한 사람 누구나. 북마크 선 아이콘, 담기면 흰 채움. 수는 안 보임(개인용) ──
   function isFav(id) { return !!(S.fav && S.fav.some(function (f) { return f.id === id; })); }
   function favSync() {
@@ -645,9 +653,9 @@
     if (sf) {
       var l = (S.fav || []).filter(function (f) { return f.status !== "보관됨"; }).slice(0, 5);
       sf.hidden = !l.length;
-      sf.innerHTML = l.length ? '<h2><a href="#/fav">내 즐겨찾기</a></h2><ol>' + l.map(function (f, i) { return '<li><a href="#/d/' + f.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(f.title || "제목 없음") + "</span></a></li>"; }).join("") + "</ol>" : "";
+      sf.innerHTML = l.length ? '<h2><a href="#/fav">' + FAV_T + '</a></h2><ol>' + l.map(function (f, i) { return '<li><a href="#/d/' + f.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(f.title || "제목 없음") + "</span></a></li>"; }).join("") + "</ol>" : "";
     }
-    var mn = $("menu"); if (mn && !mn.hidden && !mn.classList.contains("rep")) { var a = mn.querySelector('.m-fav a'); if (a) a.textContent = "즐겨찾기" + (S.fav ? " " + S.fav.length : ""); }
+    var mn = $("menu"); if (mn && !mn.hidden && !mn.classList.contains("rep")) { var a = mn.querySelector('.m-fav a'); if (a) a.textContent = FAV_T + (S.fav ? " " + S.fav.length : ""); }
     if (location.hash === "#/fav") viewFav();
   }
   function favToggle(b) {
@@ -662,10 +670,10 @@
   }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-fav]"); if (b) { e.preventDefault(); favToggle(b); } });
   function viewFav() {
-    setMode("page"); title("즐겨찾기"); q.value = "";
-    if (!S.user) { main.innerHTML = '<h1 class="rt">즐겨찾기</h1>' + note(S.t && !S.ready ? "로그인 확인 중…" : "로그인하면 즐겨찾기할 수 있어요"); return; }
-    if (!S.fav) { main.innerHTML = '<h1 class="rt">즐겨찾기</h1>' + note("불러오는 중…"); favSync(); return; }
-    main.innerHTML = '<h1 class="rt">즐겨찾기 <span class="cnt">' + S.fav.length + "건</span></h1>" + (S.fav.length ? '<ol class="pl fav-l">' + S.fav.map(function (f, i) {
+    setMode("page"); title(FAV_T); q.value = "";
+    if (!S.user) { main.innerHTML = '<h1 class="rt">' + FAV_T + '</h1>' + note(S.t && !S.ready ? "로그인 확인 중…" : "로그인하면 즐겨찾기할 수 있어요"); return; }
+    if (!S.fav) { main.innerHTML = '<h1 class="rt">' + FAV_T + '</h1>' + note("불러오는 중…"); favSync(); return; }
+    main.innerHTML = '<h1 class="rt">' + FAV_T + ' <span class="cnt">' + S.fav.length + "건</span></h1>" + (S.fav.length ? '<ol class="pl fav-l">' + S.fav.map(function (f, i) {
       var ar = f.status === "보관됨";
       return '<li' + (ar ? ' class="ar"' : "") + '><a href="#/d/' + f.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(f.title || "제목 없음") + (ar ? ' <span class="arb">보관됨</span>' : "") + '</span><span class="k">' + esc([f.kind, f.edited ? fmtDate(f.edited) : ""].filter(Boolean).join(" · ")) + "</span></a>" +
         '<button type="button" class="fav-b on" data-fav="' + f.id + '" aria-pressed="true" aria-label="즐겨찾기에서 빼기" title="즐겨찾기에서 빼기">' + BM_SVG + "</button></li>";
@@ -695,7 +703,7 @@
       api("like", { id: d.id, undo: undo }).then(function (r) {
         store("tbw_like:" + d.id, undo ? null : "1"); b.classList.toggle("on", !undo); b.setAttribute("aria-pressed", String(!undo));
         b.querySelector("b").textContent = r.likes; if (j.social) j.social.likes = r.likes;
-        if (!undo) toast("고마워요");
+        if (!undo) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }   // (12/2 o) 안내 박스 대신 짧은 하트 팝
       }).catch(function (e2) { toast(e2.message); }).then(function () { b.disabled = false; });
     };
   }
@@ -729,7 +737,7 @@
       b.innerHTML = "<p>" + esc(msg) + '</p><div class="ask-b">' + btns.map(function (x, i) { return '<button type="button" class="btn sm' + (x.go ? " go" : " ghost") + '" data-i="' + i + '">' + esc(x.l) + "</button>"; }).join("") + "</div>";
       document.body.appendChild(b);
       function done(v) { b.remove(); document.removeEventListener("keydown", k, true); res(v); }
-      function k(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(btns[btns.length - 1].v); } }
+      function k(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done((btns.filter(function (x) { return x.esc; })[0] || btns[btns.length - 1]).v); } }
       b.onclick = function (e) { var t = e.target.closest("[data-i]"); if (t) done(btns[+t.getAttribute("data-i")].v); };
       document.addEventListener("keydown", k, true);
       var f = b.querySelector(".go") || b.querySelector("button"); if (f) f.focus();
@@ -1453,7 +1461,7 @@
       auto.textContent = "자동 저장 중(이 기기) · [임시 저장]이나 [" + sopL + "]를 눌러야 위키에 올라가요"; toc();
     }
     // 다른 화면으로 가거나 창을 닫을 때: 글을 곧바로 기기에 남기고 확인
-    var guard = { dirty: function () { return f.isConnected && busy !== "done" && hasText(); }, flush: function () { if (f.isConnected) keep(true); }, msg: "쓰던 새 문서가 있어요 · 글은 이 기기에 남아 [새 문서]에서 이어 쓸 수 있어요", leave: "나가기" };
+    var guard = { dirty: function () { return f.isConnected && busy !== "done" && hasText(); }, flush: function () { if (f.isConnected) keep(true); }, msg: "쓰던 글은 이 기기에 저장돼 있어요", leave: "나가기", top: 1 };
     S.editing = guard;
     f.querySelector(".nd-img input").addEventListener("change", onPick);
     f.addEventListener("change", function (e) { if (e.target.name === "kind") { var r0 = f.querySelector(".req"); if (r0) r0.remove(); } if (e.target.name) keep(); });
@@ -1631,7 +1639,7 @@
         g.flush();
         var target = location.hash; history.replaceState(null, "", lastHash || "#/");
         if ($("askbar")) return;
-        var bt = g.save ? [{ l: "저장", v: "s", go: 1 }, { l: "버리기", v: "d" }, { l: "계속 쓰기", v: "c" }] : [{ l: g.leave || "나가기", v: "d" }, { l: "계속 쓰기", v: "c", go: 1 }];
+        var bt = g.save ? [{ l: "저장", v: "s", go: 1 }, { l: "버리기", v: "d" }, { l: "계속 쓰기", v: "c" }] : [{ l: "계속 쓰기", v: "c", esc: 1 }, { l: g.leave || "나가기", v: "d", go: 1 }];
         askBar(g.msg || "저장 안 한 내용이 있어요", bt).then(function (v) {
           function goOn() { if (S.editing === g) S.editing = null; location.hash = target; }
           if (v === "s") g.save(goOn); else if (v === "d") { if (g.discard) g.discard(); goOn(); }
@@ -1641,7 +1649,9 @@
       S.editing = null;
     }
     var changed = lastHash !== location.hash;
-    if (changed) { S.edm = null; keepPos(lastHash); S.restore = S.fwd ? null : backPos(location.hash); }   // 뒤로·앞으로 가기면 읽던 자리·연 토글 되살림
+    var histNav = !!(history.state && history.state.tbw);                                   // (12/2 o) 뒤로·앞으로 = 이미 찍어 둔 칸. 링크·메뉴·주소 입력 = 새 칸 → 맨 위
+    if (!histNav) try { history.replaceState({ tbw: Date.now() }, ""); } catch (e) {}
+    if (changed) { S.edm = null; keepPos(lastHash); S.restore = S.fwd || !histNav ? null : backPos(location.hash); }   // 뒤로·앞으로 가기면 읽던 자리·연 토글 되살림
     else S.restore = curPos();                                                              // 같은 화면 다시 그리기: 지금 자리 유지
     S.fwd = false;
     lastHash = location.hash;
@@ -1657,6 +1667,7 @@
     else if (p[0] === "k" && p[1]) { var kn = decodeURIComponent(p[1]); if (HUB[kn] && HUB[kn].kind) viewHub(kn, ""); else viewKind(kn); }
     else if (p[0] === "e" && p[1]) location.replace("#/d/" + p[1]);
     else if (p[0] === "new") viewNew(p[1] ? decodeURIComponent(p.slice(1).join("/")) : "");
+    else if (p[0] === "guide") viewGuide();
     else if (p[0] === "archive") viewArchive();
     else if (p[0] === "recent") viewRecent();
     else if (p[0] === "fav") viewFav();
@@ -1698,13 +1709,19 @@
     var tail = '<div class="hub-tail">';
     if (!name && H.kind) {
       var hubT = {}; Object.keys(HUB).forEach(function (k) { hubT[norm(HUB[k].title)] = 1; });
-      if (H.subs) tail += '<div class="bdg pin">' + H.subs.map(function (x) {
-        if (x.hub) return '<a href="' + hubHref(x.hub) + '"><img alt="" src="' + HUB[x.hub].icon + '"><span>' + esc(HUB[x.hub].title) + "</span></a>";
+      // (12/2 o) 실제 문서 목록 먼저 → 있는 하위 입구(아이콘) → 아직 없는 하위 입구는 회색 한 줄로
+      var subOn = [], subOff = [];
+      (H.subs || []).forEach(function (x) {
+        if (x.hub) { subOn.push('<a href="' + hubHref(x.hub) + '"><img alt="" src="' + HUB[x.hub].icon + '"><span>' + esc(HUB[x.hub].title) + "</span></a>"); return; }
         var dx = docByTitle(x.t); hubT[norm(x.t)] = 1;
-        return '<a href="' + (dx ? "#/d/" + dx.id : canWrite() ? "#/new/" + encodeURIComponent(x.t) : "#/k/" + encodeURIComponent(t)) + '"' + (dx ? "" : ' class="none"') + '><img alt="" src="' + H.icon + '"><span>' + esc(x.t) + (dx ? "" : '<em>아직 없음</em>') + "</span></a>";
-      }).join("") + "</div>";
+        if (dx) subOn.push('<a href="#/d/' + dx.id + '"><img alt="" src="' + H.icon + '"><span>' + esc(x.t) + "</span></a>");
+        else subOff.push(canWrite() ? '<a href="#/new/' + encodeURIComponent(x.t) + '">' + esc(x.t) + "</a>" : esc(x.t));
+      });
       var kd = S.docs.filter(function (d) { return d.kind === H.kind && !hubT[norm(d.title)]; }).sort(function (a, c) { return (a.order || 999) - (c.order || 999) || (a.title < c.title ? -1 : 1); });
-      tail += '<h4 class="hub-h">' + esc(t) + " 문서</h4>" + (kd.length ? '<ol class="pl">' + kd.map(function (d, i) { return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</span></a></li>"; }).join("") + "</ol>" : grayLine(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
+      tail += (kd.length ? '<ol class="pl">' + kd.map(function (d, i) { return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</span></a></li>"; }).join("") + "</ol>" :
+        S.ready ? '<p class="gl">아직 이 분류의 문서가 없어요' + (canWrite() ? ' · <a class="hub-new" href="#/new">글쓰기</a>' : "") + "</p>" : grayLine("불러오는 중…"));
+      if (subOn.length) tail += '<div class="bdg pin hub-sub">' + subOn.join("") + "</div>";
+      if (subOff.length) tail += '<p class="gl sub-off">아직 없음 · ' + subOff.join(" · ") + "</p>";
     } else if (!name) {
       tail += H.groups.map(function (g) {
         if (t === "b") return '<div class="brc">' + g.items.map(function (x) { var ph = BR_PHOTO[x.n]; return '<a href="#/b/' + encodeURIComponent(x.n) + '">' + (ph ? '<img alt="" loading="lazy" src="' + ph + '">' : "") + "<span>" + esc(x.n) + "</span></a>"; }).join("") + "</div>";
@@ -1735,7 +1752,7 @@
     main.innerHTML = '<article class="doc hub-only">' + crumb + '<div class="dh"><h1>' + esc(ttl) + "</h1></div>" +
       (photo && badge ? '<div class="dtop"><figure class="lead"><img alt="" src="' + badge + '"></figure></div>' : "") +
       '<div class="body">' + tail + "</div>" +
-      (ce && S.ready ? '<p class="hub-write"><a href="#/new/' + encodeURIComponent(ttl) + '">이 문서 내용 쓰기</a></p>' : "") + "</article>";
+      (ce && S.ready ? '<p class="hub-write"><a href="#/new/' + encodeURIComponent(ttl) + '">' + (H.kind ? "이 분류 소개 쓰기" : "이 문서 내용 쓰기") + "</a></p>" : "") + "</article>";
     people();
   }
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) S.fwd = true; }, true);

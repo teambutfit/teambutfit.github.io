@@ -56,9 +56,11 @@
     /* 프로필 사진 필터: none = 컬러, grayscale(1) = 흑백(12/2 단 쌤: 컬러) */
     --avatar-filter: none;
     /* 대문 검색 상자(12/2): 자리 표시 글자 색 · 물결(그린) 한 번 지나가는 주기 */
-    --ph: #d6d6db; --ph-wave: 5.5s;
+    --ph: #d6d6db; --ph-wave: 4s;
     /* 대문 버튼 줄(12/2): 검색 상자보다 한 단계 낮게 */
     --btn-line: #46454e; --btn-text: #A9A8B0;
+    /* 목록 글자 굵기(12/2 o): 햄버거 항목·사이드바·목록의 문서 제목 = 본문과 같은 Regular, 섹션 제목은 살짝 */
+    --heart: #FF3B5C; --fw-list: 400; --fw-sec: 400;   /* 볼드는 사용자 이름 하나만(12/2 단 쌤). 섹션 제목은 회색으로 구분 */
     /* 편집 서식 단추줄 높이(12/2) */
     --bar-h: 40px; }
   * { box-sizing: border-box; }
@@ -85,7 +87,7 @@
   html.sopen #sbtn, html.mopen #mbtn { color: var(--green); }
   #menu { position: fixed; top: var(--hd); right: 0; z-index: 8; width: min(300px, 100vw); max-height: calc(100vh - var(--hd)); overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border-left: var(--bw) solid var(--line); border-bottom: var(--bw) solid var(--line); padding: 6px 0; }
   #menu nav { display: flex; flex-direction: column; padding: var(--sp-1) 0; } #menu nav + nav { border-top: var(--bw) solid var(--line); }
-  #menu a { display: flex; align-items: center; min-height: var(--touch); padding: 0 var(--sp-5); color: var(--white); font-family: var(--font-title); font-weight: 700; font-size: var(--fs-base); text-decoration: none; } #menu a:hover { background: var(--hover); }
+  #menu a { display: flex; align-items: center; min-height: var(--touch); padding: 0 var(--sp-5); color: var(--white); font-family: var(--font-title); font-weight: var(--fw-list); font-size: var(--fs-base); text-decoration: none; } #menu a:hover { background: var(--hover); }
   .sb { position: relative; flex: 1; min-width: 0; max-width: 440px; margin: 0 auto; }
   .sb input { width: 100%; height: 34px; border-radius: var(--r-pill); border: var(--bw) solid var(--line); background: var(--box); padding: 0 var(--sp-4) 0 42px; font-size: var(--fs-lg); }
   .sb input::placeholder { color: var(--dim); }
@@ -161,7 +163,9 @@
   .fav-l li { display: flex; align-items: center; gap: var(--sp-2); } .fav-l li > a { flex: 1; min-width: 0; } .fav-l .fav-b { margin-top: 0; }
   .fav-l li.ar .t { color: var(--dim); } .arb { font-size: var(--fs-xs); color: var(--dim); border: var(--bw) solid var(--line); border-radius: var(--r-sm); padding: 0 4px; margin-left: 4px; }
   .sfav { margin-bottom: var(--sp-5); padding-bottom: var(--sp-5); border-bottom: var(--bw) solid var(--line); } .sfav h2 a { color: inherit; text-decoration: none; }
-  .help b { margin-left: 6px; font-variant-numeric: tabular-nums; } .help.on { background: var(--white); color: var(--black); border-color: var(--white); }
+  .help b { margin-left: 6px; font-variant-numeric: tabular-nums; } .help.on .hrt { fill: var(--heart); stroke: var(--heart); }   /* (12/2 o) 누르면 빨간 채움(알약 바탕은 그대로) */
+  .help.pop .hrt { animation: hrt-pop .3s ease-out; } @keyframes hrt-pop { 50% { transform: scale(1.35); } }
+  @media (prefers-reduced-motion: reduce) { .help.pop .hrt { animation: none; } }
   .ppl { display: flex; flex-wrap: wrap; gap: 10px var(--sp-6); align-items: center; font-size: var(--fs-md); }
   .pg { display: inline-flex; align-items: center; gap: var(--sp-2); } .pl-l { color: var(--dim); font-size: var(--fs-sm); } .pn { font-weight: 700; }
   .stack { display: inline-flex; } .stack .av + .av { margin-left: -8px; }
@@ -352,15 +356,15 @@
   /* 첫 화면 카드 2개(검색창 아래 조용히): 실시간 인기 문서 · 최근 편집된 문서. 넓은 화면은 나란히, 휴대폰은 위아래. 초록은 '실시간' 점 하나에만 */
   .hc { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5) var(--sp-6); max-width: 760px; margin: 6vh auto 0; }
   .hcard { min-width: 0; border-top: var(--bw) solid var(--line); padding-top: 14px; }
-  .hcard h2 { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 6px; font-size: var(--fs-base); font-weight: 800; color: var(--white); white-space: nowrap; }
+  .hcard h2 { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 6px; font-size: var(--fs-base); font-weight: var(--fw-sec); color: var(--dim); white-space: nowrap; }
   .hcard h2 small { font-size: var(--fs-xs); font-weight: 500; color: var(--dim); }
   .hcard .live { flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: hc-pulse 2.4s ease-in-out infinite; }
   .hcard ol { list-style: none; margin: 0; padding: 0; }
-  .hcard li { opacity: 0; transform: translateX(-14px); animation: hc-in .42s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 70ms + 80ms); }
+  .hcard li { animation: hc-in .42s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--i) * 70ms + 80ms); }   /* (12/2 o) 기본은 보임. 애니메이션이 안 돌아도(가려진 탭 등) 목록이 비어 보이지 않게 */
   .hcard li a { display: flex; align-items: baseline; gap: var(--sp-3); min-height: 40px; padding: var(--sp-2) 0; text-decoration: none; font-size: var(--fs-base); }
   .hcard li a:hover .t { text-decoration: underline; text-underline-offset: 3px; }
-  .hcard .n { flex: none; width: 14px; font-weight: 800; color: var(--white); font-variant-numeric: tabular-nums; }
-  .hcard .t { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hcard .n { flex: none; width: 14px; font-weight: var(--fw-list); color: var(--white); font-variant-numeric: tabular-nums; }
+  .hcard .t { flex: 1; min-width: 0; font-weight: var(--fw-list); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hcard .mv { flex: none; font-size: var(--fs-2xs); font-weight: 700; font-variant-numeric: tabular-nums; }
   .hcard .mv.up { color: var(--green); } .hcard .mv.dn { color: var(--dim); } .hcard .mv.nw { color: var(--white); font-size: var(--fs-2xs); letter-spacing: .04em; }
   .hc.upd li { animation: none; opacity: 1; transform: none; }
@@ -379,9 +383,9 @@
   .pl { list-style: none; margin: 0; padding: 0; }
   .pl a { display: flex; align-items: baseline; gap: 14px; padding: 14px 0; border-bottom: var(--bw) solid var(--line); text-decoration: none; }
   .pl .n { flex: none; min-width: 18px; font-weight: 800; color: var(--white); font-variant-numeric: tabular-nums; }
-  .pl .t { flex: 1; min-width: 0; font-size: var(--fs-xl); font-weight: 700; } .pl a:hover .t { text-decoration: underline; }
+  .pl .t { flex: 1; min-width: 0; font-size: var(--fs-xl); font-weight: var(--fw-list); } .pl a:hover .t { text-decoration: underline; }
   .pl .k { flex: none; color: var(--dim); font-size: var(--fs-sm); }
-  @keyframes hc-in { to { opacity: 1; transform: none; } }
+  @keyframes hc-in { from { opacity: 0; transform: translateX(-14px); } }
   @keyframes hc-pulse { 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { .hcard li { animation: none; opacity: 1; transform: none; } .hcard .live { animation: none; } }
 
@@ -487,6 +491,7 @@
   @media (min-width: 700px) { .bdg { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .gl { color: var(--dim); margin: var(--sp-1) 0 var(--sp-2); }
   .ppl-hub { display: flex; flex-wrap: wrap; gap: 10px 18px; } .ppl-hub .pr { display: inline-flex; align-items: center; gap: var(--sp-2); text-decoration: none; color: var(--text); min-height: var(--touch); }
+  .sub-off { font-size: var(--fs-sm); margin-top: var(--sp-3); } .sub-off a, .gl .hub-new { color: var(--dim); text-underline-offset: 3px; } .sub-off a:hover, .gl .hub-new:hover { color: var(--text); } .hub-sub { margin-top: var(--sp-4); }
   .bdg a.none { color: var(--dim); } .bdg a.none img { opacity: .4; } .bdg em { display: block; font-style: normal; font-weight: 400; font-size: var(--fs-xs); color: var(--dim); }
   .brc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
   @media (min-width: 700px) { .brc { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
@@ -503,7 +508,7 @@
   .edm-b { text-decoration: none; border: var(--bw) solid var(--line); border-radius: var(--r-pill); padding: 0 14px; color: var(--text); font-weight: 600; font-size: var(--fs-md); }
   .edm-b:hover { background: var(--hover); }
   .edbar button { text-decoration: none; border: var(--bw) solid var(--line); border-radius: var(--r-pill); padding: 0 var(--sp-3); height: 30px; color: var(--text); font-weight: 600; }
-  #askbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 70; width: min(560px, calc(100% - 24px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: var(--sp-3) 14px; background: var(--gray-2); border: var(--bw) solid var(--gray-3); border-radius: var(--r-md); box-shadow: var(--shadow); }
+  #askbar { position: fixed; left: 50%; transform: translateX(-50%); top: max(calc(var(--hd) + 24px), 18vh); z-index: 70; width: min(560px, calc(100% - 24px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: var(--sp-3) 14px; background: var(--gray-2); border: var(--bw) solid var(--gray-3); border-radius: var(--r-md); box-shadow: var(--shadow); }
   #askbar p { margin: 0; flex: 1 1 200px; font-size: var(--fs-base); font-weight: 600; line-height: 1.45; }
   #askbar .ask-b { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
   #askbar .btn.sm { height: 38px; padding: 0 14px; font-size: var(--fs-md); }
@@ -569,7 +574,7 @@
   .m-pi b { font-size: var(--fs-lg); } #menu .m-pi a { display: inline-flex; align-self: flex-start; min-height: 28px; padding: 0; color: var(--green); font-family: var(--font-body); font-weight: 600; font-size: var(--fs-sm); } .m-pi small { font-size: var(--fs-2xs); }
   .m-out { flex: none; min-height: var(--touch); padding: 0 var(--sp-2); border: 0; background: none; color: var(--dim); font-size: var(--fs-sm); cursor: pointer; }
   .m-in { width: 100%; }
-  #menu nav button { display: flex; align-items: center; width: 100%; min-height: var(--touch); padding: 0 var(--sp-5); border: 0; background: none; color: var(--white); font-family: var(--font-title); font-weight: 700; font-size: var(--fs-base); text-align: left; cursor: pointer; } #menu nav button:hover { background: var(--hover); }
+  #menu nav button { display: flex; align-items: center; width: 100%; min-height: var(--touch); padding: 0 var(--sp-5); border: 0; background: none; color: var(--white); font-family: var(--font-title); font-weight: var(--fw-list); font-size: var(--fs-base); text-align: left; cursor: pointer; } #menu nav button:hover { background: var(--hover); }
   .m-rep { padding: 0 var(--sp-5); } .m-rep h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-xl); }
   .m-rep textarea { width: 100%; padding: var(--sp-3); border: var(--bw) solid var(--line); border-radius: var(--r-md); background: var(--box); font-size: var(--fs-lg); resize: vertical; }
   .m-rep textarea:focus { outline: none; border-color: var(--white); }
@@ -585,9 +590,10 @@
   /* (12/2) 자리 표시 물결: 입력창 위에 같은 자리의 글자를 겹치고, 그린 띠가 왼쪽→오른쪽으로 지나감. 포커스·입력하면 숨김 */
   .sb-ph { display: none; }
   .hsrch .sb-ph { display: flex; align-items: center; position: absolute; left: 53px; top: 0; height: 56px; font-size: var(--fs-xl); pointer-events: none; white-space: nowrap;
-    color: transparent; background: linear-gradient(90deg, var(--ph) 0 38%, var(--green) 50%, var(--ph) 62% 100%) 100% 0 / 300% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: phw var(--ph-wave) ease-in-out 1s infinite; }
-  .hsrch .sb input:focus ~ .sb-ph, .hsrch .sb input:not(:placeholder-shown) ~ .sb-ph { visibility: hidden; animation: none; }
-  @keyframes phw { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0 0; } }
+    color: transparent; background: linear-gradient(90deg, var(--ph) 0 44%, var(--green) 47% 53%, var(--ph) 56% 100%) 100% 0 / 300% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: phw var(--ph-wave) linear .5s infinite; }   /* 물결 폭 ≈ 글자 폭의 36% */
+  .hsrch .sb input:not(:placeholder-shown) ~ .sb-ph { visibility: hidden; animation: none; }
+  .hsrch .sb input:focus ~ .sb-ph { animation: none; background: none; color: var(--dim); }   /* 누르면 물결 멈추고 흐린 자리 표시만 */
+  @keyframes phw { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
   @media (prefers-reduced-motion: reduce) { .hsrch .sb-ph { animation: none; background: none; color: var(--ph); } }
   /* (12/2 j) 볼트 버튼 두 개: 작은 외곽선 버튼, 한 줄 두 칸(휴대폰 포함) */
   .home-vb { display: flex; justify-content: center; align-items: center; gap: var(--sp-2); margin: var(--sp-5) 0 0; font-size: var(--fs-sm); white-space: nowrap; }

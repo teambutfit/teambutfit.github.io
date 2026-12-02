@@ -152,7 +152,8 @@
   function note(msg, kind) { return '<p class="state' + (kind ? " " + kind : "") + '">' + esc(msg) + "</p>"; }
   function fmtDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   // 쓰기: 문단 편집·새 문서·보관은 편집 권한(level 3)에게만(12/1 밤). 옛 원문 편집 화면(#/e/)은 없앰
-  function canEdit() { return !!S.user && S.user.level >= 2; }   // 새 문서·보관 = 회사 계정(12/2 등급 개편)
+  function canEdit() { return !!S.user && S.user.level >= 2; }   // 보관·제보 목록 = 회사 계정(12/2 등급 개편)
+  function canWrite() { return !!S.user; }   // (12/2) 새 문서 = 로그인한 누구나. 회사 밖 계정은 등급 3·임시 저장 고정(서버도 같은 규칙)
 
   // ── 화면: 첫 화면 · 검색 결과 ───────────────────────────────────
   // 대문 버튼(12/2): 회사 계정(level 2 이상)에게만. 볼트에게 물어보기 = Slack 볼트 봇 대화창, 버핏볼트 열기 = ERP
@@ -168,10 +169,11 @@
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
     // 로그인 정보를 받기 전에도 지난번 권한만큼 줄 자리를 미리 잡아 둠(나중에 끼어들며 아래가 밀리지 않게)
     var lv = S.user ? S.user.level : (!S.ready && S.t ? +(store("tbw_lv") || 0) : 0), ghost = S.user ? "" : ' style="visibility:hidden"';
+    // (12/2) 버튼 줄 = 글쓰기(로그인한 누구나) · 볼트에게 물어보기 · 버핏볼트 열기(회사 계정만). 비로그인이면 줄 없음
     // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(회사 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
     dockSearch(false);
     main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +
-      (lv >= 2 ? '<p class="home-vb"' + ghost + ">" + askBtn("볼트에게 물어보기", "vb") + '<i></i><a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기</a></p>' : "") + "</section>";
+      (lv >= 1 ? '<p class="home-vb' + (lv >= 2 ? " three" : "") + '"' + ghost + '><a class="vb vw" href="#/new">글쓰기</a>' + (lv >= 2 ? askBtn("볼트에게 물어보기", "vb") + '<a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기</a>' : "") + "</p>" : "") + "</section>";
     dockSearch(true);
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
@@ -250,16 +252,16 @@
   // ── (12/2) 상단바 · 메뉴 · 최근 바뀐 문서 ─────────────────────────
   var HOME_LINE = "Expanding Your Capacity for Life";   // 대문 철학 면 대표 한 문장. 단 쌤이 고르면 여기만 바꿈
   var WIKI_GUIDE = "위키 안내";                          // 분류 밖 안내 문서. 없으면 빈 문서 규칙(권한자는 새 문서, 아니면 빈 목록)
-  function guideHref() { var d = docByTitle(WIKI_GUIDE); return d ? "#/d/" + d.id : canEdit() ? "#/new/" + encodeURIComponent(WIKI_GUIDE) : "#/k/" + encodeURIComponent(WIKI_GUIDE); }
+  function guideHref() { var d = docByTitle(WIKI_GUIDE); return d ? "#/d/" + d.id : canWrite() ? "#/new/" + encodeURIComponent(WIKI_GUIDE) : "#/k/" + encodeURIComponent(WIKI_GUIDE); }
   // (12/2 i) 상단바 = 로고 · (대문 밖) 돋보기 · 햄버거. 분류·최근·글쓰기·프로필·제보는 햄버거 패널 안으로
   var HEART_SVG = '<svg class="hrt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
   var BM_SVG = '<svg class="bm" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>';
   var X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function navCur() {
     var p = location.hash.replace(/^#\/?/, "").split("/"), cur = "";
-    if (p[0] === "k" && p[1]) { try { cur = decodeURIComponent(p[1]); } catch (e) {} if (cur === "응대") cur = "운영"; }
+    if (p[0] === "k" && p[1]) { try { cur = decodeURIComponent(p[1]); } catch (e) {} }
     else if (p[0] === "p" || p[0] === "b") cur = "조직";
-    else if (p[0] === "d" && p[1]) { var d0 = docById(p[1]); cur = d0 && d0.kind === "응대" ? "운영" : d0 && d0.kind || ""; }
+    else if (p[0] === "d" && p[1]) { var d0 = docById(p[1]); cur = d0 && d0.kind || ""; }
     else if (p[0] === "recent" || p[0] === "new" || p[0] === "archive" || p[0] === "fav") cur = p[0];
     return { p: p, cur: cur };
   }
@@ -283,7 +285,7 @@
     mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() +
       (S.user ? '<nav aria-label="내 문서" class="m-fav">' + ln("#/fav", "즐겨찾기" + (S.fav ? " " + S.fav.length : ""), c === "fav") + "</nav>" : "") +
       '<nav aria-label="분류">' + KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, c === x.k); }).join("") + "</nav>" +
-      '<nav aria-label="위키">' + ln("#/recent", "최근 바뀐 문서", c === "recent") + (ce ? ln("#/new", "글쓰기", c === "new") : "") +
+      '<nav aria-label="위키">' + ln("#/recent", "최근 바뀐 문서", c === "recent") + (canWrite() ? ln("#/new", "글쓰기", c === "new") : "") +
       '<button type="button" data-m="rep">제보</button>' + ln(guideHref(), WIKI_GUIDE, false) + (ce ? ln("#/archive", "보관함", c === "archive") : "") + "</nav>";
   }
   function drawRep() {
@@ -537,7 +539,7 @@
         (ce ? '<div class="more"><button type="button" class="more-b" data-mm aria-label="더보기" aria-expanded="false">⋯</button><div class="more-m" hidden><button type="button" data-set>문서 설정</button>' + (isStaff() ? '<a href="#/h/' + d.id + '">역사</a>' : "") + '<span class="arch-slot"></span></div></div>' : "") + "</div>" +
         (ce ? '<p class="edbar">편집 중<i></i><button type="button" data-edm="0">편집 끝내기</button></p>' : "") +
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status === "보관됨" ? " · 보관됨" : "") +
-        (canEditDoc(d) && d.status === "임시 저장" ? ' <span class="draft">임시 저장 · 회사 계정만 보여요</span>' : "") +
+        (canEditDoc(d) && d.status === "임시 저장" ?  ' <span class="draft">임시 저장 · ' + (isStaff() ? "회사 계정만 보여요" : "나와 회사 계정만 보여요") + '</span>' : "") +
         (isStaff() && !ce ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
         (d.status === "보관됨" ? '<p class="arch-note">보관된 문서예요. 목록과 검색에는 나오지 않아요.</p>' : "") +
         (canEditDoc(d) ? docSet(d) : "") +
@@ -590,8 +592,8 @@
   var GRADE_TIP = "1 회사 계정만 보고 고침<br>2 누구나 보고, 회사 계정이 고침<br>3 누구나 보고, 로그인하면 고침";
   function docSet(d) {
     return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">종류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
-      '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + '<p class="dim gtip">' + GRADE_TIP + "</p></div>" +
-      (d.status === "보관됨" ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장: 회사 계정만 봐요<br>SOP: 등급대로 공개되는 표준이에요<br>보관됨: 목록·검색에서 빠져요(⋯ 메뉴의 보관)</p></div>') +
+      (!isStaff() ? "" : '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + '<p class="dim gtip">' + GRADE_TIP + "</p></div>") +   // (12/2) 회사 밖 계정은 종류만
+      (d.status === "보관됨" || !isStaff() ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장: 회사 계정만 봐요<br>SOP: 등급대로 공개되는 표준이에요<br>보관됨: 목록·검색에서 빠져요(⋯ 메뉴의 보관)</p></div>') +
       '<p class="msg dset-m"></p><div class="acts"><button type="submit" class="btn">저장</button><button type="button" class="btn ghost" data-x>닫기</button></div></form>';
   }
   function bindSet(d) {
@@ -1148,10 +1150,12 @@
     ed.focus();
   }
   // ── 편집 단추줄(12/2): 문단 편집·새 문서가 같은 단추줄을 씀. 큰 제목 = ##, 작은 제목 = ###(화면에서는 h3·h4)
+  // (12/2) 휴대폰 서식 줄을 키보드 위에 붙임: 키보드가 가린 높이를 --kb로
+  if (window.visualViewport) { var kbF = function () { var v = window.visualViewport, h = Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop)); document.documentElement.style.setProperty("--kb", h + "px"); }; visualViewport.addEventListener("resize", kbF); visualViewport.addEventListener("scroll", kbF); }
   function edBar(sv) {
     return '<div class="sed-bar" role="toolbar" aria-label="서식">' +
-      [["h3", "큰 제목"], ["h4", "작은 제목"], ["b", "굵게"], ["ul", "• 목록"], ["ol", "1. 목록"], ["co", "콜아웃"], ["img", "이미지"], ["ln", "문서 링크"], ["un", "실행 취소"]]
-        .map(function (b) { return '<button type="button" data-cmd="' + b[0] + '">' + b[1] + "</button>"; }).join("") +
+      [["h3", "큰 제목"], ["h4", "작은 제목"], ["b", "B", "굵게"], ["ul", "• 목록"], ["ol", "1. 목록"], ["co", "콜아웃"], ["img", "이미지"], ["ln", "링크", "문서 링크"], ["un", "↶", "실행 취소"]]
+        .map(function (b) { return '<button type="button" data-cmd="' + b[0] + '"' + (b[2] ? ' title="' + b[2] + '" aria-label="' + b[2] + '"' : "") + ">" + b[1] + "</button>"; }).join("") +
       (sv ? '<button type="button" class="sv-m" data-cmd="sv">저장</button>' : "") +
       '<input type="file" accept="image/*" hidden class="sed-file"></div>';
   }
@@ -1371,7 +1375,7 @@
 
   // ── 새 문서 · 보관 ─────────────────────────────────────────────
   function loadOpts() { return S.opts ? Promise.resolve(S.opts) : api("meta").then(function (j) { S.opts = j.options; return S.opts; }); }
-  // 새 문서(12/2 단 쌤): 양식 대신 바로 틀이 보이는 편집 화면. 이름 → 종류·공개 범위 한 줄 → 대표 이미지+목차 → 개요·목적(콜아웃)·방법·구성
+  // 새 문서(12/2 단 쌤): 양식 대신 바로 틀이 보이는 편집 화면. 이름 → 종류·등급 한 줄 → 대표 이미지+목차 → 개요·목적(콜아웃)·방법·구성
   // [임시 저장] = 상태 '임시 저장'(편집하는 분만 보임) / [SOP로 올리기] = 'SOP'. 등급 기본 1
   // (12/2 단 쌤) 분류 다섯, 나누는 기준 = 어떻게 관리하나. 이름·순서·아이콘은 이 배열 한 곳에서. wide = 대문에서 가로로 긴 카드
   var KIND_CONF = [{ k: "철학", icon: "b-k-phil.svg", wide: 1 }, { k: "제품", icon: "b-k-prod.svg", subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] }, { k: "서비스", icon: "b-k-svc.svg" }, { k: "운영", icon: "b-k-ops.svg" }, { k: "조직", icon: "b-k-org.svg", subs: [{ hub: "p" }, { hub: "b" }] }];
@@ -1391,13 +1395,14 @@
   function viewNew(name) {
     setMode("page"); q.value = ""; title("새 문서");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
-    if (!canEdit()) { main.innerHTML = note(S.user ? "이 계정에는 문서를 만들 권한이 없어요." : "로그인한 뒤에 만들 수 있어요.", "bad"); return; }
+    if (!canWrite()) { main.innerHTML = note("로그인한 뒤에 만들 수 있어요.", "bad"); return; }
+    var co = isStaff(), sopL = co ? "SOP로 올리기" : "검토 요청";   // (12/2) 회사 밖 계정: 등급 3 고정, [SOP로 올리기] 대신 [검토 요청](임시 저장 + 제보 한 줄)
     function ed(k, ph) { return '<div class="nd-e sed-b body" contenteditable="true" spellcheck="false" data-k="' + k + '" data-ph="' + esc(ph) + '"></div>'; }
     main.innerHTML = '<form class="nd2" id="nd" autocomplete="off">' +
-      '<p class="nd-auto" role="status"><span>자동 저장 중(이 기기) · [임시 저장]이나 [SOP로 올리기]를 눌러야 위키에 올라가요</span><button type="button" class="lnk" data-nd="clear" hidden>새로 쓰기</button></p>' +
+      '<p class="nd-auto" role="status"><span>자동 저장 중(이 기기) · [임시 저장]이나 [' + sopL + ']를 눌러야 위키에 올라가요</span><button type="button" class="lnk" data-nd="clear" hidden>새로 쓰기</button></p>' +
       '<input id="n-title" class="nd-t" maxlength="200" placeholder="문서 이름" aria-label="문서 이름" value="' + esc(name || "") + '">' +
       '<div class="nd-o"><span class="nd-l">종류<em class="req"> · 골라 주세요</em></span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), "") +
-      '<span class="nd-l">등급</span>' + chipRow("grade", GRADES, "1") + '<p class="dim gtip">' + GRADE_TIP + "</p></div>" +
+      (co ? '<span class="nd-l">등급</span>' + chipRow("grade", GRADES, "1") + '<p class="dim gtip">' + GRADE_TIP + "</p>" : '<span class="nd-l">등급</span><p class="dim gtip">3 · 누구나 보고, 로그인하면 고침(회사 계정이 검토한 뒤 SOP로 올려요)</p>') + "</div>" +
       '<div class="dtop two"><figure class="lead empty nd-img"><label class="ph"><b>이미지 올리기</b><span>대표 이미지(세로 3:4, 선택)</span><input type="file" accept="image/*" hidden></label></figure>' +
       '<nav class="toc"><b>목차</b><a class="l1"><span class="no">1.</span> 개요</a><a class="l1"><span class="no">2.</span> 목적</a><a class="l1"><span class="no">3.</span> 방법</a><a class="l1"><span class="no">4.</span> 구성</a></nav></div>' +
       edBar(false) +
@@ -1405,7 +1410,7 @@
       '<h3>목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + ed("co", "가장 핵심이 되는 한마디.") + "</div></div>" + ed("s2", "왜 하는지.") +
       '<h3>방법</h3>' + ed("s3", "어떻게 하는지.") +
       '<h3>구성</h3>' + ed("s4", "구체적으로 무엇이 있는지, 다른 문서 링크.") + "</div>" +
-      '<p class="msg" id="n-msg" role="status"></p><div class="acts nd-acts"><button type="button" class="btn go" data-st="임시 저장">임시 저장</button><button type="button" class="btn ghost" data-st="SOP">SOP로 올리기</button><span class="dim nd-sop">표준으로 공개돼요</span></div><p class="dim gtip">임시 저장은 회사 계정만 봐요</p></form>';
+      '<p class="msg" id="n-msg" role="status"></p><div class="acts nd-acts"><button type="button" class="btn go" data-st="임시 저장">임시 저장</button><button type="button" class="btn ghost" data-st="' + (co ? "SOP" : "검토") + '">' + sopL + '</button><span class="dim nd-sop">' + (co ? "표준으로 공개돼요" : "회사 계정에 검토를 부탁해요") + '</span></div><p class="dim gtip">임시 저장은 ' + (co ? "회사 계정만" : "나와 회사 계정만") + ' 봐요</p></form>';
     var f = $("nd"), pic = null, cur = null, busy = false, up = { n: 0 }, dt = null, auto = f.querySelector(".nd-auto span"), clr = f.querySelector('[data-nd="clear"]');
     var eds = [].slice.call(f.querySelectorAll(".nd-e"));
     try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
@@ -1445,7 +1450,7 @@
     };
     function clear0() {
       store(NEW_KEY, null); eds.forEach(function (x) { x.innerHTML = ""; }); $("n-title").value = name || ""; clr.hidden = true;
-      auto.textContent = "자동 저장 중(이 기기) · [임시 저장]이나 [SOP로 올리기]를 눌러야 위키에 올라가요"; toc();
+      auto.textContent = "자동 저장 중(이 기기) · [임시 저장]이나 [" + sopL + "]를 눌러야 위키에 올라가요"; toc();
     }
     // 다른 화면으로 가거나 창을 닫을 때: 글을 곧바로 기기에 남기고 확인
     var guard = { dirty: function () { return f.isConnected && busy !== "done" && hasText(); }, flush: function () { if (f.isConnected) keep(true); }, msg: "쓰던 새 문서가 있어요 · 글은 이 기기에 남아 [새 문서]에서 이어 쓸 수 있어요", leave: "나가기" };
@@ -1473,20 +1478,23 @@
     f.querySelector(".nd-acts").addEventListener("click", function (e) {
       var b = e.target.closest("[data-st]"); if (!b || busy) return;   // 누르는 중 두 번 눌러도 한 번만
       var msg = $("n-msg");
-      var props = { title: $("n-title").value.trim(), kind: val("kind"), grade: val("grade") || "1", status: b.getAttribute("data-st") }, sop = props.status === "SOP";
+      var props = { title: $("n-title").value.trim(), kind: val("kind"), grade: co ? val("grade") || "1" : "3", status: b.getAttribute("data-st") }, sop = props.status === "SOP", rv = props.status === "검토";
+      if (rv) props.status = "임시 저장";
       if (!props.title) { msg.className = "msg bad"; msg.textContent = "문서 이름을 적어 주세요"; $("n-title").focus(); return; }
       if (sop && !props.kind) { msg.className = "msg bad"; msg.textContent = "종류를 골라 주세요"; return; }
       if (up.n) { msg.className = "msg"; msg.textContent = "이미지를 올리는 중이에요. 잠시 뒤 눌러 주세요."; return; }
       var imgs = [], body = {}; eds.forEach(function (x) { body[x.getAttribute("data-k")] = serBlock(x, imgs); });
       keep(true); busy = true;
       [].forEach.call(f.querySelectorAll(".nd-acts .btn"), function (x) { x.disabled = true; });
-      msg.className = "msg"; msg.textContent = sop ? "SOP로 올리는 중…" : "임시 저장하는 중…";
+      msg.className = "msg"; msg.textContent = sop ? "SOP로 올리는 중…" : rv ? "검토 요청하는 중…" : "임시 저장하는 중…";
       api("create", { props: props, body: body, imgs: imgs }).then(function (r) {
         busy = "done"; store(NEW_KEY, null); if (S.editing === guard) S.editing = null;
         msg.textContent = pic ? "대표 이미지를 붙이는 중…" : "거의 다 됐어요…";
         // 12/2: 대표 이미지 올리기와 목록 새로 받기를 함께(SOP 올리기 17초 → 줄임)
-        return Promise.all([pic ? api("lead", { id: r.id, data: pic, cap: "" }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : null, loadList()]).then(function () {
-          toast(sop ? "SOP로 올렸어요" : "임시 저장했어요(회사 계정만 보여요)");
+        var dev = store("tbw_dev"); if (rv && !dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); store("tbw_dev", dev); }
+        var rq = rv ? api("report", { msg: "[검토 요청] " + props.title, doc: r.id, dev: dev }).then(function () { return true; }, function () { return false; }) : null;   // 검토 요청 = 제보 한 줄(기존 제보 흐름)
+        return Promise.all([pic ? api("lead", { id: r.id, data: pic, cap: "" }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : null, loadList(), rq]).then(function (a) {
+          toast(sop ? "SOP로 올렸어요" : rv ? (a[2] ? "임시 저장하고 검토를 요청했어요" : "임시 저장했어요. 검토 요청은 [제보]로 다시 보내 주세요") : "임시 저장했어요(" + (co ? "회사 계정만" : "나와 회사 계정만") + " 보여요)");
           go("#/d/" + r.id);
         });
       }).catch(function (err) {
@@ -1646,7 +1654,7 @@
     else if (p[0] === "h" && p[1]) viewHist(p[1], p[2] || "");
     else if (p[0] === "s" && p[1]) viewResults(decodeURIComponent(p.slice(1).join("/")));
     else if (p[0] === "p" || p[0] === "b") viewHub(p[0], p[1] ? decodeURIComponent(p[1]) : "");
-    else if (p[0] === "k" && p[1]) { var kn = decodeURIComponent(p[1]); if (kn === "응대") kn = "운영"; if (HUB[kn] && HUB[kn].kind) viewHub(kn, ""); else viewKind(kn); }
+    else if (p[0] === "k" && p[1]) { var kn = decodeURIComponent(p[1]); if (HUB[kn] && HUB[kn].kind) viewHub(kn, ""); else viewKind(kn); }
     else if (p[0] === "e" && p[1]) location.replace("#/d/" + p[1]);
     else if (p[0] === "new") viewNew(p[1] ? decodeURIComponent(p.slice(1).join("/")) : "");
     else if (p[0] === "archive") viewArchive();
@@ -1693,7 +1701,7 @@
       if (H.subs) tail += '<div class="bdg pin">' + H.subs.map(function (x) {
         if (x.hub) return '<a href="' + hubHref(x.hub) + '"><img alt="" src="' + HUB[x.hub].icon + '"><span>' + esc(HUB[x.hub].title) + "</span></a>";
         var dx = docByTitle(x.t); hubT[norm(x.t)] = 1;
-        return '<a href="' + (dx ? "#/d/" + dx.id : canEdit() ? "#/new/" + encodeURIComponent(x.t) : "#/k/" + encodeURIComponent(t)) + '"' + (dx ? "" : ' class="none"') + '><img alt="" src="' + H.icon + '"><span>' + esc(x.t) + (dx ? "" : '<em>아직 없음</em>') + "</span></a>";
+        return '<a href="' + (dx ? "#/d/" + dx.id : canWrite() ? "#/new/" + encodeURIComponent(x.t) : "#/k/" + encodeURIComponent(t)) + '"' + (dx ? "" : ' class="none"') + '><img alt="" src="' + H.icon + '"><span>' + esc(x.t) + (dx ? "" : '<em>아직 없음</em>') + "</span></a>";
       }).join("") + "</div>";
       var kd = S.docs.filter(function (d) { return d.kind === H.kind && !hubT[norm(d.title)]; }).sort(function (a, c) { return (a.order || 999) - (c.order || 999) || (a.title < c.title ? -1 : 1); });
       tail += '<h4 class="hub-h">' + esc(t) + " 문서</h4>" + (kd.length ? '<ol class="pl">' + kd.map(function (d, i) { return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title) + lock(d) + "</span></a></li>"; }).join("") + "</ol>" : grayLine(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
@@ -1722,7 +1730,7 @@
     var doc = S.ready ? docByTitle(ttl) : null;
     if (doc) { viewDoc(doc.id, "", { crumb: crumb, badge: badge, tail: tail }); var w0 = setInterval(function () { if (main.querySelector(".ppl-hub .gl") || !main.querySelector(".skel")) { clearInterval(w0); people(); } }, 200); return; }
     setMode("page"); q.value = ""; title(ttl);
-    var ce = canEdit();
+    var ce = canWrite();
     // (12/2) 위키 문서가 아직 없는 허브: 제목 한 줄 → 바로 구성(하위 입구·문서 목록). 빈 개요·목적·방법과 큰 아이콘은 안 보임. 편집 권한이면 맨 아래 회색 '이 문서 내용 쓰기'
     main.innerHTML = '<article class="doc hub-only">' + crumb + '<div class="dh"><h1>' + esc(ttl) + "</h1></div>" +
       (photo && badge ? '<div class="dtop"><figure class="lead"><img alt="" src="' + badge + '"></figure></div>' : "") +

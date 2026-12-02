@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z22"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z23"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -195,7 +195,22 @@
   /* (z22) 철학 칸: 라벨은 왼쪽 위, 로고·제목·한 줄은 가운데 */
   .map-ph { text-align: center; }
   .map-ph .map-lb { text-align: left; }
-  .map-phl { display: block; width: 96px; height: auto; margin: 4px auto 12px; }
+  /* (z23) 맨 위 = TB 로고 → 제목 → 철학 한 줄. 철학 칸은 '1 철학'(왼쪽) + 철학 문서 이름(가운데) 한 줄 */
+  .map-hl { display: block; width: 112px; height: auto; margin: 0 auto 14px; }
+  .map .map-top .rt { margin-bottom: 0; }
+  .map-hp { margin: 12px auto 0; max-width: 40em; color: var(--text); font-size: var(--fs-lg); line-height: 1.6; }
+  /* (z23 단 쌤 "포지션 선택 탭의 텍스트는 가운데 정렬") 단추는 왼쪽 그대로, 안내·포지션 설명은 남은 칸 가운데 */
+  .map-pb .map-pc { justify-content: center; text-align: center; }
+  /* (z23 단 쌤 "이 이상한 레이아웃 수정") PC 나무 선(줄기·가로선·묶음 줄기)을 모두 뺌. 철학은 가운데, 묶음은 왼쪽 정렬이라 선이 어디서 내려와도 어긋나 보임 */
+  .map-grid::before, .map-grid::after, .map-col::before { display: none !important; }
+  @media (min-width: 701px) { .map:not(.editing) .map-grid { border-top: var(--bw) solid var(--line); padding-top: var(--sp-5); margin-top: 0; } }
+  @media (min-width: 1200px) { .map:not(.editing) .map-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5) 28px; } }
+  @media (min-width: 1024px) { .map .map-grid { padding-top: var(--sp-5); } }
+  .map-hp { max-width: 52em; }
+  .map-ph { position: relative; }
+  .map-ph .map-lb { position: absolute; left: 0; top: 24px; margin: 0; line-height: 30px; }
+  .map-ph .map-pt { line-height: 30px; }
+  @media (max-width: 600px) { .map-hl { width: 92px; } .map-hp { font-size: var(--fs-base); } .map-ph .map-lb { line-height: 26px; } .map-ph .map-pt { line-height: 26px; } }
   .map-pg .map-pd { color: var(--dim); font-size: var(--fs-base); margin: 0; }
   /* (z22 단 쌤 "선택 박스는 지금 왼쪽 위가 아니라 그냥 왼쪽에 배치") 단추 = 왼쪽, 설명 = 오른쪽, 한 줄에 세로 가운데. 펼치면 고르기 판이 한 줄을 다 쓰고 설명은 아래로. 휴대폰은 폭이 모자라 위아래 */
   .map-pb { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) 28px; }
@@ -203,7 +218,7 @@
   .map-pb .map-pos.on { flex-basis: 100%; }
   .map-pb .map-pc { flex: 1 1 320px; min-width: 0; margin-top: 0; align-items: center; }
   @media (max-width: 600px) { .map-pb { gap: var(--sp-3); } .map-pb .map-pc { flex-basis: 100%; } }
-  @media (max-width: 600px) { .map-phl { width: 80px; } }
+
   .map-lb { display: block; color: var(--dim); font-size: var(--fs-sm); font-weight: 500; margin-bottom: 4px; }
   .map-pt { color: var(--text); font-size: 22px; font-weight: 500; text-decoration: none; } .map-pt:hover { text-decoration: underline; text-underline-offset: 3px; }
   .map-pl { margin: 6px 0 0; font-size: var(--fs-xl); font-weight: 400; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -220,7 +235,7 @@
     .map-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5) 32px; padding-top: 40px; margin-top: 0; }
     /* (z21 단 쌤 "트리 형식의 선으로 잇는 거랑 실제 텍스트들이랑 정렬이 안 맞아") 선을 칸 가운데가 아니라 왼쪽 단계 번호 원 가운데(11px)에 맞춤. 줄기도 위 철학 번호 원 아래로 */
     .map-grid::before { content: ""; position: absolute; top: 24px; left: 11px; right: calc((100% - 96px) / 4 - 11px); height: 1px; background: var(--line); }
-    .map-grid::after { content: ""; position: absolute; top: 0; left: 11px; width: 1px; height: 24px; background: var(--line); }
+    .map-grid::after { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 24px; background: var(--line); }   /* (z23) 가운데 철학에서 내려오는 줄기 */
     .map-col { position: relative; } .map-col::before { content: ""; position: absolute; top: -16px; left: 11px; width: 1px; height: 16px; background: var(--line); }
   }
   @media (max-width: 700px) {
@@ -1107,6 +1122,7 @@
   @media (max-width: 600px) { .map-pc > img { width: 52px; height: 52px; } .map-pn { font-size: 19px; } }
 
   .map .map-prog { justify-content: center; }
+  .map .map-top { margin-bottom: var(--sp-4); }   /* (z23) 읽은 문서 줄을 뺀 뒤 제목과 아래 선 사이 띄움 */
   @media (prefers-reduced-motion: reduce) { .mp-p { animation: none; } .mp-cv { transition: none; } }
   .mp-b { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 80px; padding: 8px 2px 7px; border: 2px solid transparent; border-radius: var(--r-md); background: none; color: var(--dim); font-family: var(--font-body); font-size: 12px; line-height: 1.25; cursor: pointer; }
   .mp-b img { width: 44px; height: 44px; object-fit: contain; display: block; }

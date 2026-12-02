@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z22";
+  var APP_VER = "1203z23";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -2512,12 +2512,17 @@
     }
     function head(total) {
       var meta = "문서 " + total + "개" + (M0.at ? " · 마지막 수정 " + fmtDay(M0.at) + (M0.by ? " · <b class=\"un\">" + esc(M0.by) + "</b>" : "") : "");
-      return '<div class="map-top"><div>' + (E ? "" : '<span class="map-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><g class="ndl"><path d="M15.6 8.4l-2.3 4.9-4.9 2.3 2.3-4.9z"/><path d="M15.6 8.4l-4.9 2.3 2.6 2.6z" fill="currentColor"/></g></svg></span>') + '<h1 class="rt">팀버핏 로드맵</h1>' + '<p class="map-meta">' + meta + '</p></div>' + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
+      return '<div class="map-top"><div>' + '<img class="map-hl" alt="TEAM BUTFIT" src="tb-logo.svg"><h1 class="rt">팀버핏 로드맵</h1>' + (E ? "" : (function () { var L = phil().line; return L ? '<p class="map-hp">' + esc(L) + "</p>" : ""; })()) + (E ? '<p class="map-meta">' + meta + "</p>" : "") + "</div>" + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
+    }
+    function philCol() {
+      var P = phil(), ds = (P.main ? [P.main] : []).concat(P.rest);
+      return '<section class="map-col" id="map-철학"><h2 class="map-h"><b class="map-st">1</b>철학 <span class="n">' + ds.length + "</span></h2>" +
+        (ds.length ? '<ul class="map-l">' + ds.map(function (d) { return "<li>" + mapRow(d, false, RD) + "</li>"; }).join("") + "</ul>" : '<p class="map-none">아직 문서가 없어요</p>') + "</section>";
     }
     function philBand() {
       var P = phil(); if (!P.main && !P.rest.length) return "";
       // (z22 단 쌤 "01 철학을 맨 왼쪽에 배치하고, 팀버핏 로고를 가운데 두고 팀버핏은 50분··· 이거는 가운데에 그대로 배치")
-      return '<div class="map-ph"><span class="map-lb"><b class="map-st">1</b>철학</span><img class="map-phl" alt="TEAM BUTFIT" src="tb-logo.svg">' + (P.main ? '<a class="map-pt' + (RD[P.main.id] ? " rd" : "") + '" href="#/d/' + P.main.id + '">' + (RD[P.main.id] ? '<span class="map-ck" role="img" aria-label="읽음">' + CK_SVG + "</span>" : "") + esc(P.main.title) + "</a>" : "") + (P.line ? '<p class="map-pl">' + esc(P.line) + "</p>" : "") +
+      return '<div class="map-ph"><span class="map-lb"><b class="map-st">1</b>철학</span>' + (P.main ? '<a class="map-pt' + (RD[P.main.id] ? " rd" : "") + '" href="#/d/' + P.main.id + '">' + (RD[P.main.id] ? '<span class="map-ck" role="img" aria-label="읽음">' + CK_SVG + "</span>" : "") + esc(P.main.title) + "</a>" : "") +
         (P.rest.length ? '<p class="map-po">' + P.rest.map(function (d) { return '<a href="#/d/' + d.id + '"' + (RD[d.id] ? ' class="rd"' : "") + ">" + (RD[d.id] ? '<span class="map-ck" role="img" aria-label="읽음">' + CK_SVG + "</span>" : "") + esc(d.title) + "</a>"; }).join(" · ") + "</p>" : "") + "</div>";
     }
     // ── 보기
@@ -2595,9 +2600,10 @@
       RD = {}; if (!E) readIds().forEach(function (id) { RD[id] = 1; });
       var pr = main.querySelector(".map-pos"), psl = pr ? pr.scrollLeft : 0;
       var y = window.scrollY, total = S.docs.filter(function (d) { return (MAP_KINDS.indexOf(d.kind) >= 0 || d.kind === "철학") && !d.moff && fit(d); }).length;   // 철학 문서도 지도에 보이므로 셈에 넣음
-      var cols = MAP_KINDS.map(function (k) { return E ? colEdit(k) : colView(k); }).join("");
-      main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + (E ? "" : progLine() + '<div class="map-pb">' + posPick() + posCard() + "</div>") + philBand() +
-        (E ? "" : '<nav class="map-q" aria-label="묶음 바로가기">' + MAP_KINDS.map(function (k) { return '<a href="#" data-q="' + k + '">' + k + "</a>"; }).join("") + "</nav>") +
+      // (z23 단 쌤 "1~5까지 잘 배치해") 보기에서는 철학도 2~5와 같은 칸(단계 제목 + 문서 목록)으로 맨 앞에. PC는 한 줄 5칸
+      var cols = (E ? "" : philCol()) + MAP_KINDS.map(function (k) { return E ? colEdit(k) : colView(k); }).join("");
+      main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + (E ? "" : '<div class="map-pb">' + posPick() + posCard() + "</div>") + (E ? philBand() : "") +
+        (E ? "" : '<nav class="map-q" aria-label="묶음 바로가기">' + ["철학"].concat(MAP_KINDS).map(function (k) { return '<a href="#" data-q="' + k + '">' + k + "</a>"; }).join("") + "</nav>") +
         '<div class="map-grid">' + cols + "</div>" +
         (M0.at ? '<p class="map-foot">지도 마지막 수정 ' + fmtDay(M0.at) + " " + hmOf(M0.at) + (M0.by ? ' · <b class="un">' + esc(M0.by) + "</b>" : "") + (staff ? ' · <a href="#/h/map">역사</a>' : "") + "</p>" : "") + "</div>" +
         (E ? '<div class="map-bar" role="toolbar" aria-label="지도 편집"><span class="map-bn">지도 편집 중 · 바뀐 곳 <b class="nn">' + dirtyN() + '</b></span><button type="button" class="btn ghost" data-map="cancel">취소</button><button type="button" class="btn map-sv" data-map="save">저장</button></div>' : "");

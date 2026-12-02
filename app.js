@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z2";
+  var APP_VER = "1203z3";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -132,7 +132,7 @@
   function pqClock() { if (!S.pqAt) return ""; var d = new Date(S.pqAt); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " 기준"; }
   function pqHtml(l, enter) {   // (12/2 w) 맥박 점 + 기준 시각 + (열릴 때만) 1위부터 차례로 올라옴
     return '<div class="dd-h pq-h"><i class="pq-live" aria-hidden="true"></i><span>실시간 인기 검색어</span><time class="pq-t">' + pqClock() + "</time></div>" +
-      // (12/3 y·z) 두 단, 가로 순서(1 2 / 3 4)
+      // (12/3 z3) 한 단(묶음 div만 남김)
       '<div class="pq-g" style="--rows:' + Math.max(1, Math.ceil(l.length / 2)) + '">' +
       l.map(function (t, i) { return '<a class="it pq' + (enter ? " pq-in" : "") + '" style="--i:' + i + '" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="pq-n">' + (i + 1) + '</span><span class="it-t">' + esc(t) + "</span></a>"; }).join("") + "</div>";
   }

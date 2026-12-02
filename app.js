@@ -321,6 +321,7 @@
   $("sbtn").addEventListener("click", function () { srOpen(!document.documentElement.classList.contains("sopen")); });
   $("menu").addEventListener("click", function (e) {
     var b = e.target.closest("[data-m]"), k = b && b.getAttribute("data-m");
+    if (b) e.stopPropagation();   // 패널 안을 다시 그리면 누른 단추가 문서에서 빠져 '바깥 누르기'로 오인됨
     if (k === "x") { menuOpen(false); $("mbtn").focus(); }
     else if (k === "rep") drawRep();
     else if (k === "back") { $("menu").classList.remove("rep"); drawMenu(); }

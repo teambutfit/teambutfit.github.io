@@ -126,9 +126,10 @@
   }
   function drawRecent() {
     var l = pqList(); sel = -1;
-    if (!l.length || document.activeElement !== q) { dd.style.display = "none"; return; }
+    var f = ddFoot();
+    if ((!l.length && !f) || document.activeElement !== q) { dd.style.display = "none"; return; }
     var was = dd.style.display === "block" && !!dd.querySelector(".pq-h");   // 이미 열려 있으면 다시 올라오게 하지 않음
-    dd.innerHTML = pqHtml(l, !was);
+    dd.innerHTML = (l.length ? pqHtml(l, !was) : "") + f;
     dd.style.display = "block";
   }
   // 열려 있는 동안 60초마다 다시 받아 순위가 바뀐 줄만 굴러가듯 바뀜. 같으면 기준 시각만 갱신(서버는 5분 캐시 그대로)
@@ -141,7 +142,7 @@
       var l = pqList(), tm = dd.querySelector(".pq-t");
       if (l.join("\n") === old.join("\n")) { if (tm) tm.textContent = pqClock(); return; }
       var before = {}; [].forEach.call(dd.querySelectorAll(".pq"), function (el) { before[el.querySelector(".it-t").textContent] = el.getBoundingClientRect().top; });
-      dd.innerHTML = pqHtml(l, false); sel = -1;
+      dd.innerHTML = pqHtml(l, false) + ddFoot(); sel = -1;
       if (still) return;
       [].forEach.call(dd.querySelectorAll(".pq"), function (el) {
         var t0 = before[el.querySelector(".it-t").textContent];
@@ -192,12 +193,14 @@
   });
   // 대문 카운터(12/2 x): 'SOP N개 · 기여 N회'. SOP = 등급 2·3, 기여 = 서버가 센 합계 하나. 누적, 움직임 없음. 지난번 값은 기기에 기억
   function drawCount() {
-    var el = $("hcnt"); if (!el) return;
+    var el = $("hcnt");   // (12/3 x) 대문 검색 상자가 열리면 그 아래 진한 띠(.dd-f)에 들어감. #hcnt 자리는 없음
     var c = null; try { c = JSON.parse(store("tbw_cnt") || "null"); } catch (e) {}
     if (S.ready) { var s = S.docs.filter(function (d) { return d.status === "SOP" && d.grade !== "1"; }).length; c = { s: s, p: typeof S.people === "number" ? S.people : c && c.p }; store("tbw_cnt", JSON.stringify(c)); }
     // (12/3 g) 위키백과 대문 꼴: 소개 한 줄 + 'SOP 문서 N개와 최근 기여자 N명'(최근 30일 동안 쓰거나 고친 서로 다른 사람 수, 서버가 숫자만 줌)
-    el.innerHTML = c && typeof c.s === "number" ? '<span class="hc-i">우리 모두가 만들어 가는 팀버핏 SOP</span><span class="hc-n">SOP 문서 <em class="hc-v">' + c.s.toLocaleString() + "</em>개" + (typeof c.p === "number" ? '와 최근 기여자 <em class="hc-v hc-v2">' + c.p.toLocaleString() + "</em>명" : "") + "</span>" : "";
+    S.cntH = c && typeof c.s === "number" ? '<span class="hc-i">우리 모두가 만들어 가는 팀버핏 SOP</span><span class="hc-n">SOP 문서 <em class="hc-v">' + c.s.toLocaleString() + "</em>개" + (typeof c.p === "number" ? '와 최근 기여자 <em class="hc-v hc-v2">' + c.p.toLocaleString() + "</em>명" : "") + "</span>" : "";
+    if (el) el.innerHTML = S.cntH;
   }
+  function ddFoot() { return document.body.className === "home" && S.cntH ? '<div class="dd-f">' + S.cntH + "</div>" : ""; }
   // 대문 버튼(12/3 i, 9차 추천안): 검색 상자 폭에 맞춘 한 줄. 볼트 두 개는 한 알약 안 반반(↗ = 바깥으로 나감), 글쓰기는 따로 한 칸(연필)
   var HB_OUT = '<svg class="hb-ic" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3.5 10.5l7-7M4.5 3.5h6v6"/></svg>';
   var HB_PEN = '<svg class="hb-pn" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/><path d="M14 7l3 3"/></svg>';

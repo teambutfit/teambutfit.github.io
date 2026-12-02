@@ -33,10 +33,10 @@
     var pre = first && window.TBW_PRE && TBW_PRE.api === API && TBW_PRE.t === S.t ? TBW_PRE.p : null; window.TBW_PRE = null;
     return (pre ? pre.then(function (j) { if (!j || !j.ok) throw 0; return j; }).catch(function () { return api("list"); }) : api("list")).then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true; store("tbw_lv", j.user ? String(j.user.level) : null);
-      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {};
+      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {}; if (typeof j.contrib === "number") S.contrib = j.contrib;
       if (S.t && !j.user) { S.t = ""; store("tbw_t", null); dropUserHome(); }   // 로그인 기한이 끝남
       saveHome();
-      drawUser(); favSync();
+      drawUser(); favSync(); drawCount();
     });
   }
 
@@ -184,6 +184,13 @@
     var t = (a.getAttribute("data-q") || q.value || "").trim();   // 새 탭은 그대로 열고, 검색창 글은 복사
     if (t && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("질문이 복사됐어요. 붙여넣어 보내세요"); }, function () {});
   });
+  // 대문 카운터(12/2 x): 'SOP N개 · 기여 N회'. SOP = 등급 2·3, 기여 = 서버가 센 합계 하나. 누적, 움직임 없음. 지난번 값은 기기에 기억
+  function drawCount() {
+    var el = $("hcnt"); if (!el) return;
+    var c = null; try { c = JSON.parse(store("tbw_cnt") || "null"); } catch (e) {}
+    if (S.ready) { var s = S.docs.filter(function (d) { return d.status === "SOP" && d.grade !== "1"; }).length; c = { s: s, c: typeof S.contrib === "number" ? S.contrib : c && c.c }; store("tbw_cnt", JSON.stringify(c)); }
+    el.textContent = c && typeof c.s === "number" ? "SOP " + c.s.toLocaleString() + "개" + (typeof c.c === "number" ? " · 기여 " + c.c.toLocaleString() + "회" : "") : "";
+  }
   function viewHome() {
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
     // 로그인 정보를 받기 전에도 지난번 권한만큼 줄 자리를 미리 잡아 둠(나중에 끼어들며 아래가 밀리지 않게)
@@ -191,15 +198,15 @@
     // (12/2) 버튼 줄 = 글쓰기(로그인한 누구나) · 볼트에게 물어보기 · 버핏볼트 열기(회사 계정만). 비로그인이면 줄 없음
     // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(회사 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
     dockSearch(false);
-    main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +
+    main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><p class="hcnt" id="hcnt"></p><div id="hslot"></div>' +
       (lv >= 1 ? '<p class="home-vb' + (lv >= 2 ? " three" : "") + '"' + ghost + '>' + (lv >= 2 ? '<a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기</a>' + askBtn("볼트에게 물어보기", "vb") : "") + '<a class="vb vw" href="#/new">글쓰기</a></p>' : "") + "</section>";
-    dockSearch(true);
+    dockSearch(true); drawCount();
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
   }
   function refreshHome() {
-    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); drawCards(); }).catch(function () {});
+    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); if (typeof j.contrib === "number") S.contrib = j.contrib; drawCards(); drawCount(); }).catch(function () {});
   }
   // 첫 화면을 켜 두면 1분마다 순위를 새로 받음(창이 안 보일 때는 쉼)
   setInterval(function () { if (S.ready && document.body.className === "home" && !document.hidden) refreshHome(); }, 60000);
@@ -287,7 +294,8 @@
     if (p[0] === "k" && p[1]) { try { cur = decodeURIComponent(p[1]); } catch (e) {} }
     else if (p[0] === "p" || p[0] === "b") cur = "조직";
     else if (p[0] === "d" && p[1]) { var d0 = docById(p[1]); cur = d0 && d0.kind || ""; }
-    else if (p[0] === "recent" || p[0] === "new" || p[0] === "archive" || p[0] === "fav") cur = p[0];
+    else if (p[0] === "recent" || p[0] === "new" || p[0] === "archive" || p[0] === "fav" || p[0] === "my") cur = p[0];
+    else if (p[0] === "w") cur = "new";
     return { p: p, cur: cur };
   }
   function curDoc() { var p = location.hash.replace(/^#\/?/, "").split("/"); return p[0] === "d" && p[1] ? docById(p[1]) : null; }
@@ -304,13 +312,14 @@
   }
   var MENU_T = { kind: "팀버핏 SOP", wiki: "위키" };   // (12/2 v) 메뉴 묶음 제목. 한 단어만 바꾸려면 여기
   function mt(k) { return '<h2 class="m-t" aria-hidden="true">' + esc(MENU_T[k]) + "</h2>"; }
+  function myCnt() { var n = S.my ? S.my.draft.length : 0; return n ? '<span class="m-cnt">임시 저장 ' + n + "</span>" : ""; }
   function drawMenu() {
     var mn = $("menu"); if (!mn) return;
     if (!mn.hidden && mn.classList.contains("rep")) return;   // 제보를 쓰는 중이면 다시 그리지 않음
     var c = navCur().cur, ce = canEdit();
     function ln(h, t, on) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + esc(t) + "</a>"; }
     mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() + (canWrite() && c !== "new" ? '<div class="m-wrw"><a class="m-wr" href="#/new">글쓰기</a></div>' : "") +
-      (S.user ? '<nav aria-label="내 문서" class="m-fav">' + ln("#/fav", FAV_T + (S.fav ? " " + S.fav.length : ""), c === "fav") + "</nav>" : "") +
+      (S.user ? '<nav aria-label="내 글" class="m-fav"><a href="#/my/made" class="m-my' + (c === "my" ? ' on" aria-current="page' : "") + '">내 글' + myCnt() + "</a>" + ln("#/fav", FAV_T + (S.fav ? " " + S.fav.length : ""), c === "fav") + "</nav>" : "") +
       '<nav aria-label="' + MENU_T.kind + '">' + mt("kind") + KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, c === x.k); }).join("") + "</nav>" +
       '<nav aria-label="' + MENU_T.wiki + '">' + mt("wiki") + ln("#/recent", "최근 바뀐 문서", c === "recent") +
       '<button type="button" data-m="rep">제보</button>' + ln(guideHref(), WIKI_GUIDE, false) + (ce ? ln("#/archive", "보관함", c === "archive") : "") + "</nav>";
@@ -342,6 +351,7 @@
     if (on) { m.classList.remove("rep"); m.hidden = true; drawMenu(); }
     m.hidden = !on; document.documentElement.classList.toggle("mopen", on); $("mbtn").setAttribute("aria-expanded", on ? "true" : "false");
     if (on) { srOpen(false); var x = m.querySelector(".m-x"); if (x) x.focus();
+      if (S.user) loadMy().then(function () { var a0 = m.querySelector(".m-my"); if (a0 && !m.hidden) a0.innerHTML = "내 글" + myCnt(); });
       if (S.user && isStaff() && !S.meStat) api("profile", { u: "me" }).then(function (P) { S.meStat = P.stats; if (!m.hidden && !m.classList.contains("rep")) { var pr = m.querySelector(".m-prof"); if (pr) pr.outerHTML = mProf(); } }).catch(function () {}); }
     else m.classList.remove("rep");
   }
@@ -568,7 +578,7 @@
         (ce ? '<div class="more"><button type="button" class="more-b" data-mm aria-label="더보기" aria-expanded="false">⋯</button><div class="more-m" hidden><button type="button" data-set>문서 설정</button>' + (isStaff() ? '<a href="#/h/' + d.id + '">역사</a>' : "") + '<span class="arch-slot"></span></div></div>' : "") + "</div>" +
         (ce ? '<p class="edbar">편집 중<i></i><button type="button" data-edm="0">편집 끝내기</button></p>' : "") +
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status === "보관됨" ? " · 보관됨" : "") +
-        (canEditDoc(d) && d.status === "임시 저장" ?  ' <span class="draft">· 임시 저장</span>' : "") +
+        (canEditDoc(d) && d.status === "임시 저장" ?  ' <span class="draft">· 임시 저장</span>' + (isStaff() ? ' <button type="button" class="draft-up" data-pubdoc="' + d.id + '">SOP로 올리기</button>' : "") : "") +
         (isStaff() && !ce ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
         (d.status === "보관됨" ? '<p class="arch-note">보관된 문서예요. 목록과 검색에는 나오지 않아요.</p>' : "") +
         (canEditDoc(d) ? docSet(d) : "") +
@@ -1419,19 +1429,68 @@
     });
     return out.map(function (x) { return Array.isArray(x) ? x.join("\n") : x; }).join("\n\n");
   }
-  // 새 문서 임시 보관(12/2): 이 기기에 자동으로. 칸 하나에 글 하나(만들기를 누르면 비움)
+  // 글쓰기(12/2 x): 상단바 오른쪽 [임시 저장 | N] [SOP로 올리기] · 종류·등급은 올리기 층에서 · 임시 저장해도 화면에 머묾(#/w/문서id)
+  // 이 기기 자동 저장: 새 글 = tbw_new, 임시 저장한 글 = tbw_new:문서id (칸마다 글 하나)
   var NEW_KEY = "tbw_new";
-  function viewNew(name) {
-    setMode("page"); q.value = ""; title("새 문서");
+  function hmOf(t) { var w = new Date(t); return ("0" + w.getHours()).slice(-2) + ":" + ("0" + w.getMinutes()).slice(-2); }
+  function loadMy(force) {
+    if (!S.user) return Promise.resolve(null);
+    if (!force && S.my && Date.now() - (S.myAt || 0) < 20000) return Promise.resolve(S.my);
+    return api("my").then(function (j) { S.my = { draft: j.draft || [], made: j.made || [], edited: j.edited || [] }; S.myAt = Date.now(); return S.my; }).catch(function () { return S.my || null; });
+  }
+  // [SOP로 올리기] 확인 층(글쓰기 화면과 임시 저장 문서 화면에서 같이 씀). o = { co, name, kind, grade, onGo(vals, setMsg) → Promise }
+  function pubLayer(o) {
+    var old = $("pub"); if (old) old.remove();
+    var ob = $("pubbk"); if (ob) ob.remove();
+    var L = o.co ? "SOP로 올리기" : "검토 요청", st = { kind: o.kind || "", grade: o.grade || "1" }, busy = false;
+    var bk = document.createElement("div"); bk.id = "pubbk"; bk.className = "pub-bk";
+    var el = document.createElement("div"); el.id = "pub"; el.className = "pub"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", L);
+    el.innerHTML = '<div class="pub-h"><span class="pub-tt">' + L + '</span><button type="button" class="pub-x" aria-label="닫기">' + X_SVG + "</button></div>" +
+      '<p class="pub-nm"><span>문서 이름</span><span class="pub-v">' + esc(o.name || "") + "</span></p>" +
+      '<div class="pub-r" id="pub-k"><span class="nd-l">종류' + (o.co && !st.kind ? '<em class="req"> · 골라 주세요</em>' : "") + "</span>" + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), st.kind) + "</div>" +
+      '<div class="pub-r"><span class="nd-l">등급</span>' + (o.co ? chipRow("grade", GRADES, st.grade) : '<p class="dim gtip">3 누구나 보고, 로그인하면 고침</p>') + "</div>" +
+      (o.co ? "" : '<div class="pub-r"><label class="nd-l" for="pub-c">한마디</label><textarea id="pub-c" maxlength="200" rows="2" placeholder="검토하는 분께 한마디"></textarea></div>') +
+      '<p class="msg pub-m" role="status"></p><div class="pub-a"><button type="button" class="btn ghost" data-pub="x">취소</button><button type="button" class="btn pub-go" data-pub="go">' + L + "</button></div>";
+    document.body.appendChild(bk); document.body.appendChild(el);
+    var btn = $("pubbtn");
+    if (btn && window.innerWidth > 480) { var rr = btn.getBoundingClientRect(); el.style.right = Math.max(8, Math.round(window.innerWidth - rr.right)) + "px"; }
+    var msg = el.querySelector(".pub-m");
+    function close() { document.removeEventListener("keydown", onKey, true); el.remove(); bk.remove(); if (o.onClose) o.onClose(st); }
+    function onKey(e) { if (e.key === "Escape" && !busy) { e.preventDefault(); e.stopPropagation(); close(); } }
+    document.addEventListener("keydown", onKey, true);
+    bk.onclick = function () { if (!busy) close(); };
+    el.addEventListener("change", function (e) {
+      if (e.target.name === "kind") { st.kind = e.target.value; var r0 = el.querySelector(".req"); if (r0) r0.remove(); if (o.onPick) o.onPick(st); }
+      if (e.target.name === "grade") { st.grade = e.target.value; if (o.onPick) o.onPick(st); }
+    });
+    el.addEventListener("click", function (e) {
+      if (e.target.closest(".pub-x")) { if (!busy) close(); return; }
+      var b = e.target.closest("[data-pub]"); if (!b || busy) return;
+      if (b.getAttribute("data-pub") === "x") { close(); return; }
+      if (o.co && !st.kind) { msg.className = "msg bad"; msg.textContent = "종류를 골라 주세요"; $("pub-k").scrollIntoView({ block: "nearest" }); return; }
+      if (o.pre) { var pm = o.pre(); if (pm) { msg.className = "msg"; msg.textContent = pm; return; } }
+      busy = true; [].forEach.call(el.querySelectorAll(".pub-a .btn"), function (x) { x.disabled = true; });
+      b.textContent = o.co ? "올리는 중…" : "요청하는 중…"; msg.textContent = ""; msg.className = "msg";
+      var c = $("pub-c");
+      Promise.resolve(o.onGo({ kind: st.kind, grade: o.co ? st.grade : "3", note: c ? c.value.trim() : "" }, function (t, bad) { msg.className = "msg" + (bad ? " bad" : ""); msg.textContent = t || ""; }))
+        .then(function () { close(); }, function () { busy = false; [].forEach.call(el.querySelectorAll(".pub-a .btn"), function (x) { x.disabled = false; }); b.textContent = L; });
+    });
+    var f0 = el.querySelector("input:checked") || el.querySelector("input,textarea,button"); if (f0 && f0.type !== "radio") try { f0.focus(); } catch (e) {}
+    return { close: close };
+  }
+  function viewNew(name, wid) {
+    setMode("page"); q.value = ""; title(wid ? "이어 쓰기" : "새 문서");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     if (!canWrite()) { main.innerHTML = note("로그인한 뒤에 만들 수 있어요.", "bad"); return; }
-    var co = isStaff(), sopL = co ? "SOP로 올리기" : "검토 요청";   // (12/2) 회사 밖 계정: 등급 3 고정, [SOP로 올리기] 대신 [검토 요청](임시 저장 + 제보 한 줄)
+    var co = isStaff(), sopL = co ? "SOP로 올리기" : "검토 요청";   // 회사 밖 계정: 등급 3 고정, [SOP로 올리기] 대신 [검토 요청](임시 저장 + 제보 한 줄)
+    var W = { id: wid || "", base: null, savedAt: 0, kind: "", grade: "1" };
+    function key() { return W.id ? NEW_KEY + ":" + W.id : NEW_KEY; }
+    if (wid && !store(NEW_KEY + ":" + wid)) { location.replace("#/d/" + wid); return; }   // 이 기기에 쓰던 칸이 없으면 문서 화면에서 문단 편집
     function ed(k, ph) { return '<div class="nd-e sed-b body" contenteditable="true" spellcheck="false" data-k="' + k + '" data-ph="' + esc(ph) + '"></div>'; }
     main.innerHTML = '<form class="nd2" id="nd" autocomplete="off">' +
-      '<p class="nd-auto" role="status"><span>자동 저장 중(이 기기) · [임시 저장]이나 [' + sopL + ']를 눌러야 위키에 올라가요</span><button type="button" class="lnk" data-nd="clear" hidden>새로 쓰기</button></p>' +
+      '<div class="nd-resume sed-draft" id="nd-res" hidden></div>' +
+      '<p class="nd-auto" role="status"><span>이 기기에 자동 저장돼요</span></p>' +
       '<input id="n-title" class="nd-t" maxlength="200" placeholder="문서 이름" aria-label="문서 이름" value="' + esc(name || "") + '">' +
-      '<div class="nd-o"><span class="nd-l">종류<em class="req"> · 골라 주세요</em></span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), "") +
-      (co ? '<span class="nd-l">등급</span>' + chipRow("grade", GRADES, "1") : '<span class="nd-l">등급</span><p class="dim gtip">3 · 누구나 보고, 로그인하면 고침(회사 계정이 검토한 뒤 SOP로 올려요)</p>') + "</div>" +
       '<div class="dtop two"><figure class="lead empty nd-img"><label class="ph"><b>이미지 올리기</b><span>대표 이미지(세로 3:4, 선택)</span><input type="file" accept="image/*" hidden></label></figure>' +
       '<nav class="toc"><b>목차</b><a class="l1"><span class="no">1.</span> 개요</a><a class="l1"><span class="no">2.</span> 목적</a><a class="l1"><span class="no">3.</span> 방법</a><a class="l1"><span class="no">4.</span> 구성</a></nav></div>' +
       edBar(false) +
@@ -1439,53 +1498,56 @@
       '<h3>목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + ed("co", "가장 핵심이 되는 한마디.") + "</div></div>" + ed("s2", "왜 하는지.") +
       '<h3>방법</h3>' + ed("s3", "어떻게 하는지.") +
       '<h3>구성</h3>' + ed("s4", "구체적으로 무엇이 있는지, 다른 문서 링크.") + "</div>" +
-      '<p class="msg" id="n-msg" role="status"></p><div class="acts nd-acts"><button type="button" class="btn go" data-st="임시 저장">임시 저장</button><button type="button" class="btn ghost" data-st="' + (co ? "SOP" : "검토") + '">' + sopL + '</button>' + (co ? "" : '<span class="dim nd-sop">회사 계정에 검토를 부탁해요</span>') + "</div></form>";
-    var f = $("nd"), pic = null, cur = null, busy = false, up = { n: 0 }, dt = null, auto = f.querySelector(".nd-auto span"), clr = f.querySelector('[data-nd="clear"]');
+      '<p class="msg" id="n-msg" role="status"></p></form>';
+    var f = $("nd"), pic = null, cur = null, busy = false, up = { n: 0 }, dt = null, auto = f.querySelector(".nd-auto span"), res = $("nd-res"), pend = false, lastAt = 0;
     var eds = [].slice.call(f.querySelectorAll(".nd-e"));
     try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
+    // 상단바 오른쪽 버튼(글쓰기 화면에서만)
+    var wb = document.createElement("div"); wb.id = "wbar"; wb.className = "wbar";
+    wb.innerHTML = '<span class="wb-d"><button type="button" class="wb-b" data-w="draft">임시 저장</button><button type="button" class="wb-n" data-w="list" hidden></button></span><button type="button" class="wb-p" id="pubbtn" data-w="pub">' + sopL + "</button>";
+    $("sbtn").parentNode.insertBefore(wb, $("sbtn")); document.documentElement.classList.add("writing");
+    function cnt() { var n = S.my ? S.my.draft.length : 0, b = wb.querySelector(".wb-n"); b.hidden = !n; b.textContent = n || ""; b.setAttribute("aria-label", "임시 저장한 문서 " + n + "개 보기"); }
+    loadMy().then(cnt);
     function toc() { liveToc(f.querySelector(".nd-b"), f.querySelector(".toc")); }
-    function val(nm) { var x = f.querySelector('input[name="' + nm + '"]:checked'); return x ? x.value : ""; }
-    function snap() { var b = {}; eds.forEach(function (x) { b[x.getAttribute("data-k")] = x.innerHTML; }); return { t: $("n-title").value, kind: val("kind"), grade: val("grade"), b: b, at: Date.now() }; }
+    function snap() { var b = {}; eds.forEach(function (x) { b[x.getAttribute("data-k")] = x.innerHTML; }); return { t: $("n-title").value, kind: W.kind, grade: W.grade, b: b, at: Date.now() }; }
     function hasText() { return !!($("n-title").value.trim() && $("n-title").value.trim() !== (name || "")) || eds.some(function (x) { return x.textContent.trim() || x.querySelector("img"); }); }
-    function hm(t) { var w = new Date(t); return ("0" + w.getHours()).slice(-2) + ":" + ("0" + w.getMinutes()).slice(-2); }
+    function label() { auto.textContent = (W.savedAt ? "임시 저장 " + hmOf(W.savedAt) + (lastAt ? " · " : "") : "") + (lastAt ? "자동 저장 " + hmOf(lastAt) : W.savedAt ? "" : "이 기기에 자동 저장돼요"); }
     function keep(now) {
       clearTimeout(dt);
-      function go1() { if (busy === "done") return; if (hasText()) { var o = snap(); store(NEW_KEY, JSON.stringify(o)); auto.textContent = "자동 저장했어요(이 기기, " + hm(o.at) + ") · 아직 위키에 올라가지 않았어요"; clr.hidden = false; } }
+      function go1() { if (busy === "done" || pend) return; if (hasText()) { var o = snap(); store(key(), JSON.stringify(o)); lastAt = o.at; label(); } }
       if (now) go1(); else dt = setTimeout(go1, 700);
     }
     function changed() { toc(); keep(); }
     function put(o) {
-      $("n-title").value = o.t || name || "";
-      ["kind", "grade"].forEach(function (nm) { var r = f.querySelector('input[name="' + nm + '"][value="' + (o[nm] || "") + '"]'); if (r) { r.checked = true; if (nm === "kind") { var r0 = f.querySelector(".req"); if (r0) r0.remove(); } } });
+      $("n-title").value = o.t || name || ""; W.kind = o.kind || ""; W.grade = o.grade || "1";
       eds.forEach(function (x) {
         x.innerHTML = (o.b || {})[x.getAttribute("data-k")] || "";
         // 기기에 남긴 이미지는 미리보기 주소가 끊김 → 올려 둔 것은 자리표시로, 못 올린 것은 버림
         [].forEach.call(x.querySelectorAll("figure.newimg"), function (g) { if (!g.getAttribute("data-fid")) { g.remove(); return; } var im = g.querySelector("img"); if (im) im.outerHTML = '<span class="nd-imgk">이미지(올려 둠)</span>'; var st = g.querySelector(".up-st"); if (st) st.remove(); });
       });
-      auto.textContent = "쓰던 글을 불러왔어요(" + hm(o.at) + ") · 아직 위키에 올라가지 않았어요"; clr.hidden = false; toc();
+      lastAt = o.at || 0; label(); toc();
     }
     var T = edTools(f.querySelector(".sed-bar"), f.querySelector(".sed-file"), function () { return cur; }, changed, up);
     eds.forEach(function (x) { T.bind(x); x.addEventListener("focus", function () { cur = x; }); });
     $("n-title").addEventListener("input", function () { keep(); });
-    // 다시 열면 이어 쓰기
-    var dr = null; try { dr = JSON.parse(store(NEW_KEY) || "null"); } catch (e) {}
+    // 다시 열면 이어 쓰기 막대(묻지 않고 바로 불러오지 않음). 임시 저장한 글(#/w)은 바로 이어 씀
+    var dr = null; try { dr = JSON.parse(store(key()) || "null"); } catch (e) {}
     if (dr && dr.b) {
-      if (!name || !dr.t || dr.t === name) put(dr);
-      else { auto.innerHTML = "다른 새 문서를 쓰던 글이 있어요(" + esc(dr.t) + ") "; var lb = document.createElement("button"); lb.type = "button"; lb.className = "lnk"; lb.textContent = "불러오기"; lb.onclick = function () { put(dr); }; auto.appendChild(lb); }
-    }
-    clr.onclick = function () {
-      if (hasText()) { askBar("쓰던 글을 지우고 새로 쓸까요?", [{ l: "지우고 새로 쓰기", v: 1, go: 1 }, { l: "계속 쓰기", v: 0 }]).then(function (v) { if (v) clear0(); }); return; }
-      clear0();
-    };
-    function clear0() {
-      store(NEW_KEY, null); eds.forEach(function (x) { x.innerHTML = ""; }); $("n-title").value = name || ""; clr.hidden = true;
-      auto.textContent = "자동 저장 중(이 기기) · [임시 저장]이나 [" + sopL + "]를 눌러야 위키에 올라가요"; toc();
+      if (wid) put(dr);
+      else {
+        pend = true;
+        res.hidden = false; res.innerHTML = '<span>쓰던 글이 있어요 · ' + (new Date(dr.at).getMonth() + 1) + "/" + new Date(dr.at).getDate() + " " + hmOf(dr.at) + " · ‘" + esc(dr.t || "제목 없음") + '’</span><button type="button" data-r="go">이어 쓰기</button><button type="button" data-r="new">새로 쓰기</button>';
+        res.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-r]"); if (!b) return;
+          if (b.getAttribute("data-r") === "go") { pend = false; put(dr); res.hidden = true; return; }
+          askBar("쓰던 글을 지우고 새로 쓸까요?", [{ l: "지우고 새로 쓰기", v: 1, go: 1 }, { l: "계속 쓰기", v: 0 }]).then(function (v) { if (v) { store(key(), null); pend = false; res.hidden = true; } });
+        });
+      }
     }
     // 다른 화면으로 가거나 창을 닫을 때: 글을 곧바로 기기에 남기고 확인
     var guard = { dirty: function () { return f.isConnected && busy !== "done" && hasText(); }, flush: function () { if (f.isConnected) keep(true); }, msg: "쓰던 글은 이 기기에 저장돼 있어요", leave: "나가기", top: 1 };
     S.editing = guard;
     f.querySelector(".nd-img input").addEventListener("change", onPick);
-    f.addEventListener("change", function (e) { if (e.target.name === "kind") { var r0 = f.querySelector(".req"); if (r0) r0.remove(); } if (e.target.name) keep(); });
     function onPick() {
       var file = this.files[0]; if (!file) return;
       var url = URL.createObjectURL(file), im = new Image();
@@ -1504,34 +1566,110 @@
     }
     toc(); if (!$("n-title").value) $("n-title").focus(); else eds[0].focus();
     f.addEventListener("submit", function (e) { e.preventDefault(); });
-    f.querySelector(".nd-acts").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-st]"); if (!b || busy) return;   // 누르는 중 두 번 눌러도 한 번만
-      var msg = $("n-msg");
-      var props = { title: $("n-title").value.trim(), kind: val("kind"), grade: co ? val("grade") || "1" : "3", status: b.getAttribute("data-st") }, sop = props.status === "SOP", rv = props.status === "검토";
-      if (rv) props.status = "임시 저장";
-      if (!props.title) { msg.className = "msg bad"; msg.textContent = "문서 이름을 적어 주세요"; $("n-title").focus(); return; }
-      if (sop && !props.kind) { msg.className = "msg bad"; msg.textContent = "종류를 골라 주세요"; return; }
-      if (up.n) { msg.className = "msg"; msg.textContent = "이미지를 올리는 중이에요. 잠시 뒤 눌러 주세요."; return; }
-      var imgs = [], body = {}; eds.forEach(function (x) { body[x.getAttribute("data-k")] = serBlock(x, imgs); });
-      keep(true); busy = true;
-      [].forEach.call(f.querySelectorAll(".nd-acts .btn"), function (x) { x.disabled = true; });
-      msg.className = "msg"; msg.textContent = sop ? "SOP로 올리는 중…" : rv ? "검토 요청하는 중…" : "임시 저장하는 중…";
-      api("create", { props: props, body: body, imgs: imgs }).then(function (r) {
-        busy = "done"; store(NEW_KEY, null); if (S.editing === guard) S.editing = null;
-        msg.textContent = pic ? "대표 이미지를 붙이는 중…" : "거의 다 됐어요…";
-        // 12/2: 대표 이미지 올리기와 목록 새로 받기를 함께(SOP 올리기 17초 → 줄임)
-        var dev = store("tbw_dev"); if (rv && !dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); store("tbw_dev", dev); }
-        var rq = rv ? api("report", { msg: "[검토 요청] " + props.title, doc: r.id, dev: dev }).then(function () { return true; }, function () { return false; }) : null;   // 검토 요청 = 제보 한 줄(기존 제보 흐름)
-        return Promise.all([pic ? api("lead", { id: r.id, data: pic, cap: "" }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : null, loadList(), rq]).then(function (a) {
-          toast(sop ? "SOP로 올렸어요" : rv ? (a[2] ? "임시 저장하고 검토를 요청했어요" : "임시 저장했어요. 검토 요청은 [제보]로 다시 보내 주세요") : "임시 저장했어요(" + (co ? "회사 계정만" : "나와 회사 계정만") + " 보여요)");
-          go("#/d/" + r.id);
-        });
-      }).catch(function (err) {
-        if (busy === "done") { toast(err.message); return; }
-        busy = false; [].forEach.call(f.querySelectorAll(".nd-acts .btn"), function (x) { x.disabled = false; });
-        msg.className = "msg bad"; msg.innerHTML = "올리지 못했어요: " + esc(err.message) + '<br><span class="dim">쓰신 글은 이 기기에 남아 있어요. 다시 눌러 주세요.</span>';
+    var msg = $("n-msg");
+    function needTitle() { if ($("n-title").value.trim()) return false; msg.className = "msg bad"; msg.textContent = "문서 이름을 적어 주세요"; $("n-title").focus(); return true; }
+    function bodyNow() { var imgs = [], body = {}; eds.forEach(function (x) { body[x.getAttribute("data-k")] = serBlock(x, imgs); }); return { imgs: imgs, body: body }; }
+    // 저장 한 번: 처음 = 만들기, 다음부터 = 같은 문서 덮어쓰기(본문 칸만 바꿈, 대표 이미지는 그대로). status 'SOP'면 올리기까지
+    function persist(status, vals, noBase) {
+      var bn = bodyNow(), props = { title: $("n-title").value.trim(), status: status };
+      var kind = vals ? vals.kind : W.kind, grade = co ? (vals ? vals.grade : W.grade) || "1" : "3";
+      if (kind) props.kind = kind; else if (!W.id) props.kind = "";
+      props.grade = grade;
+      var full = props, send = props;
+      if (W.id && W.sent) { send = {}; Object.keys(full).forEach(function (k) { if (full[k] !== W.sent[k]) send[k] = full[k]; }); }   // 바뀐 칸만 보냄(수정 기록이 저장마다 쌓이지 않게)
+      var p = W.id ? api("save", { id: W.id, props: send, nb: bn.body, imgs: bn.imgs, base: noBase ? undefined : W.base || undefined }).then(function (r) { W.base = r.base; W.sent = full; return W.id; })
+        : api("create", { props: props, body: bn.body, imgs: bn.imgs }).then(function (r) { W.id = r.id; W.base = null; W.sent = full; return r.id; });
+      return p.then(function (id) {
+        // 대표 이미지는 한 번만 올림(올린 뒤 비움)
+        var lp = pic ? api("lead", { id: id, data: pic, cap: "" }).then(function () { pic = null; }).catch(function () { toast("대표 이미지는 문서에서 다시 올려 주세요"); }) : Promise.resolve();
+        return lp.then(function () { return id; });
       });
+    }
+    function afterDraft(firstId) {
+      if (firstId) { store(NEW_KEY, null); try { history.replaceState(history.state, "", "#/w/" + W.id); } catch (e) {} lastHash = "#/w/" + W.id; }
+      W.savedAt = Date.now(); keep(true); label();
+      if (firstId) { S.my = S.my || { draft: [], made: [], edited: [] }; S.my.draft.unshift({ id: W.id, title: $("n-title").value.trim(), t: new Date().toISOString() }); S.myAt = Date.now(); cnt(); loadList().then(function () { loadMy(true).then(cnt); }); }
+    }
+    function saveDraft() {
+      if (busy || needTitle()) return;
+      if (up.n) { msg.className = "msg"; msg.textContent = "이미지를 올리는 중이에요. 잠시 뒤 눌러 주세요."; return; }
+      var b = wb.querySelector(".wb-b"), t0 = b.textContent, first = !W.id; busy = true; b.disabled = true; b.textContent = "저장 중…"; msg.textContent = "";
+      function run(noBase) {
+        return persist("임시 저장", null, noBase).then(function () { afterDraft(first); toast("임시 저장했어요"); }, function (err) {
+          if (err && err.kind === "conflict") return askBar("다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?", [{ l: "덮어쓰기", v: 1, go: 1 }, { l: "그대로 두기", v: 0, esc: 1 }]).then(function (v) { if (v) return run(true); });
+          msg.className = "msg bad"; msg.innerHTML = "저장하지 못했어요: " + esc(err && err.message || "") + '<br><span class="dim">쓰신 글은 이 기기에 남아 있어요.</span>';
+        });
+      }
+      run(false).then(function () { busy = false; b.disabled = false; b.textContent = t0; });
+    }
+    // 올리기 층(SOP로 올리기 / 검토 요청)
+    function openPub() {
+      if (busy || needTitle()) return;
+      msg.textContent = ""; try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+      pubLayer({
+        co: co, name: $("n-title").value.trim(), kind: W.kind, grade: W.grade,
+        onPick: function (s) { W.kind = s.kind; W.grade = s.grade; keep(); },
+        pre: function () { return up.n ? "이미지를 올리는 중이에요. 잠시 뒤 눌러 주세요." : ""; },
+        onGo: function (v, say) {
+          busy = true; keep(true);
+          var sop = co;
+          say(sop ? "SOP로 올리는 중…" : "검토 요청하는 중…");
+          function run(noBase) {
+            return persist(sop ? "SOP" : "임시 저장", v, noBase).then(function (id) {
+              var rq = null;
+              if (!sop) { var dev = store("tbw_dev"); if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); store("tbw_dev", dev); } rq = api("report", { msg: ("[검토 요청] " + $("n-title").value.trim() + (v.note ? " — " + v.note : "")).slice(0, 1000), doc: id, dev: dev }).then(function () { return true; }, function () { return false; }); }
+              busy = "done"; store(NEW_KEY, null); store(NEW_KEY + ":" + id, null); if (S.editing === guard) S.editing = null;
+              return Promise.all([loadList(), rq]).then(function (a) {
+                S.myAt = 0; toast(sop ? "SOP로 올렸어요" : a[1] ? "임시 저장하고 검토를 요청했어요" : "임시 저장했어요. 검토 요청은 [제보]로 다시 보내 주세요");
+                go("#/d/" + id);
+              });
+            }, function (err) {
+              if (err && err.kind === "conflict") return askBar("다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?", [{ l: "덮어쓰기", v: 1, go: 1 }, { l: "그대로 두기", v: 0, esc: 1 }]).then(function (x) { if (x) return run(true); busy = false; throw err; });
+              busy = false; say("올리지 못했어요: " + (err && err.message || "") + " 쓰신 글은 이 기기에 남아 있어요.", true); throw err;
+            });
+          }
+          return run(false);
+        }
+      });
+    }
+    wb.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-w]"); if (!b) return; var k = b.getAttribute("data-w");
+      if (k === "draft") saveDraft(); else if (k === "pub") openPub(); else if (k === "list") go("#/my/draft");
     });
+  }
+  // 내 글(12/2 x): 내가 쓴 글 · 편집한 글 · 임시 저장된 글
+  var MY_TABS = [["made", "내가 쓴 글"], ["edited", "편집한 글"], ["draft", "임시 저장된 글"]];
+  document.addEventListener("click", function (e) {   // 임시 저장 문서 화면의 [SOP로 올리기](H8): 같은 올리기 층
+    var b = e.target.closest("[data-pubdoc]"); if (!b) return;
+    var id = b.getAttribute("data-pubdoc"), d = docById(id); if (!d) return;
+    pubLayer({ co: true, name: d.title, kind: d.kind || "", grade: d.grade || "1", onGo: function (v, say) {
+      say("SOP로 올리는 중…");
+      return api("save", { id: id, props: { kind: v.kind, grade: v.grade, status: "SOP" } }).then(function () { delete S.docCache[id]; return loadList(); }).then(function () { S.myAt = 0; toast("SOP로 올렸어요"); route(); }, function (err) { say("올리지 못했어요: " + (err && err.message || ""), true); throw err; });
+    } });
+  });
+  function viewMy(tab) {
+    setMode("page"); q.value = ""; title("내 글");
+    if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
+    if (!S.user) { main.innerHTML = note("로그인한 뒤에 볼 수 있어요.", "bad"); return; }
+    if (!/^(made|edited|draft)$/.test(tab)) tab = "made";
+    function dev() {   // 이 기기에만 있는 글(아직 만들지 않은 새 글)
+      var o = []; try { var r = JSON.parse(store(NEW_KEY) || "null"); if (r && r.b) o.push(r); } catch (e) {} return o;
+    }
+    function draw(M) {
+      var L = M ? M[tab] : null, dv = tab === "draft" ? dev() : [];
+      var tabs = '<nav class="mytabs" role="tablist" aria-label="내 글">' + MY_TABS.map(function (t) { var n = M && M[t[0]].length; return '<a role="tab" href="#/my/' + t[0] + '" aria-selected="' + (t[0] === tab) + '"' + (t[0] === tab ? ' class="on"' : "") + ">" + t[1] + (n ? "<small>" + n + "</small>" : "") + "</a>"; }).join("") + "</nav>";
+      var rows = "";
+      if (dv.length) rows += '<p class="my-sub">이 기기에만 있는 글</p><ol class="pl">' + dv.map(function (r, i) { return '<li><a href="#/new"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(r.t || "제목 없음") + '</span><span class="k">자동 저장 ' + hmOf(r.at) + "</span></a></li>"; }).join("") + "</ol>";
+      if (!M) rows += note("불러오는 중…");
+      else if (L.length) rows += (dv.length ? '<p class="my-sub">위키에 있는 글</p>' : "") + '<ol class="pl">' + L.map(function (d, i) {
+        var dt = fmtDate(d.t), href = tab === "draft" ? "#/w/" + d.id : "#/d/" + d.id, st = tab === "made" && d.status === "임시 저장" ? ' <span class="draft">· 임시 저장</span>' : "";
+        return '<li><a href="' + href + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(d.title || "제목 없음") + st + '</span><span class="k">' + esc((d.kind ? d.kind + " · " : "") + dt) + "</span></a></li>";
+      }).join("") + "</ol>";
+      else if (!dv.length) rows += tab === "draft" ? '<p class="state">임시 저장한 글이 없어요. <a href="#/new">글쓰기</a></p>' : note(tab === "made" ? "아직 쓴 글이 없어요." : "아직 편집한 글이 없어요.");
+      main.innerHTML = '<h1 class="rt">내 글</h1>' + tabs + rows + '<p class="dim my-foot">웹에서 만들고 고친 것만 보여요.</p>';
+    }
+    draw(S.my || null);
+    loadMy(true).then(function (M) { if (location.hash.indexOf("#/my") === 0) draw(M || { made: [], edited: [], draft: [] }); });
   }
   function checkArchive() {
     if (!S.user || S.user.level < 2) return Promise.resolve(null);
@@ -1676,6 +1814,7 @@
     else S.restore = curPos();                                                              // 같은 화면 다시 그리기: 지금 자리 유지
     S.fwd = false;
     lastHash = location.hash;
+    document.documentElement.classList.remove("writing"); if ($("wbar")) $("wbar").remove(); if ($("pub")) $("pub").remove(); if ($("pubbk")) $("pubbk").remove();   // (12/2 x) 글쓰기 화면의 상단바 버튼·층 정리
     var h = location.hash.replace(/^#\/?/, ""), p = h.split("/");
     dd.style.display = "none";
     if (p[0] !== "d" && S.restore) { var o0 = S.restore; S.restore = null; setTimeout(function () { restorePos(o0); }, 0); }
@@ -1688,6 +1827,8 @@
     else if (p[0] === "k" && p[1]) { var kn = decodeURIComponent(p[1]); if (HUB[kn] && HUB[kn].kind) viewHub(kn, ""); else viewKind(kn); }
     else if (p[0] === "e" && p[1]) location.replace("#/d/" + p[1]);
     else if (p[0] === "new") viewNew(p[1] ? decodeURIComponent(p.slice(1).join("/")) : "");
+    else if (p[0] === "w" && p[1]) viewNew("", p[1]);
+    else if (p[0] === "my") viewMy(p[1] || "made");
     else if (p[0] === "guide") viewGuide();
     else if (p[0] === "archive") viewArchive();
     else if (p[0] === "recent") viewRecent();

@@ -122,6 +122,44 @@
   .gb:hover { border-color: var(--gray-4); }
   .nd2 .nd-t { width: 100%; border: 0; border-bottom: var(--bw) solid var(--line); background: none; padding: var(--sp-2) 0 10px; font-size: var(--fs-h1); font-weight: var(--fw-h1); color: var(--white); border-radius: 0; }
   .nd2 .nd-t:focus { outline: none; border-color: var(--white); }
+  html { scrollbar-gutter: stable; }   /* (12/2 x) 긴 문서에서 스크롤바가 생겨도 글 시작점이 움직이지 않게 */
+  /* (12/2 x) 글쓰기: 상단바 오른쪽 버튼 · 올리기 층 · 이어 쓰기 막대 · 내 글 */
+  html.writing #sbtn { display: none; }
+  .wbar { margin-left: auto; margin-right: 4px; display: flex; align-items: center; gap: var(--sp-2); }
+  .wbar button { position: relative; height: 34px; border-radius: var(--r-pill); font-family: var(--font-body); font-size: var(--fs-base); font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .wbar button::after { content: ""; position: absolute; inset: -5px -2px; }
+  .wb-d { display: inline-flex; align-items: center; height: 34px; border: var(--bw) solid var(--btn-line); border-radius: var(--r-pill); }
+  .wb-b { padding: 0 14px; border: 0; background: none; color: var(--text); }
+  .wb-n { width: 36px; padding: 0; border: 0; border-left: var(--bw) solid var(--line) !important; border-radius: 0 !important; background: none; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .wb-n[hidden] { display: none; }
+  .wb-p { padding: 0 14px; border: 0; background: var(--white); color: var(--black); }
+  .wbar button:disabled { opacity: .5; cursor: default; }
+  @media (max-width: 480px) { .wb-n { display: none; } }
+  .pub-bk { position: fixed; inset: 0; z-index: 38; background: transparent; }
+  .pub { position: fixed; z-index: 40; top: calc(var(--hd) + 8px); right: 16px; width: 400px; max-width: calc(100vw - 16px); max-height: calc(100svh - var(--hd) - 24px); overflow-y: auto; padding: var(--sp-5); background: var(--gray-2, #1C1B22); border: var(--bw) solid var(--gray-3, #2E2D35); border-radius: var(--r-md); box-shadow: 0 8px 28px rgba(0, 0, 0, .5); }
+  .pub-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
+  .pub-tt { font-size: var(--fs-xl); font-weight: 500; }
+  .pub-x { width: 44px; height: 44px; margin: -10px -12px -10px 0; padding: 0; border: 0; background: none; color: var(--white); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .pub-x svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .pub-nm { display: flex; flex-direction: column; gap: 2px; margin: 0 0 var(--sp-4); } .pub-nm span:first-child { color: var(--dim); font-size: var(--fs-sm); } .pub-v { font-size: var(--fs-base); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pub-r { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
+  .pub-r textarea { width: 100%; box-sizing: border-box; padding: var(--sp-3); border: var(--bw) solid var(--line); border-radius: var(--r-md); background: var(--box); font-size: var(--fs-base); resize: vertical; }
+  .pub-m { min-height: 0; margin: 0 0 var(--sp-2); font-size: var(--fs-md); }
+  .pub-a { display: flex; justify-content: flex-end; gap: var(--sp-2); } .pub-a .btn, .pub-a .btn.ghost { font-weight: 500; } .pub-a .btn:disabled { opacity: .5; }
+  @media (max-width: 480px) {
+    .pub-bk { background: rgba(9, 8, 14, .6); }
+    .pub { top: auto; left: 0; right: 0 !important; bottom: 0; width: 100%; max-width: none; max-height: 85svh; padding: var(--sp-5) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); border-width: var(--bw) 0 0; border-radius: var(--r-md) var(--r-md) 0 0; }
+    .pub-a .btn { flex: 1; }
+  }
+  .nd-resume { margin: 0 0 var(--sp-3); border: var(--bw) solid var(--line); border-radius: var(--r-md); } .nd-resume[hidden] { display: none; }
+  .nd-resume button { position: relative; } .nd-resume button::after { content: ""; position: absolute; inset: -5px -2px; } .nd-resume button[data-r="go"] { background: var(--white); color: var(--black); border-color: var(--white); }
+  .hcnt { margin: 0 0 var(--sp-3); height: 20px; line-height: 20px; text-align: center; color: var(--dim); font-size: var(--fs-sm); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .m-cnt { margin-left: auto; color: var(--dim); font-size: var(--fs-sm); font-weight: 400; }
+  .mytabs { display: flex; border-bottom: var(--bw) solid var(--line); margin: 0 0 var(--sp-3); }
+  .mytabs a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 var(--sp-4); color: var(--dim); font-size: var(--fs-base); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .mytabs a.on { color: var(--text); font-weight: 500; border-bottom-color: var(--white); } .mytabs small { color: var(--dim); font-size: var(--fs-sm); font-weight: 400; }
+  @media (max-width: 480px) { .mytabs a { flex: 1; padding: 0 4px; } }
+  .my-sub { margin: var(--sp-3) 0 0; color: var(--dim); font-size: var(--fs-sm); } .my-foot { margin: var(--sp-5) 0 0; font-size: var(--fs-sm); }
+  .draft-up { position: relative; height: 30px; padding: 0 12px; margin-left: var(--sp-2); border: var(--bw) solid var(--btn-line); border-radius: var(--r-pill); background: none; color: var(--text); font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 500; cursor: pointer; vertical-align: middle; } .draft-up::after { content: ""; position: absolute; inset: -7px -2px; }
   .nd-o, .dset-r { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) 10px; margin: 14px 0 var(--sp-5); }
   .dset-r { margin: 0 0 var(--sp-3); }
   .nd-l { color: var(--dim); font-size: var(--fs-sm); font-weight: 600; } .nd-o .nd-l + .chips + .nd-l { margin-left: 10px; }

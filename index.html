@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z3"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z5"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -724,10 +724,13 @@
   .it.pq .it-t { transition: transform .18s ease; } .it.pq:hover .it-t, .it.pq.on .it-t { transform: translateX(3px); }
   .it.pq.pq-in { animation: pq-in .3s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(60ms + var(--i) * 35ms); }
   @keyframes pq-in { from { opacity: 0; transform: translateY(8px); } }
-  .pq-g .it.pq:nth-child(-n+3) .pq-n { color: var(--text); font-weight: 800; }   /* 1~3위만 숫자 진하게 */
+  /* (12/3 z5) 단 쌤 "숫자에 볼드 처리는 하지 마" → 1~3위 강조 없앰, 아래 띠 숫자도 보통 굵기 */
+  .dd-f .hc-v { font-weight: 500; }
   .dd-f { animation: dd-f-in .3s ease .22s backwards; } @keyframes dd-f-in { from { opacity: 0; } }
   /* (12/3 z3) 인기 검색어는 PC·휴대폰 모두 한 단, 검색 상자 아래로 쭉(단 쌤). 열 줄이어도 덜 길게 줄 높이 40px */
   .pq-g { display: block; } .dd .it.pq { min-height: 40px; }
+  /* (12/3 z4) PC 인기 검색어 펼침은 폭 380px로 좁혀 검색 상자 왼쪽에서 내려옴(단 쌤 "가로로 뚱뚱해"). 글자를 쳐서 나오는 찾기 결과는 원래 폭 */
+  @media (min-width: 768px) { .hsrch .dd:has(.pq-h) { left: 16px; right: auto; width: min(380px, calc(100% - 32px)); } }
   @media (prefers-reduced-motion: reduce) { .dd, .dd-f, .it.pq.pq-in { animation: none; } .it.pq .it-t { transition: none; } }
   /* (12/2 j) WIKI 딱지: BUTFIT 마지막 T 위쪽 끝에 도장처럼 걸침(로고 크기 기준 % 위치) */
   .logo-s b { position: absolute; left: calc((100% - 18px) * .8); top: -12%; white-space: nowrap; letter-spacing: .06em; font-size: 9px; font-weight: 900; line-height: 1; letter-spacing: .02em; padding: 1px 3px; background: var(--white); color: var(--black); border-radius: var(--r-xs); box-shadow: 0 0 0 .5px var(--black); transform: rotate(-8deg);   /* (12/2) 흰 판 + 검정 글자, 여백 최소 */ transform-origin: 50% 50%; }

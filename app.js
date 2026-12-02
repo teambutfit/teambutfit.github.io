@@ -122,7 +122,9 @@
   function pqClock() { if (!S.pqAt) return ""; var d = new Date(S.pqAt); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " 기준"; }
   function pqHtml(l, enter) {   // (12/2 w) 맥박 점 + 기준 시각 + (열릴 때만) 1위부터 차례로 올라옴
     return '<div class="dd-h pq-h"><i class="pq-live" aria-hidden="true"></i><span>실시간 인기 검색어</span><time class="pq-t">' + pqClock() + "</time></div>" +
-      l.map(function (t, i) { return '<a class="it pq' + (enter ? " pq-in" : "") + '" style="--i:' + i + '" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="pq-n">' + (i + 1) + '</span><span class="it-t">' + esc(t) + "</span></a>"; }).join("");
+      // (12/3 y) 두 단(1~5 | 6~10, 네이버식 세로 흐름). 단 높이 = 반올림(개수/2)
+      '<div class="pq-g" style="--rows:' + Math.max(1, Math.ceil(l.length / 2)) + '">' +
+      l.map(function (t, i) { return '<a class="it pq' + (enter ? " pq-in" : "") + '" style="--i:' + i + '" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="pq-n">' + (i + 1) + '</span><span class="it-t">' + esc(t) + "</span></a>"; }).join("") + "</div>";
   }
   function drawRecent() {
     var l = pqList(); sel = -1;

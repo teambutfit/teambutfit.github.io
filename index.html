@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203x"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203y"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -713,7 +713,22 @@
   /* (12/3 w) 화면 제목 아래 회색 설명 한 줄 */
   .rt-sub { margin: -6px 0 var(--sp-5); color: var(--dim); font-size: var(--fs-sm); line-height: 1.5; }
   /* (12/3 x) 소개 두 줄: 대문 검색 상자가 열리면 그 아래 진한 띠(단 쌤: "검색 상자가 열리잖아. 그 아래에 진하게 처리하고 저걸 넣자") */
-  .dd-f { padding: 12px 18px 14px; background: var(--black); border-top: var(--bw) solid var(--line); text-align: center; color: var(--dim); font-size: var(--fs-sm); line-height: 1.5; font-variant-numeric: tabular-nums; } .dd-f span { display: block; } .dd-f .hc-i { margin-bottom: 2px; color: var(--btn-text); font-size: var(--fs-base); font-weight: 500; } .dd-f:first-child { border-top: 0; }
+  /* (12/3 y) 단 쌤 "너무 뚱뚱하다, 한 줄로", "검정 박스가 둔하다" → 높이 28px 한 줄. 휴대폰(480 이하)은 숫자 줄만 */
+  .dd-f { padding: 6px 16px; background: var(--black); border-top: var(--bw) solid var(--line); text-align: center; color: var(--dim); font-size: 11px; line-height: 1.4; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; } .dd-f:first-child { border-top: 0; }
+  .dd-f span { display: inline; } .dd-f .hc-i { margin: 0; color: var(--btn-text); font-size: 11px; font-weight: 500; } .dd-f .hc-i::after { content: "  ·  "; white-space: pre; color: var(--dim); font-weight: 400; }
+  @media (max-width: 480px) { .dd-f .hc-i { display: none; } }
+  /* (12/3 y) 검색 상자 밑 펼침(단 쌤 "디자인과 애니메이션을 좀 더 성의 있게"): 위에서 아래로 접힌 종이가 풀리듯 열리고(0.26초), 줄은 위부터 차례로, 아래 띠는 마지막에 */
+  .dd { transform-origin: 50% 0; animation: dd-open .26s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes dd-open { from { opacity: 0; transform: translateY(-6px); clip-path: inset(0 0 100% 0 round var(--r-md)); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round var(--r-md)); } }
+  .dd .it { transition: background-color .15s ease; }
+  .it.pq .it-t { transition: transform .18s ease; } .it.pq:hover .it-t, .it.pq.on .it-t { transform: translateX(3px); }
+  .it.pq.pq-in { animation: pq-in .3s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(60ms + var(--i) * 35ms); }
+  @keyframes pq-in { from { opacity: 0; transform: translateY(8px); } }
+  .pq-g .it.pq:nth-child(-n+3) .pq-n { color: var(--text); font-weight: 800; }   /* 1~3위만 숫자 진하게 */
+  .dd-f { animation: dd-f-in .3s ease .22s backwards; } @keyframes dd-f-in { from { opacity: 0; } }
+  /* 휴대폰도 두 단: 열 줄이 한 화면 밖으로 넘치지 않게(375에서 한 단이면 874px까지 내려감) */
+  .pq-g { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; column-gap: var(--sp-2); padding: 0 var(--sp-2) var(--sp-1); } .pq-g .it.pq { padding-left: 10px; padding-right: 10px; border-radius: var(--r-sm, 8px); }
+  @media (prefers-reduced-motion: reduce) { .dd, .dd-f, .it.pq.pq-in { animation: none; } .it.pq .it-t { transition: none; } }
   /* (12/2 j) WIKI 딱지: BUTFIT 마지막 T 위쪽 끝에 도장처럼 걸침(로고 크기 기준 % 위치) */
   .logo-s b { position: absolute; left: calc((100% - 18px) * .8); top: -12%; white-space: nowrap; letter-spacing: .06em; font-size: 9px; font-weight: 900; line-height: 1; letter-spacing: .02em; padding: 1px 3px; background: var(--white); color: var(--black); border-radius: var(--r-xs); box-shadow: 0 0 0 .5px var(--black); transform: rotate(-8deg);   /* (12/2) 흰 판 + 검정 글자, 여백 최소 */ transform-origin: 50% 50%; }
   .ibtn { display: inline-flex; }

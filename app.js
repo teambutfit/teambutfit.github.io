@@ -487,10 +487,18 @@
   }
   // ── 사람·도움이 됐어요(12/2) ──────────────────────────────────
   // 사진: 구글 프로필 사진(흑백), 없으면 이름 첫 글자. 회사 계정이면 누르면 그 사람 프로필(#/u/이메일 앞부분)
+  // (12/2 단 쌤) 사진이 없으면 이름 한 글자: 한글은 성을 뺀 이름 첫 글자('김단'→'단', '박민규'→'민'), 영문은 첫 글자 대문자. 이름도 없으면 사람 아이콘
+  var USER_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+  function ini(n) {
+    n = String(n || "").trim(); if (!n || n.indexOf("@") >= 0 || n === "위키 사용자") return "";
+    if (/^[\uAC00-\uD7A3]{2,5}$/.test(n)) return n.charAt(1);
+    return n.charAt(0).toUpperCase();
+  }
   function av(p, cls) {
     if (!p) return "";
-    var inner = p.p ? '<img alt="" src="' + esc(p.p) + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentNode.textContent=this.parentNode.getAttribute(\'data-i\')">' : esc((p.n || "?").trim().charAt(0) || "?");
-    var a = ' class="av' + (cls ? " " + cls : "") + '" data-i="' + esc((p.n || "?").trim().charAt(0) || "?") + '" title="' + esc(p.n || "") + '"';
+    var i = ini(p.n), ih = i ? esc(i) : USER_SVG;
+    var inner = p.p ? '<img alt="" src="' + esc(p.p) + '" referrerpolicy="no-referrer" loading="lazy" onerror="var s=this.parentNode;if(s.getAttribute(\'data-i\'))s.textContent=s.getAttribute(\'data-i\');else this.remove()">' : ih;
+    var a = ' class="av' + (cls ? " " + cls : "") + '" data-i="' + esc(i) + '" title="' + esc(p.n || "") + '"';
     return p.u && isStaff() ? '<a' + a + ' href="#/u/' + encodeURIComponent(p.u) + '">' + inner + "</a>" : "<span" + a + ">" + inner + "</span>";
   }
   function docFoot(d, j) {
@@ -534,7 +542,7 @@
       function li(list, fn) { return list.length ? '<ol class="pl">' + list.map(fn).join("") + "</ol>" : '<p class="state">아직 없어요</p>'; }
       main.innerHTML = '<section class="prof"><div class="prof-h">' + av({ n: P.name, p: P.pic }, "big") +
         '<div class="prof-n"><h1>' + esc(P.name) + "</h1>" + (tags.length ? '<p class="prof-t">' + tags.map(esc).join('<i></i>') + "</p>" : "") + (P.email ? '<p class="prof-e">' + esc(P.email) + "</p>" : "") + "</div></div>" +
-        '<div class="stats"><div><b>' + P.stats.created + "</b><span>만든 문서</span></div><div><b>" + P.stats.edits + "</b><span>고친 횟수</span></div><div><b class=\"g\">" + P.stats.helpful + "</b><span>받은 도움이 됐어요</span></div></div>" +
+        '<div class="stats"><div><b>' + P.stats.created + "</b><span>만든 문서</span></div><div><b>" + P.stats.edits + "</b><span>고친 횟수</span></div><div><b class=\"g\">" + P.stats.helpful + "</b><span>도움이 됐어요</span></div></div>" +
         '<h2 class="rh">만든 문서</h2>' + li(P.mine, function (x, i) { return '<li><a href="#/d/' + x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(x.title) + '</span>' + (x.likes ? '<span class="k">도움 ' + x.likes + "</span>" : "") + "</a></li>"; }) +
         '<h2 class="rh">최근 고친 문서</h2>' + li(P.recent, function (x, i) { return '<li><a href="#/d/' + x.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(x.title) + '</span><span class="k">' + fmtDate(new Date(x.t).toISOString()) + "</span></a></li>"; }) +
         '<p class="prof-f">웹에서 만들고 고친 것만 세요. 지우거나 보관한 문서는 목록에서 빠져요.</p></section>';
@@ -1180,7 +1188,9 @@
   function loadOpts() { return S.opts ? Promise.resolve(S.opts) : api("meta").then(function (j) { S.opts = j.options; return S.opts; }); }
   // 새 문서(12/2 단 쌤): 양식 대신 바로 틀이 보이는 편집 화면. 이름 → 종류·공개 범위 한 줄 → 대표 이미지+목차 → 개요·목적(콜아웃)·방법·구성
   // [임시 저장] = 상태 '임시 저장'(편집하는 분만 보임) / [SOP로 올리기] = 'SOP'. 등급 기본 1
-  var KINDS = ["제품", "운영", "조직"];   // 제품 = 있는 것(기준·상태), 운영 = 하는 일(절차), 조직 = 하는 사람
+  // (12/2 단 쌤) 분류 다섯, 나누는 기준 = 어떻게 관리하나. 이름·순서·아이콘은 이 배열 한 곳에서. wide = 대문에서 가로로 긴 카드
+  var KIND_CONF = [{ k: "철학", icon: "b-k-phil.svg", wide: 1 }, { k: "제품", icon: "b-k-prod.svg", subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] }, { k: "서비스", icon: "b-k-svc.svg" }, { k: "운영", icon: "b-k-ops.svg" }, { k: "조직", icon: "b-k-org.svg", subs: [{ hub: "p" }, { hub: "b" }] }];
+  var KINDS = KIND_CONF.map(function (x) { return x.k; });
   function chipRow(nm, list, val) { return '<div class="chips sm">' + list.map(function (o) { return '<label><input type="radio" name="' + nm + '" value="' + esc(o.v) + '"' + (o.v === val ? " checked" : "") + "><span>" + esc(o.l) + "</span></label>"; }).join("") + "</div>"; }
   function plainMd(t) {
     var out = [], list = null;
@@ -1332,21 +1342,39 @@
 
   // ── 로그인 ─────────────────────────────────────────────────────
   var ub = $("user"), panel = $("login");
-  var USER_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+  // 머리줄 원 안: 구글 사진 > 이름 한 글자 > 사람 아이콘. 사진이 안 열리면 글자로
+  function uInner(pic, n) {
+    var i = ini(n);
+    return pic ? '<img alt="" src="' + esc(pic) + '" referrerpolicy="no-referrer" onerror="var b=this.parentNode;b.classList.remove(\'pic\');' + (i ? 'b.classList.add(\'ini\');b.textContent=\'' + esc(i) + '\'' : 'this.remove()') + '">' : i ? '<span class="ui">' + esc(i) + "</span>" : USER_SVG;
+  }
+  // (12/2) 구글 사진은 로그인할 때만 저장됨 → 사진 기능 전에 로그인한 기기는 사진이 비어 있음. 7일에 한 번 구글 자동 로그인(One Tap)으로 조용히 다시 받아 옴
+  var pendOpen = false;
+  function picRefresh() {
+    if (!S.cfg || !S.cfg.clientId || inApp()) return;
+    var last = Number(store("tbw_pt") || 0); if (Date.now() - last < 7 * 864e5) return;
+    store("tbw_pt", String(Date.now()));
+    gsi().then(function () {
+      google.accounts.id.initialize({ client_id: S.cfg.clientId, auto_select: true, cancel_on_tap_outside: true, use_fedcm_for_prompt: true, callback: function (r) {
+        api("login", { idToken: r.credential }).then(function (j) { if (!j || !j.t) return; S.t = j.t; store("tbw_t", j.t); if (j.user) { S.user = j.user; drawUser(); } }).catch(function () {});
+      } });
+      google.accounts.id.prompt();
+    }).catch(function () {});
+  }
   function drawUser() {
     // 로그인하면 이름 대신 사람 모양 아이콘(단 쌤 12/1). 이름은 마우스를 올리면 보임
     if (S.user) {
       var nm = S.user.name || S.user.email.split("@")[0];
-      if (S.user.pic) ub.innerHTML = '<img alt="" src="' + esc(S.user.pic) + '" referrerpolicy="no-referrer">';
-      else ub.innerHTML = USER_SVG;
+      ub.innerHTML = uInner(S.user.pic, S.user.name);
       ub.title = nm; ub.setAttribute("aria-label", nm + " (로그인됨)");
     } else if (S.t && !S.ready) {   // (12/2 #51) 기기에 로그인 정보가 있는데 아직 확인 전: '로그인' 대신 빈 원(지난번 사진·이름이 있으면 그것)
       var u0 = null; try { u0 = JSON.parse(store("tbw_ui") || "null"); } catch (e) {}
-      ub.innerHTML = u0 && u0.pic ? '<img alt="" src="' + esc(u0.pic) + '" referrerpolicy="no-referrer">' : u0 ? USER_SVG : "";
+      ub.innerHTML = u0 ? uInner(u0.pic, u0.n) : "";
       ub.title = u0 && u0.n || ""; ub.setAttribute("aria-label", "로그인 확인 중");
-      ub.classList.add("in", "chk"); ub.classList.toggle("pic", !!(u0 && u0.pic)); ub.classList.toggle("wait", !u0); return;
+      ub.classList.add("in", "chk"); ub.classList.toggle("pic", !!(u0 && u0.pic)); ub.classList.toggle("ini", !!(u0 && !u0.pic && ini(u0.n))); ub.classList.toggle("wait", !u0); return;
     } else { ub.textContent = "로그인"; ub.title = ""; ub.setAttribute("aria-label", "로그인"); }
-    ub.classList.remove("wait", "chk"); ub.classList.toggle("in", !!S.user); ub.classList.toggle("pic", !!(S.user && S.user.pic));
+    ub.classList.remove("wait", "chk"); ub.classList.toggle("in", !!S.user); ub.classList.toggle("pic", !!(S.user && S.user.pic)); ub.classList.toggle("ini", !!(S.user && !S.user.pic && ini(S.user.name)));
+    if (pendOpen && S.ready) { pendOpen = false; if (panel.hidden) openPanel(); }
+    if (S.user && !S.user.pic) picRefresh();
     if (S.user) store("tbw_ui", JSON.stringify({ n: S.user.name || "", pic: S.user.pic || "" })); else if (S.ready || !S.t) store("tbw_ui", null);
   }
   function inApp() { return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); }
@@ -1361,7 +1389,7 @@
       var mp = $("me-p"); if (mp) mp.onclick = function () { panel.hidden = true; };
       if (isStaff()) api("profile", { u: "me" }).then(function (P) {   // 내 기여: 웹에서 한 일만 셈. 순위표 없음
         var c = $("me-c"); if (!c) return;
-        c.innerHTML = "<b>내 기여</b><span>만든 문서 " + P.stats.created + "</span><span>고친 횟수 " + P.stats.edits + "</span><span>받은 도움 " + P.stats.helpful + "</span>" +
+        c.innerHTML = "<b>내 기여</b><span>만든 문서 " + P.stats.created + "</span><span>고친 횟수 " + P.stats.edits + "</span><span>도움이 됐어요 " + P.stats.helpful + "</span>" +
           (P.recent.length ? '<div class="me-r">' + P.recent.slice(0, 3).map(function (x) { return '<a href="#/d/' + x.id + '">' + esc(x.title) + "</a>"; }).join("") + "</div>" : "");
         c.onclick = function (e) { if (e.target.closest("a")) panel.hidden = true; };
       }).catch(function () { var c = $("me-c"); if (c) c.innerHTML = ""; });
@@ -1393,8 +1421,9 @@
   function gsi() {
     return gsiP || (gsiP = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
   }
-  ub.addEventListener("click", function () { if (panel.hidden) openPanel(); else panel.hidden = true; });
-  document.addEventListener("click", function (e) { if (!panel.hidden && !e.target.closest("#login") && e.target !== ub) panel.hidden = true; });
+  // (12/2) 원 안의 사진·글자·아이콘을 눌러도 같은 단추로(전에는 안쪽을 누르면 문서 쪽 클릭이 창을 바로 닫음). 확인 중에 누르면 확인 끝나고 열림
+  ub.addEventListener("click", function () { if (ub.classList.contains("chk")) { pendOpen = true; return; } if (panel.hidden) openPanel(); else panel.hidden = true; });
+  document.addEventListener("click", function (e) { if (!panel.hidden && !e.target.closest("#login") && !e.target.closest("#user")) panel.hidden = true; });
 
   // ── 길 찾기(주소의 # 뒤) ───────────────────────────────────────
   // 편집 중인 글이 있으면 다른 화면으로 가기 전에 묻기(글은 이미 기기에 임시 보관)
@@ -1446,20 +1475,18 @@
   // ── 포지션·지점 허브(12/2, 단 쌤): 허브도 각 항목도 '위키 문서 하나'. 같은 이름의 위키 문서가 있으면 그 내용을, 없으면 빈 틀.
   // 이름·묶음·배지는 여기 한 곳(HUB)에서 고침. 세 번째 허브는 HUB에 하나 더 넣고 대문 카드가 자동으로 붙음
   var HUB = {
-    "제품": { title: "제품", kind: "제품", icon: "b-k-prod.svg", home: 1, subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] },
-    "운영": { title: "운영", kind: "운영", icon: "b-k-ops.svg", home: 1 },
-    "조직": { title: "조직", kind: "조직", icon: "b-k-org.svg", home: 1, subs: [{ hub: "p" }, { hub: "b" }] },
     p: { title: "포지션", parent: "조직", icon: "b-hub-pos.svg", groups: [
       { h: "코치", items: [{ n: "프리랜서", b: "fl" }, { n: "풀타임", b: "ft" }, { n: "헤드", b: "hd" }, { n: "GM", b: "gm", tags: ["총괄"] }, { n: "SGM", b: "sgm", tags: ["총괄"] }] },
       { h: "운영실", items: [{ n: "SV", b: "sv" }, { n: "SV 팀장", b: "svl" }, { n: "운영실장", b: "lead" }, { n: "운영지원 매니저", b: "os" }, { n: "영업기획 매니저", b: "sales" }, { n: "제품팀", b: "prod" }] }] },
     b: { title: "지점", parent: "조직", icon: "b-hub-branch.svg", groups: [
       { h: "지점", items: ["가산", "신도림", "광화문", "합정", "마곡", "판교", "도곡", "삼성", "역삼GFC", "마포", "상도"].map(function (n) { return { n: n }; }) }] }
   };
+  KIND_CONF.forEach(function (x) { HUB[x.k] = { title: x.k, kind: x.k, icon: x.icon, home: 1, wide: x.wide, subs: x.subs }; });
   // 지점 사진(세로 3:4). 사진 파일을 사이트에 올린 뒤 여기에만 적으면 됨. 예: "가산": "br-가산.jpg"
   var BR_PHOTO = { "가산": "br-1.jpg", "광화문": "br-2.jpg", "도곡": "br-3.jpg", "마곡": "br-4.jpg", "마포": "br-5.jpg", "삼성": "br-6.jpg", "신도림": "br-7.jpg", "역삼GFC": "br-8.jpg", "판교": "br-9.jpg", "합정": "br-10.jpg" };   // 상도는 사진 없음(회색 카드)
   function hubHref(k) { return HUB[k].kind ? "#/k/" + encodeURIComponent(k) : "#/" + k + "/"; }
   function hubCards() {
-    return '<h2 class="hub-t">TB를 이루는 것</h2><nav class="hubs" aria-label="TB를 이루는 것">' + Object.keys(HUB).filter(function (k) { return HUB[k].home; }).map(function (k) { return '<a href="' + hubHref(k) + '"><img alt="" src="' + HUB[k].icon + '"><span>' + esc(k) + "</span></a>"; }).join("") + "</nav>";
+    return '<h2 class="hub-t">TB를 이루는 것</h2><nav class="hubs" aria-label="TB를 이루는 것">' + KINDS.filter(function (k) { return HUB[k] && HUB[k].home; }).map(function (k) { return '<a href="' + hubHref(k) + '"' + (HUB[k].wide ? ' class="wide"' : "") + '><img alt="" src="' + HUB[k].icon + '"><span>' + esc(k) + "</span></a>"; }).join("") + "</nav>";
   }
   function hubItem(t, name) { var f = null; (HUB[t].groups || []).forEach(function (g) { g.items.forEach(function (it) { if (it.n === name) f = it; }); }); return f || { n: name }; }
   function docByTitle(t) { var k = norm(t), f = null; S.docs.forEach(function (d) { if (!f && norm(d.title) === k) f = d; }); return f; }
@@ -1601,7 +1628,7 @@
         if (location.hash !== here) return;
         main.innerHTML = '<section class="hist">' + back + '<h1 class="rt">역사 <span class="cnt">' + esc(H.doc.title) + "</span></h1>" +
           (H.rows.length ? '<ol class="pl hl">' + H.rows.map(function (r) {
-            var inner = '<span class="t">' + esc(r.sum || r.kind) + '</span><span class="k">' + esc(r.who || "") + " · " + fmtTime(r.t).slice(5).replace("-", ".") + "</span>";
+            var inner = '<span class="t">' + esc(r.sum || r.kind) + '</span><span class="k">' + (r.who ? av({ n: r.who, p: r.pic }) + " " : "") + esc(r.who || "") + " · " + fmtTime(r.t).slice(5).replace("-", ".") + "</span>";
             return "<li>" + (r.has ? '<a href="#/h/' + id + "/" + r.hid + '">' + inner + "</a>" : '<div class="hl-r">' + inner + "</div>") + "</li>";
           }).join("") + "</ol>" : note("아직 웹에서 고친 기록이 없어요.")) + "</section>";
       }).catch(function (e) { main.innerHTML = '<section class="hist">' + back + note(e.message, "bad") + "</section>"; });

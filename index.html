@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z6"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z7"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -335,7 +335,7 @@
   @keyframes pq-in { from { opacity: 0; transform: translateY(6px); } }
   @media (prefers-reduced-motion: reduce) { .pq-live, .it.pq-in { animation: none; } }   /* (12/2 r) 실시간 인기 검색어: 순위 회색 500, 검색어 400 */
   .it.pq { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--sp-3); min-height: 44px; }
-  .pq-n { flex: none; min-width: 16px; color: var(--dim); font-weight: 500; font-size: var(--fs-md); font-variant-numeric: tabular-nums; text-align: right; }
+  .pq-n { flex: none; min-width: 16px; color: var(--dim); font-weight: 400; font-size: var(--fs-md); font-variant-numeric: tabular-nums; text-align: right; }
   .it.pq .it-t { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
   mark.shl { background: rgba(255,255,255,.13); color: inherit; text-decoration: underline; text-decoration-color: rgba(255,255,255,.7); text-decoration-thickness: 1px; text-underline-offset: 3px; border-radius: var(--r-xs); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .rh { font-size: var(--fs-md); font-weight: var(--fw-lab); color: var(--dim); margin: var(--sp-5) 0 0; }
@@ -942,7 +942,8 @@
   .at-l .k { flex: none; max-width: 40%; overflow: hidden; color: var(--dim); font-size: var(--fs-xs); white-space: nowrap; text-overflow: ellipsis; }
   .at-l .draft { color: var(--dim); font-size: var(--fs-xs); font-weight: 400; }
   /* (12/3 z6 단 쌤) 대문 검색 펼침 = 검색 상자와 한 몸. 상자 양옆 둥근 선이 그대로 타고 내려와 아래에서 둥글게 닫힘, 사이 빈틈 없음, 위에서 아래로 차라락 */
-  .hsrch .sb:has(.dd[style*="block"]) input { border: 2px solid var(--white); border-bottom-color: transparent; border-radius: 28px 28px 0 0; box-shadow: none; padding-left: 51px; }
+  .hsrch .sb input, .hsrch .sb input:focus { border: 2px solid var(--white); box-shadow: none; transition: none; }   /* (12/3 z7 단 쌤 "열렸을 때 흰 테두리 두께가 달라짐") 닫힘·누름·열림 모두 2px */
+  .hsrch .sb:has(.dd[style*="block"]) input { border-bottom-width: 0; border-radius: 28px 28px 0 0; }   /* (z7) 아래 테두리를 투명 대신 0: 옆선 끝이 비스듬히 깎여 바깥으로 삐져나오던 것 없앰 */
   .hsrch .sb .dd { left: 0; right: 0; top: 100%; margin-top: 0; border: 2px solid var(--white); border-top: 0; border-radius: 0 0 28px 28px; background: var(--box) linear-gradient(var(--line), var(--line)) no-repeat 20px 0 / calc(100% - 40px) 1px; animation: dd-roll .34s cubic-bezier(.2, .8, .2, 1); }
   @keyframes dd-roll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
   .hsrch .sb .dd .dd-f { border-top-color: var(--line); }

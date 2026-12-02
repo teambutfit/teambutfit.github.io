@@ -171,8 +171,8 @@
     // (12/2 BI) 대문 = 철학 초록 면(대표 한 문장) → 1~4 칸 → 맨 아래 한 줄. 인기·최근은 넓은 화면 오른쪽 사이드바(#side)
     var ph = KIND_CONF.filter(function (x) { return x.wide; })[0], rest = KIND_CONF.filter(function (x) { return !x.wide; });
     var foot = (lv >= 2 ? [askBtn("볼트에게 묻기", "ft"), '<a href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트</a>'] : []).concat(['<a href="' + guideHref() + '">' + WIKI_GUIDE + "</a>"]).concat(canEdit() ? ['<a href="#/archive">보관함</a>'] : []);
-    main.innerHTML = (ph ? '<a class="phil" href="' + hubHref(ph.k) + '"><span class="phil-k"><b>0</b>' + esc(ph.k) + "</span><strong>" + esc(HOME_LINE) + "</strong></a>" : "") +
-      '<nav class="k4" aria-label="분류">' + rest.map(function (x, i) { return '<a href="' + hubHref(x.k) + '"><b aria-hidden="true">' + (i + 1) + "</b><span>" + esc(x.k) + "</span></a>"; }).join("") + "</nav>" +
+    main.innerHTML = (ph ? '<a class="home-phil" href="' + hubHref(ph.k) + '"><span class="home-phil-k"><b>0</b>' + esc(ph.k) + "</span><strong>" + esc(HOME_LINE) + "</strong></a>" : "") +
+      '<nav class="home-cats" aria-label="분류">' + rest.map(function (x, i) { return '<a href="' + hubHref(x.k) + '"><b aria-hidden="true">' + (i + 1) + "</b><span>" + esc(x.k) + "</span></a>"; }).join("") + "</nav>" +
       '<p class="home-ed"' + (lv >= 2 ? ghost : "") + ">" + foot.join("<i></i>") + "</p>";
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)

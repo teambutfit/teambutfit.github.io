@@ -58,7 +58,7 @@
     /* 대문 검색 상자(12/2): 자리 표시 글자 색 · 물결(그린) 한 번 지나가는 주기 */
     --ph: #d6d6db; --ph-wave: 4s;
     /* 대문 버튼 줄(12/2): 검색 상자보다 한 단계 낮게 */
-    --btn-line: #46454e; --btn-text: #A9A8B0;
+    --btn-line: #46454e; --line-strong: #6E6D75; --btn-text: #A9A8B0;
     /* 목록 글자 굵기(12/2 o): 햄버거 항목·사이드바·목록의 문서 제목 = 본문과 같은 Regular, 섹션 제목은 살짝 */
     --heart: #FF3B5C; --fw-list: 500; --fw-item: 400; --fw-sec: 500;   /* (12/2 p) 목록·사이드바 500 */
     --fw-h1: 700; --fw-h3: 500; --fw-no: 500; --no: var(--dim);   /* 문서 제목 700 · 소제목 500 · 번호는 회색 500(초록은 링크만) */   /* 볼드는 사용자 이름 하나만(12/2 단 쌤). 섹션 제목은 회색으로 구분 */
@@ -161,6 +161,8 @@
     .pub { top: auto; left: 0; right: 0 !important; bottom: 0; width: 100%; max-width: none; max-height: 85svh; padding: var(--sp-5) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); border-width: var(--bw) 0 0; border-radius: var(--r-md) var(--r-md) 0 0; }
     .pub-a .btn { flex: 1; }
   }
+  .nd2.nd-lock .nd-t, .nd2.nd-lock .nd-img, .nd2.nd-lock .toc, .nd2.nd-lock .sed-bar, .nd2.nd-lock .nd-b { opacity: .4; pointer-events: none; }   /* (12/2 y K2) */
+  .pub .chips span, .pub .btn.ghost { border-color: var(--line-strong); }   /* (12/2 y K1) 올리기 층 안 테두리 3:1 */
   .nd-resume { margin: 0 0 var(--sp-3); border: var(--bw) solid var(--line); border-radius: var(--r-md); } .nd-resume[hidden] { display: none; }
   .nd-resume button { position: relative; } .nd-resume button::after { content: ""; position: absolute; inset: -5px -2px; } .nd-resume button[data-r="go"] { background: var(--white); color: var(--black); border-color: var(--white); }
   .hcnt { margin: 0 0 var(--sp-3); height: 20px; line-height: 20px; text-align: center; color: var(--dim); font-size: var(--fs-sm); font-weight: 400; font-variant-numeric: tabular-nums; }

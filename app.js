@@ -1564,6 +1564,8 @@
     function cnt() { var n = S.my ? S.my.draft.length : 0, b = wb.querySelector(".wb-n"); b.hidden = !n; b.textContent = n || ""; b.setAttribute("aria-label", "임시 저장한 문서 " + n + "개 보기"); }
     loadMy().then(cnt);
     function toc() { liveToc(f.querySelector(".nd-b"), f.querySelector(".toc")); }
+    // 이어 쓰기 막대가 떠 있는 동안은 편집 칸을 흐리게 잠가 두고(쓴 글이 자동 저장되지 않아 사라지는 것을 막음), 둘 중 하나를 누르면 풂(12/2 y, K2)
+    function lock(on) { f.classList.toggle("nd-lock", on); $("n-title").readOnly = on; eds.forEach(function (x) { x.setAttribute("contenteditable", on ? "false" : "true"); }); }
     function snap() { var b = {}; eds.forEach(function (x) { b[x.getAttribute("data-k")] = x.innerHTML; }); return { t: $("n-title").value, kind: W.kind, grade: W.grade, b: b, at: Date.now() }; }
     function hasText() { return !!($("n-title").value.trim() && $("n-title").value.trim() !== (name || "")) || eds.some(function (x) { return x.textContent.trim() || x.querySelector("img"); }); }
     function label() { auto.textContent = (W.savedAt ? "임시 저장 " + hmOf(W.savedAt) + (lastAt ? " · " : "") : "") + (lastAt ? "자동 저장 " + hmOf(lastAt) : W.savedAt ? "" : "이 기기에 자동 저장돼요"); }
@@ -1590,12 +1592,12 @@
     if (dr && dr.b) {
       if (wid) put(dr);
       else {
-        pend = true;
+        pend = true; lock(true);
         res.hidden = false; res.innerHTML = '<span>쓰던 글이 있어요 · ' + (new Date(dr.at).getMonth() + 1) + "/" + new Date(dr.at).getDate() + " " + hmOf(dr.at) + " · ‘" + esc(dr.t || "제목 없음") + '’</span><button type="button" data-r="go">이어 쓰기</button><button type="button" data-r="new">새로 쓰기</button>';
         res.addEventListener("click", function (e) {
           var b = e.target.closest("[data-r]"); if (!b) return;
-          if (b.getAttribute("data-r") === "go") { pend = false; put(dr); res.hidden = true; return; }
-          askBar("쓰던 글을 지우고 새로 쓸까요?", [{ l: "지우고 새로 쓰기", v: 1, go: 1 }, { l: "계속 쓰기", v: 0 }]).then(function (v) { if (v) { store(key(), null); pend = false; res.hidden = true; } });
+          if (b.getAttribute("data-r") === "go") { pend = false; lock(false); put(dr); res.hidden = true; return; }
+          askBar("쓰던 글을 지우고 새로 쓸까요?", [{ l: "지우고 새로 쓰기", v: 1, go: 1 }, { l: "계속 쓰기", v: 0 }]).then(function (v) { if (v) { store(key(), null); pend = false; lock(false); res.hidden = true; $("n-title").focus(); } });
         });
       }
     }

@@ -157,11 +157,17 @@
   function mark() { [].forEach.call(dd.querySelectorAll(".it"), function (el, i) { el.classList.toggle("on", i === sel); }); }
   q.addEventListener("input", suggest);
   q.addEventListener("focus", suggest);
+  // (12/3 o) 한글 조합 중 Enter: 바로 검색하면 결과 화면이 검색창 값을 다시 쓴 뒤 조합 끝 글자가 한 번 더 들어감('팀버핏핏').
+  // 조합 중이면 표시만 해 두고, 조합이 끝난 뒤(compositionend) 검색
+  var qEnter = false;
+  function qGo() { var a = dd.querySelectorAll(".it"); q.blur(); dd.style.display = "none"; if (sel >= 0 && a[sel]) { hlFrom(a[sel]); go(a[sel].getAttribute("href")); } else if (norm(q.value)) go("#/s/" + encodeURIComponent(q.value.trim())); }
+  q.addEventListener("compositionend", function () { if (qEnter) { qEnter = false; setTimeout(qGo, 0); } });
   q.addEventListener("keydown", function (e) {
     var a = dd.querySelectorAll(".it");
+    if (e.key === "Enter" && e.isComposing) { qEnter = true; setTimeout(function () { if (qEnter) { qEnter = false; qGo(); } }, 300); return; }   // compositionend가 안 오는 브라우저 대비
     if (e.key === "ArrowDown" && a.length) { sel = Math.min(sel + 1, a.length - 1); mark(); e.preventDefault(); }
     else if (e.key === "ArrowUp" && a.length) { sel = Math.max(sel - 1, 0); mark(); e.preventDefault(); }
-    else if (e.key === "Enter") { e.preventDefault(); q.blur(); dd.style.display = "none"; if (sel >= 0 && a[sel]) { hlFrom(a[sel]); go(a[sel].getAttribute("href")); } else if (norm(q.value)) go("#/s/" + encodeURIComponent(q.value.trim())); }
+    else if (e.key === "Enter") { e.preventDefault(); qEnter = false; qGo(); }
     else if (e.key === "Escape") { dd.style.display = "none"; }
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".sb, #sbtn")) dd.style.display = "none"; });

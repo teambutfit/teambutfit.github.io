@@ -336,8 +336,8 @@
     function ln(h, t, on, ic) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + (ic ? mi(ic) : "") + esc(t) + "</a>"; }
     mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() + (canWrite() && c !== "new" ? '<div class="m-wrw"><a class="m-wr" href="#/new">글쓰기</a></div>' : "") +
       (S.user ? '<nav aria-label="내 글" class="m-fav"><a href="' + (S.my && S.my.draft.length ? "#/my/draft" : "#/my/made") + '" class="m-my' + (c === "my" ? ' on" aria-current="page' : "") + '">' + mi("my") + "내 글" + myCnt() + "</a>" + '<a href="#/fav"' + (c === "fav" ? ' class="on" aria-current="page"' : "") + ">" + mi("fav") + esc(FAV_T) + (S.fav && S.fav.length ? '<span class="m-cnt">' + S.fav.length + "</span>" : "") + "</a></nav>" : "") +
-      '<nav aria-label="' + MENU_T.wiki + '">' + ln("#/map", "SOP 지도", c === "map", "map") + ln("#/recent", "최근 바뀐 문서", c === "recent", "recent") +
-      ln(guideHref(), WIKI_GUIDE, false, "guide") + (ce ? ln("#/archive", "보관함", c === "archive", "arch") : "") + "</nav>";
+      '<nav aria-label="' + MENU_T.wiki + '">' + ln("#/map", "한눈에 보기", c === "map", "map") + ln("#/recent", "최근 바뀐 문서", c === "recent", "recent") +
+      (ce ? ln("#/archive", "보관 처리된 문서", c === "archive", "arch") : "") + ln(guideHref(), WIKI_GUIDE, false, "guide") + "</nav>";   // (12/3 w) 이름: SOP 지도 → 한눈에 보기, 보관함 → 보관 처리된 문서. 위키 안내는 맨 아래(단 쌤)
   }
   function drawRep() {
     var mn = $("menu"), d = curDoc(); mn.classList.add("rep");
@@ -431,7 +431,7 @@
       var x = a.order == null ? Infinity : a.order, y = b.order == null ? Infinity : b.order;
       return x - y || String(a.title || "").localeCompare(String(b.title || ""), "ko");
     });
-    main.innerHTML = '<p class="crumb"><a href="#/map">SOP 지도</a> › ' + esc(name) + '</p><h1 class="rt">' + esc(name) + ' <span class="cnt">' + list.length + "건</span></h1>" +
+    main.innerHTML = '<p class="crumb"><a href="#/map">한눈에 보기</a> › ' + esc(name) + '</p><h1 class="rt">' + esc(name) + ' <span class="cnt">' + list.length + "건</span></h1>" +
       (list.length ? '<ol class="pl">' + list.map(function (d, i) {
         return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + "</span>" + ((d.pos || []).length ? '<span class="k">' + esc(d.pos.join(", ")) + "</span>" : "") + "</a></li>";
       }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
@@ -696,7 +696,7 @@
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status === "보관됨" ? " · 보관됨" : "") +
         (canEditDoc(d) && d.status === "임시 저장" ?  ' <span class="draft">· 임시 저장</span>' + (isStaff() ? ' <button type="button" class="draft-up" data-pubdoc="' + d.id + '">SOP로 올리기</button>' : "") : "") +
         (isStaff() && !ce ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
-        (d.status === "보관됨" ? '<p class="arch-note">보관된 문서예요. 목록과 검색에는 나오지 않아요.</p>' : "") +
+        (d.status === "보관됨" ? '<p class="arch-note">보관 처리된 문서예요. 목록과 검색에는 나오지 않아요.</p>' : "") +
         (canEditDoc(d) ? docSet(d) : "") +
         (cats.length ? '<p class="cats">' + cats.join("") + "</p>" : "") +
         (tocHtml || leadHtml ? '<div class="dtop' + (tocHtml && leadHtml && (r.lead || X.badge) ? " two" : "") + '">' + leadHtml + tocHtml + "</div>" : "") +
@@ -734,7 +734,7 @@
             var b = e.target.closest("[data-arc]"); if (!b) return;
             var back = b.getAttribute("data-arc") === "1";
             closeMore(); if (back) { archiveDoc(d.id, true, b); return; }
-            askBar("'" + d.title + "' 문서를 보관할까요? 목록·검색에서 빠지고 보관함에서 되살릴 수 있어요.", [{ l: "보관", v: 1, go: 1 }, { l: "그대로 두기", v: 0 }]).then(function (v) { if (v) archiveDoc(d.id, false); });
+            askBar("'" + d.title + "' 문서를 보관할까요? 목록·검색에서 빠지고 '보관 처리된 문서'에서 되살릴 수 있어요.", [{ l: "보관", v: 1, go: 1 }, { l: "그대로 두기", v: 0 }]).then(function (v) { if (v) archiveDoc(d.id, false); });
           };
         }).catch(function () {});
       }
@@ -759,7 +759,7 @@
       e.preventDefault();
       var v = function (nm) { var x = f.querySelector('input[name="' + nm + '"]:checked'); return x ? x.value : ""; };
       var props = { kind: v("kind"), grade: v("grade") || d.grade || "1", status: v("status") }, m = f.querySelector(".dset-m");
-      if (!props.status) delete props.status;   // 보관된 문서는 상태를 여기서 안 바꿈(되살리기 단추)
+      if (!props.status) delete props.status;   // 보관 처리된 문서는 상태를 여기서 안 바꿈(되살리기 단추)
       // 화면은 바로 바꾸고(편집 모드 그대로), 서버 저장은 뒤에서. 실패하면 되돌리고 안내(12/2)
       var old = { kind: d.kind, grade: d.grade, status: d.status }, nv = { kind: props.kind || d.kind, grade: props.grade, status: props.status || d.status };
       function apply(o) { var j0 = S.docCache[d.id]; [j0 && j0.doc, docById(d.id), d].forEach(function (x) { if (x) { x.kind = o.kind; x.grade = o.grade; x.status = o.status; } }); }
@@ -2062,7 +2062,7 @@
     return '<a href="#/d/' + d.id + '">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + tag + "</a>";
   }
   function viewMap() {
-    setMode("page"); q.value = ""; title("SOP 지도");
+    setMode("page"); q.value = ""; title("한눈에 보기");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     var staff = isStaff(), E = null, M0 = S.map || {}, guard = null;
     function phil() {
@@ -2070,8 +2070,8 @@
       return { main: p, line: p && M0.phil && M0.phil.id === p.id ? M0.phil.line : "", rest: all.filter(function (d) { return !p || d.id !== p.id; }) };
     }
     function head(total) {
-      var meta = "이 지도에 " + total + "개" + (M0.at ? " · 마지막 수정 " + fmtDay(M0.at) + (M0.by ? " · <b class=\"un\">" + esc(M0.by) + "</b>" : "") : "");
-      return '<div class="map-top"><div><h1 class="rt">SOP 지도</h1><p class="map-meta">' + meta + '</p></div>' + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">지도 편집</button>' : "") + "</div>";
+      var meta = "문서 " + total + "개" + (M0.at ? " · 마지막 수정 " + fmtDay(M0.at) + (M0.by ? " · <b class=\"un\">" + esc(M0.by) + "</b>" : "") : "");
+      return '<div class="map-top"><div><h1 class="rt">한눈에 보기</h1><p class="map-meta">' + meta + '</p></div>' + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
     }
     function philBand() {
       var P = phil(); if (!P.main && !P.rest.length) return "";
@@ -2130,10 +2130,10 @@
       var items = mapDiff(E); if (!items.length && !E._ren) { exitEdit(); return; }
       var sv = document.querySelector(".map-sv"); if (sv) { sv.disabled = true; sv.textContent = "저장 중…"; }
       var cnt = {}; items.forEach(function (it) { var k = docById(it.id).kind; cnt[k] = (cnt[k] || 0) + 1; });
-      var sum = "SOP 지도: " + Object.keys(cnt).map(function (k) { return k + " " + cnt[k] + "곳"; }).join(" · ") + " 바꿈";
+      var sum = "한눈에 보기: " + Object.keys(cnt).map(function (k) { return k + " " + cnt[k] + "곳"; }).join(" · ") + " 바꿈";
       api("mapsave", { ver: M0.at || "", items: items, sum: sum }).then(function (r) {
         items.forEach(function (it) { var d = docById(it.id); if (!d) return; if (it.off) { d.moff = true; return; } d.order = it.ord; d.msub = it.sub; d.moff = false; });
-        S.map = M0 = Object.assign({}, M0, { at: r.at, by: r.by }); toast("SOP 지도를 저장했어요"); exitEdit(); loadList();
+        S.map = M0 = Object.assign({}, M0, { at: r.at, by: r.by }); toast("한눈에 보기를 저장했어요"); exitEdit(); loadList();
       }, function (err) {
         if (sv) { sv.disabled = false; sv.textContent = "저장"; }
         if (err && err.kind === "conflict") askBar("다른 분이 먼저 고쳤어요. 새로 불러올까요?", [{ l: "새로 불러오기", v: 1, go: 1 }, { l: "계속 고치기", v: 0, esc: 1 }]).then(function (v) { if (v) loadList().then(function () { M0 = S.map || {}; exitEdit(); }); });
@@ -2237,17 +2237,17 @@
     }).catch(function (e) { if (btn) { btn.disabled = false; btn.textContent = t0; } toast(e.kind === "no_option" ? "상태에 '보관됨'을 먼저 추가해 주세요" : e.message); });
   }
   function viewArchive() {
-    setMode("page"); q.value = ""; title("보관함");
+    setMode("page"); q.value = ""; title("보관 처리된 문서");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     if (!S.user || S.user.level < 2) { viewHome(); return; }
-    main.innerHTML = '<h1 class="rt">보관함</h1>' + note("불러오는 중…");
+    main.innerHTML = '<h1 class="rt">보관 처리된 문서</h1>' + note("불러오는 중…");
     S.arch = null;
     checkArchive().then(function (a) {
-      main.innerHTML = '<h1 class="rt">보관함 <span class="cnt">' + a.docs.length + "건</span></h1>" +
+      main.innerHTML = '<h1 class="rt">보관 처리된 문서 <span class="cnt">' + a.docs.length + "건</span></h1>" + '<p class="rt-sub">SOP에서 내린 문서를 모두 모아 둔 곳이에요. 편집 권한이 있으면 되살릴 수 있어요.</p>' +
         (!a.can ? note("상태에 '보관됨'을 먼저 추가해 주세요. Notion 위키 문서 표의 '상태' 칸에서 선택지를 더하면 돼요.") : "") +
         (a.docs.length ? '<ol class="pl">' + a.docs.map(function (d, i) {
           return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(d.title || "제목 없음") + '</span></a><button type="button" class="btn ghost sm" data-restore="' + d.id + '">되살리기</button></li>';
-        }).join("") + "</ol>" : a.can ? note("보관된 문서가 없어요") : "");
+        }).join("") + "</ol>" : a.can ? note("보관 처리된 문서가 없어요") : "");
       main.onclick = function (e) { var b = e.target.closest("[data-restore]"); if (b && !b.disabled) archiveDoc(b.getAttribute("data-restore"), true, b); };
     }).catch(function (e) { main.innerHTML = note(e.message, "bad"); });
   }
@@ -2561,7 +2561,7 @@
     setMode("page"); q.value = ""; var dk = docById(id); title("역사" + (dk ? " · " + dk.title : ""));
     if (!S.ready) { main.innerHTML = '<section class="hist">' + skel() + "</section>"; return; }
     if (!isStaff()) { main.innerHTML = S.user ? note("수정 기록은 회사 계정으로 로그인하면 볼 수 있어요.") : '<h1 class="rt">역사</h1><p class="state">수정 기록은 <a href="#" data-login>로그인</a>한 뒤에 볼 수 있어요.</p>'; return; }
-    var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : id === "map" ? "#/map" : "#/d/" + id) + '">← ' + (hid ? "역사" : id === "map" ? "SOP 지도" : esc(dk ? dk.title : "문서로")) + "</a></p>";
+    var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : id === "map" ? "#/map" : "#/d/" + id) + '">← ' + (hid ? "역사" : id === "map" ? "한눈에 보기" : esc(dk ? dk.title : "문서로")) + "</a></p>";
     main.innerHTML = '<section class="hist">' + back + skel() + "</section>";
     var here = location.hash;
     if (!hid) {

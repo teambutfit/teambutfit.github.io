@@ -214,6 +214,19 @@
     .map-l a { padding: 11px 0; min-height: 22px; }
   }
   .hcnt { height: auto; min-height: 20px; } .hcnt span { display: block; } .hc-i { margin-bottom: 2px; color: var(--btn-text); } .hc-n { color: var(--dim); }
+  /* (12/3 i) 대문 버튼: 폭 = 검색 상자, 높이 48, 15px/500, 알약. 위계 = 글쓰기(조금 밝은 면) 주, 볼트 묶음(회색 글자) 보조. 초록 없음(아래 'SOP 문서 N개' 링크만 초록) */
+  .hbtns { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sp-2); width: 100%; max-width: 600px; margin: 12px auto 0; box-sizing: border-box; }
+  .hbtns.one { grid-template-columns: 1fr; max-width: 196px; }
+  .hb-v { display: flex; align-items: stretch; min-width: 0; height: 48px; box-sizing: border-box; background: var(--box); border: var(--bw) solid var(--line); border-radius: 999px; overflow: hidden; }
+  .hb-a { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; color: #D6D6DB; font-size: var(--fs-base); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .15s; }
+  .hb-sep { flex: none; width: 1px; margin: 14px 0; background: var(--line); }
+  .hb-ic { flex: none; fill: none; stroke: var(--dim); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .hb-w { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); height: 48px; box-sizing: border-box; background: var(--gray-2); border: var(--bw) solid var(--btn-line); border-radius: 999px; color: var(--text); font-size: var(--fs-base); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .15s; }
+  .hb-pn { flex: none; fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .hb-a:hover { background: var(--gray-2); color: var(--text); } .hb-w:hover { background: var(--line); } }
+  .hb-a:active { background: var(--line); color: var(--text); } .hb-w:active { background: var(--line); }
+  .hb-a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; } .hb-w:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (max-width: 480px) { .hbtns { grid-template-columns: 1fr; } .hbtns.one { max-width: none; } }
   .hcnt a { position: relative; color: var(--green); text-decoration: none; } .hcnt a::after { content: ""; position: absolute; inset: -12px -6px; }
   .map-bar { position: fixed; top: var(--hd); left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); height: 48px; padding: 0 max(var(--sp-4), calc((100% - 1120px) / 2)); background: var(--panel); border-bottom: var(--bw) solid var(--line); }
   .map-bn { margin-right: auto; color: var(--dim); font-size: var(--fs-md); } .map-bn .nn { color: var(--text); font-weight: 400; }
@@ -730,14 +743,6 @@
   @keyframes phw { 0% { background-position: 100% 0; } 70.6%, 100% { background-position: 0 0; } }   /* (12/3 e) 물결 2.4초(속도 그대로) + 쉬는 시간 1초 = 3.4초 */
   @media (prefers-reduced-motion: reduce) { .hsrch .sb-ph { animation: none; background: none; color: var(--ph); } }
   /* (12/2 j) 볼트 버튼 두 개: 작은 외곽선 버튼, 한 줄 두 칸(휴대폰 포함) */
-  .home-vb { display: flex; justify-content: center; align-items: center; gap: var(--sp-2); margin: var(--sp-5) 0 0; font-size: var(--fs-sm); white-space: nowrap; }
-  .home-vb a { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 34px; min-width: 124px; padding: 0 var(--sp-4); border: var(--bw) solid var(--btn-line); border-radius: var(--r-pill); color: var(--btn-text); font-size: var(--fs-sm); font-family: var(--font-title); font-weight: 500; text-decoration: none; transition: background .15s; }
-  .home-vb a::after { content: ""; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }   /* 손가락 영역 44px */
-  .home-vb a:hover { background: var(--g10); color: var(--white); }
-  .home-vb i { display: none; }
-  .home-vb { flex-wrap: wrap; }
-  @media (max-width: 600px) { .home-vb a { flex: 1 1 0; min-width: 0; max-width: 170px; padding: 0 14px; }
-    .home-vb.three { max-width: 348px; margin-left: auto; margin-right: auto; } .home-vb.three .vw { flex-basis: 100%; max-width: none; } }   /* 휴대폰: 글쓰기 한 줄 + 볼트 두 개 한 줄 */
   .reps { margin: 0 0 var(--sp-4); border: var(--bw) solid var(--line); border-radius: var(--r-md); }
   .reps summary { min-height: var(--touch); display: flex; align-items: center; padding: 0 var(--sp-4); cursor: pointer; font-weight: 700; font-size: var(--fs-md); } .reps summary b { color: var(--green); margin: 0 2px 0 6px; }
   .reps ol { list-style: none; margin: 0; padding: 0 var(--sp-4) var(--sp-3); } .reps li { padding: var(--sp-2) 0; border-top: var(--bw) solid var(--line); font-size: var(--fs-sm); } .reps li p { margin: 0; white-space: pre-wrap; }
@@ -779,7 +784,6 @@
   .body .pl { padding-left: 0; margin: 0; } .body .pl li { margin: 0; }   /* 구분선 시작 = 본문 왼쪽(D13) */
   .pl .n { font-weight: var(--fw-no); color: var(--dim); }
   /* D16 대문 버튼: 휴대폰에서 높이 44 */
-  @media (max-width: 600px) { .home-vb a { height: var(--touch); } .home-vb a::after { top: 0; bottom: 0; } }
   /* D19 임시 저장 표시: 날짜와 같은 회색 글자 */
   .draft { display: inline; margin: 0; padding: 0; border: 0; border-radius: 0; color: inherit; font-size: inherit; }
 </style>

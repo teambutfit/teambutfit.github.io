@@ -192,6 +192,9 @@
     // (12/3 g) 위키백과 대문 꼴: 소개 한 줄 + 'SOP 문서 N개와 최근 기여자 N명'(최근 30일 동안 쓰거나 고친 서로 다른 사람 수, 서버가 숫자만 줌)
     el.innerHTML = c && typeof c.s === "number" ? '<span class="hc-i">우리 모두가 만들어 가는 팀버핏 SOP</span><span class="hc-n"><a href="#/map">SOP 문서 ' + c.s.toLocaleString() + "개</a>" + (typeof c.p === "number" ? "와 최근 기여자 " + c.p.toLocaleString() + "명" : "") + "</span>" : "";
   }
+  // 대문 버튼(12/3 i, 9차 추천안): 검색 상자 폭에 맞춘 한 줄. 볼트 두 개는 한 알약 안 반반(↗ = 바깥으로 나감), 글쓰기는 따로 한 칸(연필)
+  var HB_OUT = '<svg class="hb-ic" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3.5 10.5l7-7M4.5 3.5h6v6"/></svg>';
+  var HB_PEN = '<svg class="hb-pn" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/><path d="M14 7l3 3"/></svg>';
   function viewHome() {
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
     // 로그인 정보를 받기 전에도 지난번 권한만큼 줄 자리를 미리 잡아 둠(나중에 끼어들며 아래가 밀리지 않게)
@@ -200,7 +203,7 @@
     // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(회사 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
     dockSearch(false);
     main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +
-      (lv >= 1 ? '<p class="home-vb' + (lv >= 2 ? " three" : "") + '"' + ghost + '>' + (lv >= 2 ? '<a class="vb" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기</a>' + askBtn("볼트에게 물어보기", "vb") : "") + '<a class="vb vw" href="#/new">글쓰기</a></p>' : "") + '<p class="hcnt" id="hcnt"></p></section>';   // (12/2 z) 카운터는 버튼 줄 아래(버튼이 없으면 검색 상자 바로 아래)
+      (lv >= 1 ? '<div class="hbtns' + (lv >= 2 ? "" : " one") + '"' + ghost + ">" + (lv >= 2 ? '<span class="hb-v"><a class="hb-a" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기' + HB_OUT + '</a><i class="hb-sep" aria-hidden="true"></i><a class="hb-a" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">볼트에게 물어보기' + HB_OUT + "</a></span>" : "") + '<a class="hb-w" href="#/new">' + HB_PEN + "글쓰기</a></div>" : "") + '<p class="hcnt" id="hcnt"></p></section>';   // (12/2 z) 카운터는 버튼 줄 아래(버튼이 없으면 검색 상자 바로 아래)
     dockSearch(true); drawCount();
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)

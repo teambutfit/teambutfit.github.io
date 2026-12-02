@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z12";
+  var APP_VER = "1203z13";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -505,6 +505,7 @@
       var h1 = anc || main.querySelector(".pl") || main.querySelector(".rt"); h1.insertAdjacentHTML(main.querySelector(".pl") ? "afterend" : "afterend", '<details class="reps" id="reps" style="margin-top:var(--sp-5)"><summary>제보 <b>…</b>건</summary><ol></ol></details>');
       api("reports").then(function (j) {
         var bx = $("reps"); if (!bx) return; var l = j.reports || [];
+        if (S.openReps) { S.openReps = false; bx.open = true; setTimeout(function () { bx.scrollIntoView({ block: "start", behavior: "smooth" }); }, 120); }   // (z13) 대시보드 '확인 안 한 제보'에서 들어오면 펼쳐서 보여 줌
         // (12/2) 제보마다 [확인함] → Notion '위키 수정 기록' '처리' 체크. 확인한 제보는 아래 '확인한 제보'에 접힘
         function row(r) { return '<li data-rp="' + esc(r.id || "") + '"><p>' + esc(r.msg) + '</p><span class="rp-m"><span class="dim">' + esc(fmtDate(r.t)) + (r.doc ? " · " + esc(r.doc) : "") + (r.who ? " · " + esc(r.who) : "") + "</span>" + (r.done || !r.id ? "" : '<button type="button" class="btn ghost sm" data-rpd>확인함</button>') + "</span></li>"; }
         function draw() {
@@ -2269,6 +2270,26 @@
     var tag = d.status === "임시 저장" ? ' <span class="draft">· 임시 저장</span>' : "";
     return '<a href="#/d/' + d.id + '">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + tag + "</a>";
   }
+  // (12/3 z13) 대시보드 공용: 기준 일수, 숫자 칸 목록, 누름 처리(문서 하나에 한 번만 붙임)
+  var DSH_OLD = 90;   // '오래 안 고친 문서' 기준 일수. 단 쌤이 정하면 여기만 바꿈
+  function dshPanel(k) {
+    var o = S.dshL && S.dshL[k]; if (!o) return "";
+    var l = o.date ? o.d : o.d.slice().sort(function (a, b) { return String(a.title || "").localeCompare(String(b.title || ""), "ko"); });
+    return '<p class="dsh-pt">' + esc(o.l) + " " + l.length + '개</p><ul class="dsh-pl">' + l.map(function (d) { return '<li><a href="#/d/' + d.id + '">' + esc(d.title || "제목 없음") + lock(d) + '</a><span class="dsh-d">' + esc([d.kind, o.date ? fmtDate(d.edited) : ""].filter(Boolean).join(" · ")) + "</span></li>"; }).join("") + "</ul>";
+  }
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest) return;
+    var t = e.target.closest("[data-dsh]");
+    if (t) {
+      var k = t.getAttribute("data-dsh"), p = $("dsh-p"); if (!p) return;
+      S.dshOpen = S.dshOpen === k ? "" : k;
+      [].forEach.call(document.querySelectorAll("[data-dsh]"), function (b) { b.setAttribute("aria-expanded", b.getAttribute("data-dsh") === S.dshOpen ? "true" : "false"); });
+      p.innerHTML = S.dshOpen ? dshPanel(S.dshOpen) : ""; p.hidden = !S.dshOpen; return;
+    }
+    var kb = e.target.closest("[data-dsh-k]");
+    if (kb) { try { var f = JSON.parse(store("tbw_allf") || "null") || {}; f.k = kb.getAttribute("data-dsh-k"); store("tbw_allf", JSON.stringify(f)); } catch (x) {} return; }   // 모든 문서가 그 분류로 걸러져 열림
+    if (e.target.closest("[data-dsh-rep]")) S.openReps = true;   // 모든 문서 아래 제보 목록을 펼쳐 둠
+  });
   function viewMap() {
     setMode("page"); q.value = ""; title("팀버핏 대시보드");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
@@ -2284,20 +2305,38 @@
     }
     // (12/3 z12 단 쌤 "팀버핏 대시보드 고고!") 한눈에 보기 → 팀버핏 대시보드. 위 = 지금 상태(숫자·분류별 막대·최근 바뀐 문서), 아래 = SOP 지도(그대로)
     function dash() {
-      var all = S.docs.filter(function (d) { return d.status !== "보관됨"; }), now = Date.now(), OLD = 90 * 864e5;
+      // (12/3 z13 단 쌤 "대시보드를 100%까지") 숫자 칸 → 누르면 아래에 목록 · 분류별 쌓은 막대(SOP 초록 + 임시 저장 회색, 누르면 모든 문서가 그 분류로) · 활동(기여자·제보) · 최근·인기·도움이 됐어요 많은 문서
+      var all = S.docs.filter(function (d) { return d.status !== "보관됨"; }), now = Date.now(), OLD = DSH_OLD * 864e5;
       function tm(d) { var t = new Date(d.edited).getTime(); return isNaN(t) ? 0 : t; }
-      var sop = all.filter(function (d) { return d.status === "SOP"; }).length, draft = all.length - sop,
-        old = all.filter(function (d) { var t = tm(d); return t && now - t > OLD; }).length, nok = all.filter(function (d) { return KINDS.indexOf(d.kind) < 0; }).length;
-      function tile(n, l, s) { return '<div class="dsh-c"><b>' + n + "</b><span>" + l + "</span>" + (s ? "<small>" + s + "</small>" : "") + "</div>"; }
-      var tiles = tile(sop, "SOP 문서") + (staff ? tile(draft, "임시 저장") : "") + tile(old, "90일 넘게 안 고친 문서") + tile(nok, "분류가 없는 문서");
+      var L = {
+        sop: { l: "SOP 문서", d: all.filter(function (d) { return d.status === "SOP"; }) },
+        draft: staff ? { l: "임시 저장", d: all.filter(function (d) { return d.status !== "SOP"; }) } : null,
+        old: { l: DSH_OLD + "일 넘게 안 고친 문서", d: all.filter(function (d) { var t = tm(d); return t && now - t > OLD; }).sort(function (a, b) { return tm(a) - tm(b); }), date: 1 },
+        nok: { l: "분류가 없는 문서", d: all.filter(function (d) { return KINDS.indexOf(d.kind) < 0; }) }
+      };
+      S.dshL = L;
+      if (canEdit() && (!S.repAt || now - S.repAt > 60000)) { S.repAt = now; api("reports").then(function (j) { S.repN = (j.reports || []).filter(function (r) { return !r.done; }).length; var el = $("dsh-rep"); if (el) el.textContent = S.repN; }).catch(function () { S.repAt = 0; }); }
+      function tile(k) { var o = L[k]; if (!o) return ""; var on = S.dshOpen === k; return '<button type="button" class="dsh-c" data-dsh="' + k + '" aria-expanded="' + on + '"' + (o.d.length ? "" : " disabled") + '><b>' + o.d.length + "</b><span>" + esc(o.l) + "</span></button>"; }
+      var ppl = typeof S.people === "number" ? S.people : null;
+      var act = (ppl != null ? '<div class="dsh-c dsh-a"><b>' + ppl + '</b><span>최근 30일 기여자</span></div>' : "") +
+        (canEdit() ? '<a class="dsh-c dsh-a" href="#/all" data-dsh-rep><b id="dsh-rep">' + (S.repN != null ? S.repN : "…") + '</b><span>확인 안 한 제보</span></a>' : "");
+      var mx = 1; KINDS.forEach(function (k) { mx = Math.max(mx, all.filter(function (d) { return d.kind === k; }).length); });
       var bars = KINDS.map(function (k) {
-        var l = all.filter(function (d) { return d.kind === k; }), s = l.filter(function (d) { return d.status === "SOP"; }).length, p = l.length ? Math.round(s / l.length * 100) : 0;
-        return '<li><span class="dsh-k">' + esc(k) + '</span><span class="dsh-bar" aria-hidden="true"><i style="width:' + p + '%"></i></span><span class="dsh-v">SOP ' + s + " / " + l.length + "</span></li>";
+        var l = all.filter(function (d) { return d.kind === k; }), s = l.filter(function (d) { return d.status === "SOP"; }).length, r = l.length - s;
+        return '<li><a href="#/all" data-dsh-k="' + esc(k) + '"><span class="dsh-k">' + esc(k) + '</span><span class="dsh-bar" aria-hidden="true"><i class="s" style="width:' + (s / mx * 100) + '%"></i><i class="r" style="width:' + (r / mx * 100) + '%"></i></span><span class="dsh-v">' + (l.length ? "SOP " + s + (r ? " · 임시 " + r : "") : "없음") + "</span></a></li>";
       }).join("");
-      var rec = all.slice().sort(function (a, b) { return tm(b) - tm(a); }).slice(0, 5).map(function (d) {
-        return '<li><a href="#/d/' + d.id + '">' + esc(d.title || "제목 없음") + lock(d) + "</a>" + (d.status !== "SOP" ? ' <span class="draft">임시 저장</span>' : "") + '<span class="dsh-d">' + esc(fmtDate(d.edited)) + "</span></li>";
-      }).join("");
-      return '<div class="dsh"><div class="dsh-cs">' + tiles + '</div><div class="dsh-2"><section><h3>분류별 SOP</h3><ul class="dsh-bars">' + bars + '</ul></section><section><h3>최근 바뀐 문서</h3><ul class="dsh-rec">' + (rec || '<li class="dim">아직 없어요</li>') + "</ul></section></div></div>";
+      function rowL(list, side) { return list.length ? list.map(function (d) { return '<li><a href="#/d/' + d.id + '">' + esc(d.title || "제목 없음") + lock(d) + "</a>" + (d.status !== "SOP" ? ' <span class="draft">임시 저장</span>' : "") + '<span class="dsh-d">' + side(d) + "</span></li>"; }).join("") : '<li class="dim">아직 없어요</li>'; }
+      var rec = rowL(all.slice().sort(function (a, b) { return tm(b) - tm(a); }).slice(0, 5), function (d) { return esc(fmtDate(d.edited)); });
+      var pop = rowL((S.popular || []).map(function (x) { var d = docById(x.id); if (d) d._pv = x.n; return d; }).filter(function (d) { return d && d.status !== "보관됨"; }).slice(0, 5), function (d) { return "조회 " + (d._pv || 0); });
+      var hasLk = all.some(function (d) { return typeof d.lk === "number"; });
+      var liked = hasLk ? rowL(all.filter(function (d) { return d.lk > 0; }).sort(function (a, b) { return b.lk - a.lk; }).slice(0, 5), function (d) { return HEART_SVG + d.lk; }) : "";
+      return '<div class="dsh"><div class="dsh-cs">' + tile("sop") + tile("draft") + tile("old") + tile("nok") + "</div>" +
+        '<div class="dsh-p" id="dsh-p"' + (S.dshOpen && L[S.dshOpen] ? "" : " hidden") + ">" + (S.dshOpen && L[S.dshOpen] ? dshPanel(S.dshOpen) : "") + "</div>" +
+        (act ? '<div class="dsh-cs dsh-acts">' + act + "</div>" : "") +
+        '<div class="dsh-2"><section><h3>분류별 문서</h3><ul class="dsh-bars">' + bars + '</ul><p class="dsh-lg"><span class="lg-s"></span>SOP <span class="lg-r"></span>임시 저장</p></section>' +
+        '<section><h3>최근 바뀐 문서</h3><ul class="dsh-rec">' + rec + "</ul></section>" +
+        '<section><h3>실시간 인기 문서</h3><ul class="dsh-rec">' + pop + "</ul></section>" +
+        (hasLk ? '<section><h3>도움이 됐어요 많은 문서</h3><ul class="dsh-rec dsh-lk">' + liked + "</ul></section>" : "") + "</div></div>";
     }
     function philBand() {
       var P = phil(); if (!P.main && !P.rest.length) return "";

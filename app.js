@@ -33,7 +33,7 @@
     var pre = first && window.TBW_PRE && TBW_PRE.api === API && TBW_PRE.t === S.t ? TBW_PRE.p : null; window.TBW_PRE = null;
     return (pre ? pre.then(function (j) { if (!j || !j.ok) throw 0; return j; }).catch(function () { return api("list"); }) : api("list")).then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true; store("tbw_lv", j.user ? String(j.user.level) : null);
-      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {}; if (typeof j.contrib === "number") S.contrib = j.contrib; if (j.map) S.map = j.map;
+      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {}; if (typeof j.contrib === "number") S.contrib = j.contrib; if (j.map) S.map = j.map; S.review = j.review || null;
       if (S.t && !j.user) { S.t = ""; store("tbw_t", null); dropUserHome(); }   // 로그인 기한이 끝남
       saveHome();
       drawUser(); favSync(); drawCount();
@@ -383,7 +383,7 @@
     var list = S.docs.filter(function (d) { return d.edited && d.status !== "보관됨"; }).sort(function (a, b) { return tm(b) - tm(a) || rk(a) - rk(b); }).slice(0, 50);
     var dayN = {}; list.forEach(function (d) { var k = fmtDate(d.edited); dayN[k] = (dayN[k] || 0) + 1; });   // (12/2 p) 같은 날 둘 이상이면 시각도 표시
     var when = function (d) { var k = fmtDate(d.edited), w = new Date(d.edited); return k + (dayN[k] > 1 && /T|:/.test(String(d.edited)) ? " " + ("0" + w.getHours()).slice(-2) + ":" + ("0" + w.getMinutes()).slice(-2) : ""); };
-    main.innerHTML = '<h1 class="rt">최근 바뀐 문서</h1>' + (list.length ? '<ol class="pl">' + list.map(function (d, i) {
+    main.innerHTML = '<h1 class="rt">최근 바뀐 문서</h1>' + rvLine() + (list.length ? '<ol class="pl">' + list.map(function (d, i) {
       return '<li><a href="#/d/' + d.id + '"><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + '</span><span class="k">' + esc(when(d)) + "</span></a></li>";
     }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
     if (canEdit()) {   // (12/2) 제보 목록: 편집 권한자만
@@ -675,7 +675,7 @@
         '<p class="meta">최종 수정 ' + esc(fmtDate(j.base || d.edited)) + (d.status === "보관됨" ? " · 보관됨" : "") +
         (canEditDoc(d) && d.status === "임시 저장" ?  ' <span class="draft">· 임시 저장</span>' + (isStaff() ? ' <button type="button" class="draft-up" data-pubdoc="' + d.id + '">SOP로 올리기</button>' : "") : "") +
         (isStaff() && !ce ? ' · <a class="lnk" href="#/h/' + d.id + '">역사</a>' : "") + "</p>" +
-        (d.status === "보관됨" ? '<p class="arch-note">보관된 문서예요. 목록과 검색에는 나오지 않아요.</p>' : "") +
+        rvNote(d) + (d.status === "보관됨" ? '<p class="arch-note">보관된 문서예요. 목록과 검색에는 나오지 않아요.</p>' : "") +
         (canEditDoc(d) ? docSet(d) : "") +
         (cats.length ? '<p class="cats">' + cats.join("") + "</p>" : "") +
         (tocHtml || leadHtml ? '<div class="dtop' + (tocHtml && leadHtml && (r.lead || X.badge) ? " two" : "") + '">' + leadHtml + tocHtml + "</div>" : "") +
@@ -1887,7 +1887,7 @@
     function draw() {
       var y = window.scrollY, total = S.docs.filter(function (d) { return (MAP_KINDS.indexOf(d.kind) >= 0 || d.kind === "철학") && !d.moff; }).length;   // 철학 문서도 지도에 보이므로 셈에 넣음
       var cols = MAP_KINDS.map(function (k) { return E ? colEdit(k) : colView(k); }).join("");
-      main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + philBand() +
+      main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + rvLine() + philBand() +
         (E ? "" : '<nav class="map-q" aria-label="묶음 바로가기">' + MAP_KINDS.map(function (k) { return '<a href="#" data-q="' + k + '">' + k + "</a>"; }).join("") + "</nav>") +
         '<div class="map-grid">' + cols + "</div>" +
         (M0.at ? '<p class="map-foot">지도 마지막 수정 ' + fmtDay(M0.at) + " " + hmOf(M0.at) + (M0.by ? ' · <b class="un">' + esc(M0.by) + "</b>" : "") + (staff ? ' · <a href="#/h/map">역사</a>' : "") + "</p>" : "") + "</div>" +
@@ -1964,6 +1964,23 @@
     };
     main.ondragend = function () { drag = null; [].forEach.call(main.querySelectorAll(".dragging,.drop-b,.drop-a"), function (x) { x.classList.remove("dragging", "drop-b", "drop-a"); }); };
     draw();
+  }
+  // 살펴볼 문서(12/3 c, 회사 계정만): ① 각주 줄에 걸린 Notion 페이지가 SOP 본문보다 나중에 고쳐짐('근거가 바뀜') ② 본문 최종 수정이 6개월 넘음. 서버가 하루 한 번 확인해 목록 응답에 실어 줌. 담당은 두지 않고 화면 안에서만 알림
+  function kYM(iso) { var d = new Date(iso); return isNaN(d) ? "" : String(d.getFullYear()).slice(2) + "년 " + (d.getMonth() + 1) + "월"; }
+  function rvItem(id) { var it = S.review && S.review.items || []; for (var i = 0; i < it.length; i++) if (it[i].id === id) return it[i]; return null; }
+  function rvLine() { var n = isStaff() && S.review ? S.review.items.filter(function (x) { return docById(x.id); }).length : 0; return n ? '<p class="rv-line"><a href="#/review">' + n + "개 살펴볼 문서</a></p>" : ""; }
+  function rvNote(d) {
+    var it = isStaff() ? rvItem(d.id) : null; if (!it) return "";
+    return '<p class="rv-note">' + (it.why === "src" ? "근거 문서가 " + kYM(it.at) + " 이후 바뀜" : "본문을 마지막으로 고친 지 6개월이 넘었어요(" + kYM(it.at) + ")") + "</p>";
+  }
+  function viewReview() {
+    setMode("page"); q.value = ""; title("살펴볼 문서");
+    if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
+    if (!isStaff()) { main.innerHTML = note("회사 계정으로 로그인하면 볼 수 있어요."); return; }
+    var L = (S.review && S.review.items || []).filter(function (x) { return docById(x.id); }).sort(function (a, b) { return (a.why === b.why ? 0 : a.why === "src" ? -1 : 1) || (a.at < b.at ? 1 : -1); });
+    main.innerHTML = '<h1 class="rt">살펴볼 문서 <span class="cnt">' + L.length + "개</span></h1>" +
+      '<p class="rv-help">근거 문서가 SOP보다 나중에 바뀌었거나, 본문을 고친 지 6개월이 넘은 문서예요. 담당은 따로 두지 않아요. 문서를 살펴보고 고치면 다음 확인(하루 한 번)에서 빠져요.</p>' +
+      (L.length ? '<ol class="pl">' + L.map(function (x, i) { var d = docById(x.id); return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(d.title || "제목 없음") + lock(d) + '</span><span class="k">' + (x.why === "src" ? "근거가 " + kYM(x.at) + " 이후 바뀜" : "본문 " + kYM(x.at) + " 이후 그대로") + "</span></a></li>"; }).join("") + "</ol>" : note("지금 살펴볼 문서가 없어요."));
   }
   // 내 글(12/2 x): 내가 쓴 글 · 편집한 글 · 임시 저장된 글
   var MY_TABS = [["made", "내가 쓴 글"], ["edited", "편집한 글"], ["draft", "임시 저장된 글"]];
@@ -2159,6 +2176,7 @@
     else if (p[0] === "w" && p[1]) viewNew("", p[1]);
     else if (p[0] === "my") viewMy(p[1] || "made");
     else if (p[0] === "map") viewMap();
+    else if (p[0] === "review") viewReview();
     else if (p[0] === "guide") viewGuide();
     else if (p[0] === "archive") viewArchive();
     else if (p[0] === "recent") viewRecent();

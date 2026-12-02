@@ -125,6 +125,7 @@
   .nd-o, .dset-r { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) 10px; margin: 14px 0 var(--sp-5); }
   .dset-r { margin: 0 0 var(--sp-3); }
   .nd-l { color: var(--dim); font-size: var(--fs-sm); font-weight: 600; } .nd-o .nd-l + .chips + .nd-l { margin-left: 10px; }
+  .chips.stack { flex-direction: column; flex-basis: 100%; gap: var(--sp-2); } .chips.stack label { display: block; } .chips.stack span { width: 100%; box-sizing: border-box; } .chips.stack span { height: auto; min-height: 44px; gap: 10px; padding-top: 10px; padding-bottom: 10px; line-height: 1.4; } .chips.stack .gn { font-style: normal; flex: none; width: 14px; color: inherit; opacity: .7; font-variant-numeric: tabular-nums; }   /* (12/2 w) 등급 = 세로 스택, 번호 + 설명 */
   .chips.sm span { height: 34px; padding: 0 var(--sp-3); font-size: var(--fs-md); }
   .nd-e { min-height: 28px; padding: var(--sp-1) 0; outline: none; white-space: pre-wrap; }
   .nd-e:empty::before { content: attr(data-ph); color: var(--dim); }
@@ -202,7 +203,12 @@
   .r-m { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 0; margin-top: 2px; line-height: 1.6; } .r-w { color: var(--gray-4); margin-right: 2px; }
   .r-d { width: 1px; height: 11px; background: var(--line); } .r-s { margin-top: var(--sp-1); } .r .r-t { overflow-wrap: anywhere; }
   /* (12/2) 최근 검색어 · 문서 안 검색어 강조(초록 대신 밑줄 + 옅은 배경) */
-  .pq-h { font-weight: 500; }   /* (12/2 r) 실시간 인기 검색어: 순위 회색 500, 검색어 400 */
+  .pq-h { display: flex; align-items: center; gap: var(--sp-2); font-weight: 500; } .pq-t { margin-left: auto; font-size: var(--fs-xs); font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; } .pq-t:empty { display: none; }
+  .pq-live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pq-pulse 1.6s ease-in-out infinite; }   /* (12/2 w) 실시간 맥박 점: 링크 밖 초록 예외 하나 */
+  .it.pq-in { animation: pq-in .22s ease-out backwards; animation-delay: calc(var(--i) * 40ms); }
+  @keyframes pq-pulse { 0%, 100% { transform: scale(.8); opacity: 1; } 55% { transform: scale(1.5); opacity: .3; } }
+  @keyframes pq-in { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .pq-live, .it.pq-in { animation: none; } }   /* (12/2 r) 실시간 인기 검색어: 순위 회색 500, 검색어 400 */
   .it.pq { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--sp-3); min-height: 44px; }
   .pq-n { flex: none; min-width: 16px; color: var(--dim); font-weight: 500; font-size: var(--fs-md); font-variant-numeric: tabular-nums; text-align: right; }
   .it.pq .it-t { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
@@ -530,7 +536,7 @@
   .sed-bar .sv-m { display: none !important; }
   .sed { scroll-margin-top: calc(var(--hd) + var(--bar-h) + 20px); }
   /* ── (12/2 BI) 좁은 폭 상단바 ── */
-  .sidebar { display: none; }
+  .sidebar { display: none !important; }   /* (12/2 w) 사이드바(인기·최근 문서·즐겨찾기 5개)는 화면에서 뺌. 같은 것이 메뉴·대문에 있음 */
   @media (min-width: 1024px) {
     html.side .lay { display: grid; grid-template-columns: minmax(0, 760px) 240px; justify-content: center; column-gap: var(--sp-6); }
     html.side main { margin: 0; max-width: none; width: 100%; min-width: 0; }

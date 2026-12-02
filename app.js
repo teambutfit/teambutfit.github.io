@@ -33,7 +33,7 @@
     var pre = first && window.TBW_PRE && TBW_PRE.api === API && TBW_PRE.t === S.t ? TBW_PRE.p : null; window.TBW_PRE = null;
     return (pre ? pre.then(function (j) { if (!j || !j.ok) throw 0; return j; }).catch(function () { return api("list"); }) : api("list")).then(function (j) {
       S.docs = j.docs || []; S.user = j.user; S.cfg = j.cfg || {}; S.ready = true; store("tbw_lv", j.user ? String(j.user.level) : null);
-      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.homeAt = Date.now(); S.body = {};
+      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); S.body = {};
       if (S.t && !j.user) { S.t = ""; store("tbw_t", null); dropUserHome(); }   // 로그인 기한이 끝남
       saveHome();
       drawUser(); favSync();
@@ -118,13 +118,39 @@
   // (12/2 r) 실시간 인기 검색어: 검색창이 비어 있을 때 최근 7일 많이 찾은 말 10개. 누르면 바로 검색. 데이터가 없으면 목록 없음
   // 옛 '최근 검색어'(기기 기록)는 없앰 → 남아 있던 기록도 지움
   store("tbw_rq", null);
+  function pqList() { return (S.pq || []).filter(function (t) { return typeof t === "string" && t; }).slice(0, 10); }
+  function pqClock() { if (!S.pqAt) return ""; var d = new Date(S.pqAt); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " 기준"; }
+  function pqHtml(l, enter) {   // (12/2 w) 맥박 점 + 기준 시각 + (열릴 때만) 1위부터 차례로 올라옴
+    return '<div class="dd-h pq-h"><i class="pq-live" aria-hidden="true"></i><span>실시간 인기 검색어</span><time class="pq-t">' + pqClock() + "</time></div>" +
+      l.map(function (t, i) { return '<a class="it pq' + (enter ? " pq-in" : "") + '" style="--i:' + i + '" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="pq-n">' + (i + 1) + '</span><span class="it-t">' + esc(t) + "</span></a>"; }).join("");
+  }
   function drawRecent() {
-    var l = (S.pq || []).filter(function (t) { return typeof t === "string" && t; }).slice(0, 10); sel = -1;
+    var l = pqList(); sel = -1;
     if (!l.length || document.activeElement !== q) { dd.style.display = "none"; return; }
-    dd.innerHTML = '<div class="dd-h pq-h">실시간 인기 검색어</div>' +
-      l.map(function (t, i) { return '<a class="it pq" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="pq-n">' + (i + 1) + '</span><span class="it-t">' + esc(t) + "</span></a>"; }).join("");
+    var was = dd.style.display === "block" && !!dd.querySelector(".pq-h");   // 이미 열려 있으면 다시 올라오게 하지 않음
+    dd.innerHTML = pqHtml(l, !was);
     dd.style.display = "block";
   }
+  // 열려 있는 동안 60초마다 다시 받아 순위가 바뀐 줄만 굴러가듯 바뀜. 같으면 기준 시각만 갱신(서버는 5분 캐시 그대로)
+  function pqPoll() {
+    if (document.hidden || dd.style.display !== "block" || !dd.querySelector(".pq-h") || q.value.trim() || !S.ready) return;
+    var old = pqList();
+    api("home").then(function (j) {
+      S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now();
+      if (dd.style.display !== "block" || !dd.querySelector(".pq-h") || q.value.trim()) return;
+      var l = pqList(), tm = dd.querySelector(".pq-t");
+      if (l.join("\n") === old.join("\n")) { if (tm) tm.textContent = pqClock(); return; }
+      var before = {}; [].forEach.call(dd.querySelectorAll(".pq"), function (el) { before[el.querySelector(".it-t").textContent] = el.getBoundingClientRect().top; });
+      dd.innerHTML = pqHtml(l, false); sel = -1;
+      if (still) return;
+      [].forEach.call(dd.querySelectorAll(".pq"), function (el) {
+        var t0 = before[el.querySelector(".it-t").textContent];
+        if (t0 == null) el.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+        else { var dy = t0 - el.getBoundingClientRect().top; if (dy) el.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 360, easing: "cubic-bezier(.2,.7,.2,1)" }); }
+      });
+    }).catch(function () {});
+  }
+  setInterval(pqPoll, 60000);
   // 검색어 기록(서버는 검색어·날짜별 횟수만 셈). 결과 화면을 열거나 제안·결과에서 문서를 누를 때, 같은 말은 한 번만
   var qLogged = {};
   function rqSave(t) { t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 30); var k = norm(t); if (k.length < 2 || qLogged[k]) return; qLogged[k] = 1; api("qlog", { q: t }).catch(function () {}); }
@@ -173,7 +199,7 @@
     if (S.ready && Date.now() - (S.homeAt || 0) > 30000) refreshHome();
   }
   function refreshHome() {
-    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.homeAt = Date.now(); drawCards(); }).catch(function () {});
+    return api("home").then(function (j) { S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now(); drawCards(); }).catch(function () {});
   }
   // 첫 화면을 켜 두면 1분마다 순위를 새로 받음(창이 안 보일 때는 쉼)
   setInterval(function () { if (S.ready && document.body.className === "home" && !document.hidden) refreshHome(); }, 60000);
@@ -309,7 +335,7 @@
   function drawNav() {
     var mn = $("menu"); if (mn && mn.hidden) drawMenu();
     var p = navCur().p;
-    document.documentElement.classList.toggle("side", document.body.className === "home" || (p[0] === "d" && !!p[1]));
+    document.documentElement.classList.remove("side");   // (12/2 w) 오른쪽 사이드바 없앰: 모든 화면 가운데 1단
   }
   function menuOpen(on) {
     var m = $("menu"); if (!m) return;
@@ -591,11 +617,11 @@
     });
   }
   // 문서 설정(편집 권한): 종류·등급·상태를 웹에서 바꿈(Notion 위키 문서 표 칸). 보관·되살리기는 따로
-  var GRADES = [{ v: "1", l: "1 · 내부만" }, { v: "2", l: "2 · 누구나 봄" }, { v: "3", l: "3 · 누구나 고침" }];
-  var GRADE_TIP = "1 회사 계정만 보고 고침<br>2 누구나 보고, 회사 계정이 고침<br>3 누구나 보고, 로그인하면 고침";
+  var GRADES = [{ v: "1", n: "1", l: "회사 계정만 보고 고침" }, { v: "2", n: "2", l: "누구나 보고, 회사 계정이 고침" }, { v: "3", n: "3", l: "누구나 보고, 로그인하면 고침" }];   // (12/2 w) 등급 버튼 안에 번호 + 설명
+  
   function docSet(d) {
     return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">종류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
-      (!isStaff() ? "" : '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + '<p class="dim gtip">' + GRADE_TIP + "</p></div>") +   // (12/2) 회사 밖 계정은 종류만
+      (!isStaff() ? "" : '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + "</div>") +   // (12/2) 회사 밖 계정은 종류만
       (d.status === "보관됨" || !isStaff() ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장: 회사 계정만 봐요<br>SOP: 등급대로 공개되는 표준이에요<br>보관됨: 목록·검색에서 빠져요(⋯ 메뉴의 보관)</p></div>') +
       '<p class="msg dset-m"></p><div class="acts"><button type="submit" class="btn">저장</button><button type="button" class="btn ghost" data-x>닫기</button></div></form>';
   }
@@ -1383,7 +1409,7 @@
   // (12/2 단 쌤) 분류 다섯, 나누는 기준 = 어떻게 관리하나. 이름·순서·아이콘은 이 배열 한 곳에서. wide = 대문에서 가로로 긴 카드
   var KIND_CONF = [{ k: "철학", icon: "b-k-phil.svg", wide: 1 }, { k: "제품", icon: "b-k-prod.svg", subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] }, { k: "서비스", icon: "b-k-svc.svg" }, { k: "운영", icon: "b-k-ops.svg" }, { k: "조직", icon: "b-k-org.svg", subs: [{ hub: "p" }, { hub: "b" }] }];
   var KINDS = KIND_CONF.map(function (x) { return x.k; });
-  function chipRow(nm, list, val) { return '<div class="chips sm">' + list.map(function (o) { return '<label><input type="radio" name="' + nm + '" value="' + esc(o.v) + '"' + (o.v === val ? " checked" : "") + "><span>" + esc(o.l) + "</span></label>"; }).join("") + "</div>"; }
+  function chipRow(nm, list, val) { var st = list.length && list[0].n; return '<div class="chips sm' + (st ? " stack" : "") + '">' + list.map(function (o) { return '<label><input type="radio" name="' + nm + '" value="' + esc(o.v) + '"' + (o.v === val ? " checked" : "") + "><span>" + (o.n ? '<i class="gn">' + esc(o.n) + "</i>" : "") + esc(o.l) + "</span></label>"; }).join("") + "</div>"; }
   function plainMd(t) {
     var out = [], list = null;
     String(t || "").replace(/\r/g, "").replace(/ /g, " ").split("\n").forEach(function (l) {
@@ -1405,7 +1431,7 @@
       '<p class="nd-auto" role="status"><span>자동 저장 중(이 기기) · [임시 저장]이나 [' + sopL + ']를 눌러야 위키에 올라가요</span><button type="button" class="lnk" data-nd="clear" hidden>새로 쓰기</button></p>' +
       '<input id="n-title" class="nd-t" maxlength="200" placeholder="문서 이름" aria-label="문서 이름" value="' + esc(name || "") + '">' +
       '<div class="nd-o"><span class="nd-l">종류<em class="req"> · 골라 주세요</em></span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), "") +
-      (co ? '<span class="nd-l">등급</span>' + chipRow("grade", GRADES, "1") + '<p class="dim gtip">' + GRADE_TIP + "</p>" : '<span class="nd-l">등급</span><p class="dim gtip">3 · 누구나 보고, 로그인하면 고침(회사 계정이 검토한 뒤 SOP로 올려요)</p>') + "</div>" +
+      (co ? '<span class="nd-l">등급</span>' + chipRow("grade", GRADES, "1") : '<span class="nd-l">등급</span><p class="dim gtip">3 · 누구나 보고, 로그인하면 고침(회사 계정이 검토한 뒤 SOP로 올려요)</p>') + "</div>" +
       '<div class="dtop two"><figure class="lead empty nd-img"><label class="ph"><b>이미지 올리기</b><span>대표 이미지(세로 3:4, 선택)</span><input type="file" accept="image/*" hidden></label></figure>' +
       '<nav class="toc"><b>목차</b><a class="l1"><span class="no">1.</span> 개요</a><a class="l1"><span class="no">2.</span> 목적</a><a class="l1"><span class="no">3.</span> 방법</a><a class="l1"><span class="no">4.</span> 구성</a></nav></div>' +
       edBar(false) +
@@ -1413,7 +1439,7 @@
       '<h3>목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + ed("co", "가장 핵심이 되는 한마디.") + "</div></div>" + ed("s2", "왜 하는지.") +
       '<h3>방법</h3>' + ed("s3", "어떻게 하는지.") +
       '<h3>구성</h3>' + ed("s4", "구체적으로 무엇이 있는지, 다른 문서 링크.") + "</div>" +
-      '<p class="msg" id="n-msg" role="status"></p><div class="acts nd-acts"><button type="button" class="btn go" data-st="임시 저장">임시 저장</button><button type="button" class="btn ghost" data-st="' + (co ? "SOP" : "검토") + '">' + sopL + '</button><span class="dim nd-sop">' + (co ? "표준으로 공개돼요" : "회사 계정에 검토를 부탁해요") + '</span></div><p class="dim gtip">임시 저장은 ' + (co ? "회사 계정만" : "나와 회사 계정만") + ' 봐요</p></form>';
+      '<p class="msg" id="n-msg" role="status"></p><div class="acts nd-acts"><button type="button" class="btn go" data-st="임시 저장">임시 저장</button><button type="button" class="btn ghost" data-st="' + (co ? "SOP" : "검토") + '">' + sopL + '</button>' + (co ? "" : '<span class="dim nd-sop">회사 계정에 검토를 부탁해요</span>') + "</div></form>";
     var f = $("nd"), pic = null, cur = null, busy = false, up = { n: 0 }, dt = null, auto = f.querySelector(".nd-auto span"), clr = f.querySelector('[data-nd="clear"]');
     var eds = [].slice.call(f.querySelectorAll(".nd-e"));
     try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
@@ -1870,7 +1896,7 @@
   // 시작: 기기에 남은 공개 목록으로 먼저 그리고, 서버 목록이 오면 바꿈
   store("tbw_docs", null);   // 옛 키(12/2 이전) 정리
   var hadTok = !!S.t;
-  try { var H0 = JSON.parse(store(hkey(+(store("tbw_lv") || 0), hadTok)) || "null"); if (H0 && H0.docs) { S.docs = H0.docs; S.popular = H0.popular || []; S.recent = H0.recent || []; S.pq = H0.pq || []; S.cached = true; } } catch (e) {}
+  try { var H0 = JSON.parse(store(hkey(+(store("tbw_lv") || 0), hadTok)) || "null"); if (H0 && H0.docs) { S.docs = H0.docs; S.popular = H0.popular || []; S.recent = H0.recent || []; S.pq = H0.pq || []; S.pqAt = H0.at || 0; S.cached = true; } } catch (e) {}
   drawUser(); route();
   // 목록이 오기 전에 검색창에 입력하던 글자·커서는 다시 그린 뒤에도 그대로 둠
   loadList(true).then(function () {

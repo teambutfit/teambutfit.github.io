@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z8"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z9"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -947,7 +947,9 @@
   .hsrch .sb .dd { left: 0; right: 0; top: 100%; margin-top: 0; border: 2px solid var(--white); border-top: 0; border-radius: 0 0 28px 28px; background: var(--box) linear-gradient(var(--line), var(--line)) no-repeat 20px 0 / calc(100% - 40px) 1px; animation: dd-roll .34s cubic-bezier(.2, .8, .2, 1); }
   @keyframes dd-roll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
   .hsrch .sb .dd .dd-f { border-top-color: var(--line); }
-  .dd-f .hc-v { animation: none; transform: none; }
+  @media (hover: hover) { #menu .m-pi a:hover { background: none; text-decoration: underline; text-underline-offset: 3px; } }   /* (12/3 z9 단 쌤) '내 프로필'에 올리면 회색 판이 이름까지 덮던 것 → 밑줄만 */
+  /* (12/3 z9 단 쌤) 3개·1명 숫자 통통 튀는 움직임 되살림. 띠가 얇아 위가 잘리지 않게 조금 작게 튐 */
+  .dd-f .hc-v { animation-name: hc-bump-s; } @keyframes hc-bump-s { 0%, 80%, 100% { transform: none; } 86% { transform: translateY(-3px) scale(1.1); } 92% { transform: translateY(.5px) scale(.98); } 96% { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .hsrch .sb .dd { animation: none; } }
   /* (12/3 z8 단 쌤) 대문 버튼이 검색 펼침을 따라 내려감 · 햄버거 메뉴가 오른쪽에서 밀려 들어오고 나감 */
   .hsrch .hbtns { transition: transform .34s cubic-bezier(.2, .8, .2, 1); } .hsrch.dd-on .hbtns { transform: translateY(var(--ddh, 0px)); }

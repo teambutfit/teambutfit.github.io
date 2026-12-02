@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z8";
+  var APP_VER = "1203z9";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -344,7 +344,7 @@
   // (12/2 r) 햄버거 메뉴 항목 아이콘: 선 아이콘, 글자보다 어둡게(눈에 덜 띄게)
   var MI = { my: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/>', fav: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
     map: '<path d="M3.5 6l5-2 7 2 5-2v14l-5 2-7-2-5 2z"/><path d="M8.5 4v14M15.5 6v14"/>', all: '<path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/>', recent: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-    rep: '<path d="M5.5 21V4.5h12l-2.5 4 2.5 4h-12"/>', guide: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.9v.1"/>', arch: '<path d="M3.5 5h17v4h-17z"/><path d="M5 9v10.5h14V9M10 13h4"/>' };
+    rep: '<path d="M5.5 21V4.5h12l-2.5 4 2.5 4h-12"/>', guide: '<circle cx="12" cy="12" r="8.5"/><rect x="11.1" y="10.6" width="1.8" height="6" rx=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor" stroke="none"/>', arch: '<path d="M3.5 5h17v4h-17z"/><path d="M5 9v10.5h14V9M10 13h4"/>' };
   function mi(k) { return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">' + MI[k] + "</svg>"; }
   function myCnt() { var n = S.my ? S.my.draft.length : 0; return n ? '<span class="m-cnt">임시 저장 ' + n + "</span>" : ""; }
   function drawMenu() {
@@ -441,7 +441,7 @@
     function row(lab, html) { return '<div class="af-r"><span class="af-l">' + lab + "</span>" + html + "</div>"; }
     main.innerHTML = '<h1 class="rt">모든 문서</h1>' +
       '<div class="af" id="af"><input type="search" class="af-q" id="af-q" placeholder="목차에서 찾기" aria-label="목차에서 찾기">' +
-      row("종류", chips("k", [["", "전체"]].concat(kinds.map(function (k) { return [k, k]; }), noKind ? [["-", "미분류"]] : []))) +
+      row("분류", chips("k", [["", "전체"]].concat(kinds.map(function (k) { return [k, k]; }), [["-", "미분류"]]))) +   // (12/3 z9 단 쌤) 종류 → 분류, 미분류는 늘 맨 끝
       (poss.length ? row("포지션", '<select class="af-s" data-f="pos" aria-label="포지션"><option value="">전체</option>' + poss.map(function (p) { return '<option value="' + esc(p) + '"' + (F.pos === p ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("") + "</select>") : "") +
       (hasDraft ? row("상태", chips("st", [["", "전체"], ["SOP", "SOP"], ["임시 저장", "임시 저장"]])) : "") +
       (staff ? row("등급", chips("g", [["", "전체"], ["1", "1"], ["2", "2"], ["3", "3"]])) : "") +
@@ -831,7 +831,7 @@
   var GRADES = [{ v: "1", n: "1", l: "회사 계정만 보고 고침" }, { v: "2", n: "2", l: "누구나 보고, 회사 계정이 고침" }, { v: "3", n: "3", l: "누구나 보고, 로그인하면 고침" }];   // (12/2 w) 등급 버튼 안에 번호 + 설명
   
   function docSet(d) {
-    return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">종류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
+    return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">분류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
       (!isStaff() ? "" : '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + "</div>") +   // (12/2) 회사 밖 계정은 종류만
       (d.status === "보관됨" || !isStaff() ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장: 회사 계정만 봐요<br>SOP: 등급대로 공개되는 표준이에요<br>보관됨: 목록·검색에서 빠져요(⋯ 메뉴의 보관)</p></div>') +
       '<p class="msg dset-m"></p><div class="acts"><button type="submit" class="btn">저장</button><button type="button" class="btn ghost" data-x>닫기</button></div></form>';
@@ -1636,7 +1636,8 @@
     var selFig = null, repl = null, imgBar = document.createElement("div");
     imgBar.className = "sed-bar img-bar"; imgBar.hidden = true; imgBar.setAttribute("role", "toolbar"); imgBar.setAttribute("aria-label", "이미지");
     // (12/3 z6 단 쌤) 크기 = 사진 양옆 손잡이를 끌어서, 자리 = 사진을 끌어서. 정렬은 글자 대신 그림 단추(작게 줄였을 때만)
-    var AL_IC = { c: '<svg class="ed-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="9" rx="1.5"/><path d="M4 19h16"/></svg>', l: '<svg class="ed-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="10" height="9" rx="1.5"/><path d="M4 19h16"/></svg>' };
+    // (12/3 z9 단 쌤 "직관성이 떨어져") 워드·노션에서 익숙한 정렬 모양(가운데 맞춤·왼쪽 맞춤 줄)으로
+    var AL_IC = { c: '<svg class="ed-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7.5 10.5h9M4 15h16M7.5 19.5h9"/></svg>', l: '<svg class="ed-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10.5h10M4 15h16M4 19.5h10"/></svg>' };
     imgBar.innerHTML = [["al:c", AL_IC.c, "사진 가운데 두기"], ["al:l", AL_IC.l, "사진 왼쪽에 두기"], "-", ["ed", "편집", "사진 편집(자르기·돌리기)"], ["rep", "바꾸기", "다른 사진으로 바꾸기"], ["del", "지우기"]].map(function (b) { return b === "-" ? '<i class="sep" aria-hidden="true"></i>' : '<button type="button" data-im="' + b[0] + '"' + (b[2] ? ' aria-label="' + b[2] + '" title="' + b[2] + '"' : "") + (/^al:/.test(b[0]) ? ' class="im-al"' : "") + ">" + b[1] + "</button>"; }).join("") + '<button type="button" class="im-done" data-im="done">완료</button>';
     bar.parentNode.insertBefore(imgBar, bar.nextSibling);
     function imgRefresh() {
@@ -1993,7 +1994,7 @@
     var el = document.createElement("div"); el.id = "pub"; el.className = "pub"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", L);
     el.innerHTML = '<div class="pub-h"><span class="pub-tt">' + L + '</span><button type="button" class="pub-x" aria-label="닫기">' + X_SVG + "</button></div>" +
       '<p class="pub-nm"><span>문서 이름</span><span class="pub-v">' + esc(o.name || "") + "</span></p>" +
-      '<div class="pub-r" id="pub-k"><span class="nd-l">종류' + (o.co && !st.kind ? '<em class="req"> · 골라 주세요</em>' : "") + "</span>" + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), st.kind) + "</div>" +
+      '<div class="pub-r" id="pub-k"><span class="nd-l">분류' + (o.co && !st.kind ? '<em class="req"> · 골라 주세요</em>' : "") + "</span>" + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), st.kind) + "</div>" +
       '<div class="pub-r"><span class="nd-l">등급</span>' + (o.co ? chipRow("grade", GRADES, st.grade) : '<p class="dim gtip">3 누구나 보고, 로그인하면 고침</p>') + "</div>" +
       (o.co ? "" : '<div class="pub-r"><label class="nd-l" for="pub-c">한마디</label><textarea id="pub-c" maxlength="200" rows="2" placeholder="검토하는 분께 한마디"></textarea></div>') +
       '<p class="msg pub-m" role="status"></p><div class="pub-a"><button type="button" class="btn ghost" data-pub="x">취소</button><button type="button" class="btn pub-go" data-pub="go">' + L + "</button></div>";
@@ -2013,7 +2014,7 @@
       if (e.target.closest(".pub-x")) { if (!busy) close(); return; }
       var b = e.target.closest("[data-pub]"); if (!b || busy) return;
       if (b.getAttribute("data-pub") === "x") { close(); return; }
-      if (o.co && !st.kind) { msg.className = "msg bad"; msg.textContent = "종류를 골라 주세요"; $("pub-k").scrollIntoView({ block: "nearest" }); return; }
+      if (o.co && !st.kind) { msg.className = "msg bad"; msg.textContent = "분류를 골라 주세요"; $("pub-k").scrollIntoView({ block: "nearest" }); return; }
       if (o.pre) { var pm = o.pre(); if (pm) { msg.className = "msg"; msg.textContent = pm; return; } }
       busy = true; [].forEach.call(el.querySelectorAll(".pub-a .btn"), function (x) { x.disabled = true; });
       b.textContent = o.co ? "올리는 중…" : "요청하는 중…"; msg.textContent = ""; msg.className = "msg";
@@ -2362,7 +2363,7 @@
     };
     main.ondrop = function (e) {
       if (!drag) return; var li = e.target.closest && e.target.closest(".map-er[data-id]"); if (!li) return; e.preventDefault();
-      if (li.getAttribute("data-k") !== drag.k) { toast("종류는 문서 설정에서 바꿔요"); drag = null; draw(); return; }
+      if (li.getAttribute("data-k") !== drag.k) { toast("분류는 문서 설정에서 바꿔요"); drag = null; draw(); return; }
       var M = E[drag.k], tid = li.getAttribute("data-id"), r = li.getBoundingClientRect(), after = e.clientY >= r.top + r.height / 2, tb = 0, ti = 0;
       M.blocks.forEach(function (b, bi) { var i = b.docs.indexOf(tid); if (i >= 0) { tb = bi; ti = i; } });
       if (tid !== drag.id) moveDoc(drag.k, drag.id, tb, ti + (after ? 1 : 0)); drag = null; draw();

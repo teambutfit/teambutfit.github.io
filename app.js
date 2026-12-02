@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z7";
+  var APP_VER = "1203z8";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -93,6 +93,9 @@
 
   // ── 화면 틀 ────────────────────────────────────────────────────
   var main = $("main"), q = $("q"), dd = $("dd"), sel = -1;
+  // (12/3 z8 단 쌤) 대문: 검색 펼침이 열리고 닫힐 때 아래 버튼(버핏볼트·글쓰기)이 펼침 높이만큼 같이 부드럽게 내려가고 올라옴
+  function ddPush() { var s = document.querySelector(".hsrch"); if (!s) return; var on = dd.style.display === "block" && !!dd.closest(".hsrch"); s.style.setProperty("--ddh", on ? dd.offsetHeight + "px" : "0px"); s.classList.toggle("dd-on", on); }
+  try { new MutationObserver(ddPush).observe(dd, { attributes: true, attributeFilter: ["style"], childList: true }); } catch (e) {}
   function badge(d) { return d.kind || ""; }
   function lock(d) { return d.grade === "1" ? " 🔒" : ""; }
   function hq() { return ' data-hq="' + esc(q.value.trim()) + '"'; }
@@ -376,8 +379,12 @@
     var p = navCur().p;
     document.documentElement.classList.remove("side");   // (12/2 w) 오른쪽 사이드바 없앰: 모든 화면 가운데 1단
   }
+  var mT = null;
   function menuOpen(on) {
     var m = $("menu"); if (!m) return;
+    clearTimeout(mT); m.classList.remove("m-out");
+    // (12/3 z8 단 쌤) 닫을 때도 오른쪽으로 미끄러져 나감(0.2초 뒤 숨김). 움직임 줄이기 설정이면 바로 숨김
+    if (!on && !m.hidden && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { m.classList.add("m-out"); document.documentElement.classList.remove("mopen"); $("mbtn").setAttribute("aria-expanded", "false"); mT = setTimeout(function () { m.hidden = true; m.classList.remove("m-out"); }, 200); return; }
     if (on) { m.classList.remove("rep"); m.hidden = true; drawMenu(); }
     m.hidden = !on; document.documentElement.classList.toggle("mopen", on); $("mbtn").setAttribute("aria-expanded", on ? "true" : "false");
     if (on) { srOpen(false); var x = m.querySelector(".m-x"); if (x) x.focus();

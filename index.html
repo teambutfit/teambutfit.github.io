@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z7"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z8"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -949,6 +949,12 @@
   .hsrch .sb .dd .dd-f { border-top-color: var(--line); }
   .dd-f .hc-v { animation: none; transform: none; }
   @media (prefers-reduced-motion: reduce) { .hsrch .sb .dd { animation: none; } }
+  /* (12/3 z8 단 쌤) 대문 버튼이 검색 펼침을 따라 내려감 · 햄버거 메뉴가 오른쪽에서 밀려 들어오고 나감 */
+  .hsrch .hbtns { transition: transform .34s cubic-bezier(.2, .8, .2, 1); } .hsrch.dd-on .hbtns { transform: translateY(var(--ddh, 0px)); }
+  #menu:not([hidden]) { animation: m-in .3s cubic-bezier(.2, .8, .2, 1); } #menu.m-out { animation: m-out .2s cubic-bezier(.4, 0, 1, 1) forwards; }
+  @keyframes m-in { from { transform: translateX(100%); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0); } }
+  @keyframes m-out { to { transform: translateX(100%); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0); } }
+  @media (prefers-reduced-motion: reduce) { .hsrch .hbtns { transition: none; } #menu:not([hidden]), #menu.m-out { animation: none; } }
 </style>
 </head>
 <body class="home">

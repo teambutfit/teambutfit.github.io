@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z11"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z12"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -949,6 +949,22 @@
   .hsrch .sb .dd .dd-f { border-top-color: var(--line); }
   @media (hover: hover) { #menu .m-pi a:hover { background: none; text-decoration: underline; text-underline-offset: 3px; } }   /* (12/3 z9 단 쌤) '내 프로필'에 올리면 회색 판이 이름까지 덮던 것 → 밑줄만 */
   .crown { display: inline-block; width: .95em; height: .95em; margin-left: .3em; vertical-align: -.08em; fill: currentColor; flex: none; } .cr-g { color: #E6B422; } .cr-s { color: #BCC2CB; }   /* (12/3 z10 단 쌤) 버핏서울 계정 금색 왕관 · 구글 계정 은색 왕관 */
+  /* (12/3 z12 단 쌤 "팀버핏 대시보드 고고!") 대시보드 위 상태 칸. 숫자는 보통 굵기, 초록은 막대 채움 하나만 */
+  .dsh { margin: var(--sp-3) 0 40px; }
+  .dsh-cs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .dsh-cs:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+  .dsh-c { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: var(--bw) solid var(--line); border-radius: var(--r-md); min-width: 0; }
+  .dsh-c b { font-size: 30px; line-height: 1.1; font-weight: 400; color: var(--white); font-variant-numeric: tabular-nums; } .dsh-c span { color: var(--dim); font-size: var(--fs-sm); }
+  .dsh-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  .dsh-2 h3 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: var(--bw) solid var(--line); font-size: var(--fs-lg); font-weight: 600; }
+  .dsh-bars, .dsh-rec { list-style: none; margin: 0; padding: 0; }
+  .dsh-bars li { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 7px 0; font-size: var(--fs-md); }
+  .dsh-k { color: var(--text); } .dsh-v { color: var(--dim); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .dsh-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .dsh-bar i { display: block; height: 100%; border-radius: 3px; background: var(--green); }
+  .dsh-rec li { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: var(--bw) solid var(--line); font-size: var(--fs-md); } .dsh-rec li:last-child { border-bottom: 0; }
+  .dsh-rec a { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text); text-decoration: none; } @media (hover: hover) { .dsh-rec a:hover { color: var(--green); } }
+  .dsh-rec .draft { flex: none; color: var(--dim); font-size: var(--fs-xs); } .dsh-d { flex: none; color: var(--dim); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+  .dsh-t { margin: 0 0 4px; font-size: 21px; font-weight: 700; } .map-top2 { padding-top: 4px; border-top: var(--bw) solid var(--line-strong); padding-top: 18px; }
+  @media (max-width: 700px) { .dsh-cs, .dsh-cs:has(> :nth-child(3):last-child) { grid-template-columns: 1fr 1fr; } .dsh-2 { grid-template-columns: 1fr; gap: 24px; } .dsh-c { padding: 14px; } .dsh-c b { font-size: 26px; } }
   /* (12/3 z11 단 쌤 "나무위키 분류 페이지로 가자") 모든 문서: 분류 섹션 + 전체 N개 문서 + 첫 글자 묶음 여러 단(PC 3단 · 휴대폰 2단) */
   .af-more { border-top: var(--bw) solid var(--line); padding-top: 10px; } .af-more summary { cursor: pointer; color: var(--dim); font-size: var(--fs-sm); list-style: none; } .af-more summary::-webkit-details-marker { display: none; }
   .af-more summary::before { content: "+ "; } .af-more[open] summary::before { content: "− "; } .af-mb { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }

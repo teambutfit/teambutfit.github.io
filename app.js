@@ -276,6 +276,8 @@
     if (S.t && !S.ready) return '<div class="m-prof"><span class="dim">로그인 확인 중…</span></div>';
     return '<div class="m-prof"><button type="button" class="btn m-in" data-m="login">로그인</button></div>';
   }
+  var MENU_T = { kind: "팀버핏 SOP", wiki: "위키" };   // (12/2 v) 메뉴 묶음 제목. 한 단어만 바꾸려면 여기
+  function mt(k) { return '<h2 class="m-t" aria-hidden="true">' + esc(MENU_T[k]) + "</h2>"; }
   function drawMenu() {
     var mn = $("menu"); if (!mn) return;
     if (!mn.hidden && mn.classList.contains("rep")) return;   // 제보를 쓰는 중이면 다시 그리지 않음
@@ -283,8 +285,8 @@
     function ln(h, t, on) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + esc(t) + "</a>"; }
     mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() + (canWrite() && c !== "new" ? '<div class="m-wrw"><a class="m-wr" href="#/new">글쓰기</a></div>' : "") +
       (S.user ? '<nav aria-label="내 문서" class="m-fav">' + ln("#/fav", FAV_T + (S.fav ? " " + S.fav.length : ""), c === "fav") + "</nav>" : "") +
-      '<nav aria-label="분류">' + KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, c === x.k); }).join("") + "</nav>" +
-      '<nav aria-label="위키">' + ln("#/recent", "최근 바뀐 문서", c === "recent") +
+      '<nav aria-label="' + MENU_T.kind + '">' + mt("kind") + KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, c === x.k); }).join("") + "</nav>" +
+      '<nav aria-label="' + MENU_T.wiki + '">' + mt("wiki") + ln("#/recent", "최근 바뀐 문서", c === "recent") +
       '<button type="button" data-m="rep">제보</button>' + ln(guideHref(), WIKI_GUIDE, false) + (ce ? ln("#/archive", "보관함", c === "archive") : "") + "</nav>";
   }
   function drawRep() {

@@ -138,7 +138,7 @@
     else if (e.key === "Enter") { e.preventDefault(); q.blur(); dd.style.display = "none"; if (sel >= 0 && a[sel]) { hlFrom(a[sel]); go(a[sel].getAttribute("href")); } else if (norm(q.value)) go("#/s/" + encodeURIComponent(q.value.trim())); }
     else if (e.key === "Escape") { dd.style.display = "none"; }
   });
-  document.addEventListener("click", function (e) { if (!e.target.closest(".sb")) dd.style.display = "none"; });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".sb, #sbtn")) dd.style.display = "none"; });
 
   function setMode(m) { document.body.className = m; window.scrollTo(0, 0); if (window.topChk) window.topChk(); }
   function title(t) { document.title = t ? t + " · TB WIKI" : "TB WIKI"; }
@@ -281,7 +281,7 @@
     if (!mn.hidden && mn.classList.contains("rep")) return;   // 제보를 쓰는 중이면 다시 그리지 않음
     var c = navCur().cur, ce = canEdit();
     function ln(h, t, on) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + esc(t) + "</a>"; }
-    mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + (canWrite() && c !== "new" ? '<div class="m-wrw"><a class="m-wr" href="#/new">글쓰기</a></div>' : "") + mProf() +
+    mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() + (canWrite() && c !== "new" ? '<div class="m-wrw"><a class="m-wr" href="#/new">글쓰기</a></div>' : "") +
       (S.user ? '<nav aria-label="내 문서" class="m-fav">' + ln("#/fav", FAV_T + (S.fav ? " " + S.fav.length : ""), c === "fav") + "</nav>" : "") +
       '<nav aria-label="분류">' + KIND_CONF.map(function (x) { return ln(hubHref(x.k), x.k, c === x.k); }).join("") + "</nav>" +
       '<nav aria-label="위키">' + ln("#/recent", "최근 바뀐 문서", c === "recent") +

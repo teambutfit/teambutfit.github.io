@@ -725,7 +725,7 @@
   .it.pq.pq-in { animation: pq-in .3s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(60ms + var(--i) * 35ms); }
   @keyframes pq-in { from { opacity: 0; transform: translateY(8px); } }
   /* (12/3 z5) 단 쌤 "숫자에 볼드 처리는 하지 마" → 1~3위 강조 없앰, 아래 띠 숫자도 보통 굵기 */
-  .dd-f .hc-v { font-weight: 400; }
+  .dd-f .hc-v { font-weight: 400; color: inherit; }   /* (12/3 z7 단 쌤) 숫자도 주변 글자와 같은 회색·보통 굵기 */
   .dd-f { animation: dd-f-in .3s ease .22s backwards; } @keyframes dd-f-in { from { opacity: 0; } }
   /* (12/3 z3) 인기 검색어는 PC·휴대폰 모두 한 단, 검색 상자 아래로 쭉(단 쌤). 열 줄이어도 덜 길게 줄 높이 40px */
   .pq-g { display: block; } .dd .it.pq { min-height: 40px; }

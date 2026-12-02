@@ -209,7 +209,7 @@
     var c = null; try { c = JSON.parse(store("tbw_cnt") || "null"); } catch (e) {}
     if (S.ready) { var s = S.docs.filter(function (d) { return d.status === "SOP" && d.grade !== "1"; }).length; c = { s: s, p: typeof S.people === "number" ? S.people : c && c.p }; store("tbw_cnt", JSON.stringify(c)); }
     // (12/3 g) 위키백과 대문 꼴: 소개 한 줄 + 'SOP 문서 N개와 최근 기여자 N명'(최근 30일 동안 쓰거나 고친 서로 다른 사람 수, 서버가 숫자만 줌)
-    S.cntH = c && typeof c.s === "number" ? '<span class="hc-i">우리 모두가 만들어 가는 팀버핏 SOP</span><span class="hc-n">SOP 문서 <em class="hc-v">' + c.s.toLocaleString() + "</em>개" + (typeof c.p === "number" ? '와 최근 기여자 <em class="hc-v hc-v2">' + c.p.toLocaleString() + "</em>명" : "") + "</span>" : "";
+    S.cntH = c && typeof c.s === "number" ? '<span class="hc-i">우리 모두가 만들어 가는 팀버핏 위키</span><span class="hc-n">SOP 문서 <em class="hc-v">' + c.s.toLocaleString() + "</em>개" + (typeof c.p === "number" ? '와 최근 기여자 <em class="hc-v hc-v2">' + c.p.toLocaleString() + "</em>명" : "") + "</span>" : "";
     if (el) el.innerHTML = S.cntH;
   }
   function ddFoot() { return document.body.className === "home" && S.cntH ? '<div class="dd-f">' + S.cntH + "</div>" : ""; }

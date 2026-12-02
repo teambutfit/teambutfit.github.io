@@ -1047,8 +1047,11 @@
     return s.replace(/ /g, " ").replace(/([\\`*_\[\]<~$])/g, "\\$1");
   }
   // 편집 상자 HTML → Notion 마크다운(블록 하나)
-  function serInline(node) {
-    var out = "";
+  // (12/3 n) 글자색·밑줄 = Notion <span color="…" underline="true">. 겹친 span은 만들지 않음: 안쪽 모양이 바뀌면 바깥 span을 닫고 합친 span을 열었다가 다시 엶(ctx = 지금 열린 span 모양)
+  function spanOpen(x) { return x.c || x.u ? "<span" + (x.c ? ' color="' + x.c + '"' : "") + (x.u ? ' underline="true"' : "") + ">" : ""; }
+  function spanClose(x) { return x.c || x.u ? "</span>" : ""; }
+  function serInline(node, ctx) {
+    var out = "", top = !ctx; ctx = ctx || { c: "", u: false };
     [].forEach.call(node.childNodes, function (n, i, all) {
       if (n.nodeType === 3) { out += escMd(n.nodeValue); return; }
       if (n.nodeType !== 1) return;
@@ -1057,25 +1060,27 @@
       if (n.classList.contains("hno") || n.classList.contains("sec-ed") || n.classList.contains("ico")) return;
       if (tag === "IMG") { out += "![" + escMd(n.alt || "") + "](" + (n.getAttribute("src") || "") + ")"; return; }
       if (tag === "A" && n.hasAttribute("data-raw") && n.textContent === n.getAttribute("data-t")) { out += n.getAttribute("data-raw"); return; }   // 손 안 댄 멘션은 원문 그대로
-      inner = serInline(n);
+      if (tag === "SPAN" || tag === "U") {
+        var oc = (/(?:^|\s)c-([a-z_]+)/.exec(n.className) || [])[1] || "", nc = { c: oc || ctx.c, u: tag === "U" || n.classList.contains("u-l") || ctx.u };
+        var sin = serInline(n, nc);
+        out += nc.c === ctx.c && nc.u === ctx.u ? sin : spanClose(ctx) + spanOpen(nc) + sin + spanClose(nc) + spanOpen(ctx);
+        return;
+      }
+      inner = serInline(n, ctx);
       if (/^(P|DIV|LI|H\d)$/.test(tag)) { if (out && inner && !/<br>$/.test(out)) out += "<br>"; out += inner; return; }   // 줄 안에 끼어든 문단(붙여넣기·브라우저가 만든 것)
       if (!inner.replace(/<br>/g, "").trim() && tag !== "SPAN") { out += inner; return; }
       var lead = (inner.match(/^\s*/) || [""])[0], tail = (inner.match(/\s*$/) || [""])[0], core = inner.trim();
       if (tag === "B" || tag === "STRONG") out += lead + "**" + core + "**" + tail;
       else if (tag === "I" || tag === "EM") out += lead + "*" + core + "*" + tail;
       else if (tag === "S" || tag === "STRIKE" || tag === "DEL") out += lead + "~~" + core + "~~" + tail;
-      else if (tag === "U") out += "<u>" + inner + "</u>";
       else if (tag === "CODE") out += "`" + n.textContent + "`";
       else if (tag === "A") {
         var u = n.getAttribute("data-u") || n.getAttribute("href") || "", m = /^#\/d\/([0-9a-f]{32})$/.exec(u);
         if (m) { var d = docById(m[1]); u = d && /notion\.(so|com|site)/.test(d.src || "") ? d.src : "https://www.notion.so/" + m[1]; }
         out += /^(https?:|mailto:|tel:)/i.test(u) ? lead + "[" + core + "](" + u.replace(/\)/g, "%29").replace(/\s/g, "%20") + ")" + tail : inner;
-      } else if (tag === "SPAN") {
-        var c = (/(?:^|\s)c-([a-z_]+)/.exec(n.className) || [])[1];
-        out += c && inner ? '<span color="' + c + '">' + inner + "</span>" : inner;
       } else out += inner;
     });
-    return out;
+    return top ? out.replace(/<span(?: [a-z]+="[^"]*")+><\/span>/g, "") : out;   // 닫았다 연 자리에 생긴 빈 span 지움
   }
   function serBlock(el, imgs, sub) {
     if (el.nodeType === 3) { var t = escMd(el.nodeValue).trim(); return t; }
@@ -1099,7 +1104,7 @@
     if (tag === "HR") return "---";
     if (tag === "BLOCKQUOTE") return "> " + serInline(el).trim();
     if (el.classList.contains("lockbox")) return "";
-    if ((tag === "DIV" || tag === "P") && el.querySelector(":scope > p, :scope > div, :scope > ul, :scope > ol, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > figure, :scope > blockquote")) {
+    if ((tag === "DIV" || tag === "P") && el.querySelector(":scope > p, :scope > div, :scope > ul, :scope > ol, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > figure, :scope > blockquote, :scope > hr")) {
       // 브라우저가 문단 안에 목록 등을 넣은 경우: 글자 묶음은 한 문단, 상자는 따로
       var parts2 = [], run = document.createElement("p");
       function flushRun() { var t = serBlock(run, imgs, sub); if (t) parts2.push(t); run = document.createElement("p"); }
@@ -1307,10 +1312,107 @@
   // ── 편집 단추줄(12/2): 문단 편집·새 문서가 같은 단추줄을 씀. 큰 제목 = ##, 작은 제목 = ###(화면에서는 h3·h4)
   // (12/2) 휴대폰 서식 줄을 키보드 위에 붙임: 키보드가 가린 높이를 --kb로
   if (window.visualViewport) { var kbF = function () { var v = window.visualViewport, h = Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop)); document.documentElement.style.setProperty("--kb", h + "px"); }; visualViewport.addEventListener("resize", kbF); visualViewport.addEventListener("scroll", kbF); }
+  // (12/3 n) 편집 도구줄 = 네이버 스마트에디터 ONE 꼴. PC: 위 '넣기' 줄(아이콘 + 작은 글자) + 아래 글자 서식 줄(묶음 사이 세로선), 휴대폰: 화면 아래 가로 스크롤 한 줄
+  // 단추는 Notion 마크다운으로 저장했다가 다시 불러와도 살아남는 것만: 문단·제목·굵게·기울임·밑줄·취소선·글자색(Notion 색 이름)·목록·인용·구분선·콜아웃·이미지·링크
+  var ED_IC = {
+    img: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 15.5l-5-5-8.5 9"/>',
+    qt: '<path d="M10 7H6.5A1.5 1.5 0 005 8.5V12h5V7zM10 12c0 3-1.5 4.5-4 5M19 7h-3.5A1.5 1.5 0 0014 8.5V12h5V7zM19 12c0 3-1.5 4.5-4 5"/>',
+    hr: '<path d="M3 12h18"/><path d="M7 6.5h10M7 17.5h10" stroke-opacity=".35"/>',
+    co: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 10h9M7.5 14h5.5"/>',
+    ln: '<path d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1"/>',
+    ul: '<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><circle class="f" cx="5" cy="6.5" r="1.3"/><circle class="f" cx="5" cy="12" r="1.3"/><circle class="f" cx="5" cy="17.5" r="1.3"/>',
+    ol: '<path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M4 5l1.4-.8V9M3.6 14.3a1.3 1.3 0 012.5.4c0 1-2.6 2-2.6 3.1h2.7"/>',
+    un: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>',
+    re: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/>'
+  };
+  var ED_COLORS = [["", "기본"], ["gray", "회색"], ["brown", "갈색"], ["orange", "주황"], ["yellow", "노랑"], ["green", "초록"], ["blue", "파랑"], ["purple", "보라"], ["pink", "분홍"], ["red", "빨강"]];   // Notion 글자색 이름 그대로
+  // (12/3 n) 사진 편집 창(네이버 사진 편집의 '자르기·회전'만): 자유·3:4·4:3·1:1 자르기, 90도 돌리기. canvas로 새 파일을 만들어 돌려줌(라이브러리 없음)
+  // opt = { ratio: "3:4", lock: true(비율 고정), title } → Promise(File | null=취소)
+  var IE_R = { free: 0, "3:4": 3 / 4, "4:3": 4 / 3, "1:1": 1 };
+  function imgEdit(file, opt) {
+    opt = opt || {};
+    return new Promise(function (done) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onerror = function () { URL.revokeObjectURL(url); toast("이 사진은 열 수 없어요"); done(null); };
+      im.onload = function () {
+        var rot = 0, ratio = opt.ratio || "free", cv = document.createElement("canvas"), cr = null, png = file.type === "image/png";
+        var pane = document.createElement("div"); pane.className = "ie"; pane.setAttribute("role", "dialog"); pane.setAttribute("aria-label", opt.title || "사진 편집");
+        pane.innerHTML = '<div class="ie-in"><div class="ie-h"><b>' + esc(opt.title || "사진 편집") + '</b><button type="button" class="ie-x" data-ie="x" aria-label="닫기">' + X_SVG + "</button></div>" +
+          '<div class="ie-st"><div class="ie-w"><div class="ie-c"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>' +
+          '<div class="ie-t">' + (opt.lock ? "" : '<span class="ie-g" role="group" aria-label="자르기 비율">' + ["free", "3:4", "4:3", "1:1"].map(function (k) { return '<button type="button" data-r="' + k + '">' + (k === "free" ? "자유" : k) + "</button>"; }).join("") + "</span>") +
+          '<button type="button" class="ie-rot" data-ie="rot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg>돌리기</button></div>' +
+          '<div class="ie-b"><button type="button" class="btn ghost" data-ie="x">취소</button><button type="button" class="btn" data-ie="ok">완료</button></div></div>';
+        document.body.appendChild(pane);
+        var w8 = pane.querySelector(".ie-w"), box = pane.querySelector(".ie-c"); w8.insertBefore(cv, box);
+        function draw() {   // 돌린 원본(긴 변 2000px 이하)을 바탕 canvas로
+          var sc = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * sc), h = Math.round(im.naturalHeight * sc), side = rot % 180 !== 0;
+          cv.width = side ? h : w; cv.height = side ? w : h; var g = cv.getContext("2d");
+          if (!png) { g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); }
+          g.save(); g.translate(cv.width / 2, cv.height / 2); g.rotate(rot * Math.PI / 180); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
+        }
+        function fit() {   // 비율에 맞는 가장 큰 칸을 가운데에
+          var W = cv.width, H = cv.height, r = IE_R[ratio];
+          if (!r) { cr = { x: 0, y: 0, w: W, h: H }; return; }
+          var w = Math.min(W, H * r), h = w / r; cr = { x: (W - w) / 2, y: (H - h) / 2, w: w, h: h };
+        }
+        function show() {
+          var k = cv.clientWidth / cv.width; if (!k) return;
+          box.style.left = cr.x * k + "px"; box.style.top = cr.y * k + "px"; box.style.width = cr.w * k + "px"; box.style.height = cr.h * k + "px";
+          [].forEach.call(pane.querySelectorAll("[data-r]"), function (b) { b.classList.toggle("on", b.getAttribute("data-r") === ratio); b.setAttribute("aria-pressed", b.getAttribute("data-r") === ratio ? "true" : "false"); });
+        }
+        draw(); fit(); show(); requestAnimationFrame(show); window.addEventListener("resize", show);
+        var drag = null;
+        box.addEventListener("pointerdown", function (e) {
+          e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (x) {}
+          var h = e.target.getAttribute("data-h"), c0 = { x: cr.x, y: cr.y, w: cr.w, h: cr.h };
+          drag = { h: h, sx: e.clientX, sy: e.clientY, c: c0, ax: h && h[1] === "w" ? c0.x + c0.w : c0.x, ay: h && h[0] === "n" ? c0.y + c0.h : c0.y };
+        });
+        box.addEventListener("pointermove", function (e) {
+          if (!drag) return;
+          var k = cv.clientWidth / cv.width, W = cv.width, H = cv.height, dx = (e.clientX - drag.sx) / k, dy = (e.clientY - drag.sy) / k, c = drag.c, r = IE_R[ratio], min = Math.min(60, W, H);
+          if (!drag.h) { cr.x = Math.max(0, Math.min(W - c.w, c.x + dx)); cr.y = Math.max(0, Math.min(H - c.h, c.y + dy)); show(); return; }
+          var left = drag.h[1] === "w", top = drag.h[0] === "n";
+          var px = (left ? c.x : c.x + c.w) + dx, py = (top ? c.y : c.y + c.h) + dy;
+          var maxW = left ? drag.ax : W - drag.ax, maxH = top ? drag.ay : H - drag.ay;
+          var w = Math.max(min, Math.min(maxW, Math.abs(px - drag.ax))), h = Math.max(min, Math.min(maxH, Math.abs(py - drag.ay)));
+          if (r) { if (w / h > r) w = h * r; else h = w / r; if (w > maxW) { w = maxW; h = w / r; } if (h > maxH) { h = maxH; w = h * r; } }
+          cr = { x: left ? drag.ax - w : drag.ax, y: top ? drag.ay - h : drag.ay, w: w, h: h }; show();
+        });
+        box.addEventListener("pointerup", function () { drag = null; }); box.addEventListener("pointercancel", function () { drag = null; });
+        function close(v) { window.removeEventListener("resize", show); document.removeEventListener("keydown", key, true); pane.remove(); URL.revokeObjectURL(url); done(v); }
+        function key(e) { if (e.key === "Escape") { e.stopPropagation(); close(null); } }
+        document.addEventListener("keydown", key, true);
+        pane.addEventListener("click", function (e) {
+          var r = e.target.closest("[data-r]"); if (r) { ratio = r.getAttribute("data-r"); fit(); show(); return; }
+          var b = e.target.closest("[data-ie]"); if (!b) { if (e.target === pane) close(null); return; }
+          var k = b.getAttribute("data-ie");
+          if (k === "x") close(null);
+          else if (k === "rot") { rot = (rot + 90) % 360; draw(); fit(); show(); requestAnimationFrame(show); }
+          else if (k === "ok") {
+            var out = document.createElement("canvas"); out.width = Math.max(1, Math.round(cr.w)); out.height = Math.max(1, Math.round(cr.h));
+            out.getContext("2d").drawImage(cv, Math.round(cr.x), Math.round(cr.y), out.width, out.height, 0, 0, out.width, out.height);
+            var mime = png ? "image/png" : "image/jpeg";
+            out.toBlob(function (bl) { if (!bl) { toast("사진을 만들지 못했어요"); return; } close(new File([bl], (png ? "edit.png" : "edit.jpg"), { type: mime })); }, mime, 0.92);
+          }
+        });
+        try { pane.querySelector('[data-ie="ok"]').focus(); } catch (e) {}
+      };
+      im.src = url;
+    });
+  }
+  function edIco(k) { return '<svg class="ed-i" viewBox="0 0 24 24" aria-hidden="true">' + ED_IC[k] + "</svg>"; }
   function edBar(sv) {
-    return '<div class="sed-bar" role="toolbar" aria-label="서식">' +
-      [["h3", "큰 제목"], ["h4", "작은 제목"], ["b", "B", "굵게"], ["ul", "• 목록"], ["ol", "1. 목록"], ["co", "콜아웃"], ["img", "이미지"], ["ln", "링크", "문서 링크"], ["un", "↶ 되돌리기", "실행 취소(Ctrl+Z)"]]
-        .map(function (b) { return '<button type="button" data-cmd="' + b[0] + '"' + (b[2] ? ' title="' + b[2] + '" aria-label="' + b[2] + '"' : "") + ">" + b[1] + "</button>"; }).join("") +
+    function ins(b) { return '<button type="button" class="ed-ins" data-cmd="' + b[0] + '" aria-label="' + (b[2] || b[1]) + '" title="' + (b[2] || b[1]) + '">' + edIco(b[0]) + "<span>" + b[1] + "</span></button>"; }
+    function fm(b) { return '<button type="button" class="ed-f ef-' + b[0] + '" data-cmd="' + b[0] + '"' + (b[2] ? ' aria-label="' + b[2] + '" title="' + b[3] + '"' : "") + (b[4] ? ' aria-pressed="false"' : "") + ">" + b[1] + "</button>"; }
+    function g(list) { return '<span class="ed-g" role="group">' + list.map(fm).join("") + "</span>"; }
+    return '<div class="sed-bar ed-bar" role="toolbar" aria-label="편집 도구">' +
+      '<div class="ed-r1">' + [["img", "사진"], ["qt", "인용구"], ["hr", "구분선"], ["co", "콜아웃"], ["ln", "링크", "문서 링크"]].map(ins).join("") + "</div>" +
+      '<div class="ed-r2">' +
+        g([["p", "본문", "", "", 1], ["h3", "큰 제목", "", "", 1], ["h4", "작은 제목", "", "", 1]]) +
+        g([["b", "B", "굵게", "굵게(Ctrl+B)", 1], ["i", "I", "기울임", "기울임(Ctrl+I)", 1], ["u", "U", "밑줄", "밑줄(Ctrl+U)", 1], ["s", "S", "취소선", "취소선", 1], ["fc", '<span class="fc-a">A<i></i></span>', "글자색", "글자색"]]) +
+        g([["ul", edIco("ul"), "점 목록", "점 목록", 1], ["ol", edIco("ol"), "번호 목록", "번호 목록", 1]]) +
+        '<span class="ed-g ed-hist" role="group">' + fm(["un", edIco("un"), "되돌리기", "되돌리기(Ctrl+Z)"]) + fm(["re", edIco("re"), "다시 실행", "다시 실행(Ctrl+Shift+Z)"]) + "</span>" +
+      "</div>" +
       (sv ? '<button type="button" class="sv-m" data-cmd="sv">저장</button>' : "") +
       '<input type="file" accept="image/*" hidden class="sed-file"></div>';
   }
@@ -1341,17 +1443,72 @@
       var c = b.getAttribute("data-cmd");
       if (c === "sv") { if (x.sv) x.sv(); return; }
       if (!getEd()) { toast("글을 쓸 칸을 먼저 눌러 주세요"); return; }
+      if (c === "fc") { if (colPop) { closeCol(); return; } keepSel(); openCol(b); return; }
       if (c !== "img" && c !== "ln") restoreSel();
       if (c === "h3" || c === "h4") { var tb = topBlock(), same = tb && tb.tagName === c.toUpperCase(); keepCaret(function () { document.execCommand("formatBlock", false, same ? "<p>" : "<" + c + ">"); }); }
+      else if (c === "p") { var tp = topBlock(); if (tp && /^H\d$/.test(tp.tagName)) keepCaret(function () { document.execCommand("formatBlock", false, "<p>"); }); else if (tp && tp.tagName === "BLOCKQUOTE") unQuote(tp); }
       else if (c === "b") document.execCommand("bold");
+      else if (c === "i") document.execCommand("italic");
+      else if (c === "u") document.execCommand("underline");
+      else if (c === "s") document.execCommand("strikeThrough");
       else if (c === "ul") keepCaret(function () { document.execCommand("insertUnorderedList"); });
       else if (c === "ol") keepCaret(function () { document.execCommand("insertOrderedList"); });
       else if (c === "un") document.execCommand("undo");
+      else if (c === "re") document.execCommand("redo");
+      else if (c === "qt") { var tq = topBlock(); if (tq && tq.tagName === "BLOCKQUOTE") unQuote(tq); else keepCaret(function () { document.execCommand("formatBlock", false, "<blockquote>"); }); }
+      else if (c === "hr") { var th = topBlock(); if (th && /^(UL|OL)$/.test(th.tagName)) { toast("목록 밖에서 넣어 주세요"); return; } document.execCommand("insertHTML", false, "<hr><p><br></p>"); }
       else if (c === "co") { if (getEd().closest(".callout")) { toast("콜아웃 안에는 콜아웃을 넣을 수 없어요"); return; } toggleCallout(); }
-      else if (c === "img") { var e0 = getEd(); if (e0 && (e0.closest(".callout") || e0.getAttribute("data-k") === "s1" || e0.getAttribute("data-k") === "co")) { toast("개요 그림은 대표 이미지로 올려 주세요"); return; } keepSel(); file.click(); }
+      else if (c === "img") { if (!canImg()) return; keepSel(); file.click(); }
       else if (c === "ln") { keepSel(); openLinkPick(); }
-      changed();
+      changed(); edState();
     });
+    function canImg() { var e0 = getEd(); if (e0 && (e0.closest(".callout") || e0.getAttribute("data-k") === "s1" || e0.getAttribute("data-k") === "co")) { toast("개요 그림은 대표 이미지로 올려 주세요"); return false; } return true; }
+    function unQuote(q) {   // 인용 풀기: 먼저 브라우저 기록(되돌리기 가능)으로, 안 되면 직접 문단으로
+      document.execCommand("outdent");
+      var t = topBlock(); if (t && t.nodeType !== 1 || t && !/^(P|H\d|UL|OL|BLOCKQUOTE|DIV|FIGURE|HR)$/.test(t.tagName)) { document.execCommand("formatBlock", false, "<p>"); t = topBlock(); }   // 풀린 글이 맨 글자로 남으면 문단으로
+      if (t && t.tagName === "BLOCKQUOTE" && t === q) { var p = document.createElement("p"); p.innerHTML = q.innerHTML.replace(/^<p>|<\/p>$/g, "") || "<br>"; q.parentNode.replaceChild(p, q); var r = document.createRange(); r.selectNodeContents(p); r.collapse(false); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+    }
+    // 켜진 서식 표시 + 되돌리기·다시 실행 흐리게(브라우저 기록에 남은 게 없으면)
+    function edState() {
+      if (!bar.isConnected) return;
+      var ed = getEd(), s = window.getSelection(), inEd = ed && s.rangeCount && ed.contains(s.anchorNode), tb = inEd ? topBlock() : null, an = inEd ? s.anchorNode : null;
+      function q(cmd) { try { return inEd && document.queryCommandState(cmd); } catch (e) { return false; } }
+      function up1(k, on) { var b = bar.querySelector('[data-cmd="' + k + '"]'); if (b) { b.classList.toggle("on", !!on); if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", on ? "true" : "false"); } }
+      var tag = tb && tb.nodeType === 1 ? tb.tagName : "";
+      up1("p", inEd && !/^(H\d|BLOCKQUOTE|UL|OL)$/.test(tag)); up1("h3", tag === "H3"); up1("h4", tag === "H4"); up1("qt", tag === "BLOCKQUOTE");
+      up1("b", q("bold")); up1("i", q("italic")); up1("u", q("underline") || (an && an.parentElement && an.parentElement.closest(".u-l"))); up1("s", q("strikeThrough"));
+      var li = an && an.parentElement ? an.parentElement.closest("ul,ol") : null; up1("ul", li && li.tagName === "UL" && ed.contains(li)); up1("ol", li && li.tagName === "OL" && ed.contains(li));
+      var cs = an && an.parentElement ? an.parentElement.closest('span[class*="c-"]') : null, cc = cs && ed.contains(cs) ? (/(?:^|\s)c-([a-z]+)(?:\s|$)/.exec(cs.className) || [])[1] : "";
+      var fa = bar.querySelector(".fc-a"); if (fa) fa.className = "fc-a" + (cc ? " c-" + cc : "");
+      [["un", "undo"], ["re", "redo"]].forEach(function (k) { var b = bar.querySelector('[data-cmd="' + k[0] + '"]'); if (!b) return; var en = true; try { en = document.queryCommandEnabled(k[1]); } catch (e) {} b.disabled = !en; });
+    }
+    document.addEventListener("selectionchange", function () { if (bar.isConnected) edState(); });
+    // 글자색: Notion 글자색 이름만(저장 때 <span color="…">). 고른 글자 안의 다른 색은 벗기고 새 색 하나로 감쌈
+    var colPop = null;
+    function closeCol() { if (colPop) { colPop.remove(); colPop = null; document.removeEventListener("mousedown", colOut, true); } }
+    function colOut(e) { if (colPop && !colPop.contains(e.target) && !e.target.closest('[data-cmd="fc"]')) closeCol(); }
+    function openCol(btn) {
+      var s = window.getSelection(); if (!s.rangeCount || s.isCollapsed || !getEd().contains(s.anchorNode)) { toast("색을 바꿀 글자를 먼저 골라 주세요"); return; }
+      colPop = document.createElement("div"); colPop.className = "ed-pop"; colPop.setAttribute("role", "menu"); colPop.setAttribute("aria-label", "글자색");
+      colPop.innerHTML = ED_COLORS.map(function (c) { return '<button type="button" role="menuitem" data-col="' + c[0] + '" aria-label="' + c[1] + '" title="' + c[1] + '"><span class="' + (c[0] ? "c-" + c[0] : "") + '">가</span></button>'; }).join("");
+      document.body.appendChild(colPop);
+      var r = btn.getBoundingClientRect(), pw = colPop.offsetWidth, ph = colPop.offsetHeight, up2 = r.top > window.innerHeight / 2;
+      colPop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + "px";
+      colPop.style.top = (up2 ? r.top - ph - 6 : r.bottom + 6) + "px";
+      colPop.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      colPop.addEventListener("click", function (e) { var k = e.target.closest("[data-col]"); if (!k) return; closeCol(); restoreSel(); setColor(k.getAttribute("data-col")); changed(); edState(); });
+      document.addEventListener("mousedown", colOut, true);
+    }
+    function setColor(c) {
+      var s = window.getSelection(); if (!s.rangeCount || s.isCollapsed) return;
+      var ed = getEd(), r = s.getRangeAt(0), wrap = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
+      var outer = wrap.closest('span[class*="c-"]');   // 이미 색 있는 글자 전체를 골랐으면 그 덩어리째 바꿈(색이 겹겹이 쌓이지 않게)
+      if (outer && ed.contains(outer) && r.toString() === outer.textContent) { r = document.createRange(); r.selectNode(outer); s.removeAllRanges(); s.addRange(r); }
+      var tmp = document.createElement("div"); tmp.appendChild(r.cloneContents());
+      [].forEach.call(tmp.querySelectorAll('span[class*="c-"]'), function (x) { x.className = x.className.replace(/(?:^|\s)c-[a-z]+(?=\s|$)/g, "").trim(); if (!x.className) { while (x.firstChild) x.parentNode.insertBefore(x.firstChild, x); x.remove(); } });
+      if (!tmp.innerHTML) return;
+      document.execCommand("insertHTML", false, c ? '<span class="c-' + c + '">' + tmp.innerHTML + "</span>" : tmp.innerHTML);
+    }
     function toggleCallout() {
       var ed = getEd(), tb = topBlock(); if (!tb) { document.execCommand("insertHTML", false, '<div class="callout c-gray_bg" data-icon="💡"><span class="ico" contenteditable="false">💡</span><div class="callout-b"><p><br></p></div></div>'); return; }
       if (tb.nodeType === 1 && tb.classList.contains("callout")) {
@@ -1371,17 +1528,28 @@
     // 사진은 JPEG 품질 0.85, 투명 배경 PNG·도식은 PNG 그대로. 크기·정렬은 figure 속성 data-w(s·m·l) · data-al(c·l)로 갖고 있다가 저장 때 서버가 '이미지 표시' 칸에 기록
     var selFig = null, repl = null, imgBar = document.createElement("div");
     imgBar.className = "sed-bar img-bar"; imgBar.hidden = true; imgBar.setAttribute("role", "toolbar"); imgBar.setAttribute("aria-label", "이미지");
-    imgBar.innerHTML = [["w:s", "작게"], ["w:m", "중간"], ["w:l", "전체"], "-", ["al:c", "가운데"], ["al:l", "왼쪽"], "-", ["up", "↑", "위로"], ["dn", "↓", "아래로"], "-", ["rep", "바꾸기"], ["del", "지우기"]].map(function (b) { return b === "-" ? '<i class="sep" aria-hidden="true"></i>' : '<button type="button" data-im="' + b[0] + '"' + (b[2] ? ' aria-label="' + b[2] + '"' : "") + ">" + b[1] + "</button>"; }).join("") + '<button type="button" class="im-done" data-im="done">완료</button>';
+    imgBar.innerHTML = [["w:s", "작게"], ["w:m", "중간"], ["w:l", "전체"], "-", ["al:c", "가운데"], ["al:l", "왼쪽"], "-", ["up", "↑", "위로"], ["dn", "↓", "아래로"], "-", ["ed", "편집", "사진 편집(자르기·돌리기)"], ["rep", "바꾸기"], ["del", "지우기"]].map(function (b) { return b === "-" ? '<i class="sep" aria-hidden="true"></i>' : '<button type="button" data-im="' + b[0] + '"' + (b[2] ? ' aria-label="' + b[2] + '"' : "") + ">" + b[1] + "</button>"; }).join("") + '<button type="button" class="im-done" data-im="done">완료</button>';
     bar.parentNode.insertBefore(imgBar, bar.nextSibling);
     function imgRefresh() {
       if (!selFig) return; var w = selFig.getAttribute("data-w") || "l", al = selFig.getAttribute("data-al") || "c";
       [].forEach.call(imgBar.querySelectorAll("[data-im]"), function (b) {
-        var k = b.getAttribute("data-im"), on = k === "w:" + w || (k === "al:" + al), dis = (k.indexOf("al:") === 0 && w === "l") || (k === "up" && !selFig.previousElementSibling) || (k === "dn" && !selFig.nextElementSibling);
+        var k = b.getAttribute("data-im"), on = k === "w:" + w || (k === "al:" + al), dis = (k === "ed" && !selFig._src) || (k.indexOf("al:") === 0 && w === "l") || (k === "up" && !selFig.previousElementSibling) || (k === "dn" && !selFig.nextElementSibling);
         b.classList.toggle("on", on); b.disabled = dis;
       });
     }
-    function imgSelect(f) { if (selFig && selFig !== f) selFig.classList.remove("sel"); selFig = f; f.classList.add("sel"); bar.hidden = true; imgBar.hidden = false; imgRefresh(); }
-    function imgClear() { if (selFig) selFig.classList.remove("sel"); selFig = null; imgBar.hidden = true; bar.hidden = false; }
+    // (12/3 n) PC = 네이버처럼 고른 사진 위에 떠 있는 작은 도구(서식 줄은 그대로), 휴대폰 = 아래 서식 줄 자리를 이미지 도구로 바꿈
+    var wideMq = window.matchMedia ? window.matchMedia("(min-width: 700px)") : { matches: true };
+    function imgPos() {
+      if (!selFig || imgBar.hidden) return;
+      if (!wideMq.matches) { imgBar.classList.remove("float"); imgBar.style.top = imgBar.style.left = ""; bar.hidden = true; return; }
+      imgBar.classList.add("float"); bar.hidden = false;
+      var r = (selFig.querySelector("img, .nd-imgk") || selFig).getBoundingClientRect(), bb = bar.getBoundingClientRect(), w = imgBar.offsetWidth, h = imgBar.offsetHeight;
+      var top = Math.max(bb.bottom + 8, r.top + 10); if (top + h > r.bottom - 6) top = Math.max(bb.bottom + 8, r.bottom - h - 6);
+      imgBar.style.top = Math.round(top) + "px"; imgBar.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))) + "px";
+    }
+    window.addEventListener("scroll", imgPos, { passive: true }); window.addEventListener("resize", imgPos);
+    function imgSelect(f) { if (selFig && selFig !== f) selFig.classList.remove("sel"); selFig = f; f.classList.add("sel"); imgBar.hidden = false; imgRefresh(); imgPos(); }
+    function imgClear() { if (selFig) selFig.classList.remove("sel"); selFig = null; imgBar.hidden = true; imgBar.classList.remove("float"); bar.hidden = false; }
     imgBar.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });
     imgBar.addEventListener("click", function (e) {
       var b = e.target.closest("[data-im]"); if (!b || !selFig || b.disabled) return; var k = b.getAttribute("data-im"), f = selFig, par = f.parentNode;
@@ -1389,6 +1557,7 @@
       else if (k.indexOf("al:") === 0) f.setAttribute("data-al", k.slice(3));
       else if (k === "up" || k === "dn") { var sib = k === "up" ? f.previousElementSibling : f.nextElementSibling; if (sib) { par.insertBefore(f, k === "up" ? sib : sib.nextSibling); f.classList.add("flash"); setTimeout(function () { f.classList.remove("flash"); }, 220); f.scrollIntoView({ block: "nearest" }); } }
       else if (k === "rep") { repl = f; file.multiple = false; file.click(); }
+      else if (k === "ed") { var src = f._src; if (!src) return; imgEdit(src, {}).then(function (out) { if (!out) return; addFiles([out], f); }); return; }
       else if (k === "del") { var nx = f.nextSibling; f.remove(); imgClear(); undoToast("이미지를 뺐어요", function () { par.insertBefore(f, nx); changed(); }); }
       else if (k === "done") { imgClear(); return; }
       imgRefresh(); changed();
@@ -1428,15 +1597,21 @@
     file.multiple = true;
     file.addEventListener("change", function () {
       var fs = [].slice.call(this.files || []); this.value = ""; file.multiple = true; var rp = repl; repl = null; if (!fs.length) return;
-      restoreSel(); var chain = Promise.resolve(), prev = null;
+      restoreSel(); addFiles(fs, rp);
+    });
+    // (12/3 n) 사진 넣기 하나로: 사진 단추 · 끌어다 놓기 · 붙여넣기 · 편집 뒤 바꾸기(rp = 바꿀 그림). 여러 장이면 차례로 이미지 블록
+    function addFiles(fs, rp) {
+      fs = fs.filter(function (f) { return f && /^image\//.test(f.type); }); if (!fs.length) { toast("사진 파일만 넣을 수 있어요"); return; }
+      var chain = Promise.resolve(), prev = null;
       (rp ? [fs[0]] : fs).forEach(function (f) {
         chain = chain.then(function () {
           return imgPrep(f).then(function (P) {
             var fig = rp || document.createElement("figure");
+            fig._src = f;   // 편집(자르기·돌리기)할 원본. 문서에서 다시 불러온 그림은 없음 → 편집 단추 흐리게
             if (rp) { var im0 = fig.querySelector("img, .nd-imgk"); if (im0) im0.outerHTML = '<img alt="" src="' + P.url + '">'; fig.removeAttribute("data-fid"); if (!fig.querySelector(".up-st")) fig.insertAdjacentHTML("beforeend", '<span class="up-st">올리는 중…</span>'); }
             else {
               fig.className = "newimg"; fig.contentEditable = "false"; fig.setAttribute("data-w", "l"); fig.setAttribute("data-al", "c");
-              fig.innerHTML = '<img alt="" src="' + P.url + '"><input placeholder="설명(선택) · 출처는 [1]처럼" maxlength="300"><span class="up-st">올리는 중…</span>';
+              fig.innerHTML = '<img alt="" src="' + P.url + '"><input class="cap" placeholder="사진 설명과 출처" aria-label="사진 설명과 출처" maxlength="300"><span class="up-st">올리는 중…</span>';
               placeFig(fig, prev); prev = fig; var ed2 = getEd(); if (!fig.nextSibling) ed2.insertAdjacentHTML("beforeend", "<p><br></p>");
               fig.querySelector("input").addEventListener("input", changed);
             }
@@ -1447,7 +1622,7 @@
         });
       });
       chain.then(function () { if (prev) { imgSelect(prev); prev.scrollIntoView({ block: "nearest" }); } else if (rp) imgSelect(rp); changed(); });
-    });
+    }
     // 다른 문서 링크: 위키 문서를 찾아 고르기
     function openLinkPick() {
       var pk = document.createElement("div"); pk.className = "lpick";
@@ -1495,12 +1670,27 @@
       ed.addEventListener("paste", function (e) {
         var cd = e.clipboardData; if (!cd) return;
         e.preventDefault();
+        var pf = [].slice.call(cd.files || []).filter(function (f) { return /^image\//.test(f.type); });   // (12/3 n) 캡처·사진 붙여넣기 → 이미지 블록
+        if (pf.length) { if (canImg()) addFiles(pf); return; }
         var out = cleanPaste(cd.getData("text/html"), cd.getData("text/plain"));
         if (out.single != null) document.execCommand("insertText", false, out.single);
         else insertBlocks(out.html);
         changed();
       });
-      ed.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
+      // (12/3 n) 사진 끌어다 놓기: 놓은 자리에 커서를 두고 이미지 블록으로(여러 장이면 차례로)
+      ed.addEventListener("dragover", function (e) { if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0) { e.preventDefault(); ed.classList.add("drop-on"); } });
+      ed.addEventListener("dragleave", function () { ed.classList.remove("drop-on"); });
+      ed.addEventListener("drop", function (e) {
+        ed.classList.remove("drop-on");
+        if (!(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length)) return;
+        e.preventDefault();
+        var fs = [].slice.call(e.dataTransfer.files);
+        ed.focus();
+        var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+        if (!r && document.caretPositionFromPoint) { var cp = document.caretPositionFromPoint(e.clientX, e.clientY); if (cp) { r = document.createRange(); r.setStart(cp.offsetNode, cp.offset); } }
+        if (r && ed.contains(r.startContainer)) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+        if (canImg()) addFiles(fs);
+      });
       ed.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) e.preventDefault(); var fg = e.target.closest("figure.newimg"); if (fg && ed.contains(fg)) imgSelect(fg); else if (selFig) imgClear(); });
       ed.addEventListener("keydown", function (e) { if (e.key === "Escape" && selFig) { e.preventDefault(); imgClear(); } });
       ed.addEventListener("input", changed);
@@ -1668,13 +1858,13 @@
       '<div class="nd-resume sed-draft" id="nd-res" hidden></div>' +
       '<p class="nd-auto" role="status"><span>이 기기에 자동 저장돼요</span></p>' +
       '<input id="n-title" class="nd-t" maxlength="200" placeholder="문서 이름" aria-label="문서 이름" value="' + esc(name || "") + '">' +
-      '<div class="dtop two"><figure class="lead empty nd-img"><label class="ph"><b>이미지 올리기</b><span>대표 이미지(세로 3:4, 선택)</span><input type="file" accept="image/*" hidden></label></figure>' +
+      '<div class="dtop two"><figure class="lead empty nd-img"><label class="ph" tabindex="0" role="button" aria-label="대표 이미지 올리기(세로 3:4, 선택)"><span class="ph-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>대표 이미지</b><span class="ph-s"><span class="ph-k">눌러서 올리기 · </span>세로 3:4 · 선택</span><input type="file" accept="image/*" hidden></label></figure>' +
       '<nav class="toc"><b>목차</b><a class="l1"><span class="no">1.</span> 개요</a><a class="l1"><span class="no">2.</span> 목적</a><a class="l1"><span class="no">3.</span> 방법</a><a class="l1"><span class="no">4.</span> 구성</a></nav></div>' +
       edBar(false) +
-      '<div class="body nd-b"><h3>개요</h3>' + ed("s1", "이게 무엇인지 짧게.") +
-      '<h3>목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + ed("co", "가장 핵심이 되는 한마디.") + "</div></div>" + ed("s2", "왜 하는지.") +
-      '<h3>방법</h3>' + ed("s3", "어떻게 하는지.") +
-      '<h3>구성</h3>' + ed("s4", "구체적으로 무엇이 있는지, 다른 문서 링크.") + "</div>" +
+      '<div class="body nd-b"><h3>개요</h3>' + ed("s1", "이게 무엇인지 한두 줄로 적어 주세요") +
+      '<h3>목적</h3><div class="callout c-gray_bg"><span class="ico">💡</span><div class="callout-b">' + ed("co", "가장 중요한 한마디를 적어 주세요") + "</div></div>" + ed("s2", "왜 하는지 적어 주세요") +
+      '<h3>방법</h3>' + ed("s3", "어떻게 하는지 순서대로 적어 주세요") +
+      '<h3>구성</h3>' + ed("s4", "무엇이 있는지 적고, 관련 문서를 링크로 이어 주세요") + "</div>" +
       '<p class="msg" id="n-msg" role="status"></p></form>';
     var f = $("nd"), pic = null, cur = null, busy = false, up = { n: 0 }, dt = null, auto = f.querySelector(".nd-auto span"), res = $("nd-res"), pend = false, lastAt = 0;
     var eds = [].slice.call(f.querySelectorAll(".nd-e"));
@@ -1727,16 +1917,20 @@
     var guard = { dirty: function () { return f.isConnected && busy !== "done" && hasText(); }, flush: function () { if (f.isConnected) keep(true); }, msg: "쓰던 글은 이 기기에 저장돼 있어요", leave: "나가기", top: 1 };
     S.editing = guard;
     f.querySelector(".nd-img input").addEventListener("change", onPick);
+    f.querySelector(".nd-img .ph").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); var i = this.querySelector("input"); if (i) i.click(); } });   // (12/3 n) 대표 이미지 칸을 키보드로도 누름
     function onPick() {
-      var file = this.files[0]; if (!file) return;
+      var file0 = this.files[0]; this.value = ""; if (!file0) return;
+      imgEdit(file0, { ratio: "3:4", lock: true, title: "대표 이미지" }).then(function (file) { if (file) usePick(file); });   // (12/3 n) 사진 편집 창에서 3:4로 자르고(돌리기 가능) 올림
+    }
+    function usePick(file) {
       var url = URL.createObjectURL(file), im = new Image();
-      im.onload = function () {   // 가운데를 3:4로 잘라 900×1200
+      im.onload = function () {   // 가운데를 3:4로 잘라 900×1200(편집 창에서 이미 3:4)
         var cv = document.createElement("canvas"); cv.width = 900; cv.height = 1200;
         var r = Math.max(900 / im.naturalWidth, 1200 / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r;
         var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, 900, 1200); cx.drawImage(im, (900 - w) / 2, (1200 - h) / 2, w, h);
         pic = cv.toDataURL("image/jpeg", 0.85).split(",")[1];
         var fig = f.querySelector(".nd-img"); fig.classList.remove("empty");
-        fig.querySelector(".ph").innerHTML = '<img alt="" src="' + url + '"><span class="nd-ch">바꾸기</span>';
+        fig.querySelector(".ph").innerHTML = '<img alt="" src="' + url + '"><span class="nd-ch">바꾸기</span>'; fig.querySelector(".ph").setAttribute("aria-label", "대표 이미지 바꾸기");
         fig.querySelector(".ph").appendChild(Object.assign(document.createElement("input"), { type: "file", accept: "image/*", hidden: true }));
         fig.querySelector(".ph input").addEventListener("change", onPick);
       };

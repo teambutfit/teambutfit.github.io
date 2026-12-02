@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z16b"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z19"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -909,6 +909,8 @@
   @media (max-width: 480px) { .ie { padding: 0; align-items: flex-end; } .ie-in { max-width: none; border-width: var(--bw) 0 0; border-radius: var(--r-md) var(--r-md) 0 0; padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); } .ie-b .btn { flex: 1; } .ie-w canvas { max-height: 50vh; } }
   /* (12/3 z6) 글쓰기 틀 안내 · 콜아웃 아이콘 고르기 · 사진 크기 손잡이·자리 옮기기 · 주소 링크 */
   .nd-tip { margin: var(--sp-3) 0 var(--sp-4); color: var(--dim); font-size: var(--fs-sm); line-height: 1.5; } .af-s { font-weight: 500; }
+  /* (12/3 z17) 편집 화면: 본문에 든 대표 이미지 블록은 편집 상자에서 숨김(위 칸에 보임) */
+  .nd-e .nd-leadk, .nd-e > [hidden] { display: none !important; }
   .sed-b .callout .ico { cursor: pointer; border-radius: 6px; } @media (hover: hover) { .sed-b .callout .ico:hover { background: var(--hover); } }
   .ico-pop { grid-template-columns: repeat(5, 40px); } .ico-pop button { width: 40px; height: 40px; font-weight: 400; font-size: 20px; }
   .newimg.wp { width: max(var(--w), 120px); } .body figure.newimg.wp:not([data-al="l"]) { margin-left: auto; margin-right: auto; } .body figure.newimg[data-al="l"] { margin-left: 0; margin-right: auto; }
@@ -1013,7 +1015,7 @@
   @keyframes m-in { from { transform: translateX(100%); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0); } }
   @keyframes m-out { to { transform: translateX(100%); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0); } }
   @media (prefers-reduced-motion: reduce) { .hsrch .hbtns { transition: none; } #menu:not([hidden]), #menu.m-out { animation: none; } }
-  /* (12/3 z15 단 쌤) 메뉴 이름 = 대문 검색 자리 표시('무엇이든 물어보세요')와 같은 초록 물결. (z16b 단 쌤 "녹색의 폭이 너무 좁아") 이름은 짧아서 띠를 이름 폭만큼(진한 초록 ≈ 72%, 번짐 포함 ≈ 이름 전체) */
+  /* (12/3 z15 단 쌤) 메뉴 이름 = 대문 검색 자리 표시(‘무엇이든 물어보세요’)와 같은 초록 물결. (z16b 단 쌤 "녹색의 폭이 너무 좁아") 이름은 짧아서 띠를 이름 폭만큼 */
   #menu .m-pi .nm-w { color: transparent; background: linear-gradient(90deg, var(--ph) 0 30%, var(--green) 38% 62%, var(--ph) 70% 100%) 100% 0 / 300% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: phw var(--ph-wave) linear .5s infinite; }
   @media (prefers-reduced-motion: reduce) { #menu .m-pi .nm-w { animation: none; background: none; color: var(--green); } }
   /* (12/3 z15 단 쌤 "초심자가 한눈에 어디서부터 알아 나갈지") 팀버핏 로드맵: 숫자판 없앰, 단계 번호 1 철학 → 2~5 묶음 */
@@ -1029,6 +1031,47 @@
   html.mdl-on, html.mdl-on body { overflow: hidden; }
   @keyframes mdl-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { #mdl { animation: none; } }
+  /* (12/3 z17 단 쌤 "분류, 등급을 설정하는 게 안 보여") 글쓰기·편집 화면 제목 아래 설정 줄 + 제목 빈칸 알림 */
+  .nd2 .nd-t { margin-bottom: 6px; }
+  .nd-terr { margin: 0 0 6px; font-size: var(--fs-sm); }
+  .nd-set { margin: 0 0 var(--sp-5); }
+  .nd-sb { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: var(--bw) solid var(--line); border-radius: var(--r-pill); background: none; color: var(--dim); font-family: var(--font-body); font-size: var(--fs-sm); cursor: pointer; }
+  .nd-sb::after { content: "›"; margin-left: 6px; font-size: 1.1em; }
+  .nd-sb:hover { color: var(--text); background: var(--hover); }
+  .nd2.nd-lock .nd-set { opacity: .4; pointer-events: none; }
+  @media (pointer: coarse) { .nd-sb { min-height: 44px; } }
+  /* (12/3 z17 단 쌤 "드래그를 쭉~ 아래로 땡기면 검은 상단바와 … 메뉴바 사이로 게시글이 보여") PC 글쓰기·편집 화면만 고무줄 바운스를 막음(휴대폰은 당겨서 새로고침 그대로) */
+  @media (min-width: 601px) { html.writing, html.writing body { overscroll-behavior-y: none; } }
+  /* (12/3 z18 단 쌤 "포지션을 선택하고 그 포지션에 맞는 글들을 보여주는 거야. 우리가 만든 배지를 드디어 활용할 때네") 로드맵 포지션 고르기 · 읽은 문서 */
+  .map-pos { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--sp-3) 0 var(--sp-2); }
+  .mp-b { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 80px; padding: 8px 2px 7px; border: 2px solid transparent; border-radius: var(--r-md); background: none; color: var(--dim); font-family: var(--font-body); font-size: 12px; line-height: 1.25; cursor: pointer; }
+  .mp-b img { width: 44px; height: 44px; object-fit: contain; display: block; }
+  .mp-b span { text-align: center; word-break: keep-all; }
+  .mp-b:hover { background: var(--hover); color: var(--text); }
+  .mp-b[aria-pressed="true"] { border-color: var(--green); color: var(--text); font-weight: 600; }
+  .mp-b:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+  .map-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 var(--sp-4); color: var(--dim); font-size: var(--fs-sm); }
+  .map-prog b { color: var(--text); font-weight: 700; }
+  .map-nx { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--green); font-weight: 600; text-decoration: none; } .map-nx:hover { text-decoration: underline; }
+  .map-done { color: var(--green); font-weight: 600; }
+  .map-ck { display: inline-flex; vertical-align: -2px; margin-right: 6px; } .map-ck svg { width: 14px; height: 14px; fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .map a.rd { color: var(--dim); }
+  @media (max-width: 600px) {
+    .map-pos { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-left: calc(-1 * var(--sp-4)); margin-right: calc(-1 * var(--sp-4)); padding: 0 var(--sp-4); }
+    .map-pos::-webkit-scrollbar { display: none; }
+    .mp-b { width: 70px; }
+  }
+  /* (12/3 z19 단 쌤 "한 20개 보여주고 1 | 2 | 이런 식으로 페이지가 넘어가게") 쪽 넘김 줄: 얇은 글자, 박스 없음, 연한 세로줄. 지금 쪽 = 흰색 굵게 */
+  [data-pgk] > li[hidden] { display: none !important; }
+  .pg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0; margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-base); }
+  .pg button { min-width: 34px; height: 34px; padding: 0 6px; border: 0; background: none; color: var(--dim); font-family: var(--font-body); font-size: inherit; font-weight: 400; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .pg button:hover:not([disabled]) { color: var(--text); }
+  .pg button[aria-current="page"] { color: var(--white); font-weight: 700; }
+  .pg button[disabled] { opacity: .3; cursor: default; }
+  .pg button:focus-visible { outline: 2px solid var(--white); outline-offset: -2px; border-radius: var(--r-sm); }
+  .pg-s { flex: none; width: 1px; height: 12px; background: var(--line); }
+  .pg-e { min-width: 14px; text-align: center; color: var(--dim); }
+  @media (max-width: 600px), (pointer: coarse) { .pg button { min-width: 44px; height: 44px; padding: 0; } }
 </style>
 </head>
 <body class="home">

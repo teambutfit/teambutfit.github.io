@@ -525,7 +525,10 @@
   .pl .k { flex: none; color: var(--dim); font-size: var(--fs-sm); }
   @keyframes hc-in { from { opacity: 0; transform: translateX(-14px); } }
   @keyframes hc-pulse { 50% { opacity: .35; } }
-  @media (prefers-reduced-motion: reduce) { .hcard li { animation: none; opacity: 1; transform: none; } .hcard .live { animation: none; } }
+  /* (12/3 n) 대문 숫자: 7초마다 살짝 튀어오름(3px), 두 숫자는 0.18초 차이 */
+  .hc-v { font-style: normal; display: inline-block; animation: hc-bump 7s ease-out 2s infinite; } .hc-v2 { animation-delay: 2.18s; }
+  @keyframes hc-bump { 0%, 90%, 100% { transform: none; } 93% { transform: translateY(-3px); } 96% { transform: translateY(0.5px); } }
+  @media (prefers-reduced-motion: reduce) { .hcard li { animation: none; opacity: 1; transform: none; } .hcard .live { animation: none; } .hc-v { animation: none; } }
 
   @media (max-width: 600px) {
     .topbar { gap: var(--sp-1); } #user { padding: 0 10px; font-size: var(--fs-sm); max-width: 76px; }

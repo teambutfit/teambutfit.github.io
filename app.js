@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z24";
+  var APP_VER = "1203z25";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -2481,6 +2481,9 @@
   // 맞는 문서 = 대상 포지션에 그 포지션이 있거나, 대상 포지션이 비어 있는(모두에게 해당) 문서. 고른 값은 이 기기에(tbw_rpos)
   // 이름 맞추기: 문서 칸 값과 포지션 이름이 다르게 적혀도 같게 봄(띄어쓰기·끝 '코치' 무시, 예: '헤드코치' = '헤드')
   function posKey(s) { return norm(s).replace(/코치$/, ""); }
+  // (z25 단 쌤 "거르기도 추가") 지점 = '위키 문서' 표 '대상 지점' 칸(가산점·역삼 GFC점…). 비면 모든 지점 공통. 이름은 띄어쓰기·끝 '점'을 빼고 맞춤
+  function brKey(x) { return String(x || "").replace(/\s+/g, "").replace(/점$/, ""); }
+  function brFits(d, b) { var bs = d.br || []; return !b || !bs.length || bs.some(function (x) { return brKey(x) === brKey(b); }); }
   function posFits(d, p) { var ps = d.pos || []; return !p || !ps.length || ps.some(function (x) { return posKey(x) === posKey(p); }); }
   var RPOS_L = { "프리랜서": "프리랜서 코치", "풀타임": "풀타임 코치", "헤드": "헤드 코치" };
   function rposL(n) { return RPOS_L[n] || n; }
@@ -2506,7 +2509,7 @@
     var RB = "", RBO = false;   // (z24 단 쌤 "로드맵에 지점을 선택할 수 있는 버튼도") 고른 지점·지점 판 열림. 포지션처럼 기기에 기억하지 않음
     var RP = "";   // (z18) 고른 포지션. "" = 전체. (z21 단 쌤 "포지션 기본값은 전체로") 들어올 때마다 전체, 기기에 기억하지 않음
     var RPO = false;   // (z20) 포지션 고르기 펼침
-    function fit(d) { return !!d && (!!E || posFits(d, RP)); }   // 편집 중에는 거르지 않음(순서가 꼬이지 않게)
+    function fit(d) { return !!d && (!!E || (posFits(d, RP) && brFits(d, RB))); }   // 편집 중에는 거르지 않음(순서가 꼬이지 않게)
     function phil() {
       var all = S.docs.filter(function (d) { return d.kind === "철학" && fit(d); }).sort(mapSort), p0 = M0.phil && docById(M0.phil.id), p = p0 && fit(p0) ? p0 : all[0];
       return { main: p, line: p && M0.phil && M0.phil.id === p.id ? M0.phil.line : "", rest: all.filter(function (d) { return !p || d.id !== p.id; }) };
@@ -2536,13 +2539,13 @@
         if (bi > 0 && (ids.length || !RP)) h += '<h3 class="map-sub">' + esc(b.name) + "</h3>";   // (z18) 거른 뒤 빈 소제목은 숨김
         if (ids.length) h += '<ul class="map-l">' + ids.slice(0, lim).map(function (id) { return "<li>" + mapRow(docById(id), false, RD) + "</li>"; }).join("") + "</ul>";
       });
-      if (!n && RP) h += '<p class="map-none">이 포지션에 맞는 문서가 아직 없어요</p>';
+      if (!n && (RP || RB)) h += '<p class="map-none">' + (RP && RB ? "고른 포지션·지점에" : RB ? "이 지점에" : "이 포지션에") + ' 맞는 문서가 아직 없어요</p>';
       else if (!n) h += '<p class="map-none">아직 문서가 없어요' + (canWrite() ? ' · <a href="#/new" data-newk="' + kind + '">글쓰기</a>' : "") + "</p>";
       if (more) h += '<a class="map-all" href="' + hubHref(kind) + '">모두 보기 ' + n + " →</a>";
       return h + "</section>";
     }
     // ── 편집
-    function mapFit(Mk) { if (RP) Mk.blocks.forEach(function (b) { b.docs = b.docs.filter(function (id) { return fit(docById(id)); }); }); return Mk; }
+    function mapFit(Mk) { if (RP || RB) Mk.blocks.forEach(function (b) { b.docs = b.docs.filter(function (id) { return fit(docById(id)); }); }); return Mk; }
     // (z20 단 쌤 "전체는 TB 로고로", "화살표 같은 걸로 쭉 펼쳐서 포지션 고를 수 있게") 접힌 단추 하나(지금 고른 것 + ⌄) → 누르면 아래로 펼쳐져 묶음별 배지. 고르면 접힘
     function posPick() {
       var byN = {}; rposList().forEach(function (x) { byN[x.n] = x; });
@@ -2587,7 +2590,7 @@
     function pickCards() { if (!RB) return posCard(); return RP ? '<div class="map-pcs">' + posCard() + brCard() + "</div>" : brCard(); }
     function posCard() {
       // (z22 단 쌤 "처음 페이지 진입 시, 포지션 미선택 시 팀버핏 로드맵 안내문구가 빈 칸에 뜨도록")
-      if (!RP) return '<div class="map-pc map-pg"><p class="map-pd">내 포지션을 고르면 그에 맞는 문서만 보여요. 처음이라면 1 철학부터 차례로 읽어 보세요.</p></div>';
+      if (!RP) return '<div class="map-pc map-pg"><p class="map-pd">내 포지션·지점을 고르면 그에 맞는 문서만 보여요. 처음이라면 1 철학부터 차례로 읽어 보세요.</p></div>';
       var it = rposList().filter(function (x) { return x.n === RP; })[0], d = docByTitle(RP), line = d ? PDL[d.id] : null;
       var desc = pdLine(d, "아직 포지션 문서가 없어요" + (canWrite() ? ' · <a href="#/new/' + encodeURIComponent(RP) + '">글쓰기</a>' : ""));
       return '<div class="map-pc">' + (it ? '<img alt="" src="b-' + it.b + '.svg">' : "") + '<div class="map-pci"><a class="map-pn" href="#/p/' + encodeURIComponent(RP) + '">' + esc(rposL(RP)) + "</a>" + desc + (d ? '<a class="map-pm" href="#/p/' + encodeURIComponent(RP) + '">포지션 문서 보기 →</a>' : "") + "</div></div>";
@@ -2974,7 +2977,7 @@
     } else {
       // (12/2 r) 허브 본문 문서: 제목이 똑같은 문서, 지점은 "OO 지점"도 인정(단 쌤 "왜 가산 지점이라고 하면 안 되는 거야")
       var tags = [name].concat(it.tags || []), self = hubDoc();
-      var rel = S.docs.filter(function (d) { return (!self || d.id !== self.id) && ((d.pos || []).some(function (p) { return tags.indexOf(p) >= 0; }) || (t === "b" && d.title.indexOf(name) >= 0)); })
+      var rel = S.docs.filter(function (d) { return (!self || d.id !== self.id) && ((d.pos || []).some(function (p) { return tags.indexOf(p) >= 0; }) || (t === "b" && (d.title.indexOf(name) >= 0 || (d.br || []).some(function (x) { return brKey(x) === brKey(name); })))); })
         .sort(function (a, b) { return (a.order || 999) - (b.order || 999) || (a.title < b.title ? -1 : 1); });
       tail += '<h4 class="hub-h">관련 문서</h4>' + (rel.length ? '<ol class="pl" data-pgk="hub' + t + ":" + esc(name) + '">' + rel.map(function (d, i) { return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + esc(d.title) + lock(d) + "</span>" + (d.kind ? '<span class="k">' + esc(d.kind) + "</span>" : "") + "</a></li>"; }).join("") + "</ol>" : grayLine("아직 연결된 문서가 없어요")) +
         '<h4 class="hub-h">관련 인물</h4><div class="ppl-hub">' + (isStaff() ? grayLine("불러오는 중…") : grayLine(S.user ? "버핏서울 계정으로 로그인하면 보여요" : "로그인하면 보여요")) + "</div>";

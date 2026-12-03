@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z26";
+  var APP_VER = "1203z27";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -2519,7 +2519,7 @@
     }
     function head(total) {
       var meta = "문서 " + total + "개" + (M0.at ? " · 마지막 수정 " + fmtDay(M0.at) + (M0.by ? " · <b class=\"un\">" + esc(M0.by) + "</b>" : "") : "");
-      return '<div class="map-top"><div>' + '<img class="map-hl" alt="TEAM BUTFIT" src="tb-logo.svg"><h1 class="rt">팀버핏 로드맵</h1>' + (E ? "" : (function () { var L = phil().line; return L ? '<p class="map-hp">' + esc(L) + "</p>" : ""; })()) + (E ? '<p class="map-meta">' + meta + "</p>" : "") + "</div>" + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
+      return '<div class="map-top"><div>' + '<img class="map-hl" alt="TEAM BUTFIT" src="tb-logo.svg"><h1 class="rt">팀버핏 로드맵<span class="map-beta" aria-label="베타">beta</span></h1>' + (E ? "" : (function () { var L = phil().line; return L ? '<p class="map-hp">' + esc(L) + "</p>" : ""; })()) + (E ? '<p class="map-meta">' + meta + "</p>" : "") + "</div>" + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
     }
     function philCol() {
       var P = phil(), ds = (P.main ? [P.main] : []).concat(P.rest);

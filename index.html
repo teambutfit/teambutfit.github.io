@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z26"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z27"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&text=01234&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&text=beta&display=swap"><!-- (z27) 로드맵 제목 옆 beta 필기체 -->
 <style>
 
   /* ===== 디자인 토큰 — 디자인팀: 이 블록만 바꾸면 전체가 바뀜 ===== */
@@ -1136,6 +1137,8 @@
 
   .map .map-prog { justify-content: center; }
   .map .map-top { margin-bottom: var(--sp-4); }   /* (z23) 읽은 문서 줄을 뺀 뒤 제목과 아래 선 사이 띄움 */
+  /* (z27 단 쌤 "팀버핏 로드맵 옆에 beta, 필기체로") 제목 오른쪽 위에 초록 필기체로 살짝 기울여 붙임. 제목 가운데 정렬이 밀리지 않게 폭 0 */
+  .map-beta { display: inline-block; width: 0; margin-left: 6px; color: var(--green); font-family: "Caveat", cursive; font-size: .8em; font-weight: 700; line-height: 1; letter-spacing: .01em; white-space: nowrap; vertical-align: super; transform: rotate(-8deg); transform-origin: left bottom; }
   @media (prefers-reduced-motion: reduce) { .mp-p { animation: none; } .mp-cv { transition: none; } }
   .mp-b { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 80px; padding: 8px 2px 7px; border: 2px solid transparent; border-radius: var(--r-md); background: none; color: var(--dim); font-family: var(--font-body); font-size: 12px; line-height: 1.25; cursor: pointer; }
   .mp-b img { width: 44px; height: 44px; object-fit: contain; display: block; }

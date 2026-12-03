@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z23";
+  var APP_VER = "1203z24";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -2503,6 +2503,7 @@
     setMode("page"); q.value = ""; title("팀버핏 로드맵");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     var staff = isStaff(), E = null, M0 = S.map || {}, guard = null, RD = {};
+    var RB = "", RBO = false;   // (z24 단 쌤 "로드맵에 지점을 선택할 수 있는 버튼도") 고른 지점·지점 판 열림. 포지션처럼 기기에 기억하지 않음
     var RP = "";   // (z18) 고른 포지션. "" = 전체. (z21 단 쌤 "포지션 기본값은 전체로") 들어올 때마다 전체, 기기에 기억하지 않음
     var RPO = false;   // (z20) 포지션 고르기 펼침
     function fit(d) { return !!d && (!!E || posFits(d, RP)); }   // 편집 중에는 거르지 않음(순서가 꼬이지 않게)
@@ -2548,7 +2549,17 @@
       function bt(n, l, src) { return '<button type="button" class="mp-b" data-rpos="' + esc(n) + '" aria-pressed="' + (n === RP) + '"><img alt="" src="' + src + '"><span>' + esc(l) + "</span></button>"; }
       var cur = RP && byN[RP] ? { l: rposL(RP), src: "b-" + byN[RP].b + ".svg" } : { l: "전체", src: "tb-logo.svg" };
       // (z22 단 쌤 "포지션 선택 이 기본값이고, 포지션 선택 버튼을 누르면 애니메이션과 함께 창이 열리면서 포지션 선택 가능") 안 골랐을 땐 단추에 '포지션 선택'만
-      var h = '<div class="map-pos' + (RPO ? " on" : "") + '"><button type="button" class="mp-t" data-rpo aria-expanded="' + RPO + '" aria-controls="mp-p">' + (RP ? '<span class="mp-tl">포지션</span><img alt="" src="' + cur.src + '"><b>' + esc(cur.l) + "</b>" : "<b>포지션 선택</b>") + '<svg class="mp-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+      var CV = '<svg class="mp-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', bph = RB ? BR_PHOTO[RB] : "";
+      var h = '<div class="map-pos' + (RPO || RBO ? " on" : "") + '"><div class="mp-ts"><button type="button" class="mp-t" data-rpo aria-expanded="' + RPO + '" aria-controls="mp-p">' + (RP ? '<span class="mp-tl">포지션</span><img alt="" src="' + cur.src + '"><b>' + esc(cur.l) + "</b>" : "<b>포지션 선택</b>") + CV + "</button>" +
+        '<button type="button" class="mp-t" data-rbo aria-expanded="' + RBO + '" aria-controls="mb-p">' + (RB ? '<span class="mp-tl">지점</span>' + (bph ? '<img class="mb-tp" alt="" src="' + bph + '">' : "") + "<b>" + esc(brName(RB)) + "</b>" : "<b>지점 선택</b>") + CV + "</button></div>";
+      if (RBO) {
+        // (z24) 지점 판: 전체 + 지점 11곳, 포지션 판과 같은 6개 × 두 줄. 지점 사진은 둥근 네모로 잘라 보임(상도는 사진 없음 → 회색 칸)
+        var bn = [""].concat(HUB.b.groups[0].items.map(function (x) { return x.n; }));
+        h += '<div id="mb-p" class="mp-p mp-flat" role="group" aria-label="지점 고르기">' + [bn.slice(0, 6), bn.slice(6)].map(function (row) {
+          return '<div class="mp-r">' + row.map(function (n) { var ph = BR_PHOTO[n];
+            return '<button type="button" class="mp-b mb-b" data-rbs="' + esc(n) + '" aria-pressed="' + (n === RB) + '">' + (n === "" ? '<img alt="" src="tb-logo.svg">' : ph ? '<img class="mb-ph" alt="" src="' + ph + '">' : '<i class="mb-ph"></i>') + "<span>" + esc(n === "" ? "전체" : brName(n)) + "</span></button>"; }).join("") + "</div>";
+        }).join("") + "</div>";
+      }
       if (RPO) {
         // (z21) 펼치면 '전체' + 포지션 배지를 한 판에 고르게(줄 바꿈만, 위아래 순위·선 없음)
         h += '<div id="mp-p" class="mp-p mp-flat" role="group" aria-label="포지션 고르기">' + RPOS_G.map(function (g) {
@@ -2560,13 +2571,25 @@
 
     }
     // (z21 단 쌤 "철학이 있는 칸에 포지션 설명 같은 걸 넣어주자", "철학은 한 칸 아래로") 고른 포지션 = 배지 + 이름 + 포지션 문서 목적 첫 문장(철학 줄과 같은 방식) + 포지션 문서로 가기
+    // (z24) 문서 목적 첫 문장 한 줄(포지션·지점 카드 공용). 둘이 한 화면에 있어도 각자 찾아 채우게 id 대신 data-id로
+    function pdLine(d, none) {
+      if (!d) return '<p class="map-pd ld">' + none + "</p>";
+      var line = PDL[d.id];
+      if (line === undefined) fetchDoc(d.id).then(function (j) { PDL[d.id] = purposeLine(j.md); main.querySelectorAll('.map-pd[data-id="' + d.id + '"]').forEach(function (el) { if (PDL[d.id]) el.textContent = PDL[d.id]; else el.hidden = true; el.classList.remove("ld"); }); }, function () { PDL[d.id] = ""; main.querySelectorAll('.map-pd[data-id="' + d.id + '"]').forEach(function (el) { el.hidden = true; }); });
+      return '<p class="map-pd' + (line === undefined ? " ld" : "") + '" data-id="' + d.id + '"' + (line === "" ? " hidden" : "") + ">" + (line ? esc(line) : line === undefined ? "불러오는 중…" : "") + "</p>";
+    }
+    // (z24) 고른 지점 = 지점 사진 + 'OO점' + 지점 문서 목적 첫 문장 + 지점 문서로 가기(지점 문서가 없어도 지점 쪽은 있음)
+    function brCard() {
+      var ph = BR_PHOTO[RB], d = docByTitle(brName(RB)) || docByTitle(RB + " 지점") || docByTitle(RB + "점") || docByTitle(RB), u = "#/b/" + encodeURIComponent(RB);
+      return '<div class="map-pc">' + (ph ? '<img class="mb-cp" alt="" src="' + ph + '">' : '<i class="mb-cp"></i>') + '<div class="map-pci"><a class="map-pn" href="' + u + '">' + esc(brName(RB)) + "</a>" +
+        pdLine(d, "아직 지점 문서가 없어요" + (canWrite() ? ' · <a href="#/new/' + encodeURIComponent(brName(RB)) + '">글쓰기</a>' : "")) + '<a class="map-pm" href="' + u + '">지점 문서 보기 →</a></div></div>';
+    }
+    function pickCards() { if (!RB) return posCard(); return RP ? '<div class="map-pcs">' + posCard() + brCard() + "</div>" : brCard(); }
     function posCard() {
       // (z22 단 쌤 "처음 페이지 진입 시, 포지션 미선택 시 팀버핏 로드맵 안내문구가 빈 칸에 뜨도록")
       if (!RP) return '<div class="map-pc map-pg"><p class="map-pd">내 포지션을 고르면 그에 맞는 문서만 보여요. 처음이라면 1 철학부터 차례로 읽어 보세요.</p></div>';
       var it = rposList().filter(function (x) { return x.n === RP; })[0], d = docByTitle(RP), line = d ? PDL[d.id] : null;
-      if (d && line === undefined) fetchDoc(d.id).then(function (j) { PDL[d.id] = purposeLine(j.md); var el = $("map-pd"); if (el && el.getAttribute("data-id") === d.id) { if (PDL[d.id]) el.textContent = PDL[d.id]; else el.hidden = true; el.classList.remove("ld"); } }, function () { PDL[d.id] = ""; var el = $("map-pd"); if (el) el.hidden = true; });
-      var desc = d ? '<p class="map-pd' + (line === undefined ? " ld" : "") + '" id="map-pd" data-id="' + d.id + '"' + (line === "" ? " hidden" : "") + ">" + (line ? esc(line) : line === undefined ? "불러오는 중…" : "") + "</p>"
-        : '<p class="map-pd ld">아직 포지션 문서가 없어요' + (canWrite() ? ' · <a href="#/new/' + encodeURIComponent(RP) + '">글쓰기</a>' : "") + "</p>";
+      var desc = pdLine(d, "아직 포지션 문서가 없어요" + (canWrite() ? ' · <a href="#/new/' + encodeURIComponent(RP) + '">글쓰기</a>' : ""));
       return '<div class="map-pc">' + (it ? '<img alt="" src="b-' + it.b + '.svg">' : "") + '<div class="map-pci"><a class="map-pn" href="#/p/' + encodeURIComponent(RP) + '">' + esc(rposL(RP)) + "</a>" + desc + (d ? '<a class="map-pm" href="#/p/' + encodeURIComponent(RP) + '">포지션 문서 보기 →</a>' : "") + "</div></div>";
     }
     // (z18) 읽기 순서 = 1 철학(대표 → 나머지) → 2 제품 … 5 조직, 묶음 안은 위에서부터. 지도에서 뺀 문서는 빼고 셈
@@ -2602,7 +2625,7 @@
       var y = window.scrollY, total = S.docs.filter(function (d) { return (MAP_KINDS.indexOf(d.kind) >= 0 || d.kind === "철학") && !d.moff && fit(d); }).length;   // 철학 문서도 지도에 보이므로 셈에 넣음
       // (z23 단 쌤 "1~5까지 잘 배치해") 보기에서는 철학도 2~5와 같은 칸(단계 제목 + 문서 목록)으로 맨 앞에. PC는 한 줄 5칸
       var cols = (E ? "" : philCol()) + MAP_KINDS.map(function (k) { return E ? colEdit(k) : colView(k); }).join("");
-      main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + (E ? "" : '<div class="map-pb">' + posPick() + posCard() + "</div>") + (E ? philBand() : "") +
+      main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + (E ? "" : '<div class="map-pb">' + posPick() + pickCards() + "</div>") + (E ? philBand() : "") +
         (E ? "" : '<nav class="map-q" aria-label="묶음 바로가기">' + ["철학"].concat(MAP_KINDS).map(function (k) { return '<a href="#" data-q="' + k + '">' + k + "</a>"; }).join("") + "</nav>") +
         '<div class="map-grid">' + cols + "</div>" +
         (M0.at ? '<p class="map-foot">지도 마지막 수정 ' + fmtDay(M0.at) + " " + hmOf(M0.at) + (M0.by ? ' · <b class="un">' + esc(M0.by) + "</b>" : "") + (staff ? ' · <a href="#/h/map">역사</a>' : "") + "</p>" : "") + "</div>" +
@@ -2634,7 +2657,9 @@
     }
     main.onclick = function (e) {
       var q0 = e.target.closest("[data-q]"); if (q0 && !E) { e.preventDefault(); var t = $("map-" + q0.getAttribute("data-q")); if (t) t.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }); return; }
-      var ro = e.target.closest("[data-rpo]"); if (ro && !E) { RPO = !RPO; draw(); var ft = main.querySelector("[data-rpo]"); if (ft) try { ft.focus({ preventScroll: true }); } catch (x) {} return; }   // (z20) 펼치기·접기
+      var bo = e.target.closest("[data-rbo]"); if (bo && !E) { RBO = !RBO; RPO = false; draw(); var fo = main.querySelector("[data-rbo]"); if (fo) try { fo.focus({ preventScroll: true }); } catch (x) {} return; }   // (z24) 지점 판 펼치기·접기
+      var bs = e.target.closest("[data-rbs]"); if (bs && !E) { RB = bs.getAttribute("data-rbs"); RBO = false; draw(); var fs = main.querySelector("[data-rbo]"); if (fs) try { fs.focus({ preventScroll: true }); } catch (x) {} return; }   // (z24) 지점 고르기 → 접힘
+      var ro = e.target.closest("[data-rpo]"); if (ro && !E) { RPO = !RPO; RBO = false; draw(); var ft = main.querySelector("[data-rpo]"); if (ft) try { ft.focus({ preventScroll: true }); } catch (x) {} return; }   // (z20) 펼치기·접기
       var rp = e.target.closest("[data-rpos]"); if (rp && !E) { RP = rp.getAttribute("data-rpos"); RPO = false; draw(); var fb = main.querySelector("[data-rpo]"); if (fb) try { fb.focus({ preventScroll: true }); } catch (x) {} return; }   // (z18) 포지션 고르기 → (z20) 고르면 접힘
       var nk = e.target.closest("[data-newk]"); if (nk) S.pendKind = nk.getAttribute("data-newk");
       var b = e.target.closest("[data-map]"); if (!b) return; var a = b.getAttribute("data-map"), k = b.getAttribute("data-k"), bi = +b.getAttribute("data-b"), di = +b.getAttribute("data-d"), id = b.getAttribute("data-id");

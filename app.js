@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z25";
+  var APP_VER = "1203z26";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -878,10 +878,13 @@
     });
   }
   // 문서 설정(편집 권한): 종류·등급·상태를 웹에서 바꿈(Notion 위키 문서 표 칸). 보관·되살리기는 따로
-  var GRADES = [{ v: "1", n: "1", l: "버핏서울 계정만 보고 고침" }, { v: "2", n: "2", l: "누구나 보고, 버핏서울 계정이 고침" }, { v: "3", n: "3", l: "누구나 보고, 로그인하면 고침" }];   // (12/2 w) 등급 버튼 안에 번호 + 설명
+  var GRADES = [{ v: "1", n: "1", l: "버핏서울 계정만 보고 고침" }, { v: "2", n: "2", l: "누구나 보고, 버핏서울 계정이 고침" }, { v: "3", n: "3", l: "누구나 보고, 일반 계정도 고침" }];   // (12/2 w) 등급 버튼 안에 번호 + 설명
   
+  // (z26 단 쌤 "분류에 미분류가 없어") 분류 칩 끝에 '미분류'. 값 "-"(모든 문서 거르기와 같은 값), 서버엔 빈 값으로 보냄
+  function kindChips() { return KINDS.map(function (k) { return { v: k, l: k }; }).concat([{ v: "-", l: "미분류" }]); }
+  function kOut(k) { return k === "-" ? "" : k || ""; }
   function docSet(d) {
-    return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">분류</span>' + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), d.kind) + "</div>" +
+    return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">분류</span>' + chipRow("kind", kindChips(), d.kind || "-") + "</div>" +
       (!isStaff() ? "" : '<div class="dset-r"><span class="nd-l">등급</span>' + chipRow("grade", GRADES, d.grade || "1") + "</div>") +   // (12/2) 회사 밖 계정은 종류만
       (d.status === "보관됨" || !isStaff() ? "" : '<div class="dset-r"><span class="nd-l">상태</span>' + chipRow("status", [{ v: "임시 저장", l: "임시 저장" }, { v: "SOP", l: "SOP" }], d.status === "SOP" ? "SOP" : "임시 저장") + '<p class="dim gtip">임시 저장: 버핏서울 계정만 봐요<br>SOP: 등급대로 공개되는 표준이에요<br>보관됨: 목록·검색에서 빠져요(⋯ 메뉴의 보관)</p></div>') +
       '<p class="msg dset-m"></p><div class="acts"><button type="submit" class="btn">저장</button><button type="button" class="btn ghost" data-x>닫기</button></div></form>';
@@ -893,10 +896,10 @@
     f.onsubmit = function (e) {
       e.preventDefault();
       var v = function (nm) { var x = f.querySelector('input[name="' + nm + '"]:checked'); return x ? x.value : ""; };
-      var props = { kind: v("kind"), grade: v("grade") || d.grade || "1", status: v("status") }, m = f.querySelector(".dset-m");
+      var kk = v("kind"), props = { kind: kOut(kk), grade: v("grade") || d.grade || "1", status: v("status") }, m = f.querySelector(".dset-m");
       if (!props.status) delete props.status;   // 보관 처리된 문서는 상태를 여기서 안 바꿈(되살리기 단추)
       // 화면은 바로 바꾸고(편집 모드 그대로), 서버 저장은 뒤에서. 실패하면 되돌리고 안내(12/2)
-      var old = { kind: d.kind, grade: d.grade, status: d.status }, nv = { kind: props.kind || d.kind, grade: props.grade, status: props.status || d.status };
+      var old = { kind: d.kind, grade: d.grade, status: d.status }, nv = { kind: kk === "-" ? "" : props.kind || d.kind, grade: props.grade, status: props.status || d.status };
       function apply(o) { var j0 = S.docCache[d.id]; [j0 && j0.doc, docById(d.id), d].forEach(function (x) { if (x) { x.kind = o.kind; x.grade = o.grade; x.status = o.status; } }); }
       function redraw() { if (location.hash.indexOf(d.id) < 0 || main.querySelector(".sed")) return; S.restore = curPos(); viewDoc(d.id); }
       apply(nv); f.hidden = true; redraw(); saveInd(1);
@@ -2081,8 +2084,8 @@
     var el = document.createElement("div"); el.id = "pub"; el.className = "pub"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", L);
     el.innerHTML = '<div class="pub-h"><span class="pub-tt">' + (o.set ? (o.co ? "분류·등급 고르기" : "분류 고르기") : L) + '</span><button type="button" class="pub-x" aria-label="닫기">' + X_SVG + "</button></div>" +
       '<p class="pub-nm"><span>문서 이름</span><span class="pub-v">' + esc(o.name || "") + "</span></p>" +
-      '<div class="pub-r" id="pub-k"><span class="nd-l">분류' + (o.co && !st.kind ? '<em class="req"> · 골라 주세요</em>' : "") + "</span>" + chipRow("kind", KINDS.map(function (k) { return { v: k, l: k }; }), st.kind) + "</div>" +
-      (o.set && !o.co ? "" : '<div class="pub-r"><span class="nd-l">등급</span>' + (o.co ? chipRow("grade", GRADES, st.grade) : '<p class="dim gtip">3 누구나 보고, 로그인하면 고침</p>') + "</div>") +   // (12/3 z17) 설정 줄에서 열면 회사 밖 계정은 분류만
+      '<div class="pub-r" id="pub-k"><span class="nd-l">분류' + (o.co && !st.kind ? '<em class="req"> · 골라 주세요</em>' : "") + "</span>" + chipRow("kind", kindChips(), st.kind) + "</div>" +
+      (o.set && !o.co ? "" : '<div class="pub-r"><span class="nd-l">등급</span>' + (o.co ? chipRow("grade", GRADES, st.grade) : '<p class="dim gtip">3 누구나 보고, 일반 계정도 고침</p>') + "</div>") +   // (12/3 z17) 설정 줄에서 열면 회사 밖 계정은 분류만
       (o.co || o.set ? "" : '<div class="pub-r"><label class="nd-l" for="pub-c">한마디</label><textarea id="pub-c" maxlength="200" rows="2" placeholder="검토하는 분께 한마디"></textarea></div>') +
       '<p class="msg pub-m" role="status"></p><div class="pub-a"><button type="button" class="btn ghost" data-pub="x">취소</button><button type="button" class="btn pub-go" data-pub="go">' + L + "</button></div>";
     document.body.appendChild(bk); document.body.appendChild(el);
@@ -2174,7 +2177,7 @@
       E.lead = NFM.toHtml(ej.md, Object.assign({ lead: true }, NOPT)).lead;
     }
     var co = isStaff(), sopL = co ? "SOP로 올리기" : "검토 요청";   // 회사 밖 계정: 등급 3 고정, [SOP로 올리기] 대신 [검토 요청](임시 저장 + 제보 한 줄)
-    var W = { id: wid || eid || "", base: E ? ej.base : null, savedAt: 0, kind: E ? ej.doc.kind || "" : S.pendKind || "", grade: E ? ej.doc.grade || "1" : "1" }; S.pendKind = "";
+    var W = { id: wid || eid || "", base: E ? ej.base : null, savedAt: 0, kind: E ? ej.doc.kind || "-" : S.pendKind || "", grade: E ? ej.doc.grade || "1" : "1" }; S.pendKind = "";
     if (E) W.sent = { title: E.t0, status: ej.doc.status, kind: W.kind, grade: W.grade };
     function key() { return E ? EDIT_KEY + W.id : W.id ? NEW_KEY + ":" + W.id : NEW_KEY; }
     if (wid && !store(NEW_KEY + ":" + wid)) { location.replace("#/e/" + wid); return; }   // 이 기기에 쓰던 칸이 없으면 서버 본문으로 편집 화면(12/3 z17, 전에는 문서 화면)
@@ -2246,7 +2249,7 @@
     eds.forEach(function (x) { T.bind(x); x.addEventListener("focus", function () { cur = x; }); });
     $("n-title").addEventListener("input", function () { if ($("n-title").value.trim()) $("n-terr").hidden = true; keep(); });
     // (z17) 설정 줄: '분류 고르기 · 1등급' → 고르면 '제품 · 2등급'. 누르면 올리기 층을 '확인'으로 열어 고른 값만 W에 담음(저장은 [임시 저장]·[SOP로 올리기]·[저장] 때)
-    function setLine() { var b = f.querySelector(".nd-sb"); b.textContent = (W.kind || "분류 고르기") + (co ? " · " + (W.grade || "1") + "등급" : ""); b.setAttribute("aria-label", "분류" + (co ? "·등급" : "") + " 고르기: " + b.textContent); }
+    function setLine() { var b = f.querySelector(".nd-sb"); b.textContent = (W.kind === "-" ? "미분류" : W.kind || "분류 고르기") + (co ? " · " + (W.grade || "1") + "등급" : ""); b.setAttribute("aria-label", "분류" + (co ? "·등급" : "") + " 고르기: " + b.textContent); }
     function openSet() {
       if (busy) return;
       pubLayer({ set: true, co: co, name: $("n-title").value.trim() || "제목 없음", kind: W.kind, grade: W.grade,
@@ -2320,7 +2323,7 @@
       if (E) return persistE(status, vals, noBase);
       var bn = bodyNow(), props = { title: $("n-title").value.trim(), status: status };
       var kind = vals ? vals.kind : W.kind, grade = co ? (vals ? vals.grade : W.grade) || "1" : "3";
-      if (kind) props.kind = kind; else if (!W.id) props.kind = "";
+      if (kind === "-") props.kind = ""; else if (kind) props.kind = kind; else if (!W.id) props.kind = "";
       props.grade = grade;
       var full = props, send = props;
       if (W.id && W.sent) { send = {}; Object.keys(full).forEach(function (k) { if (full[k] !== W.sent[k]) send[k] = full[k]; }); }   // 바뀐 칸만 보냄(수정 기록이 저장마다 쌓이지 않게)
@@ -2339,7 +2342,7 @@
       var p0 = force ? fetchDoc(W.id, true).then(edReload) : Promise.resolve();
       return p0.then(function () {
         var imgs = [], now = edNow(imgs), t = $("n-title").value.trim(), full = { title: t }, props = {}, req = { id: W.id, imgs: imgs, sec: "", base: W.base || undefined }, nmd = null;
-        full.kind = (vals ? vals.kind : W.kind) || ""; full.grade = co ? (vals ? vals.grade : W.grade) || "1" : W.sent.grade;   // (z17) 설정 줄에서 고른 분류·등급도 함께(회사 밖 계정은 등급 그대로)
+        full.kind = kOut(vals ? vals.kind : W.kind); full.grade = co ? (vals ? vals.grade : W.grade) || "1" : W.sent.grade;   // (z17) 설정 줄에서 고른 분류·등급도 함께(회사 밖 계정은 등급 그대로)
         if (status) full.status = status;
         Object.keys(full).forEach(function (k) { if (full[k] !== W.sent[k]) props[k] = full[k]; });
         if (Object.keys(props).length) req.props = props;
@@ -2506,7 +2509,7 @@
     setMode("page"); q.value = ""; title("팀버핏 로드맵");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     var staff = isStaff(), E = null, M0 = S.map || {}, guard = null, RD = {};
-    var RB = "", RBO = false;   // (z24 단 쌤 "로드맵에 지점을 선택할 수 있는 버튼도") 고른 지점·지점 판 열림. 포지션처럼 기기에 기억하지 않음
+    var RB = null, RBO = false;   // (z26 단 쌤 "전체로 설정돼 있을 시 지점 선택 → 이 아니라 전체 →") null = 아직 안 고름('지점 선택'), "" = 전체를 고름('전체')   // (z24 단 쌤 "로드맵에 지점을 선택할 수 있는 버튼도") 고른 지점·지점 판 열림. 포지션처럼 기기에 기억하지 않음
     var RP = "";   // (z18) 고른 포지션. "" = 전체. (z21 단 쌤 "포지션 기본값은 전체로") 들어올 때마다 전체, 기기에 기억하지 않음
     var RPO = false;   // (z20) 포지션 고르기 펼침
     function fit(d) { return !!d && (!!E || (posFits(d, RP) && brFits(d, RB))); }   // 편집 중에는 거르지 않음(순서가 꼬이지 않게)
@@ -2554,7 +2557,7 @@
       // (z22 단 쌤 "포지션 선택 이 기본값이고, 포지션 선택 버튼을 누르면 애니메이션과 함께 창이 열리면서 포지션 선택 가능") 안 골랐을 땐 단추에 '포지션 선택'만
       var CV = '<svg class="mp-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>', bph = RB ? BR_PHOTO[RB] : "";
       var h = '<div class="map-pos' + (RPO || RBO ? " on" : "") + '"><div class="mp-ts"><button type="button" class="mp-t" data-rpo aria-expanded="' + RPO + '" aria-controls="mp-p">' + (RP ? '<span class="mp-tl">포지션</span><img alt="" src="' + cur.src + '"><b>' + esc(cur.l) + "</b>" : "<b>포지션 선택</b>") + CV + "</button>" +
-        '<button type="button" class="mp-t" data-rbo aria-expanded="' + RBO + '" aria-controls="mb-p">' + (RB ? '<span class="mp-tl">지점</span>' + (bph ? '<img class="mb-tp" alt="" src="' + bph + '">' : "") + "<b>" + esc(brName(RB)) + "</b>" : "<b>지점 선택</b>") + CV + "</button></div>";
+        '<button type="button" class="mp-t" data-rbo aria-expanded="' + RBO + '" aria-controls="mb-p">' + (RB ? '<span class="mp-tl">지점</span>' + (bph ? '<img class="mb-tp" alt="" src="' + bph + '">' : "") + "<b>" + esc(brName(RB)) + "</b>" : RB === "" ? "<b>전체</b>" : "<b>지점 선택</b>") + CV + "</button></div>";
       if (RBO) {
         // (z24) 지점 판: 전체 + 지점 11곳, 포지션 판과 같은 6개 × 두 줄. 지점 사진은 둥근 네모로 잘라 보임(상도는 사진 없음 → 회색 칸)
         var bn = [""].concat(HUB.b.groups[0].items.map(function (x) { return x.n; }));
@@ -2584,16 +2587,15 @@
     // (z24) 고른 지점 = 지점 사진 + 'OO점' + 지점 문서 목적 첫 문장 + 지점 문서로 가기(지점 문서가 없어도 지점 쪽은 있음)
     function brCard() {
       var ph = BR_PHOTO[RB], d = docByTitle(brName(RB)) || docByTitle(RB + " 지점") || docByTitle(RB + "점") || docByTitle(RB), u = "#/b/" + encodeURIComponent(RB);
-      return '<div class="map-pc">' + (ph ? '<img class="mb-cp" alt="" src="' + ph + '">' : '<i class="mb-cp"></i>') + '<div class="map-pci"><a class="map-pn" href="' + u + '">' + esc(brName(RB)) + "</a>" +
-        pdLine(d, "아직 지점 문서가 없어요" + (canWrite() ? ' · <a href="#/new/' + encodeURIComponent(brName(RB)) + '">글쓰기</a>' : "")) + '<a class="map-pm" href="' + u + '">지점 문서 보기 →</a></div></div>';
+      return '<div class="map-pc">' + (ph ? '<img class="mb-cp" alt="" src="' + ph + '">' : '<i class="mb-cp"></i>') + '<div class="map-pci"><p class="map-pnw"><a class="map-pn" href="' + u + '">' + esc(brName(RB)) + "</a></p>" + '<a class="map-pm" href="' + u + '">지점 문서 보기 →</a></div></div>';
     }
-    function pickCards() { if (!RB) return posCard(); return RP ? '<div class="map-pcs">' + posCard() + brCard() + "</div>" : brCard(); }
+    function pickCards() { return RB && !RP ? brCard() : posCard(); }
     function posCard() {
       // (z22 단 쌤 "처음 페이지 진입 시, 포지션 미선택 시 팀버핏 로드맵 안내문구가 빈 칸에 뜨도록")
       if (!RP) return '<div class="map-pc map-pg"><p class="map-pd">내 포지션·지점을 고르면 그에 맞는 문서만 보여요. 처음이라면 1 철학부터 차례로 읽어 보세요.</p></div>';
       var it = rposList().filter(function (x) { return x.n === RP; })[0], d = docByTitle(RP), line = d ? PDL[d.id] : null;
       var desc = pdLine(d, "아직 포지션 문서가 없어요" + (canWrite() ? ' · <a href="#/new/' + encodeURIComponent(RP) + '">글쓰기</a>' : ""));
-      return '<div class="map-pc">' + (it ? '<img alt="" src="b-' + it.b + '.svg">' : "") + '<div class="map-pci"><a class="map-pn" href="#/p/' + encodeURIComponent(RP) + '">' + esc(rposL(RP)) + "</a>" + desc + (d ? '<a class="map-pm" href="#/p/' + encodeURIComponent(RP) + '">포지션 문서 보기 →</a>' : "") + "</div></div>";
+      return '<div class="map-pc">' + (it ? '<img alt="" src="b-' + it.b + '.svg">' : "") + '<div class="map-pci"><p class="map-pnw"><a class="map-pn" href="#/p/' + encodeURIComponent(RP) + '">' + esc(rposL(RP)) + "</a>" + (RB ? '<span class="map-pdt"> · </span><a class="map-pn" href="#/b/' + encodeURIComponent(RB) + '">' + esc(brName(RB)) + "</a>" : "") + "</p>" + desc + (d ? '<a class="map-pm" href="#/p/' + encodeURIComponent(RP) + '">포지션 문서 보기 →</a>' : "") + "</div></div>";
     }
     // (z18) 읽기 순서 = 1 철학(대표 → 나머지) → 2 제품 … 5 조직, 묶음 안은 위에서부터. 지도에서 뺀 문서는 빼고 셈
     function readOrder() {

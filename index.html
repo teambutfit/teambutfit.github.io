@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z25"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1203z26"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -1061,6 +1061,9 @@
   @media (prefers-reduced-motion: reduce) { #mdl { animation: none; } }
   /* (12/3 z17 단 쌤 "분류, 등급을 설정하는 게 안 보여") 글쓰기·편집 화면 제목 아래 설정 줄 + 제목 빈칸 알림 */
   .nd2 .nd-t { margin-bottom: 6px; }
+  .nd2 .nd-set { margin-top: 14px; }
+  .map-pnw { margin: 0; } .map-pdt { color: var(--dim); font-size: 22px; font-weight: 600; }
+  @media (max-width: 600px) { .map-pdt { font-size: 19px; } }   /* (z26 단 쌤 "버튼을 살짝 아래로") 제목 밑줄과 설정 줄 사이 6 → 20px */
   .nd-terr { margin: 0 0 6px; font-size: var(--fs-sm); }
   .nd-set { margin: 0 0 var(--sp-5); }
   .nd-sb { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: var(--bw) solid var(--line); border-radius: var(--r-pill); background: none; color: var(--dim); font-family: var(--font-body); font-size: var(--fs-sm); cursor: pointer; }

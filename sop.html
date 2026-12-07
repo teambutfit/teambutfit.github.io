@@ -38,6 +38,7 @@
   .nv button:disabled { opacity: .3; cursor: default; }
   .cnt { min-width: 3.6em; text-align: center; color: var(--dim); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
   .cnt b { color: var(--text); font-weight: 700; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }   /* (접근성) 화면에 안 보이는 스크린리더 안내 칸 */
 
   /* 장 한 장 = 화면 가득. 지금 장만 보임. 움직임은 .on이 붙을 때마다 처음부터(마지막 모습 = 기본 모습) */
   .deck { position: fixed; inset: 0; overflow: hidden; }
@@ -151,15 +152,15 @@
   .mm { position: fixed; z-index: 3; top: calc(6px + env(safe-area-inset-top, 0px)); left: clamp(104px, 14vw, 140px); right: clamp(104px, 14vw, 140px); height: 44px; overflow: hidden; pointer-events: none; transition: opacity .4s;
     -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
   .mm.off { opacity: 0; }
-  .mmt { position: absolute; left: 0; top: 0; height: 100%; display: inline-flex; align-items: center; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: rgba(242,242,242,.3); transition: transform .6s var(--ease-x); }
+  .mmt { position: absolute; left: 0; top: 0; height: 100%; display: inline-flex; align-items: center; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: rgba(242,242,242,.5); transition: transform .6s var(--ease-x); }
   .mm .n { transition: color .4s; }
   .mm .n.on { color: rgba(242,242,242,.72); }
   .mm .n.cur { color: var(--green); animation: blink 1.6s ease-in-out infinite; }
   .mm .ln { flex: none; width: 16px; height: 1px; margin: 0 8px; background: rgba(242,242,242,.2); }
-  .mm .x { margin: 0 5px; color: rgba(242,242,242,.22); font-weight: 500; transition: color .4s; }
+  .mm .x { margin: 0 5px; color: rgba(242,242,242,.4); font-weight: 500; transition: color .4s; }
   .mm .x.on { color: rgba(242,242,242,.72); }
   .mm .x.cur { color: var(--green); animation: blink 1.6s ease-in-out infinite; }
-  .mm .k { flex: none; width: 5px; height: 5px; margin-left: 6px; border-radius: 50%; background: rgba(242,242,242,.25); transition: background .4s; }
+  .mm .k { flex: none; width: 5px; height: 5px; margin-left: 6px; border-radius: 50%; background: rgba(242,242,242,.4); transition: background .4s; }
   .mm .n + .k { margin-left: 9px; }
   .mm .k.on { background: rgba(242,242,242,.6); }
   .mm .k.cur { background: var(--green); animation: blink 1.6s ease-in-out infinite; }
@@ -817,6 +818,10 @@
   .todo b { display: block; font-size: clamp(16px, 2.2vw, 21px); font-weight: 800; line-height: 1.35; word-break: keep-all; }
   .todo span { display: block; margin-top: 3px; color: rgba(242,242,242,.68); font-size: 15px; font-weight: 600; word-break: keep-all; }   /* (12/7 밤 비평 반영) 부제 키우고 밝게 */
   @media (max-width: 600px) { .todo span { font-size: 14px; } }
+  /* (접근성) 휴대폰: 13px 미만이던 글자를 13px로. 미니맵·9·10장 비용 장식은 제외 */
+  @media (max-width: 600px) {
+    .crumb span, .eng, .hint, .cd small, .ar i, .s5.fo .ar i, .lb small, .alw small, .vd small, .tls .sub { font-size: 13px; }
+  }
   @media (max-height: 450px) { .todo { gap: 6px; margin-top: 8px; } .todo li { padding: 7px 12px; } .todo span { margin-top: 1px; } }   /* 가로로 눕힌 휴대폰에서 마지막 카드가 잘리지 않게 */
   .s.on .todo li { animation: up .6s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .25s); }
   .end { font-size: clamp(28px, 6vw, 64px); font-weight: 800; line-height: 1.3; letter-spacing: -.02em; }
@@ -932,6 +937,7 @@
     .todo { width: min(100%, 756px); } .todo li { grid-template-columns: 54px 1fr; gap: 19px; padding: 24px 30px; } .todo li > i { width: 48px; height: 48px; font-size: 21px; } .todo b { font-size: 28px; } .todo span { font-size: 20px; }   /* 24장 */
     .end { font-size: 80px; }                                                                    /* 25장 */
   }
+  @media (max-width: 600px) { .mm { -webkit-mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); } }   /* (12/8 0시) 휴대폰 미니맵 양 끝: 7%(약 12px)로는 글자 조각이 남아 24px로 넓혀 부드럽게 사라지게 */
 </style>
 </head>
 <body>
@@ -1257,8 +1263,8 @@
   <section class="s s9">
     <h2>어디서 찾나</h2>
     <div class="find">
-      <a class="fd a-up" style="--d:.25s" href="./" target="_blank" rel="noopener"><span class="msb"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><span class="ty">오픈 루틴</span><i class="cr"></i></span><b>TB WIKI 검색</b></a>
-      <a class="fd a-up" style="--d:.4s" href="./#/map" target="_blank" rel="noopener"><svg class="mp" viewBox="0 0 120 40" aria-hidden="true"><path pathLength="1" d="M6 34H36V24H66V14H96V6H114"/><circle style="--i:0" cx="6" cy="34" r="4"/><circle style="--i:1" cx="36" cy="24" r="4"/><circle style="--i:2" cx="66" cy="14" r="4"/><circle style="--i:3" cx="96" cy="6" r="4"/></svg><b>구성원 로드맵</b></a>
+      <a class="fd a-up" style="--d:.25s" href="./" target="_blank" rel="noopener"><span class="msb"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><span class="ty">오픈 루틴</span><i class="cr"></i></span><b>TB WIKI 검색</b><span class="sr"> (새 탭)</span></a>
+      <a class="fd a-up" style="--d:.4s" href="./#/map" target="_blank" rel="noopener"><svg class="mp" viewBox="0 0 120 40" aria-hidden="true"><path pathLength="1" d="M6 34H36V24H66V14H96V6H114"/><circle style="--i:0" cx="6" cy="34" r="4"/><circle style="--i:1" cx="36" cy="24" r="4"/><circle style="--i:2" cx="66" cy="14" r="4"/><circle style="--i:3" cx="96" cy="6" r="4"/></svg><b>구성원 로드맵</b><span class="sr"> (새 탭)</span></a>
     </div>
   </section>
 
@@ -1279,13 +1285,13 @@
 
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-<nav class="nv" aria-label="장 넘기기"><button type="button" id="prv" aria-label="이전 장"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><div class="cnt" id="cnt" aria-live="polite"></div><button type="button" id="nxt" aria-label="다음 장"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></nav>
+<nav class="nv" aria-label="장 넘기기"><button type="button" id="prv" aria-label="이전 장"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><div class="cnt" id="cnt" aria-hidden="true"></div><div class="sr" id="sr" aria-live="polite" aria-atomic="true"></div><button type="button" id="nxt" aria-label="다음 장"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></nav>
 
 <script>
 (function () {
   // (12/7) 장 넘기기: PC ←/→·스페이스·클릭(오른쪽 반 다음, 왼쪽 반 이전), 휴대폰 좌우 밀기. 주소 #3 = 3장
   var S = [].slice.call(document.querySelectorAll(".s")), N = S.length, cur = -1;
-  var bar = document.getElementById("bar"), cnt = document.getElementById("cnt"), prv = document.getElementById("prv"), nxt = document.getElementById("nxt");
+  var bar = document.getElementById("bar"), cnt = document.getElementById("cnt"), sr = document.getElementById("sr"), prv = document.getElementById("prv"), nxt = document.getElementById("nxt");
   // 기구 예시 칸: data-n개 중 뒤에서 data-e개는 빠진 칸, data-a개는 빠져도 되는 칸(초록 점선)
   [].forEach.call(document.querySelectorAll(".slots"), function (el) {
     var n = +el.dataset.n, e = +(el.dataset.e || 0), a = +(el.dataset.a || 0), h = "";
@@ -1336,6 +1342,8 @@
     cwSync(S[i]);   // (fix3) 케이크 장 비용 줄 흐름을 같은 시계로
     bar.style.setProperty("--p", (i + 1) / N);
     cnt.innerHTML = "<b>" + (i + 1) + "</b> / " + N;
+    var ttl = ((S[i].querySelector("h1,h2") || {}).textContent || "").replace(/\s+/g, " ").trim(), lab = (i + 1) + " / " + N + (ttl ? ", " + ttl : "");   // (접근성) 장 제목을 스크린리더에 알림(중복 낭독 없게 쪽수 칸은 aria-hidden)
+    S[i].setAttribute("aria-label", lab); sr.textContent = lab;
     prv.disabled = i === 0; nxt.disabled = i === N - 1;
     var h = "#" + (i + 1); if (location.hash !== h) history.replaceState(null, "", h);   // 뒤로 가기는 위키로 바로(장마다 기록 안 쌓음)
     count(S[i]);

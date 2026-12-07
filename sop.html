@@ -301,6 +301,20 @@
   .pbx ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .pbx li { font-size: clamp(12.5px, 1.6vw, 15px); font-weight: 600; line-height: 1.35; word-break: keep-all; }
   .s.on .pbx { animation: up .6s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .3s); }
+  /* (12/7 밤 단 쌤 "사각형 말고 원으로 하자") 시설·콘텐츠·시스템을 원으로. 위 두 원은 칸 가운데(연결선 끝 25%·75%), 시스템은 아래 가운데 */
+  .pc3 { column-gap: 0; max-width: 600px; }
+  .pc3 .pbx, .pc3 .sys { justify-self: center; width: clamp(150px, 21vw, 206px); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 clamp(14px, 2vw, 24px); text-align: center; }
+  .pc3 .pbx b { display: inline-block; padding: 0 .5em 7px; margin-bottom: 7px; }
+  .pc3 .pbx ul { gap: 3px; align-items: center; }
+  .pc3 .pbx li { font-size: clamp(11.5px, 1.35vw, 14px); }
+  /* (12/7 밤 단 쌤 "4P의 제품 원이 좌우로 퍼지면서 시설 콘텐츠 시스템을 이루는 다음 페이지가 나오게") 제품 원에서 갈라져 나온 고리가 자리에 닿으면 원이 드러남. 이때는 아래에서 올라오는 움직임 없이 글자만 차례로 */
+  .deck[data-dir="z"] .s.on.spl { animation: fade .5s ease both; }
+  .s.on.spl .pc3 .pbx.f { animation: gl 2.4s ease-in-out 2.51s infinite backwards; }
+  .s.on.spl .pc3 .pbx.c { animation: gl 2.4s ease-in-out 1.31s infinite backwards; }
+  .s.on.spl .pc3 .pbx.sys { animation: gl2 2.4s ease-in-out 3.21s infinite backwards; }
+  .s.on.spl .pc3 .pbx > * { animation: fade .45s ease 1.05s backwards; }
+  .s.on.spl .pc3 .pbx.sys > * { animation-delay: 1.3s; }
+  .spr { z-index: 3; }
   /* 수익관리: 식 → = → 고객 관리가 떨어짐 */
   .eqn { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vh, 14px); }
   .eqn .f1 { font-size: clamp(32px, 5.6vw, 64px); font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
@@ -473,6 +487,7 @@
     .cir { width: clamp(118px, 36vw, 150px); }
     .quad .cir { width: 72px; } .quad .cir b { font-size: 11.5px; } .quad { gap: 2px; } .quad .xx { font-size: 15px; }
     .pc3 { gap: 6px; } .pbx { padding: 12px 8px; } .pbx b { font-size: 15px; padding-bottom: 8px; margin-bottom: 8px; } .pbx li { font-size: 12px; }
+    .pc3 { row-gap: 0; column-gap: 0; } .pc3 .pbx, .pc3 .sys { width: min(150px, 42vw); padding: 0 12px; } .pc3 .pbx b { font-size: 15px; padding-bottom: 6px; margin-bottom: 6px; } .pc3 .pbx li { font-size: 11px; }
   }
 
   /* 2 · 공격 + 수비: 고객 관리 → 세로선 → 공격(위) → 수비(아래) (12/7 위아래로) */
@@ -1075,7 +1090,7 @@
   var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function go(i) {
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
-    hideTip(); kjKill(); svKill(); sopKill(); rcKill(); cxKill(); ksKill();
+    hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill();
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
@@ -1097,7 +1112,7 @@
       clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard || zrc ? 1150 : 480);
       if (zkj) kjOpen(p, S[i]);
       if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
-      if (zsop) sopOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
+      if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
       if (zrc) rcOpen(p, S[i]);
       if (zks) ksOpen(p, S[i], i > cur);
@@ -1300,6 +1315,26 @@
       var c = sm(.8, 1, q); d.style.color = c > .5 ? WT : G; d.style.textShadow = c > .5 ? "none" : "0 0 .45em rgba(0,255,71,.5)";
       if (q < 1) requestAnimationFrame(f); else { d.remove(); w.style.visibility = ""; p.classList.remove("svo"); svNow = null; }
     })(t0);
+  }
+  // (12/7 밤 단 쌤 "4P의 제품 원이 좌우로 퍼지면서 시설 콘텐츠 시스템을 이루는 다음 페이지가 나오게 하자") 제품 원 → 초록 고리 셋으로 갈라져 시설(왼쪽)·콘텐츠(오른쪽)는 좌우로, 시스템은 조금 늦게 아래로 → 자리에 닿으면 원이 드러남
+  var spRun = 0, spNow = null;
+  function spKill() { spRun++; [].forEach.call(document.querySelectorAll(".spl"), function (e) { e.classList.remove("spl"); }); if (spNow) { spNow.G.forEach(function (d) { d.remove(); }); spNow.B.forEach(function (b) { b.style.visibility = ""; }); spNow = null; } }
+  function splitOpen(p, nx) {
+    var cir = p.querySelector(".cir"), B = [].slice.call(nx.querySelectorAll(".pc3 .pbx")); if (!cir || B.length < 3) { zoomOpen(cir, nx); return; }
+    var my = ++spRun, c = cir.getBoundingClientRect(), x0 = c.left + c.width / 2, y0 = c.top + c.height / 2, w0 = c.width, T = B.map(function (b) { return b.getBoundingClientRect(); });
+    nx.classList.add("spl");
+    var G = T.map(function (t, k) {
+      var d = document.createElement("div"); d.className = "zr spr"; d.style.left = x0 + "px"; d.style.top = y0 + "px"; d.style.width = d.style.height = w0 + "px"; document.body.appendChild(d);
+      var x1 = t.left + t.width / 2, y1 = t.top + t.height / 2, w1 = t.width, mx = x0 + (x1 - x0) * .55;
+      var kf = k < 2 ? [{ left: x0 + "px", top: y0 + "px", width: w0 + "px", height: w0 + "px" }, { left: mx + "px", top: y0 + (y1 - y0) * .2 + "px", width: w0 * .92 + "px", height: w0 * .92 + "px", offset: .45 }, { left: x1 + "px", top: y1 + "px", width: w1 + "px", height: w1 + "px" }]   // 먼저 좌우로 벌어지고 자리로
+        : [{ left: x0 + "px", top: y0 + "px", width: w0 + "px", height: w0 + "px" }, { left: x1 + "px", top: y1 + "px", width: w1 + "px", height: w1 + "px" }];
+      d.animate(kf, { duration: 1000, delay: k < 2 ? 0 : 200, easing: "cubic-bezier(.65,0,.35,1)", fill: "both" }).onfinish = function () {
+        if (my !== spRun) return; B[k].style.visibility = "";
+        d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).onfinish = function () { d.remove(); };
+      };
+      B[k].style.visibility = "hidden"; return d;
+    });
+    spNow = { G: G, B: B };
   }
   var sopRun = 0, sopNow = null;   // 빠르게 앞뒤로 넘겨도 전환이 겹치지 않게
   function sopKill() { [].forEach.call(document.querySelectorAll(".sxl"), function (e) { e.classList.remove("sxl"); }); sopRun++; if (sopNow) { sopNow.G.forEach(function (o) { o.e.remove(); }); sopNow.nx.style.clipPath = ""; if (sopNow.p) sopNow.p.style.visibility = ""; sopNow = null; } }

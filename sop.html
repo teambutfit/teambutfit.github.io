@@ -476,7 +476,7 @@
   @keyframes hl-on { from { fill: var(--dim); } } @keyframes hl-off { from { fill: var(--green); } }
   @keyframes hl-on-c { from { color: var(--dim); } } @keyframes hl-off-c { from { color: var(--green); } }
   @keyframes flip { from { opacity: 0; transform: rotateX(90deg); } }
-  @media (max-width: 760px) {
+  @media (max-width: 760px), (max-height: 450px) {   /* (12/7 밤) 휴대폰 가로에서도 목록형(가지 그림은 375 높이에 안 들어감) */
     .tsv { display: none; }
     .tls, .tls ul { display: block; margin: 0; padding: 0; list-style: none; text-align: left; }
     .tree { max-width: 360px; }
@@ -834,6 +834,58 @@
     .s.on, .s.out, .deck[data-dir] .s.on { animation: none !important; }
     .s.out { visibility: hidden; }
     .s *, .s *::before, .s *::after { animation: none !important; }
+  }
+  /* (12/7 밤) 휴대폰 가로: 높이 450px 이하. 위 메뉴줄(~50px)과 아래 쪽 표시(~48px) 사이 약 270px 안에 들어오게 여백·제목·그림을 높이 기준으로 줄임. PC(높이 640 이상)·휴대폰 세로에는 안 걸림 */
+  @media (max-height: 450px) and (min-width: 560px) {
+    .s:not(.sp5) { padding-top: 54px; padding-bottom: 50px; }   /* 케이크 장(8~10)은 그대로 */
+    .s.sp2, .s.tr, .s.s2, .s.s5, .s.s6, .s.s6b, .s.s8 { gap: 12px; }   /* 넘치던 장만 간격 줄임 */
+    .crumb { margin-bottom: -4px; }   /* 원래 식(-장 간격 + 8px)을 간격 12px에 맞춤 */
+    .s:not(.sp5) h2 { font-size: min(clamp(26px, 5vw, 52px), 9.6vh); }   /* 812×375에서 40→36px. 케이크 장 제목은 그대로(부제보다 작아지지 않게) */
+    /* 2장 미션: 글자 크기 상한을 높이 기준으로 */
+    .msn { font-size: min(5.4vw, 6.8vh); line-height: 1.25; }
+    /* 5장 제품 세 원: 원 지름 = 높이 기준, 삼각 배치 비율은 PC와 같게. 시스템 원은 가운데라 아래 여백을 줄여도 쪽 표시와 안 겹침 */
+    .s.sp2 { padding-bottom: 12px; }
+    .pc3 { max-width: min(600px, calc((50vh - 77px) * 2.9)); }
+    .pc3 .pbx, .pc3 .sys { width: clamp(100px, calc(50vh - 77px), 206px); padding: 0 10px; }
+    .pc3 .pbx b { font-size: clamp(15px, 4vh, 18px); padding-bottom: 5px; margin-bottom: 5px; }
+    .pc3 .pbx li { font-size: clamp(11px, 2.9vh, 13px); }
+    .lnk { height: 22px; }
+    /* 11~14장 나무: 목록형을 두 갈래(신규 매출 | 재등록 매출) 나란히. 가지·내용은 그대로, 보조 글은 이름 옆에 */
+    .tag { height: 28px; font-size: 14px; }
+    .tr .tree { width: auto; max-width: 700px; }
+    .tls li { padding: 1px 0; }
+    .tls > li > ul { display: grid; grid-template-columns: 230px 1fr; column-gap: 36px; position: relative; margin-left: 7px; padding-left: 0; border-left: 0; }
+    .tls > li > ul::before { content: ""; position: absolute; left: 0; top: 0; width: 267px; border-top: 1px solid var(--line-strong); }   /* 매출에서 두 갈래로 나뉘는 가로선 */
+    .tls > li > ul > li { padding-left: 12px; }
+    .tls > li > ul > li::before { left: 0; top: 0; height: 12px; border-left: 1px solid var(--line-strong); border-top: 0; border-bottom: 1px solid var(--line-strong); }   /* 가로선에서 각 갈래 이름으로 내려오는 꺾은 선 */
+    .tls .sub { display: inline; margin-left: 6px; }
+    /* 15장 공격·수비 카드: 두 카드가 위아래 줄에 닿지 않게 */
+    .s2 .cd { padding-top: 8px; padding-bottom: 8px; }
+    .s2 .cd b { font-size: 26px; }
+    /* 18장 수비 4영역: 단계 0(네 칸)·단계 1~4(띠 + 패널) 모두 여백·글자를 한 단계씩 줄임 */
+    .s5 .sd { margin-bottom: 4px; font-size: 15px; }
+    .s5 .ar { padding: 10px 16px; }
+    .s5.fo .ar { padding: 6px 12px; }
+    .s5.fo .ar i { display: inline; margin-right: 6px; }
+    .s5.fo .ar b { display: inline; margin-top: 0; }
+    .s5.fo .dts { margin-top: -4px; }
+    .dt { gap: 8px; }
+    .dc { padding: 8px 14px; }
+    .dl { margin-bottom: 4px; font-size: 11px; }
+    .dj { gap: 4px 18px; }
+    .dj li { font-size: 14px; }
+    .dm { padding-bottom: 6px; font-size: 19px; }
+    .dn b { font-size: 28px; }
+    .dn span { font-size: 13px; }
+    /* 19·20장 기구 예시: 줄 간격 줄이고, 20장은 이름을 칸 줄 왼쪽에 */
+    .rows { gap: 10px; }
+    .s6b .jr { display: grid; grid-template-columns: 7em 1fr; align-items: center; gap: 0 14px; }
+    .s6b .jr .ln { gap: 8px 10px; }
+    .s6b .cmp { gap: 6px; }
+    /* 22장 상향 조정: 그림은 높이 기준, 단계 표시는 그림 오른쪽 세로로 */
+    .spw { flex-direction: row; justify-content: center; gap: 28px; }
+    .sp { width: min(100%, 520px, (100vh - 162px) * 1.064); }
+    .lgn { flex-direction: column; align-items: flex-start; gap: 8px; }
   }
 </style>
 </head>

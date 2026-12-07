@@ -279,8 +279,8 @@
   /* (12/7 밤 단 쌤 "케이크가 두 개야. 홀 케이크, 케이크 한 조각. 그 사이에 or") 케이크 연출용 픽셀 캔버스·조각 케이크·or·타자 글자 */
   .cgd { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 1.5px dashed rgba(242,242,242,.35); opacity: 0; transition: opacity .5s; pointer-events: none; z-index: 2; }   /* 고정비용 끝 */
   .cgd.on { opacity: 1; }
-  .s.sp5 .bb:first-child, .s.sp5 .br:first-child .bb { transform-origin: 0 50%; }
-  .ckz { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
+  .s.sp5 .br:first-child .bb { transition: filter .25s; }
+    .ckz { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
   .s.sp5 > :not(.ckz) { position: relative; z-index: 1; }
   .ckc { position: absolute; z-index: 4; pointer-events: none; image-rendering: pixelated; }
   .ckw .ck.lit { opacity: 1; animation: ck-flick 3.4s steps(1) infinite; }
@@ -1174,7 +1174,7 @@
     var B = s.querySelector(".bars"); if (!B) return;
     ckAn = ckAn.filter(function (a) { var t = a.effect && a.effect.target; if (t && B.contains(t)) { a.cancel(); return false; } return true; });   // 지우기 전에 취소(쌓이지 않게)
     [].forEach.call(B.querySelectorAll(".ck-p, .ckw, .spk, .ckc, .cgd"), function (e) { e.remove(); });
-    var rb = B.querySelector(".bb"); rb.style.width = rb.style.transform = rb.style.clipPath = rb.style.filter = "";
+    var rb = B.querySelector(".bb"); rb.style.width = rb.style.filter = "";
     B.classList.remove("fin", "ann"); B.querySelector(".bb").classList.remove("gone");
     var co = B.querySelector(".co"); co.style.transformOrigin = "";
   }
@@ -1195,30 +1195,23 @@
   }
   // (12/7 밤 단 쌤 "고무줄처럼 변동하다가, 크기가 지금 크기로 정해진 뒤 케이크가 되는 거야") 매출 막대가 늘었다 줄었다(비용보다 짧아지기도) → 지금 길이로 멈춤
   var RUB = 4400;
-  // (12/7 밤 단 쌤 "매출이 늘고 줄어드는 애니메이션이 너무 허접해") 고무줄: 오른쪽 끝을 잡아당기듯 실제 길이가 변하고, 놓으면 스프링처럼 출렁이며 자리 잡음.
-  // 늘면 가늘고 줄면 두꺼움, 빠를수록 위아래 면이 출렁임. 고정비용 끝 점선보다 짧아지면(적자) 막대가 어두워짐. 마지막엔 지금 길이로 멈춤
+  // (12/7 밤 단 쌤 "띠용띠용 하는 느낌이 촌스러워") 스프링·찌그러짐·물결 없이, 매출이 데이터처럼 픽셀 칸 단위로 차분하게 늘고 줆.
+  // 고정비용 끝 점선보다 짧아지면(적자) 막대가 어두워짐. 마지막엔 지금 길이로 멈춤
   function rubber(B, my) {
     var rv = B.querySelector(".bb"), co = B.querySelector(".co"), o = B.getBoundingClientRect(), R = rv.getBoundingClientRect(), C = co.getBoundingClientRect();
     var gd = document.createElement("i"); gd.className = "cgd"; gd.style.left = (C.right - o.left) + "px"; B.appendChild(gd);
     requestAnimationFrame(function () { gd.classList.add("on"); });
-    var cost = C.width / R.width, T = [1.14, .58, 1.09, .7, 1], HOLD = 760, t0 = performance.now(), tp = t0, x = 1, v = 0, K = 150, D = 10;
+    var W0 = R.width, cost = C.width / W0, q = Math.max(4, Math.round(R.height / 6));
+    var T = [1, 1.16, .8, 1.1, .62, .9, 1], SEG = 620, MV = 440, t0 = performance.now();
+    function ez(u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
     (function f(t) {
       if (my !== ckRun || !rv.isConnected) return;
-      var e = t - t0, dt = Math.min(.033, (t - tp) / 1000); tp = t;
-      var tg = T[Math.min(T.length - 1, Math.floor(e / HOLD))];
-      for (var n = 0; n < 2; n++) { var a = -K * (x - tg) - D * v; v += a * dt / 2; x += v * dt / 2; }
-      var sy = Math.pow(1 / Math.max(.3, x), .45), amp = Math.min(5, Math.abs(v) * 4), h = R.height, ph = e / 70;
-      rv.style.width = (x * 100).toFixed(2) + "%";
-      rv.style.transform = "scaleY(" + sy.toFixed(3) + ")";
+      var e = t - t0, i = Math.floor(e / SEG);
+      if (i >= T.length - 1) { rv.style.width = rv.style.filter = ""; gd.classList.remove("on"); return; }
+      var u = Math.min(1, (e - i * SEG) / MV), x = T[i] + (T[i + 1] - T[i]) * ez(u);
+      rv.style.width = Math.round(x * W0 / q) * q + "px";
       rv.style.filter = x < cost - .005 ? "brightness(.5) saturate(.6)" : "";
-      if (amp > .4) {
-        var pts = [], N = 14;
-        for (var i = 0; i <= N; i++) pts.push((i / N * 100).toFixed(1) + "% " + (amp * (.5 + .5 * Math.sin(i * 1.3 - ph))).toFixed(1) + "px");
-        for (var i2 = N; i2 >= 0; i2--) pts.push((i2 / N * 100).toFixed(1) + "% calc(100% - " + (amp * (.5 + .5 * Math.sin(i2 * 1.3 + ph))).toFixed(1) + "px)");
-        rv.style.clipPath = "polygon(" + pts.join(",") + ")";
-      } else rv.style.clipPath = "";
-      if (e < RUB || Math.abs(x - 1) > .002 || Math.abs(v) > .01) requestAnimationFrame(f);
-      else { rv.style.width = rv.style.transform = rv.style.clipPath = rv.style.filter = ""; gd.classList.remove("on"); }
+      requestAnimationFrame(f);
     })(t0);
   }
   function runCake(s) {

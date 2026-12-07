@@ -97,12 +97,13 @@
   @keyframes fill-up { 0% { background-position: -0.000em 1.30em, 0.000em 1.14em, 0 0; } 12% { background-position: -0.432em 1.08em, 0.264em 0.92em, 0 0; } 25% { background-position: -0.900em 0.80em, 0.550em 0.64em, 0 0; } 40% { background-position: -1.440em 0.46em, 0.880em 0.30em, 0 0; } 55% { background-position: -1.980em 0.14em, 1.210em -0.02em, 0 0; } 70% { background-position: -2.520em -0.17em, 1.540em -0.33em, 0 0; } 82% { background-position: -2.952em -0.38em, 1.804em -0.54em, 0 0; } 92% { background-position: -3.312em -0.52em, 2.024em -0.68em, 0 0; } 100% { background-position: -3.600em -0.62em, 2.200em -0.78em, 0 0; } }
   /* (12/7 밤 단 쌤 "물살이 하수구에 꽉 차서 콰아악!!! 하고 흘러가는 느낌. 지렁이 느낌 말고") 물결 곡선 → 곧은 물살 줄. 겹마다 다른 빠르기로 왼쪽→오른쪽 쏟아지고 위아래로 살짝 요동. 0.55초 반복 */
   /* (12/7 밤 단 쌤 "가로 선이 오른쪽으로 가는 느낌 말고 |||| 세로선이 흐르도록") 세로 물살 줄 세 겹이 서로 다른 빠르기로 왼쪽→오른쪽. 0.55초 반복 */
-  /* (12/7 밤 단 쌤 "꾸준히에 적용된 텍스트 애니메이션 너무 눈아파") 줄무늬 뺌 → 옅은 빛 띠 하나가 3.6초마다 천천히 한 번 지나감 */
+  /* (12/7 밤 단 쌤 "꾸준히에 흐르는 웨이브도 저 느낌이면 될 거야") 11장 물결처럼 픽셀 데이터 조각이 글자 안에서 왼쪽→오른쪽으로 흐름. 밝은 조각·짙은 조각 두 겹이 다른 빠르기 */
   .u::after { content: attr(data-t); position: absolute; inset: 0; white-space: nowrap; pointer-events: none; opacity: 0;
-    background-image: linear-gradient(100deg, rgba(217,255,227,0) 38%, rgba(217,255,227,.75) 50%, rgba(217,255,227,0) 62%);
-    background-repeat: no-repeat; background-size: 300% 100%; background-position: 100% 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 6' shape-rendering='crispEdges'%3E%3Cg fill='%23D9FFE3' fill-opacity='.75'%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='8' y='0' width='1' height='1'/%3E%3Crect x='10' y='0' width='1' height='1'/%3E%3Crect x='11' y='0' width='1' height='1'/%3E%3Crect x='14' y='0' width='1' height='1'/%3E%3Crect x='5' y='1' width='1' height='1'/%3E%3Crect x='8' y='1' width='1' height='1'/%3E%3Crect x='9' y='1' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='8' y='3' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3Crect x='14' y='4' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='4' y='5' width='1' height='1'/%3E%3Crect x='8' y='5' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6' shape-rendering='crispEdges'%3E%3Cg fill='%23007A27' fill-opacity='.6'%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='5' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='10' y='0' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='7' y='2' width='1' height='1'/%3E%3Crect x='9' y='2' width='1' height='1'/%3E%3Crect x='10' y='2' width='1' height='1'/%3E%3Crect x='11' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='2' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='9' y='3' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='3' y='4' width='1' height='1'/%3E%3Crect x='7' y='4' width='1' height='1'/%3E%3Crect x='8' y='4' width='1' height='1'/%3E%3Crect x='11' y='4' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='8' y='5' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat; background-size: 3.2em 1.2em, 2.4em 1.2em; background-position: 0 0, 0 0;
     -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-  @keyframes flow { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0% 0; } }
+  @keyframes flow { to { background-position: 3.2em 0, 2.4em 0; } }
   @keyframes flow-in { to { opacity: 1; } }
 
   /* (12/7) 미니맵: 위쪽 줄에 흐름 전체를 늘 써 두고, 지금 칸만 초록으로 깜빡임. 장을 넘기면 초록 막대가 앞 칸 → 새 칸으로 미끄러짐 */
@@ -136,7 +137,7 @@
   .msn { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; text-align: left; }
   .s.on .msn > span { animation: mask .95s var(--ease-x) backwards; animation-delay: calc(.25s + var(--i) * .3s); }
   .s.on .msn .u { animation: fill-up 1.8s linear 2.4s backwards; }
-  .s.on .msn .u::after { animation: flow-in 1.2s ease 4s forwards, flow 3.6s cubic-bezier(.45,0,.55,1) 4s infinite; }
+  .s.on .msn .u::after { animation: flow-in 1.2s ease 4s forwards, flow 2.1s linear 4s infinite; }
 
   /* 1 · 표지: 로고 → 메인 문장 → Standard Operating Procedure(S·O·P만 초록) */
   .lg { display: block; height: clamp(44px, 9vh, 72px); width: auto; }
@@ -1012,31 +1013,44 @@
       if (++k < svgs.length) { v.classList.add("dim"); requestAnimationFrame(f); } else damBurst(s, fl, my);
     })(t0);
   }
+  // (12/7 밤 단 쌤 "핍보이처럼 데이터 조각? 픽셀 같은 느낌의 웨이브가 와르르 흘러가는 느낌") 물결 = 픽셀 칸. 칸이 데이터처럼 깜빡이고, 윗면 조각이 떨어져 나가 굴러감
   function damBurst(s, fl, my) {
     var cvs = s.querySelector(".dam"), sv = s.querySelector(".wv"), svgs = s.querySelectorAll(".wv"); if (!cvs) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1), T0 = performance.now() + 250, hit = false, c = cvs.getContext("2d"), Z;
-    function size() { var w = sv.clientWidth, h = sv.clientHeight, H = Math.round(h * 1.4); cvs.style.top = (h - H) + "px"; cvs.style.height = H + "px"; cvs.width = Math.round(w * dpr); cvs.height = Math.round(H * dpr); return { w: w, H: H }; }
+    var dpr = Math.min(2, window.devicePixelRatio || 1), T0 = performance.now() + 250, hit = false, c = cvs.getContext("2d"), Z, bits = [], tp = 0;
+    function size() { var w = sv.clientWidth, h = sv.clientHeight, H = Math.round(h * 1.4); cvs.style.top = (h - H) + "px"; cvs.style.height = H + "px"; cvs.width = Math.round(w * dpr); cvs.height = Math.round(H * dpr); return { w: w, H: H, k: Math.max(5, Math.round(w / 150)) }; }
+    function hh(x, y, z) { var n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - Math.floor(n); }
     Z = size();
     (function f(t) {
       if (my !== wvRun || !s.classList.contains("on")) return;
       if (sv.clientWidth !== Z.w) Z = size();
-      var w = Z.w, H = Z.H, tau = (t - T0) / 1000;
+      var w = Z.w, H = Z.H, k = Z.k, tau = (t - T0) / 1000, dt = tp ? Math.min(.05, (t - tp) / 1000) : .016; tp = t;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H);
       if (tau < 0) { requestAnimationFrame(f); return; }
-      var fr = Math.min(1, tau / 1.1), front = (1 - Math.pow(1 - fr, 3)) * w * 1.25;
-      var head = Math.max(0, 1 - Math.max(0, tau - .5) / 1.8), lvl = .3 + .2 * Math.max(0, 1 - tau / 2.6), xe = Math.min(w, front), P = [];
-      for (var x = 0; x <= xe + 5; x += 5) {
-        var X = Math.min(x, xe), d = front - X;
-        var y = lvl + .07 * Math.sin(X / w * 9 - tau * 2.4) + .04 * Math.sin(X / w * 23 - tau * 3.7 + 1.3) + .36 * head * Math.exp(-Math.pow(d / (w * .16), 2));
-        P.push([X, H - H * Math.min(.98, y) * Math.min(1, d / 26 + .12)]);
+      var fr = Math.min(1, tau / 1.1), front = (1 - Math.pow(1 - fr, 3)) * w * 1.25, head = Math.max(0, 1 - Math.max(0, tau - .5) / 1.8), lvl = .3 + .2 * Math.max(0, 1 - tau / 2.6);
+      var cols = Math.ceil(w / k), fz = Math.floor(tau * 9), rowsMax = Math.floor(H / k);
+      for (var i = 0; i < cols; i++) {
+        var X = i * k + k / 2; if (X > front) break;
+        var d = front - X, y = lvl + .07 * Math.sin(X / w * 9 - tau * 2.4) + .04 * Math.sin(X / w * 23 - tau * 3.7 + 1.3) + .36 * head * Math.exp(-Math.pow(d / (w * .16), 2));
+        var n = Math.min(rowsMax, Math.round(H * Math.min(.98, y) * Math.min(1, d / 26 + .12) / k));
+        for (var r = 0; r < n; r++) {
+          var q = hh(i, r, fz + i), top = r === n - 1, a;
+          if (!top && q < .07) continue;   // 빈칸 = 데이터 조각 느낌
+          if (top) { c.fillStyle = q < .5 ? "#D9FFE3" : "rgba(0,255,71,.95)"; a = 1; }
+          else if (r === n - 2) { c.fillStyle = "#00FF47"; a = .55; }
+          else { c.fillStyle = "#00FF47"; a = .1 + .2 * r / n + (q > .93 ? .35 : 0); }
+          c.globalAlpha = a; c.fillRect(i * k, H - (r + 1) * k, k - 1, k - 1);
+        }
+        // 윗면에서 떨어져 나가는 조각
+        if (n > 1 && bits.length < 140 && Math.random() < (fr < 1 && d < w * .2 ? .14 : .03)) bits.push({ x: X, y: H - n * k, vx: 30 + Math.random() * 90, vy: -(30 + Math.random() * (fr < 1 ? 90 : 50)), l: .45 + Math.random() * .45, a: 0 });
       }
-      if (P.length > 1) {
-        c.beginPath(); c.moveTo(0, H); P.forEach(function (q) { c.lineTo(q[0], q[1]); }); c.lineTo(xe, H); c.closePath();
-        var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(242,242,242,.2)"); g.addColorStop(1, "rgba(242,242,242,.05)"); c.fillStyle = g; c.fill();
-        c.beginPath(); P.forEach(function (q, i) { i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.strokeStyle = "rgba(242,242,242,.75)"; c.lineWidth = 1.6; c.stroke();
-        if (fr < 1) { c.fillStyle = "rgba(242,242,242,.8)"; for (var n = 0; n < 9; n++) { var sx = xe - Math.random() * 34, sy = P[P.length - 1][1] - Math.random() * H * .25 * head; c.fillRect(Math.round(sx), Math.round(sy), 3, 3); } }   // 물살 앞 픽셀 물보라
-        c.globalCompositeOperation = "destination-out"; c.fillStyle = "rgba(0,0,0,.45)"; for (var yy = 0; yy < H; yy += 3) c.fillRect(0, yy, xe, 1); c.globalCompositeOperation = "source-over";   // 주사선
-      }
+      c.globalAlpha = 1;
+      bits = bits.filter(function (o) {
+        o.a += dt; if (o.a > o.l) return false;
+        o.vy += 420 * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > H) return false;
+        c.globalAlpha = 1 - o.a / o.l; c.fillStyle = o.a < .15 ? "#D9FFE3" : "#00FF47"; c.fillRect(Math.round(o.x / k) * k, Math.round(o.y / k) * k, k - 1, k - 1); return true;
+      });
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = "destination-out"; c.fillStyle = "rgba(0,0,0,.4)"; for (var yy = 0; yy < H; yy += 3) c.fillRect(0, yy, w, 1); c.globalCompositeOperation = "source-over";   // 주사선
       if (!hit && front > 24) { hit = true; buzz(fl); fl.classList.add("hold"); [].forEach.call(svgs, function (v) { v.classList.add("sink"); }); }
       requestAnimationFrame(f);
     })(performance.now());

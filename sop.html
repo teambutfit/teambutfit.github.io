@@ -913,6 +913,17 @@
   }
   track(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(track);
   addEventListener("resize", track);
+  // (12/7 밤 단 쌤 "모 / 록.에 저 영어 철자가 딱 맞닿도록") 2장 영문 줄 글자 크기를 제목 폭(가장 긴 줄)에 맞춤. 끝 글자 뒤 자간만큼 왼쪽을 채워 가운데를 맞춤
+  function fitEng() {
+    var h = document.querySelector(".s1 h1"), e = document.querySelector(".s1 .eng"); if (!h || !e) return;
+    e.style.fontSize = ""; e.style.paddingLeft = "";
+    function span(el) { var r = document.createRange(); r.selectNodeContents(el); var L = {}; [].forEach.call(r.getClientRects(), function (b) { if (!b.width) return; var k = Math.round(b.top + b.height / 2); var o = L[k] || (L[k] = [b.left, b.right]); o[0] = Math.min(o[0], b.left); o[1] = Math.max(o[1], b.right); });
+      var w = 0; for (var k in L) w = Math.max(w, L[k][1] - L[k][0]); return w; }
+    var fs = parseFloat(getComputedStyle(e).fontSize), ls = parseFloat(getComputedStyle(e).letterSpacing) || 0, we = span(e) - ls, wt = span(h);
+    if (we > 0 && wt > 0) { e.style.fontSize = (fs * wt / we).toFixed(2) + "px"; e.style.paddingLeft = (ls * wt / we).toFixed(2) + "px"; }
+  }
+  fitEng(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitEng);
+  addEventListener("resize", fitEng);
   addEventListener("resize", function () { if (mmNow) { mm.classList.add("nt"); mmSet(mmNow); requestAnimationFrame(function () { mm.classList.remove("nt"); }); } });
   // 숫자 세기(data-to)
   function count(s) {

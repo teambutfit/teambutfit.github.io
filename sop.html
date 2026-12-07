@@ -66,10 +66,10 @@
   .bar { height: 3px; background: rgba(0,255,71,.12); }
   .bar i { background: var(--green); box-shadow: 0 0 8px rgba(0,255,71,.7); -webkit-mask: repeating-linear-gradient(90deg, #000 0, #000 7px, transparent 7px, transparent 9px); mask: repeating-linear-gradient(90deg, #000 0, #000 7px, transparent 7px, transparent 9px); }
   .cnt { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0; }
-  .s.sxl.on .cir circle:not(.tk) { animation-delay: calc(1.05s + var(--i) * .45s); }   /* SOP 조각이 원을 그리는 시각에 맞춤 */
-  .s.sxl.on .cir i, .s.sxl.on .cir b { animation-delay: calc(1.35s + var(--i) * .45s); }
-  .s.sxl.on .xx { animation-delay: 1.7s; }
-  .s.sxl.on .duo:not(.quad) .cir::before { animation-delay: calc(2.7s + var(--i) * 1.6s); }
+  .s.sxl.on .cir circle:not(.tk) { animation-delay: calc(1.27s + var(--i) * .45s); }   /* SOP 조각이 원을 그리는 시각에 맞춤 */
+  .s.sxl.on .cir i, .s.sxl.on .cir b { animation-delay: calc(1.57s + var(--i) * .45s); }
+  .s.sxl.on .xx { animation-delay: 1.92s; }
+  .s.sxl.on .duo:not(.quad) .cir::before { animation-delay: calc(2.92s + var(--i) * 1.6s); }
   .sopx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; image-rendering: pixelated; }
   .sopb { position: fixed; z-index: 4; background: #00FF47; box-shadow: 0 0 24px rgba(0,255,71,.45); pointer-events: none; }
   .zr { position: fixed; z-index: 2; left: 0; top: 0; border: 1.5px solid var(--green); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 24px rgba(0,255,71,.35), inset 0 0 24px rgba(0,255,71,.2); }
@@ -950,24 +950,25 @@
       var r = c.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * .49, S0 = src[ci]; if (!S0.length) return;
       var gx = 0, gy = 0; S0.forEach(function (o) { gx += o.gx; gy += o.gy; }); gx /= S0.length; gy /= S0.length;
       S0.forEach(function (o) { o.a = (Math.atan2(o.gy - gy, o.gx - gx) + Math.PI / 2 + 4 * Math.PI) % (2 * Math.PI); }); S0.sort(function (m, n) { return m.a - n.a; });
-      var M = Math.max(24, Math.round(2 * Math.PI * R / (k + 1))), d0 = 1050 + ci * 450, dd = 900;   // 다음 장 원 그리기(.sxl로 늦춘 cdraw)와 같은 시각
+      var M = Math.max(24, Math.round(2 * Math.PI * R / (k + 1))), d0 = 1270 + ci * 450, dd = 900;   // (12/7 밤 단 쌤 "쪼개지기 전에 아주 살짝만 더 뜸을") 쪼개짐·원 그리기 모두 0.22초 늦춤
+        // 다음 장 원 그리기(.sxl로 늦춘 cdraw)와 같은 시각
       for (var n = 0; n < S0.length; n++) {
         var o = S0[n], f = Math.floor(n / S0.length * M) / M, an = -Math.PI / 2 + f * 2 * Math.PI, ar = d0 + dd * (f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2) + 140;
-        cells.push({ sx: o.x, sy: o.y, gx: o.gx, gy: o.gy, tx: cx + Math.cos(an) * R - k / 2, ty: cy + Math.sin(an) * R - k / 2, ar: ar, dp: Math.max(820, ar - 700 + (n % 3) * 25), sd: ci ? 1 : -1 });
+        cells.push({ sx: o.x, sy: o.y, gx: o.gx, gy: o.gy, tx: cx + Math.cos(an) * R - k / 2, ty: cy + Math.sin(an) * R - k / 2, ar: ar, dp: Math.max(1040, ar - 700 + (n % 3) * 25), sd: ci ? 1 : -1 });
       }
     });
     var cv = document.createElement("canvas"); cv.className = "sopx"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; document.body.appendChild(cv);
     var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     sopNow = { G: [{ e: cv }], nx: nx, p: p };
     p.style.visibility = "hidden"; nx.classList.add("sxl");
-    var DU = 3200, t0 = performance.now();
+    var DU = 3420, t0 = performance.now();
     (function f(t) {
       if (my !== sopRun) return;
       var e = t - t0, fz = Math.floor(e / 60); c.clearRect(0, 0, W, H);
       for (var m = 0; m < cells.length; m++) {
         var o = cells[m], x, y, col = "#00FF47", al = 1;
         if (e < 520) { var g1 = e / 520, gg = g1 < .5 ? 4 * g1 * g1 * g1 : 1 - Math.pow(-2 * g1 + 2, 3) / 2; x = o.sx + (o.gx - o.sx) * gg; y = o.sy + (o.gy - o.sy) * gg; }   // 1) 세 글자가 가운데로 모여 큰 'SOP'
-        else if (e < o.dp) { var sp = Math.max(0, Math.min(1, (e - 700) / 120)); x = o.gx + o.sd * sp * k * 1.5; y = o.gy; if (e > 560 && e < 680) col = "#D9FFE3"; }   // 2) 한 번 빛나고 → 3) 가운데가 살짝 벌어지며 쪼개짐
+        else if (e < o.dp) { var sp = Math.max(0, Math.min(1, (e - 920) / 120)); x = o.gx + o.sd * sp * k * 1.5; y = o.gy; if (e > 560 && e < 680) col = "#D9FFE3"; }   // 2) 한 번 빛나고 → 3) 가운데가 살짝 벌어지며 쪼개짐
         else if (e < o.ar) { var q = (e - o.dp) / (o.ar - o.dp), qq = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, bx = o.gx + o.sd * k * 1.5; x = bx + (o.tx - bx) * qq; y = o.gy + (o.ty - o.gy) * qq - Math.sin(Math.PI * qq) * 40; }   // 4) 각자 원으로
         else { var lt = e - o.ar; if (lt > 420) continue; x = o.tx; y = o.ty; col = lt < 90 ? "#D9FFE3" : "#00FF47"; al = 1 - Math.max(0, lt - 120) / 300; }
         var kz = e < 520 ? k / sc + (k - k / sc) * Math.min(1, e / 520) : k;   // 처음엔 원래 글자 크기의 칸 → 모이며 커짐

@@ -337,8 +337,6 @@
   .ckf { position: fixed; left: 0; top: 0; z-index: 5; margin: 0; pointer-events: none; white-space: nowrap; color: var(--green); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-shadow: 0 0 .25em rgba(0,255,71,.7); transform-origin: 0 0; transition: color .9s ease, text-shadow .9s ease; }
   .ckf.wh { color: var(--text); text-shadow: 0 0 0 rgba(0,255,71,0); }
   /* (12/7 밤 단 쌤 "공격 - 수비 페이지 넘길 때는, 경기장에서 플랜카드 같은 걸로 다같이 넘겨서 그림 그리고 그런 거") 카드섹션: 카드가 파도처럼 들려 '수비'(뒤로는 '공격') 그림 → 다시 파도처럼 내려가며 다음 장 */
-  .deck[data-dir="k"] .s.on { animation: none; background: var(--bg) repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0, rgba(255,255,255,0) 2px, rgba(255,255,255,.028) 2px, rgba(255,255,255,.028) 3px) fixed; }
-  .deck[data-dir="k"] .s.out { animation: none; opacity: 1; }
   .cks { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; }
   .ckq { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; }
   .bars.fin .lb { opacity: 0; }
@@ -933,7 +931,6 @@
     if (cur >= 0) {
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
       var zks = !RM && p.classList.contains("tr") && S[i].classList.contains("tr") && Math.abs(i - cur) === 1;   // 공격 ↔ 수비: 카드섹션
-      if (zks) deck.setAttribute("data-dir", "k");   // 고객 관리 나무 두 장끼리는 밀지 않고 초록만 옮김
       if (p.contains(document.activeElement)) document.activeElement.blur();
       var zoom = !RM && i === cur + 1 && (p.classList.contains("sp1") && S[i].classList.contains("sp2") || p.classList.contains("sp3") && S[i].classList.contains("sp4"));   // 제품 원 → 제품 장, HR 원 → HR 장
       var zcard = !RM && i === cur + 1 && p.classList.contains("s5") && S[i].classList.contains("s6");
@@ -946,7 +943,7 @@
       if (zck) { deck.setAttribute("data-dir", "c"); ckOut(p, S[i]); }
       if (zcard) { var pk = p.querySelectorAll(".ar")[1]; pk.classList.add("pick"); setTimeout(function () { pk.classList.remove("pick"); }, 1100); }
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
-      clearTimeout(outT); if (!zks) outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard ? 1150 : 480);
+      clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard ? 1150 : 480);
       if (zsop) sopOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
       if (zrc) rcOpen(S[i]);
@@ -980,45 +977,46 @@
     }, 1650));
     rcT.push(setTimeout(function () { c.remove(); if (rcNow && rcNow.c === c) rcNow = null; }, 2650));
   }
-  // (12/7 밤) 공격 ↔ 수비 카드섹션: 화면을 카드 격자로 나눔. 1) 파도처럼 카드가 들리며(위아래로 펴짐) 다음 장 꼬리표 글자('수비'·'공격') 그림이 됨 → 2) 잠깐 멈춤(그 사이 아래 장을 바꿈) → 3) 다시 파도처럼 카드가 내려가며 다음 장이 드러남
+  // (12/7 밤) 공격 ↔ 수비 카드섹션. 단 쌤 "전 화면을 다 채우는 거 별로야", "실제 글자가 아니어도 되고, 바뀌는 부분만 카드섹션 느낌으로 샤라락 넘어가는 느낌"
+  // → 장은 그대로(나무 초록만 옮겨 감). 바뀌는 곳(꼬리표·켜지고 꺼지는 나무 항목) 위에만 작은 카드가 들렸다가, 넘기는 방향으로 파도처럼 한 장씩 뒤집혀 새 색이 되고, 접히며 새 글자가 드러남
   var ksRun = 0, ksNow = null;
-  function ksKill() { ksRun++; if (ksNow) { ksNow.cv.remove(); ksNow.nx.style.visibility = ""; ksNow.p.classList.remove("out"); ksNow = null; } }
+  function ksKill() { ksRun++; if (ksNow) { ksNow.remove(); ksNow = null; } }
   function ksOpen(p, nx, fw) {
     var my = ++ksRun, W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    var cs = Math.max(14, Math.round(Math.min(W, H) / 22)), nc = Math.ceil(W / cs), nr = Math.ceil(H / cs), ox0 = Math.round((W - nc * cs) / 2), oy0 = Math.round((H - nr * cs) / 2);
-    var tg = nx.querySelector(".tag"), txt = tg ? tg.textContent.trim() : "";
-    // 그림: 꼬리표 글자를 칸 격자에 찍음(칸마다 덮인 비율 40% 이상이면 글자 칸)
-    var sp = 8, oc = document.createElement("canvas"); oc.width = nc * sp; oc.height = nr * sp; var g = oc.getContext("2d");
-    var fz = Math.min(nr * sp * .5, nc * sp * .78 / Math.max(1, txt.length)); g.font = "900 " + fz + "px " + getComputedStyle(document.body).fontFamily; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, nc * sp / 2, nr * sp / 2);
-    var d = g.getImageData(0, 0, oc.width, oc.height).data, Cc = [];
-    for (var r = 0; r < nr; r++) for (var c = 0; c < nc; c++) {
-      var hit = 0; for (var y = 1; y < sp; y += 2) for (var x = 1; x < sp; x += 2) if (d[((r * sp + y) * oc.width + c * sp + x) * 4 + 3] > 120) hit++;
-      var q = Math.sin(c * 127.1 + r * 311.7) * 43758.5453; q -= Math.floor(q);
-      var cc = fw ? c : nc - 1 - c, dl = cc / nc * 640 + r / nr * 140 + q * 50;   // 넘기는 방향으로 파도
-      Cc.push({ x: ox0 + c * cs, y: oy0 + r * cs, on: hit >= 6, sh: q < .5, d1: dl, d2: 1500 + dl });
-    }
-    var cv = document.createElement("canvas"); cv.className = "cks"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; document.body.appendChild(cv);
-    var ctx = cv.getContext("2d"), t0 = performance.now(), UP = 260, sw = false, gp = cs > 20 ? 2 : 1;
-    nx.style.visibility = "hidden"; ksNow = { cv: cv, nx: nx, p: p };
-    function ez(u) { return 1 - Math.pow(1 - u, 3); }
+    var oc = p.classList.contains("tA") ? "a" : "d", ncl = nx.classList.contains("tA") ? "a" : "d", E = [];
+    [].forEach.call(nx.querySelectorAll(".tsv .a, .tsv .d"), function (e) { E.push({ r: e.getBoundingClientRect(), o: e.classList.contains(oc), n: e.classList.contains(ncl) }); });
+    var tg = nx.querySelector(".tag"); if (tg) E.push({ r: tg.getBoundingClientRect(), o: true, n: true, tag: true });
+    var Cc = [];
+    E.forEach(function (z) {
+      var r = z.r; if (!r.width || z.o === z.n && !z.tag) return;
+      var cs = Math.max(4, Math.round(r.height / 2)), x0 = Math.round(r.left - 2), y0 = Math.round(r.top + r.height / 2 - cs), nc = Math.ceil((r.width + 4) / cs);
+      for (var j = 0; j < 2; j++) for (var i = 0; i < nc; i++) {
+        var x = x0 + i * cs, q = Math.sin(x * 12.9 + j * 78.2) * 43758.5453; q -= Math.floor(q);
+        var xf = (fw ? x : W - x) / W;
+        Cc.push({ x: x, y: y0 + j * cs, s: cs, o: z.o, n: z.n, tag: z.tag, u0: q * 70, f0: 160 + xf * 480 + q * 40, z0: 820 + xf * 300 + q * 40 });
+      }
+    });
+    if (!Cc.length) return;
+    var cv = document.createElement("canvas"); cv.className = "cks"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; document.body.appendChild(cv); ksNow = cv;
+    var ctx = cv.getContext("2d"), t0 = performance.now(), UP = 120, FL = 230, DN = 170;
+    function ez(u) { u = Math.max(0, Math.min(1, u)); return 1 - Math.pow(1 - u, 3); }
+    function fc(on, tag, fp) { return tag ? (fp < 0 ? "#0D5926" : "#00FF47") : on ? "#00FF47" : "#0D5926"; }   // 켜진 항목 = 초록 카드, 꺼진 항목 = 짙은 초록 카드(꼬리표는 짙음 → 초록)
     (function f(t) {
       if (my !== ksRun) return;
       var e = t - t0; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      if (!sw && e >= 640 + 140 + 50 + UP + 30) {   // 다 덮였으면 아래 장을 바꿈(움직임은 이때 처음부터)
-        sw = true; p.classList.remove("out"); nx.style.visibility = ""; nx.classList.remove("on"); void nx.offsetWidth; nx.classList.add("on");
+      for (var m = 0; m < Cc.length; m++) {
+        var o = Cc[m], up = e - o.u0, fp = e - o.f0, dn = e - o.z0, h, col;
+        if (up <= 0) continue;
+        if (dn > 0) { h = 1 - ez(dn / DN); col = fc(o.n, o.tag, 1); }   // 접힘 → 새 글자 드러남
+        else if (fp > 0 && fp < FL) { var k = fp / FL; h = Math.abs(Math.cos(k * Math.PI)); col = k < .5 ? fc(o.o, o.tag, -1) : "#D9FFE3"; }   // 한 장씩 뒤집힘(뒤집힌 직후 밝게)
+        else { h = ez(up / UP); col = fp >= FL ? (fp < FL + 80 ? "#D9FFE3" : fc(o.n, o.tag, 1)) : fc(o.o, o.tag, -1); }
+        if (h <= .03) continue;
+        var g = o.s > 6 ? 1 : 0, ch = Math.max(1, Math.round((o.s - g) * h)), yy = o.y + Math.round((o.s - g - ch) / 2);
+        if (h > .99) { ctx.fillStyle = "#131218"; ctx.fillRect(o.x, o.y, o.s, o.s); }
+        ctx.fillStyle = col; ctx.fillRect(o.x, yy, o.s - g, ch);
+        if (h < .99) { ctx.fillStyle = "rgba(0,0,0,.35)"; var sh = Math.max(1, Math.round(ch * .25)); ctx.fillRect(o.x, yy + ch - sh, o.s - g, sh); }
       }
-      var live = false;
-      for (var n = 0; n < Cc.length; n++) {
-        var o = Cc[n], a = e - o.d1, b = e - o.d2, h;
-        if (a <= 0) { live = true; continue; }
-        h = b > 0 ? 1 - ez(Math.min(1, b / UP)) : ez(Math.min(1, a / UP));   // 들림(펴짐) → 내려감(접힘)
-        if (h <= 0) continue; live = true;
-        var full = a >= UP && b <= 0, col = o.on ? (a < UP + 70 ? "#D9FFE3" : "#00FF47") : (o.sh ? "#0D5926" : "#0B4A21");
-        if (full) { ctx.fillStyle = "#131218"; ctx.fillRect(o.x, o.y, cs, cs); }   // 다 들린 동안은 틈까지 덮음
-        var ch = Math.max(1, Math.round((cs - gp) * h)); ctx.fillStyle = col; ctx.fillRect(o.x, o.y + Math.round((cs - gp - ch) / 2), cs - gp, ch);
-        if (h < 1) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(o.x, o.y + Math.round((cs - gp - ch) / 2) + ch - Math.max(1, Math.round(ch * .2)), cs - gp, Math.max(1, Math.round(ch * .2))); }   // 넘어가는 카드 아랫면 그늘
-      }
-      if (live || e < 1600) requestAnimationFrame(f); else { cv.remove(); if (ksNow && ksNow.cv === cv) ksNow = null; }
+      if (e < 1400) requestAnimationFrame(f); else { cv.remove(); if (ksNow === cv) ksNow = null; }
     })(t0);
   }
   // (12/7 밤) 7→8: 케이크·'= 이익'은 칸으로 부스러져 떨어지고, '고객 관리'만 8장 제목 '고객 관리' 자리로 날아가 앉은 뒤 초록 → 흰색

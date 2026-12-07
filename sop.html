@@ -48,7 +48,7 @@
   .s.out { visibility: visible; pointer-events: none; animation: out .42s cubic-bezier(.4, 0, .8, .5) both; }
   .deck[data-dir="b"] .s { --sx: -1; }
   /* (12/7) 3장 → 4장: '제품' 원이 화면 가득 퍼지며 그 안에서 다음 장이 드러남 */
-  .deck[data-dir="z"] .s.on { animation: none; background: var(--bg); }
+  .deck[data-dir="z"] .s.on { animation: none; background: var(--bg) repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0, rgba(255,255,255,0) 2px, rgba(255,255,255,.028) 2px, rgba(255,255,255,.028) 3px) fixed; }   /* (12/7 밤 단 쌤 "6p만 가로선 이펙트가 없네") 확대로 들어온 장의 바탕도 같은 가로선 */
   .deck[data-dir="z"] .s.out { animation: z-out .9s ease both; }
   .deck[data-dir="z"] .s.out .cir:first-child { opacity: 0; transition: opacity .15s; }
   /* (12/7) 수비 4영역 → 기구: '02 제품 관리' 카드만 초록으로 켜지고, 그 카드가 화면 가득 커지며 기구 장이 드러남 */
@@ -66,6 +66,10 @@
   .bar { height: 3px; background: rgba(0,255,71,.12); }
   .bar i { background: var(--green); box-shadow: 0 0 8px rgba(0,255,71,.7); -webkit-mask: repeating-linear-gradient(90deg, #000 0, #000 7px, transparent 7px, transparent 9px); mask: repeating-linear-gradient(90deg, #000 0, #000 7px, transparent 7px, transparent 9px); }
   .cnt { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0; }
+  .s.sxl.on .cir circle:not(.tk) { animation-delay: calc(1.05s + var(--i) * .45s); }   /* SOP 조각이 원을 그리는 시각에 맞춤 */
+  .s.sxl.on .cir i, .s.sxl.on .cir b { animation-delay: calc(1.35s + var(--i) * .45s); }
+  .s.sxl.on .xx { animation-delay: 1.7s; }
+  .s.sxl.on .duo:not(.quad) .cir::before { animation-delay: calc(2.7s + var(--i) * 1.6s); }
   .sopx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; image-rendering: pixelated; }
   .sopb { position: fixed; z-index: 4; background: #00FF47; box-shadow: 0 0 24px rgba(0,255,71,.45); pointer-events: none; }
   .zr { position: fixed; z-index: 2; left: 0; top: 0; border: 1.5px solid var(--green); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 24px rgba(0,255,71,.35), inset 0 0 24px rgba(0,255,71,.2); }
@@ -102,8 +106,8 @@
   /* (12/7 밤 단 쌤 "가로 선이 오른쪽으로 가는 느낌 말고 |||| 세로선이 흐르도록") 세로 물살 줄 세 겹이 서로 다른 빠르기로 왼쪽→오른쪽. 0.55초 반복 */
   /* (12/7 밤 단 쌤 "꾸준히에 흐르는 웨이브도 저 느낌이면 될 거야") 11장 물결처럼 픽셀 데이터 조각이 글자 안에서 왼쪽→오른쪽으로 흐름. 밝은 조각·짙은 조각 두 겹이 다른 빠르기 */
   .u::after { content: attr(data-t); position: absolute; inset: 0; white-space: nowrap; pointer-events: none; opacity: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 6' shape-rendering='crispEdges'%3E%3Cg fill='%23D9FFE3' fill-opacity='.75'%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='8' y='0' width='1' height='1'/%3E%3Crect x='10' y='0' width='1' height='1'/%3E%3Crect x='11' y='0' width='1' height='1'/%3E%3Crect x='14' y='0' width='1' height='1'/%3E%3Crect x='5' y='1' width='1' height='1'/%3E%3Crect x='8' y='1' width='1' height='1'/%3E%3Crect x='9' y='1' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='8' y='3' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3Crect x='14' y='4' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='4' y='5' width='1' height='1'/%3E%3Crect x='8' y='5' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6' shape-rendering='crispEdges'%3E%3Cg fill='%23007A27' fill-opacity='.6'%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='5' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='10' y='0' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='7' y='2' width='1' height='1'/%3E%3Crect x='9' y='2' width='1' height='1'/%3E%3Crect x='10' y='2' width='1' height='1'/%3E%3Crect x='11' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='2' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='9' y='3' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='3' y='4' width='1' height='1'/%3E%3Crect x='7' y='4' width='1' height='1'/%3E%3Crect x='8' y='4' width='1' height='1'/%3E%3Crect x='11' y='4' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='8' y='5' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 12' shape-rendering='crispEdges'%3E%3Cg fill='%23D9FFE3' fill-opacity='.75'%3E%3Crect x='10' y='0' width='1' height='1'/%3E%3Crect x='12' y='0' width='1' height='1'/%3E%3Crect x='15' y='0' width='1' height='1'/%3E%3Crect x='20' y='0' width='1' height='1'/%3E%3Crect x='21' y='0' width='1' height='1'/%3E%3Crect x='23' y='0' width='1' height='1'/%3E%3Crect x='26' y='0' width='1' height='1'/%3E%3Crect x='11' y='1' width='1' height='1'/%3E%3Crect x='18' y='1' width='1' height='1'/%3E%3Crect x='24' y='1' width='1' height='1'/%3E%3Crect x='28' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='10' y='2' width='1' height='1'/%3E%3Crect x='12' y='2' width='1' height='1'/%3E%3Crect x='24' y='2' width='1' height='1'/%3E%3Crect x='31' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='11' y='3' width='1' height='1'/%3E%3Crect x='23' y='3' width='1' height='1'/%3E%3Crect x='24' y='3' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='10' y='4' width='1' height='1'/%3E%3Crect x='13' y='4' width='1' height='1'/%3E%3Crect x='17' y='4' width='1' height='1'/%3E%3Crect x='24' y='4' width='1' height='1'/%3E%3Crect x='25' y='4' width='1' height='1'/%3E%3Crect x='26' y='4' width='1' height='1'/%3E%3Crect x='30' y='4' width='1' height='1'/%3E%3Crect x='4' y='5' width='1' height='1'/%3E%3Crect x='24' y='5' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='4' y='6' width='1' height='1'/%3E%3Crect x='13' y='6' width='1' height='1'/%3E%3Crect x='0' y='7' width='1' height='1'/%3E%3Crect x='18' y='7' width='1' height='1'/%3E%3Crect x='19' y='7' width='1' height='1'/%3E%3Crect x='21' y='7' width='1' height='1'/%3E%3Crect x='26' y='7' width='1' height='1'/%3E%3Crect x='27' y='7' width='1' height='1'/%3E%3Crect x='29' y='7' width='1' height='1'/%3E%3Crect x='0' y='8' width='1' height='1'/%3E%3Crect x='1' y='8' width='1' height='1'/%3E%3Crect x='12' y='8' width='1' height='1'/%3E%3Crect x='25' y='8' width='1' height='1'/%3E%3Crect x='28' y='8' width='1' height='1'/%3E%3Crect x='22' y='9' width='1' height='1'/%3E%3Crect x='27' y='9' width='1' height='1'/%3E%3Crect x='29' y='9' width='1' height='1'/%3E%3Crect x='2' y='10' width='1' height='1'/%3E%3Crect x='3' y='10' width='1' height='1'/%3E%3Crect x='11' y='10' width='1' height='1'/%3E%3Crect x='1' y='11' width='1' height='1'/%3E%3Crect x='9' y='11' width='1' height='1'/%3E%3Crect x='16' y='11' width='1' height='1'/%3E%3Crect x='25' y='11' width='1' height='1'/%3E%3Crect x='27' y='11' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12' shape-rendering='crispEdges'%3E%3Cg fill='%23007A27' fill-opacity='.6'%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='7' y='0' width='1' height='1'/%3E%3Crect x='13' y='0' width='1' height='1'/%3E%3Crect x='14' y='0' width='1' height='1'/%3E%3Crect x='21' y='0' width='1' height='1'/%3E%3Crect x='4' y='1' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='8' y='1' width='1' height='1'/%3E%3Crect x='10' y='1' width='1' height='1'/%3E%3Crect x='11' y='1' width='1' height='1'/%3E%3Crect x='15' y='1' width='1' height='1'/%3E%3Crect x='18' y='1' width='1' height='1'/%3E%3Crect x='19' y='1' width='1' height='1'/%3E%3Crect x='23' y='1' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='7' y='2' width='1' height='1'/%3E%3Crect x='11' y='2' width='1' height='1'/%3E%3Crect x='12' y='2' width='1' height='1'/%3E%3Crect x='13' y='2' width='1' height='1'/%3E%3Crect x='17' y='2' width='1' height='1'/%3E%3Crect x='18' y='2' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='10' y='3' width='1' height='1'/%3E%3Crect x='11' y='3' width='1' height='1'/%3E%3Crect x='13' y='3' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='13' y='4' width='1' height='1'/%3E%3Crect x='16' y='4' width='1' height='1'/%3E%3Crect x='20' y='4' width='1' height='1'/%3E%3Crect x='9' y='5' width='1' height='1'/%3E%3Crect x='12' y='5' width='1' height='1'/%3E%3Crect x='14' y='5' width='1' height='1'/%3E%3Crect x='15' y='5' width='1' height='1'/%3E%3Crect x='17' y='5' width='1' height='1'/%3E%3Crect x='18' y='5' width='1' height='1'/%3E%3Crect x='3' y='6' width='1' height='1'/%3E%3Crect x='6' y='6' width='1' height='1'/%3E%3Crect x='8' y='6' width='1' height='1'/%3E%3Crect x='10' y='6' width='1' height='1'/%3E%3Crect x='13' y='6' width='1' height='1'/%3E%3Crect x='1' y='7' width='1' height='1'/%3E%3Crect x='2' y='7' width='1' height='1'/%3E%3Crect x='3' y='7' width='1' height='1'/%3E%3Crect x='4' y='7' width='1' height='1'/%3E%3Crect x='9' y='7' width='1' height='1'/%3E%3Crect x='12' y='7' width='1' height='1'/%3E%3Crect x='17' y='7' width='1' height='1'/%3E%3Crect x='1' y='8' width='1' height='1'/%3E%3Crect x='4' y='8' width='1' height='1'/%3E%3Crect x='5' y='8' width='1' height='1'/%3E%3Crect x='7' y='8' width='1' height='1'/%3E%3Crect x='19' y='8' width='1' height='1'/%3E%3Crect x='20' y='8' width='1' height='1'/%3E%3Crect x='7' y='9' width='1' height='1'/%3E%3Crect x='8' y='9' width='1' height='1'/%3E%3Crect x='12' y='9' width='1' height='1'/%3E%3Crect x='13' y='9' width='1' height='1'/%3E%3Crect x='17' y='9' width='1' height='1'/%3E%3Crect x='19' y='9' width='1' height='1'/%3E%3Crect x='20' y='9' width='1' height='1'/%3E%3Crect x='2' y='10' width='1' height='1'/%3E%3Crect x='6' y='10' width='1' height='1'/%3E%3Crect x='7' y='10' width='1' height='1'/%3E%3Crect x='11' y='10' width='1' height='1'/%3E%3Crect x='13' y='10' width='1' height='1'/%3E%3Crect x='0' y='11' width='1' height='1'/%3E%3Crect x='2' y='11' width='1' height='1'/%3E%3Crect x='3' y='11' width='1' height='1'/%3E%3Crect x='9' y='11' width='1' height='1'/%3E%3Crect x='10' y='11' width='1' height='1'/%3E%3Crect x='12' y='11' width='1' height='1'/%3E%3Crect x='17' y='11' width='1' height='1'/%3E%3Crect x='21' y='11' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");
     background-repeat: repeat; background-size: 3.2em 1.2em, 2.4em 1.2em; background-position: 0 0, 0 0;
     -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
   @keyframes flow { to { background-position: 3.2em 0, 2.4em 0; } }
@@ -195,9 +199,7 @@
   .quad .cir .tk { fill: var(--line-strong); stroke: none; opacity: 0; transform-box: view-box; transform-origin: 50px 50px; }
   .s.on .quad .cir .tk { animation: flow-in .6s ease 2.3s forwards, spin 5s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .trk { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; opacity: 0; }
-  .trk .tb { fill: none; stroke: rgba(242,242,242,.22); stroke-width: 1.5; }
-  .trk .tt { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(0,255,71,.5)); }
+  .trk { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; image-rendering: pixelated; }   /* (12/7 밤) 픽셀 칸 궤도(JS track) */
   .s.on .trk { animation: flow-in .7s ease 2.3s forwards; }
   .sub2 { color: var(--dim); font-size: clamp(14px, 1.8vw, 17px); font-weight: 600; word-break: keep-all; }
   /* 제품: 세 칸 + 시스템에서 시설·콘텐츠로 이어 주는 호 */
@@ -210,19 +212,8 @@
   /* (12/7) 시설·콘텐츠 위, 시스템 아래 가운데. 시스템과 두 상자를 잇는 선에 초록 빛이 쉬지 않고 오감(위로 짙은 초록, 아래로 옅은 초록) */
   .pc3 { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 10px; row-gap: 0; text-align: left; max-width: 640px; margin: 0 auto; }
   .pc3 .sys { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
-  .lnk { grid-column: 1 / -1; display: block; width: 100%; height: clamp(34px, 7vh, 60px); overflow: visible; filter: drop-shadow(0 0 3px rgba(0,255,71,.55)); }
-  .lnk path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-  .lnk .bl { stroke: var(--line-strong); stroke-width: 1.2; }
-  .lnk .pu { stroke-dasharray: .16 .84; opacity: 0; }
-  .lnk .up { stroke: var(--green); stroke-width: 2.6; }
-  .lnk .dn { stroke: #B8FFD0; stroke-width: 2; }
-  @keyframes pu-up { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 1; } }
-  @keyframes pu-dn { from { stroke-dashoffset: .5; } to { stroke-dashoffset: -.5; } }
-  @keyframes pu-on { to { opacity: 1; } }
+  .lnk { grid-column: 1 / -1; display: block; width: 100%; height: clamp(34px, 7vh, 60px); image-rendering: pixelated; }   /* (12/7 밤) 곡선 대신 픽셀 칸 계단(JS lnkPix) */
   .s.on .lnk { animation: fade .6s ease 1.1s backwards; }
-  .s.on .lnk .up { animation: pu-up 2.4s linear infinite, pu-on .5s ease 1.3s forwards; }
-  .s.on .lnk .dn { animation: pu-dn 2.4s linear infinite, pu-on .5s ease 1.3s forwards; }
-  .s.on .lnk .b { animation-delay: -1.2s, 1.3s; }   /* 오른쪽 선은 반 박자 어긋나게 */
   /* (12/7 밤 단 쌤 "에너지를 전달함에 따라 해당하는 박스들이 녹색으로 조금씩 빛나도록") 초록 알맹이가 시설·콘텐츠에 닿을 때 그 박스가, 옅은 알맹이가 시스템에 닿을 때 시스템이 살짝 빛남. 알맹이와 같은 2.4초 박자 */
   /* (12/7 밤 단 쌤 "아예 빛이 안 나다가 나니까 너무 깜빡거리는 느낌. 애초에 빛이 나는데 조금만 더 나게") 늘 은은하게 빛나고, 알맹이가 닿을 때만 조금 더 밝아짐 */
   @keyframes gl { 0%, 40%, 100% { border-color: rgba(0,255,71,.3); box-shadow: 0 0 10px rgba(0,255,71,.09), inset 0 0 10px rgba(0,255,71,.03); } 8% { border-color: rgba(0,255,71,.6); box-shadow: 0 0 18px rgba(0,255,71,.22), inset 0 0 16px rgba(0,255,71,.07); } }
@@ -283,6 +274,17 @@
   @keyframes grow { from { transform: scaleX(0); opacity: 0; } }
   /* (12/7 밤 단 쌤) 합쳐진 매출 막대가 비용 막대 위로 툭 떨어짐 → 비용만큼은 비용 막대로 빨려 들어가고, 넘친 부분은 아래로 휙 떨어지며 초록 옛날 모니터 화면 같은 픽셀 케이크로 바뀜. 케이크 이름 = 이익 */
   .bars { position: relative; }
+  /* (12/7 밤 단 쌤 "매출 부분이 고무줄처럼 변동하고, 비용은 '고정비용'이라고") */
+  .s.sp5 .br { grid-template-columns: 58px 1fr; }
+  /* (12/7 밤 단 쌤 "케이크가 두 개야. 홀 케이크, 케이크 한 조각. 그 사이에 or") 케이크 연출용 픽셀 캔버스·조각 케이크·or·타자 글자 */
+  .ckc { position: absolute; z-index: 4; pointer-events: none; image-rendering: pixelated; }
+  .ckw .ck.lit { opacity: 1; animation: ck-flick 3.4s steps(1) infinite; }
+  .ckw .or { color: var(--dim); font-weight: 700; letter-spacing: .02em; opacity: 0; transition: opacity .7s ease; }
+  .ckw .or.on { opacity: 1; }
+  .ckw em .tc { display: none; }
+  .ckw em .tc.on { display: inline; }
+  .ckw em .cur { display: inline-block; width: .42em; height: .8em; margin-left: .08em; vertical-align: -.04em; background: var(--green); box-shadow: 0 0 10px rgba(0,255,71,.8); animation: ck-blink .5s steps(1) infinite; }
+  @keyframes ck-blink { 50% { opacity: 0; } }
   .ckw { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: .3em; transform-origin: 0 0; pointer-events: none; opacity: 0; white-space: nowrap; }
   .ckw .ck { display: block; flex: none; opacity: 0; filter: drop-shadow(0 0 4px rgba(0,255,71,.75)); }
   .ckw .ck.in { animation: ck-scan .5s steps(7) forwards, ck-flick 3.4s steps(1) .5s infinite; }
@@ -378,15 +380,12 @@
   .cg { display: block; width: 100%; height: auto; overflow: visible; }
   .cg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .cg .fl { stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 3 4; }
-  .cg .ar { stroke: var(--green); stroke-width: 3; stroke-dasharray: 1; }
-  .cg .ah { stroke: var(--green); stroke-width: 3; }
+  .cg .ar { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 1; }
+  .cg .ah { stroke: var(--text); stroke-width: 2.4; }   /* (12/7 밤 단 쌤 "공격 아래의 선은 흰 선으로") */
   .cg .ah2 { stroke: var(--text); stroke-width: 2.4; }
   .cg .fg { stroke: var(--green); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(0,255,71,.7)); }
   .cg .wv2 { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 1; }
-  .s.on .ca .ar { animation: draw 1s var(--ease) 1.1s backwards; }
-  .s.on .ca .ah { animation: fade .3s ease 2.0s backwards; }
-  .s.on .cdd .wv2 { animation: draw 1.2s var(--ease) 1.9s backwards; }
-  .s.on .cdd .ah2 { animation: fade .3s ease 3.0s backwards; }
+  /* (12/7 밤 단 쌤 "화살표의 진행방향에 따라서 > 모양도 같이 움직이는 게 좋아") 선과 화살촉은 JS(runArw)가 함께 그림 */
   .s.on .cdd .fg { animation: floor 2.6s ease-in-out 1.6s infinite; }
   @keyframes floor { 0%, 100% { filter: drop-shadow(0 0 3px rgba(0,255,71,.5)); } 50% { filter: drop-shadow(0 0 9px rgba(0,255,71,1)); } }
   @media (max-width: 600px) { .s2 .cd b { font-size: 24px; } .s2 .ct span { font-size: 14px; } }
@@ -405,14 +404,14 @@
   .s3 .wv { transition: opacity .6s; }
   .s3 .wv.dim { opacity: .35; }
   /* (12/7 밤 단 쌤 "세 번의 선이 지나간 다음에, 댐이 터지듯 웨이브가 쫙~ 밀려와서 흘러가는 거지. SOP 최저선은 그걸 빛나면서 딱 버티고. 흐름은 계속") */
-  .s3 .wv.sink { opacity: .12; transition: opacity 1.2s; }
+  .s3 .wv.sink { opacity: 0; transition: opacity 1.4s; }   /* (12/7 밤 단 쌤 "웨이브가 시작되고 나서는 기존의 선들은 사라져주는 게 맞아보여") */
   .s3 .dam { position: absolute; left: 0; width: 100%; pointer-events: none; }
   .s3 .floor { position: relative; z-index: 1; }
   .s3 .floor.hold { animation: hold 2.6s ease-in-out infinite; }
   @keyframes hold { 0%, 100% { box-shadow: 0 0 8px 1px rgba(0,255,71,.55); } 50% { box-shadow: 0 0 20px 4px rgba(0,255,71,.9); } }
   /* (12/7) 곡선은 JS(drawWave)가 펜 끝 점과 함께 왼쪽→오른쪽으로 그림 */
   .s3 .wv { clip-path: inset(0 100% 0 0); }
-  .pen { position: absolute; left: 0; top: 0; z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 4px rgba(242,242,242,.14), 0 0 14px rgba(242,242,242,.45); opacity: 0; pointer-events: none; }
+  .pen { position: absolute; left: 0; top: 0; z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 0; background: var(--text); box-shadow: 0 0 0 3px rgba(242,242,242,.14), 0 0 12px rgba(242,242,242,.4); opacity: 0; pointer-events: none; }
 
   /* 4 · 판단 순서: 아래(1)부터 쌓임 */
   .stack { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
@@ -537,7 +536,8 @@
   .sp .stp { fill: none; stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .sp .nd { position: absolute; left: var(--x); top: var(--y); width: 28px; height: 28px; margin: -14px 0 0 -14px; display: grid; place-items: center; border: 1.5px solid var(--text); border-radius: 50%; background: var(--bg); font-style: normal; font-size: 13px; font-weight: 800; }
   .sp .vv { position: absolute; left: var(--x); top: var(--y); color: var(--dim); font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
-  .sp .vv.g { color: var(--green); }
+  .sp .vv { transition: color .35s, text-shadow .35s; }
+  .sp .vv.hit { color: var(--green); text-shadow: 0 0 8px rgba(0,255,71,.6); }   /* (12/7 밤 단 쌤 "녹색이 채워지는 것에 따라 v1 -> 2 -> 3가 순서대로 점등") */
   /* (12/7) 곡선을 다 그린 뒤 초록 점이 선을 따라 올라가고, 지난 선은 초록으로. 지나간 번호도 초록 */
   .sp .cvg { fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
   .sp .gd { position: absolute; left: 0; top: 0; z-index: 2; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(0,255,71,.18), 0 0 16px 4px rgba(0,255,71,.55); opacity: 0; pointer-events: none; transition: opacity .35s; }
@@ -647,11 +647,7 @@
       <div class="pc3">
         <div class="pbx f" style="--i:0"><b>시설</b><ul><li>압도적 규모의 공간</li><li>다양한 기구</li></ul></div>
         <div class="pbx c" style="--i:1"><b>콘텐츠</b><ul><li>Curriculum</li><li>Community</li><li>특화된 Personal Care</li></ul></div>
-        <svg class="lnk" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
-          <path class="bl" d="M74 0C74 32 150 28 150 60"/><path class="bl" d="M226 0C226 32 150 28 150 60"/>
-          <path class="pu up" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu up b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
-          <path class="pu dn" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu dn b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
-        </svg>
+        <canvas class="lnk" aria-hidden="true"></canvas>
         <div class="pbx sys" style="--i:2"><b>시스템</b><ul><li>고객 케어 서비스</li><li>뛰어난 UX</li></ul></div>
       </div>
     </div>
@@ -675,11 +671,10 @@
       <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
       <div class="bars" aria-hidden="true">
         <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw"><span class="ml">신규</span></i><i class="sg re"><span class="ml">재등록</span></i></div></div>
-        <div class="br"><span class="lb">비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
+        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
       </div>
       <p class="f2">매출은 모두 회원님에게서 나옴.</p>
-      <i class="ve" aria-hidden="true"></i>
-      <p class="f3">고객 관리</p>
+      <!-- (12/7 밤 단 쌤 "이 부분은 일단 빼도 좋아") = 고객 관리 줄 뺌 -->
     </div>
   </section>
 
@@ -906,6 +901,7 @@
     count(S[i]);
     drawWave(S[i]);
     runDot(S[i]);
+    runArw(S[i]);
     runCake(S[i]);
     hrSpin(S[i]);
     mmSet(S[i]);
@@ -922,40 +918,53 @@
   }
   // (12/7 밤 단 쌤 "SOP가 앞으로 달려나오는 느낌보다는, SOP라는 세 글자가 그 다음 페이지가 된다는 느낌") 제자리에서: 초록 S·O·P가 각각 초록 블록으로 굳음 → 블록이 화면을 세 칸으로 나눠 채움 → 걷히며 그 세 칸이 다음 장
   var sopRun = 0, sopNow = null;   // 빠르게 앞뒤로 넘겨도 전환이 겹치지 않게
-  function sopKill() { sopRun++; if (sopNow) { sopNow.G.forEach(function (o) { o.e.remove(); }); sopNow.nx.style.clipPath = ""; if (sopNow.p) sopNow.p.style.visibility = ""; sopNow = null; } }
-  // (12/7 밤 단 쌤 "2->3P의 넘김 애니메이션을 바꿔줘", 기본 스타일 = 초록 픽셀) 초록 S·O·P 글자가 픽셀로 부서짐 → 조각이 자기 칸(세 칸)으로 와르르 퍼져 화면을 채움 → 칸이 데이터처럼 흩어지며 그 자리에 다음 장
+  function sopKill() { [].forEach.call(document.querySelectorAll(".sxl"), function (e) { e.classList.remove("sxl"); }); sopRun++; if (sopNow) { sopNow.G.forEach(function (o) { o.e.remove(); }); sopNow.nx.style.clipPath = ""; if (sopNow.p) sopNow.p.style.visibility = ""; sopNow = null; } }
+  // (12/7 밤 단 쌤 "녹색이 화면에 꽉 차니까 SOP = 제품과 운영이라는 느낌이 안 들어", "부담스럽고", "SOP가 쪼개지면서 제품과 운영이라는 두 원으로 바뀌는 건 어때?")
+  // 초록 S·O·P 글자만 작은 픽셀로 부서짐 → 왼쪽 절반은 제품 원, 오른쪽 절반은 운영 원으로 날아가 다음 장 원이 그려지는 순서대로 내려앉음 → 원 선이 이어받음
   function sopOpen(p, nx) {
-    var bs = [].slice.call(p.querySelectorAll(".eng b")); if (!bs.length) return;
-    var my = ++sopRun, W = innerWidth, H = innerHeight, n = bs.length, dpr = Math.min(2, window.devicePixelRatio || 1);
-    var k = Math.max(8, Math.round(Math.min(W, H) / 48)), C = Math.ceil(W / k), R = Math.ceil(H / k);
+    var bs = [].slice.call(p.querySelectorAll(".eng b")), cs = [].slice.call(nx.querySelectorAll(".cir")); if (!bs.length || cs.length < 2) return;
+    var my = ++sopRun, W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var st = getComputedStyle(bs[0]), fs = parseFloat(st.fontSize), k = Math.max(3, Math.round(fs / 6));
     var off = document.createElement("canvas"); off.width = W; off.height = H;
-    var ox = off.getContext("2d"), cs = getComputedStyle(bs[0]); ox.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; ox.fillStyle = "#000";
-    var ctr = bs.map(function (b) {
-      var r = document.createRange(); r.selectNodeContents(b); var q = r.getBoundingClientRect(), m = ox.measureText(b.textContent);
-      ox.fillText(b.textContent, q.left, q.top + (m.fontBoundingBoxAscent || q.height * .8));
-      return { x: q.left + q.width / 2, y: q.top + q.height / 2 };
-    });
-    var img = ox.getImageData(0, 0, W, H).data, cells = [];
-    function ink(x, y) { for (var u = .25; u < 1; u += .5) for (var v = .25; v < 1; v += .5) { var px = Math.min(W - 1, Math.round(x + u * k)), py = Math.min(H - 1, Math.round(y + v * k)); if (img[(py * W + px) * 4 + 3] > 60) return true; } return false; }
-    for (var j = 0; j < R; j++) for (var i = 0; i < C; i++) {
-      var x = i * k, y = j * k, pi = Math.min(n - 1, Math.floor((x + k / 2) / W * n));
-      if (i > 0 && Math.min(n - 1, Math.floor((x - k / 2) / W * n)) !== pi) continue;   // 칸 사이 이음매 = 세 칸이 보이게
-      var c0 = ctr[pi], d = Math.hypot(x + k / 2 - c0.x, y + k / 2 - c0.y), dm = Math.hypot(W / n, H) * .85, on = ink(x, y);
-      var q = Math.random(), col = on ? "#00FF47" : q < .04 ? "#D9FFE3" : q < .14 ? "#00FF47" : q < .4 ? "rgba(0,255,71,.42)" : "rgba(0,255,71,.2)";   // (12/7 밤 단 쌤 "부담스러워") 대부분 옅은 초록, 밝은 칸은 드문드문
-      cells.push([x, y, on ? Math.random() * 60 : 200 + Math.min(1, d / dm) * 480 + Math.random() * 90, 860 + Math.random() * 420, col]);
+    var ox = off.getContext("2d"); ox.font = st.fontWeight + " " + st.fontSize + " " + st.fontFamily; ox.fillStyle = "#000";
+    var x0 = Infinity, x1 = -Infinity, Q = [], tw = 0, gp = fs * .06;
+    bs.forEach(function (b) { var r = document.createRange(); r.selectNodeContents(b); var q = r.getBoundingClientRect(), m = ox.measureText(b.textContent); ox.fillText(b.textContent, q.left, q.top + (m.fontBoundingBoxAscent || q.height * .8)); x0 = Math.min(x0, q.left); x1 = Math.max(x1, q.right); Q.push(q); tw += q.width; });
+    tw += gp * (Q.length - 1); var lx = W / 2 - tw, sc = 2;   // 가운데에 두 배 크기 'SOP'로 모임
+    var DX = Q.map(function (q) { var nl = lx; lx += (q.width + gp) * sc; return nl; });
+    var y0 = bs[0].getBoundingClientRect().top - k, y1 = bs[0].getBoundingClientRect().bottom + k, img = ox.getImageData(0, 0, W, H).data, src = [[], []], mid = W / 2, cyQ = (Q[0].top + Q[0].bottom) / 2, gy0 = H * .5;
+    for (var y = Math.floor(y0 / k) * k; y < y1; y += k) for (var x = Math.floor(x0 / k) * k - k; x < x1 + k; x += k) {
+      var on = false; for (var u = .25; u < 1 && !on; u += .5) for (var v = .25; v < 1 && !on; v += .5) { var px = Math.min(W - 1, Math.max(0, Math.round(x + u * k))), py = Math.min(H - 1, Math.max(0, Math.round(y + v * k))); if (img[(py * W + px) * 4 + 3] > 60) on = true; }
+      if (!on) continue;
+      var li = 0; for (var z = 0; z < Q.length; z++) if (x + k / 2 >= Q[z].left - k) li = z;
+      var gx = DX[li] + (x - Q[li].left) * sc, gy = gy0 + (y - cyQ) * sc;
+      for (var du = 0; du < 2; du++) for (var dv = 0; dv < 2; dv++) { var X2 = gx + du * k, Y2 = gy + dv * k; src[X2 + k / 2 < mid ? 0 : 1].push({ x: x, y: y, gx: X2, gy: Y2 }); }
     }
+    var cells = [];
+    cs.slice(0, 2).forEach(function (c, ci) {
+      var r = c.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * .49, S0 = src[ci]; if (!S0.length) return;
+      var gx = 0, gy = 0; S0.forEach(function (o) { gx += o.gx; gy += o.gy; }); gx /= S0.length; gy /= S0.length;
+      S0.sort(function (m, n) { return (Math.atan2(m.gy - gy, m.gx - gx) + Math.PI / 2 + 4 * Math.PI) % (2 * Math.PI) - (Math.atan2(n.gy - gy, n.gx - gx) + Math.PI / 2 + 4 * Math.PI) % (2 * Math.PI); });
+      var M = Math.max(24, Math.round(2 * Math.PI * R / (k + 1))), d0 = 1050 + ci * 450, dd = 900;   // 다음 장 원 그리기(.sxl로 늦춘 cdraw)와 같은 시각
+      for (var j = 0; j < M; j++) {
+        var f = j / M, an = -Math.PI / 2 + f * 2 * Math.PI, o = S0[Math.floor(f * S0.length)], ar = d0 + dd * (f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2) + 140;
+        cells.push({ sx: o.x, sy: o.y, gx: o.gx, gy: o.gy, tx: cx + Math.cos(an) * R - k / 2, ty: cy + Math.sin(an) * R - k / 2, ar: ar, dp: Math.max(820, ar - 700), sd: ci ? 1 : -1 });
+      }
+    });
     var cv = document.createElement("canvas"); cv.className = "sopx"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; document.body.appendChild(cv);
     var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     sopNow = { G: [{ e: cv }], nx: nx, p: p };
-    nx.style.clipPath = "inset(0 0 100% 0)";
-    var DU = 1350, t0 = performance.now(), shown = false;
+    p.style.visibility = "hidden"; nx.classList.add("sxl");
+    var DU = 3200, t0 = performance.now();
     (function f(t) {
       if (my !== sopRun) return;
-      var e = t - t0; c.clearRect(0, 0, W, H);
-      if (!shown && e >= 820) { shown = true; nx.style.clipPath = ""; p.style.visibility = "hidden"; }
+      var e = t - t0, fz = Math.floor(e / 60); c.clearRect(0, 0, W, H);
       for (var m = 0; m < cells.length; m++) {
-        var o = cells[m]; if (e < o[2] || e >= o[3]) continue;
-        c.globalAlpha = Math.min(1, (e - o[2]) / 70); c.fillStyle = o[4]; c.fillRect(o[0], o[1], k - 1, k - 1);
+        var o = cells[m], x, y, col = "#00FF47", al = 1;
+        if (e < 520) { var g1 = e / 520, gg = g1 < .5 ? 4 * g1 * g1 * g1 : 1 - Math.pow(-2 * g1 + 2, 3) / 2; x = o.sx + (o.gx - o.sx) * gg; y = o.sy + (o.gy - o.sy) * gg; }   // 1) 세 글자가 가운데로 모여 큰 'SOP'
+        else if (e < o.dp) { var sp = Math.max(0, Math.min(1, (e - 700) / 120)); x = o.gx + o.sd * sp * k * 1.5; y = o.gy; if (e > 560 && e < 680) col = "#D9FFE3"; }   // 2) 한 번 빛나고 → 3) 가운데가 살짝 벌어지며 쪼개짐
+        else if (e < o.ar) { var q = (e - o.dp) / (o.ar - o.dp), qq = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, bx = o.gx + o.sd * k * 1.5; x = bx + (o.tx - bx) * qq; y = o.gy + (o.ty - o.gy) * qq - Math.sin(Math.PI * qq) * 40; }   // 4) 각자 원으로
+        else { var lt = e - o.ar; if (lt > 420) continue; x = o.tx; y = o.ty; col = lt < 90 ? "#D9FFE3" : "#00FF47"; al = 1 - Math.max(0, lt - 120) / 300; }
+        c.globalAlpha = al; c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), k - 1, k - 1);
       }
       c.globalAlpha = 1;
       if (e < DU) requestAnimationFrame(f); else { cv.remove(); p.style.visibility = ""; sopNow = null; }
@@ -971,15 +980,39 @@
       { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px", borderRadius: "14px", opacity: 1, offset: DL / (DU + DL) }, { opacity: 1, offset: .8 },
       { left: "0px", top: "0px", width: W + "px", height: H + "px", borderRadius: "0px", opacity: 0 }], { duration: DU + DL, easing: "linear", fill: "forwards" }).onfinish = function () { box.remove(); };
   }
+  var arwRun = 0;
+  function runArw(s) {
+    var P = [[".ca .ar", ".ca .ah", 1100, 1000], [".cdd .wv2", ".cdd .ah2", 1900, 1200]].map(function (z) { return [s.querySelector(z[0]), s.querySelector(z[1]), z[2], z[3]]; }).filter(function (z) { return z[0] && z[1]; });
+    if (!P.length) return;
+    var my = ++arwRun, t0 = performance.now();
+    P.forEach(function (z) {
+      var L = z[0].getTotalLength(), e1 = z[0].getPointAtLength(L), e0 = z[0].getPointAtLength(L - .5);
+      z.push(L, e1, Math.atan2(e1.y - e0.y, e1.x - e0.x));
+      z[0].style.strokeDashoffset = RM ? 0 : 1; z[1].setAttribute("transform", ""); z[1].style.opacity = RM ? 1 : 0;
+    });
+    if (RM) return;
+    (function f(t) {
+      if (my !== arwRun || !s.classList.contains("on")) return;
+      var live = false;
+      P.forEach(function (z) {
+        var q = Math.min(1, Math.max(0, (t - t0 - z[2]) / z[3])), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+        if (q < 1) live = true; if (t - t0 < z[2]) return;
+        var L = z[4], p = z[0].getPointAtLength(Math.max(.6, L * e)), p0 = z[0].getPointAtLength(Math.max(0, L * e - .6)), an = Math.atan2(p.y - p0.y, p.x - p0.x) - z[6];
+        z[0].style.strokeDashoffset = 1 - e; z[1].style.opacity = Math.min(1, e * 6);
+        z[1].setAttribute("transform", "translate(" + p.x.toFixed(2) + " " + p.y.toFixed(2) + ") rotate(" + (an * 180 / Math.PI).toFixed(2) + ") translate(" + (-z[5].x).toFixed(2) + " " + (-z[5].y).toFixed(2) + ")");
+      });
+      if (live) requestAnimationFrame(f);
+    })(t0);
+  }
   var dotRun = 0;
   function runDot(s) {
     var sp = s.querySelector(".sp"); if (!sp) return;
     var cv = sp.querySelector(".cv"), g = sp.querySelector(".cvg"), dot = sp.querySelector(".gd"), my = ++dotRun;
     if (!g) { g = cv.cloneNode(); g.setAttribute("class", "cvg"); cv.parentNode.insertBefore(g, cv.nextSibling); dot = document.createElement("i"); dot.className = "gd"; sp.appendChild(dot); }
-    var nds = [].map.call(sp.querySelectorAll(".nd"), function (n) { return [n, (parseFloat(n.style.getPropertyValue("--t")) - .35) / 1.8]; });
+    var nds = [].map.call(sp.querySelectorAll(".nd, .vv"), function (n) { return [n, (parseFloat(n.style.getPropertyValue("--t")) - .35) / 1.8]; });
     nds.forEach(function (n) { n[0].classList.remove("hit"); });
     g.style.strokeDashoffset = 1; dot.style.opacity = 0;
-    if (RM) return;
+    if (RM) { nds.forEach(function (n) { n[0].classList.add("hit"); }); return; }
     var L = cv.getTotalLength(), D = 2450, DU = 2400, t0 = performance.now();
     (function f(t) {
       if (my !== dotRun || !s.classList.contains("on")) return;
@@ -1027,45 +1060,58 @@
       if (++k < svgs.length) { v.classList.add("dim"); requestAnimationFrame(f); } else damBurst(s, fl, my);
     })(t0);
   }
-  // (12/7 밤 단 쌤 "핍보이처럼 데이터 조각? 픽셀 같은 느낌의 웨이브가 와르르 흘러가는 느낌") 물결 = 픽셀 칸. 칸이 데이터처럼 깜빡이고, 윗면 조각이 떨어져 나가 굴러감
+  // (12/7 밤 단 쌤 "핍보이처럼 데이터 조각? 픽셀 같은 느낌의 웨이브가 와르르") 물결 = 픽셀 칸
+  // (12/7 밤 단 쌤 "너무 진행이 빨라", "물이 아니라 에너지파 같아", "거대한 웨이브라는 느낌이 안 들어") 천천히 부풀어 오른 큰 마루가 앞으로 말리며(끝이 앞으로 넘어짐) 밀려오고, 하얀 포말·물보라. 지나간 뒤엔 물이 차서 계속 흐름
   function damBurst(s, fl, my) {
     var cvs = s.querySelector(".dam"), sv = s.querySelector(".wv"), svgs = s.querySelectorAll(".wv"); if (!cvs) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1), T0 = performance.now() + 250, hit = false, c = cvs.getContext("2d"), Z, bits = [], tp = 0;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), T0 = performance.now() + 450, hit = false, brk = false, c = cvs.getContext("2d"), Z, bits = [], tp = 0;
     function size() { var w = sv.clientWidth, h = sv.clientHeight, H = Math.round(h * 1.4); cvs.style.top = (h - H) + "px"; cvs.style.height = H + "px"; cvs.width = Math.round(w * dpr); cvs.height = Math.round(H * dpr); return { w: w, H: H, k: Math.max(5, Math.round(w / 150)) }; }
     function hh(x, y, z) { var n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - Math.floor(n); }
     Z = size();
+    var TR = 4.8;   // 마루가 화면을 건너는 시간(초)
     (function f(t) {
       if (my !== wvRun || !s.classList.contains("on")) return;
       if (sv.clientWidth !== Z.w) Z = size();
       var w = Z.w, H = Z.H, k = Z.k, tau = (t - T0) / 1000, dt = tp ? Math.min(.05, (t - tp) / 1000) : .016; tp = t;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H);
       if (tau < 0) { requestAnimationFrame(f); return; }
-      var fr = Math.min(1, tau / 1.1), front = (1 - Math.pow(1 - fr, 3)) * w * 1.25, head = Math.max(0, 1 - Math.max(0, tau - .5) / 1.8), lvl = .3 + .2 * Math.max(0, 1 - tau / 2.6);
-      var cols = Math.ceil(w / k), fz = Math.floor(tau * 9), rowsMax = Math.floor(H / k);
+      var fr = Math.min(1, tau / TR), sm = fr * fr * (3 - 2 * fr), front = (.45 * sm + .55 * fr) * w * 1.3 - w * .08, spd = w * 1.3 / TR;
+      var A = .6 * Math.min(1, Math.pow(tau / 1.3, .8)) * (tau < TR * .8 ? 1 : Math.max(.12, 1 - (tau - TR * .8) / 1.8));   // 마루 높이: 부풀었다가 끝에서 부서짐
+      var lvl = .28 * Math.min(1, tau / 1.6), cols = Math.ceil(w / k), fz = Math.floor(tau * 8), rowsMax = Math.floor(H / k);
+      var df = Math.max(k * 3, w * .045), lip = A > .22 ? w * .06 * A / .6 : 0, nT = Math.round(H * Math.min(.96, lvl + A) / k);
       for (var i = 0; i < cols; i++) {
-        var X = i * k + k / 2; if (X > front) break;
-        var d = front - X, y = lvl + .07 * Math.sin(X / w * 9 - tau * 2.4) + .04 * Math.sin(X / w * 23 - tau * 3.7 + 1.3) + .36 * head * Math.exp(-Math.pow(d / (w * .16), 2));
-        var n = Math.min(rowsMax, Math.round(H * Math.min(.98, y) * Math.min(1, d / 26 + .12) / k));
-        for (var r = 0; r < n; r++) {
-          var q = hh(i, r, fz + i), top = r === n - 1, a;
-          if (!top && q < .07) continue;   // 빈칸 = 데이터 조각 느낌
-          if (top) { c.fillStyle = q < .5 ? "#D9FFE3" : "rgba(0,255,71,.95)"; a = 1; }
-          else if (r === n - 2) { c.fillStyle = "#00FF47"; a = .55; }
-          else { c.fillStyle = "#00FF47"; a = .1 + .2 * r / n + (q > .93 ? .35 : 0); }
-          c.globalAlpha = a; c.fillRect(i * k, H - (r + 1) * k, k - 1, k - 1);
+        var X = i * k + k / 2, d = front - X;
+        if (d < 0) {   // 마루 끝이 앞으로 말려 넘어오는 부분(아래는 빈 굴)
+          if (lip && -d < lip) {
+            var dd = -d / lip, lt = nT - Math.round(dd * dd * 4), lb = lt - Math.max(1, Math.round((1 - dd) * A * H * .2 / k));
+            for (var r = Math.max(0, lb); r < lt; r++) { var q0 = hh(i, r, fz); c.globalAlpha = 1; c.fillStyle = q0 < .55 ? "#D9FFE3" : "#00FF47"; c.fillRect(i * k, H - (r + 1) * k, k - 1, k - 1); }
+            if (bits.length < 170 && Math.random() < .05 * A) bits.push({ x: X, y: H - lt * k, vx: spd * .6 + Math.random() * 60, vy: -(40 + Math.random() * 120), l: .5 + Math.random() * .5, a: 0 });
+          }
+          continue;
         }
-        // 윗면에서 떨어져 나가는 조각
-        if (n > 1 && bits.length < 140 && Math.random() < (fr < 1 && d < w * .2 ? .14 : .03)) bits.push({ x: X, y: H - n * k, vx: 30 + Math.random() * 90, vy: -(30 + Math.random() * (fr < 1 ? 90 : 50)), l: .45 + Math.random() * .45, a: 0 });
+        var g = d < df ? Math.pow(d / df, .7) : Math.exp(-(d - df) / (w * .3));
+        var y = lvl * Math.min(1, d / (w * .1) + .4) + A * g + .05 * Math.sin(X / w * 8 - tau * 2.1) + .03 * Math.sin(X / w * 21 - tau * 3.1 + 1.3);
+        var n = Math.min(rowsMax, Math.max(0, Math.round(H * Math.min(.96, y) / k))), foam = d < w * .2 && A > .2;
+        for (var r2 = 0; r2 < n; r2++) {
+          var q = hh(i, r2, fz + i), top = r2 >= n - (foam ? 2 : 1), al;
+          if (!top && q < .07) continue;   // 빈칸 = 데이터 조각 느낌
+          if (top) { c.fillStyle = foam ? (q < .6 ? "#D9FFE3" : "#00FF47") : (q < .4 ? "#D9FFE3" : "rgba(0,255,71,.95)"); al = 1; }
+          else if (r2 === n - (foam ? 3 : 2)) { c.fillStyle = "#00FF47"; al = .55; }
+          else { c.fillStyle = "#00FF47"; al = .1 + .22 * r2 / n + (q > .93 ? .35 : 0); }
+          c.globalAlpha = al; c.fillRect(i * k, H - (r2 + 1) * k, k - 1, k - 1);
+        }
+        if (n > 1 && bits.length < 170 && Math.random() < (foam ? .05 : .008)) bits.push({ x: X, y: H - n * k, vx: (foam ? spd * .4 : 20) + Math.random() * 50, vy: -(25 + Math.random() * (foam ? 90 : 35)), l: .45 + Math.random() * .45, a: 0 });
       }
       c.globalAlpha = 1;
       bits = bits.filter(function (o) {
         o.a += dt; if (o.a > o.l) return false;
-        o.vy += 420 * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > H) return false;
-        c.globalAlpha = 1 - o.a / o.l; c.fillStyle = o.a < .15 ? "#D9FFE3" : "#00FF47"; c.fillRect(Math.round(o.x / k) * k, Math.round(o.y / k) * k, k - 1, k - 1); return true;
+        o.vy += 380 * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > H) return false;
+        c.globalAlpha = 1 - o.a / o.l; c.fillStyle = o.a < .2 ? "#D9FFE3" : "#00FF47"; c.fillRect(Math.round(o.x / k) * k, Math.round(o.y / k) * k, k - 1, k - 1); return true;
       });
       c.globalAlpha = 1;
       c.globalCompositeOperation = "destination-out"; c.fillStyle = "rgba(0,0,0,.4)"; for (var yy = 0; yy < H; yy += 3) c.fillRect(0, yy, w, 1); c.globalCompositeOperation = "source-over";   // 주사선
-      if (!hit && front > 24) { hit = true; buzz(fl); fl.classList.add("hold"); [].forEach.call(svgs, function (v) { v.classList.add("sink"); }); }
+      if (!hit && front > w * .06) { hit = true; buzz(fl); fl.classList.add("hold"); [].forEach.call(svgs, function (v) { v.classList.add("sink"); }); }
+      if (!brk && tau > TR * .8) { brk = true; buzz(fl); }   // 마루가 부서질 때 한 번 더 버팀
       requestAnimationFrame(f);
     })(performance.now());
   }
@@ -1096,15 +1142,43 @@
   }
   // (12/7 밤 단 쌤) 수익관리: 매출 막대 → 비용 막대 위로 떨어짐 → 넘친 부분이 '이익' 케이크로
   var ckRun = 0, ckT = [];
-  var CK = ["        f       ", "       ff       ", "       ##       ", "       ##       ", "  ############  ", " ############## ",
-    " #+#++#++#++#+# ", " #++++++++++++# ", " ############## ", " #++++++++++++# ", "################", " ++++++++++++++ "];
-  function mkCake() {
-    var a = "", d = "", f = "", sc = "";
-    CK.forEach(function (r, y) { for (var x = 0; x < 16; x++) { var c = r[x], R = '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02"/>'; if (c === "#") a += R; else if (c === "+") d += R; else if (c === "f") f += R; } sc += '<rect x="0" y="' + (y + .78) + '" width="16" height=".22"/>'; });
+  // (12/7 밤 단 쌤 "케이크의 시점을 전환해서 케이크 상단이 보이게 해봐 O 모양으로", "애니메이션을 설득력 있게") 원통을 기울기 p(0 = 옆모습, 1 = 비스듬히 위)로 계산해 칸을 찍음. 열마다 뒤 테두리·앞 테두리·아랫단 줄을 하나씩 → 곡선이 깔끔
+  function ckGrid(p) {
+    var ry = 2.3 * p, yb = 9.6, yt = yb - (5.6 - 1.1 * p), R = [];
+    for (var y = 0; y < 12; y++) R.push((y === 11 ? "++++++++++++++++" : "                ").split(""));
+    for (var x = 0; x < 16; x++) {
+      var dx = (x + .5 - 8) / 8, w = Math.sqrt(Math.max(0, 1 - dx * dx)), edge = x === 0 || x === 15;
+      var rb = Math.round(yt - ry * w), rf = Math.round(yt + ry * w), rbot = Math.min(10, Math.round(yb + ry * .45 * w));
+      if (edge) { rb = Math.round(yt); rf = rb; }
+      for (var y = rb; y <= rbot && y < 11; y++) {
+        var c;
+        if (y === rb || y === rf) c = "#";
+        else if (y < rf) c = "+";
+        else if (y === rbot) c = edge ? " " : "#";
+        else if (y === rf + 1) c = edge ? "#" : (x % 3 === 1 ? "+" : "#");
+        else c = edge ? "#" : "+";
+        R[y][x] = c;
+      }
+    }
+    for (var y3 = 0; y3 < 11; y3++) { var r = R[y3], l = -1, h = -1; for (var x3 = 0; x3 < 16; x3++) if (r[x3] !== " ") { if (l < 0) l = x3; h = x3; } if (l >= 0 && h - l > 3) { if (r[l] === "+") r[l] = "#"; if (r[h] === "+") r[h] = "#"; } }   // 바깥 테두리
+    var ct = Math.round(yt);
+    for (var y2 = ct - 3; y2 < ct; y2++) if (y2 >= 0) { R[y2][7] = "#"; R[y2][8] = "#"; }
+    if (ct - 4 >= 0) { R[ct - 4][7] = "f"; R[ct - 4][8] = "f"; } if (ct - 5 >= 0) R[ct - 5][7] = "f";
+    return R.map(function (r) { return r.join(""); });
+  }
+  var CK = ckGrid(0), DUO = false;   // DUO: 홀 케이크 or 조각 케이크(지금은 끔)
+  var CK2 = ["            ", "            ", "         ss ", "         ss ", "      ######", "   #########",
+    "############", "#++++++++++#", "############", "#++++++++++#", "############", "++++++++++++"];   // 케이크 한 조각(옆에서 본 쐐기 + 딸기)
+  function mkCake(G, u) {
+    G = G || CK; u = u || 16;
     var v = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    v.setAttribute("viewBox", "0 0 16 12"); v.setAttribute("class", "ck"); v.setAttribute("shape-rendering", "crispEdges"); v.setAttribute("aria-hidden", "true");
-    v.innerHTML = '<g fill="#00FF47">' + a + '</g><g fill="#00FF47" fill-opacity=".3">' + d + '</g><g class="fl" fill="#D9FFE3">' + f + '</g><g fill="#131218" fill-opacity=".45">' + sc + "</g>";
-    return v;
+    v.setAttribute("viewBox", "0 0 " + u + " 12"); v.setAttribute("class", "ck"); v.setAttribute("data-u", u); v.setAttribute("shape-rendering", "crispEdges"); v.setAttribute("aria-hidden", "true");
+    ckPaint(v, G, u); return v;
+  }
+  function ckPaint(v, G, u) {
+    u = u || 16; var a = "", d = "", f = "", bt = "", sc = "";
+    G.forEach(function (r, y) { for (var x = 0; x < u; x++) { var c = r[x], R = '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02"/>'; if (c === "#") a += R; else if (c === "+") d += R; else if (c === "f") f += R; else if (c === "s") bt += R; } sc += '<rect x="0" y="' + (y + .78) + '" width="' + u + '" height=".22"/>'; });
+    v.innerHTML = '<g fill="#00FF47">' + a + '</g><g fill="#00FF47" fill-opacity=".3">' + d + '</g><g class="fl" fill="#D9FFE3">' + f + '</g><g fill="#D9FFE3">' + bt + '</g><g fill="#131218" fill-opacity=".45">' + sc + "</g>";
   }
   [].forEach.call(document.querySelectorAll(".bb .co .cw > span"), function (r, n) {
     var h = r.innerHTML.trim() + "&nbsp; "; r.innerHTML = h + h;
@@ -1115,76 +1189,182 @@
   function cakeReset(s) {
     var B = s.querySelector(".bars"); if (!B) return;
     ckAn = ckAn.filter(function (a) { var t = a.effect && a.effect.target; if (t && B.contains(t)) { a.cancel(); return false; } return true; });   // 지우기 전에 취소(쌓이지 않게)
-    [].forEach.call(B.querySelectorAll(".ck-p, .ckw, .spk"), function (e) { e.remove(); });
+    [].forEach.call(B.querySelectorAll(".ck-p, .ckw, .spk, .ckc"), function (e) { e.remove(); });
     B.classList.remove("fin", "ann"); B.querySelector(".bb").classList.remove("gone");
     var co = B.querySelector(".co"); co.style.transformOrigin = "";
   }
+  function ckSize(wr, FH) {
+    [].forEach.call(wr.querySelectorAll(".ck"), function (v) { v.style.width = Math.round(FH * v.getAttribute("data-u") / 12) + "px"; v.style.height = FH + "px"; });
+    wr.style.gap = Math.round(FH * .16) + "px"; wr.querySelector("em").style.fontSize = Math.round(FH * .4) + "px"; var or = wr.querySelector(".or"); if (or) or.style.fontSize = Math.round(FH * .24) + "px";
+  }
   function cakeWrap(B) {
-    var o = B.getBoundingClientRect(), wr = document.createElement("div"), ck = mkCake(), em = document.createElement("em");
-    wr.className = "ckw"; em.textContent = "이익"; wr.appendChild(ck); wr.appendChild(em);
-    var FH = Math.round(Math.min(o.height * 1.05, 120)), FW = Math.round(FH * 16 / 12);
-    ck.style.width = FW + "px"; ck.style.height = FH + "px"; em.style.fontSize = Math.round(FH * .4) + "px";
-    B.appendChild(wr);
-    var ww = wr.offsetWidth, wh = wr.offsetHeight, fl = (o.width - ww) / 2, ft = (o.height - wh) / 2;
+    var o = B.getBoundingClientRect(), wr = document.createElement("div"), ck = mkCake(CK, 16), ck2 = mkCake(CK2, 12), or = document.createElement("b"), em = document.createElement("em");
+    wr.className = "ckw"; em.textContent = "이익"; or.className = "or"; or.textContent = "or";
+    if (!DUO) { ck2 = or = null; }
+    wr.appendChild(ck); if (DUO) { wr.appendChild(or); wr.appendChild(ck2); } wr.appendChild(em);
+    var FH = Math.round(Math.min(o.height * 1.05, 120, (o.width - 10) / (DUO ? 4.4 : 2.6)));
+    ckSize(wr, FH); B.appendChild(wr);
+    var fl = (o.width - wr.offsetWidth) / 2, ft = (o.height - wr.offsetHeight) / 2;
     wr.style.left = fl + "px"; wr.style.top = ft + "px";
-    return { wr: wr, ck: ck, em: em, FH: FH, fl: fl, ft: ft, sy: (wh - FH) / 2 };
+    return { wr: wr, ck: ck, ck2: ck2, or: or, em: em, FH: FH, fl: fl, ft: ft };
+  }
+  // (12/7 밤 단 쌤 "고무줄처럼 변동하다가, 크기가 지금 크기로 정해진 뒤 케이크가 되는 거야") 매출 막대가 늘었다 줄었다(비용보다 짧아지기도) → 지금 길이로 멈춤
+  var RUB = 4400;
+  function rubber(B) {
+    var rv = B.querySelector(".bb"), E = "cubic-bezier(.3,1.45,.55,1)";
+    rv.style.transformOrigin = "0 50%";
+    var a = rv.animate([{ transform: "none", easing: E }, { transform: "scale(1.13,.86)", offset: .15, easing: E }, { transform: "scale(.58,1.12)", offset: .33, easing: E },
+      { transform: "scale(1.07,.92)", offset: .5, easing: E }, { transform: "scale(.72,1.08)", offset: .67, easing: E }, { transform: "scale(1.03,.97)", offset: .8, easing: "cubic-bezier(.3,1.3,.5,1)" },
+      { transform: "none", offset: .9 }, { transform: "none" }], { duration: RUB });
+    ckAn.push(a);
   }
   function runCake(s) {
     var my = ++ckRun; ckT.forEach(clearTimeout); ckT = [];
     S.forEach(function (x) { if (x === s || !x.classList.contains("out")) cakeReset(x); });   // 사라지는 중인 장은 다 사라진 뒤 리셋
     setTimeout(function () { S.forEach(function (x) { if (x !== S[cur] && !x.classList.contains("out")) cakeReset(x); }); }, 1250);
     var B = s.querySelector(".bars"); if (!B) return;
-    if (RM) { var w = cakeWrap(B); w.wr.style.opacity = 1; w.ck.style.opacity = 1; w.em.style.opacity = 1; B.classList.add("ann", "fin"); B.querySelector(".bb").classList.add("gone"); return; }
-    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeDrop(B, my); }, 2850));
+    if (RM) { var w = cakeWrap(B); w.wr.style.opacity = 1; ckPaint(w.ck, ckGrid(1)); w.ck.classList.add("lit"); if (w.ck2) { w.ck2.classList.add("lit"); w.or.classList.add("on"); } w.em.style.opacity = 1; B.classList.add("ann", "fin"); B.querySelector(".bb").classList.add("gone"); return; }
+    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) rubber(B); }, 3000));
+    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeDrop(B, my); }, 3000 + RUB + 400));
   }
+  // (12/7 밤 단 쌤 "케이크 쪽 애니메이션을 더 성의있게", "한 페이지가 아주 빠르게 진행될 필요는 없어") 기본 스타일 = 초록 픽셀
+  // 1) 매출 막대가 비용 막대에 닿음 → 2) 닿은 선에서 위아래로 픽셀이 번쩍이며 쌍소멸 → 3) 받침이 사라진 넘친 부분이 기울다 바닥으로 떨어져 출렁
+  // 4) 넘친 부분이 픽셀로 부서져 홀 케이크·조각 케이크를 아래층부터 쌓음(남는 조각은 와르르) → 5) 촛불 켜짐·반짝 → 6) 글자 사라짐 → 7) 천천히 가운데로 → 8) '이익' 타자
   function cakeDrop(B, my) {
-    var bb = B.querySelectorAll(".bb"), rv = bb[0], co = B.querySelector(".co");
+    var rv = B.querySelector(".bb"), co = B.querySelector(".co");
     var o = B.getBoundingClientRect(), R = rv.getBoundingClientRect(), C = co.getBoundingClientRect();
     var x0 = R.left - o.left, y0 = R.top - o.top, h = R.height, wa = C.right - R.left, wb = R.right - C.right, land = C.top - R.bottom, ground = o.height;
-    var W = cakeWrap(B), sh = Math.round(h * .9), sw = Math.round(sh * 16 / 12);
-    var sl = Math.min(o.width - sw, x0 + wa + wb / 2 - sw / 2), st = ground - sh, k = sh / W.FH;
-    var tf0 = "translate(" + (sl - W.fl) + "px," + (st - W.ft - k * W.sy) + "px) scale(" + k + ")";
+    var Cx = C.left - o.left, Cy = C.top - o.top, Cw = C.width, Chh = C.height;
+    var W = cakeWrap(B), sh = Math.round(h * .9), k = sh / W.FH;
+    var LC = W.ck2 || W.ck, gwc = (LC.offsetLeft + LC.offsetWidth) * k, gl = Math.max(0, Math.min(o.width - gwc, x0 + wa + wb / 2 - gwc / 2));
+    var tf0 = "translate(" + (gl - W.fl) + "px," + (ground - (W.ck.offsetTop + W.FH) * k - W.ft) + "px) scale(" + k + ")";
     W.wr.style.transform = tf0;
+    var txt = W.em.textContent; W.em.innerHTML = txt.split("").map(function (ch) { return '<span class="tc">' + ch + "</span>"; }).join("") + '<i class="cur"></i>';
     function piece(l, w, rad) { var e = document.createElement("i"); e.className = "ck-p"; e.style.left = l + "px"; e.style.top = y0 + "px"; e.style.width = w + "px"; e.style.height = h + "px"; e.style.borderRadius = rad; B.appendChild(e); return e; }
-    var pa = piece(x0, wa, "8px 0 0 8px"), pb = piece(x0 + wa, wb, "0 8px 8px 0"), FALL = "cubic-bezier(.6,0,.9,.45)";
+    var pa = piece(x0, wa, "8px 0 0 8px"), pb = piece(x0 + wa, wb, "0 8px 8px 0");
     rv.classList.add("gone");
     function an(el, kf, op) { var a = el.animate(kf, op); ckAn.push(a); return a; }
-    // 1) 그대로 떨어져 비용 막대에 닿음(250ms) → 2) 닿은 선으로 둘 다 오그라들며 사라짐(쌍소멸)
-    pa.style.transformOrigin = "50% 100%";
-    an(pa, [{ transform: "translateY(0)", easing: FALL }, { transform: "translateY(" + land + "px)", offset: .42 },
-      { transform: "translateY(" + land + "px)", filter: "brightness(1.6)", boxShadow: "0 0 22px rgba(0,255,71,.9)", offset: .55, easing: "cubic-bezier(.5,0,.8,.4)" },
-      { transform: "translateY(" + land + "px) scaleY(0)", filter: "brightness(2)", boxShadow: "0 0 0 rgba(0,255,71,0)", opacity: 0 }], { duration: 600, fill: "forwards" });
-    co.style.transformOrigin = "50% 0";
-    an(co, [{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: .42 },
-      { transform: "none", opacity: 1, borderColor: "#00FF47", boxShadow: "0 0 22px rgba(0,255,71,.7)", offset: .55, easing: "cubic-bezier(.5,0,.8,.4)" },
-      { transform: "scaleY(0)", opacity: 0, borderColor: "#00FF47", boxShadow: "0 0 0 rgba(0,255,71,0)" }], { duration: 600, fill: "forwards" });
-    // 닿은 선에서 튀는 픽셀 불꽃
-    for (var n = 0; n < 18; n++) {
-      var sp = document.createElement("i"); sp.className = "spk"; var sx = x0 + Math.random() * wa, sy = y0 + h + land;
-      sp.style.left = sx + "px"; sp.style.top = sy + "px"; if (n % 3 === 0) sp.style.background = "#fff"; B.appendChild(sp);
-      var dx = (Math.random() - .5) * 40, dy = (Math.random() < .5 ? -1 : 1) * (8 + Math.random() * 30);
-      an(sp, [{ transform: "translate(0,0)", opacity: 0 }, { opacity: 1, offset: .05 }, { transform: "translate(" + dx + "px," + dy + "px)", opacity: 0 }], { duration: 480 + Math.random() * 200, delay: 260, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" });
-    }
-    // 3) 받쳐 주던 게 사라진 넘친 부분: 땅으로 떨어지며 작은 케이크 자리로
-    pb.style.transformOrigin = "0 100%";
-    an(pb, [{ left: x0 + wa + "px", top: y0 + "px", width: wb + "px", height: h + "px", transform: "rotate(0deg)", borderRadius: "0 8px 8px 0", opacity: 1, easing: FALL },
-      { left: x0 + wa + "px", top: y0 + land + "px", width: wb + "px", height: h + "px", transform: "rotate(0deg)", offset: .3 },
-      { left: x0 + wa + 2 + "px", top: y0 + land + "px", width: wb + "px", height: h + "px", transform: "rotate(0deg)", offset: .4, easing: "cubic-bezier(.55,0,1,.6)" },
-      { transform: "rotate(16deg)", opacity: 1, offset: .72, easing: "cubic-bezier(.3,0,.3,1)" },
-      { left: sl + "px", top: st + "px", width: sw + "px", height: sh + "px", transform: "rotate(0deg)", borderRadius: "2px", opacity: 0 }], { duration: 850, fill: "forwards" });
     function at(ms, fn) { ckT.push(setTimeout(function () { if (my === ckRun) fn(); }, ms)); }
-    at(760, function () { W.wr.style.opacity = 1; W.ck.classList.add("in"); });
-    at(900, function () { pa.remove(); pb.remove(); });
-    at(1500, function () { B.classList.add("fin"); });   // 4) 케이크가 땅에서 잠시 머문 뒤 매출·비용 글자가 천천히 사라짐
-    at(2100, function () {   // 5) (12/7 밤 단 쌤 "케이크가 중앙으로 오는 것이 너무 조급한 느낌") 한 박자 쉬고 천천히, 튕김 없이 가운데로 커짐
-      an(W.wr, [{ transform: tf0 }, { transform: "none" }], { duration: 1500, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
-      an(W.em, [{ opacity: 0, transform: "translateX(-.3em)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 900, easing: "ease-out", fill: "forwards" });
+    // 케이크 칸 목표 자리(작은 케이크가 바닥에 놓일 자리)
+    var Tg = [];
+    [[W.ck, CK, 16]].concat(W.ck2 ? [[W.ck2, CK2, 12]] : []).forEach(function (z) {
+      var r = z[0].getBoundingClientRect(), u = r.height / 12, L = r.left - o.left, Tp = r.top - o.top;
+      z[1].forEach(function (row, y) { for (var x = 0; x < z[2]; x++) { var ch = row[x]; if (ch !== " ") Tg.push({ x: L + x * u, y: Tp + y * u, u: u, r: y, f: ch === "f", c: ch === "+" ? "rgba(0,255,71,.3)" : ch === "#" ? "#00FF47" : "#D9FFE3" }); } });
+    });
+    var TL = 380, GY = ground - h - y0, LAND = TL + 830 + 430, G0 = LAND + 520, cs = Tg[0].u;
+    var SHOW = G0 + 380 + 11 * 105 + 90 + 560 + 140, END = SHOW + 1300;
+    // 1) 둘이 같이 떨어져 비용 막대에 닿음
+    var FALL = "cubic-bezier(.55,0,1,.45)";
+    an(pa, [{ transform: "none" }, { transform: "translateY(" + land + "px)" }], { duration: TL, easing: FALL, fill: "forwards" });
+    an(pb, [{ transform: "none" }, { transform: "translateY(" + land + "px)" }], { duration: TL, easing: FALL, fill: "forwards" });
+    an(co, [{ opacity: 1 }, { opacity: 1, offset: .99 }, { opacity: 0 }], { duration: TL, fill: "forwards" });
+    at(TL, function () { pa.style.visibility = "hidden"; });
+    // 3) 받침이 사라지며 기울다가 바닥으로 떨어지고 출렁
+    at(TL + 450, function () { pb.style.transformOrigin = "0 100%"; an(pb, [{ transform: "translateY(" + land + "px)" }, { transform: "translateY(" + land + "px) rotate(6deg)" }], { duration: 380, easing: "cubic-bezier(.4,0,.7,.6)", fill: "forwards" }); });
+    at(TL + 830, function () { an(pb, [{ transform: "translateY(" + land + "px) rotate(6deg)" }, { transform: "translateY(" + GY + "px) rotate(0deg)" }], { duration: 430, easing: "cubic-bezier(.5,0,1,.55)", fill: "forwards" }); });
+    at(LAND, function () { pb.style.transformOrigin = "50% 100%"; var g = "translateY(" + GY + "px)";
+      an(pb, [{ transform: g }, { transform: g + " scale(1.06,.78)", offset: .3 }, { transform: g + " scale(.98,1.05)", offset: .65 }, { transform: g }], { duration: 420, easing: "ease-out", fill: "forwards" }); });
+    at(G0, function () { pb.style.visibility = "hidden"; });
+    at(G0 + 60, function () { pa.remove(); pb.remove(); });
+    // 픽셀 캔버스
+    var M = 90, dpr = Math.min(2, window.devicePixelRatio || 1), CW = o.width + 2 * M, CH = o.height + 2 * M, cv = document.createElement("canvas");
+    cv.className = "ckc"; cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
+    cv.style.left = -M + "px"; cv.style.top = -M + "px"; cv.style.width = CW + "px"; cv.style.height = CH + "px"; B.appendChild(cv);
+    var c = cv.getContext("2d"), t0 = performance.now(), tp = 0, P = [];
+    function hh(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
+    // 2) 쌍소멸 칸: 닿은 선에서 먼 쪽으로 차례로 번쩍 → 사라짐
+    var ac = Math.max(4, Math.round(h / 7)), yC = y0 + land + h, A = [];
+    function grid(L, Tp, Wd, Hd, up, dim) {
+      var nx = Math.max(1, Math.round(Wd / ac)), ny = Math.max(1, Math.round(Hd / ac)), cw = Wd / nx, chh = Hd / ny;
+      for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+        var edge = i === 0 || j === 0 || i === nx - 1 || j === ny - 1, d = up ? ny - 1 - j : j;
+        A.push({ x: L + i * cw, y: Tp + j * chh, w: cw, h: chh, c: dim ? (edge ? "rgba(0,255,71,.6)" : "rgba(0,255,71,.14)") : "#00FF47", t: TL + 60 + d / ny * 720 + Math.random() * 170, up: up, done: false });
+      }
+    }
+    grid(x0, y0 + land, wa, h, true, false); grid(Cx, Cy, Cw, Chh, false, true);
+    // 4) 넘친 부분 → 픽셀 조각(바닥 자리)
+    var px = x0 + wa, py = ground - h, nx = Math.max(1, Math.round(wb / cs)), ny = Math.max(1, Math.round(h / cs)), sw0 = wb / nx, sh0 = h / ny, Src = [];
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) Src.push({ x: px + i * sw0, y: py + j * sh0, go: Infinity, crumb: false });
+    for (var q = Src.length - 1; q > 0; q--) { var z = Math.floor(Math.random() * (q + 1)), tmp = Src[q]; Src[q] = Src[z]; Src[z] = tmp; }
+    Tg.sort(function (m, n) { return n.r - m.r; });
+    var Fl = Tg.map(function (g, n) {
+      var sr = Src[n % Src.length], t = G0 + 380 + (11 - g.r) * 105 + Math.random() * 90; sr.go = Math.min(sr.go, t);
+      return { sx: sr.x, sy: sr.y, g: g, t: t, d: 560 };
+    });
+    Src.forEach(function (sr, n) { if (n >= Tg.length) { sr.crumb = true; sr.go = G0 + 300 + Math.random() * 520; sr.vx = (Math.random() - .5) * 40; } });
+    var dust = false, tw = [];
+    for (var n = 0; n < 7; n++) tw.push({ x: gl - cs * 2 + Math.random() * (gwc + cs * 4), y: ground - sh - cs * 3 + Math.random() * sh * .8, t: SHOW + 60 + n * 130 });
+    function sq(x, y, w, hh2, col, al) { c.globalAlpha = al; c.fillStyle = col; c.fillRect(x, y, w, hh2); }
+    (function f(t) {
+      if (my !== ckRun || !cv.isConnected) return;
+      var e = t - t0, dt = tp ? Math.min(.05, (t - tp) / 1000) : .016, fz = Math.floor(e / 70); tp = t;
+      c.setTransform(dpr, 0, 0, dpr, M * dpr, M * dpr); c.clearRect(-M, -M, CW, CH);
+      // 쌍소멸
+      if (e >= TL) {
+        A.forEach(function (a) {
+          if (e < a.t) sq(a.x, a.y, a.w - 1, a.h - 1, a.c, 1);
+          else if (e < a.t + 90) sq(a.x, a.y, a.w - 1, a.h - 1, "#D9FFE3", 1);
+          else if (!a.done) { a.done = true; if (Math.random() < .3) P.push({ x: a.x, y: a.y, vx: (Math.random() - .5) * 90, vy: (a.up ? -1 : 1) * (20 + Math.random() * 80), l: .45 + Math.random() * .4, a: 0, s: ac * .55, c: "#00FF47" }); }
+        });
+        if (e < TL + 950) { var lp = 1 - (e - TL) / 950; sq(x0 - 6, yC - 1, wa + 12, 2, "#D9FFE3", lp * (.55 + .45 * hh(fz, 3))); }
+      }
+      // 바닥에 닿을 때 먼지 칸
+      if (!dust && e >= LAND) { dust = true; for (var d = 0; d < 16; d++) { var lf = d % 2 === 0; P.push({ x: px + (lf ? 0 : wb), y: ground - ac * .6, vx: (lf ? -1 : 1) * (30 + Math.random() * 90), vy: -(10 + Math.random() * 50), l: .4 + Math.random() * .35, a: 0, s: ac * .5, c: "rgba(0,255,71,.6)" }); } }
+      // 픽셀 조각: 깜빡이며 대기 → 남는 조각은 와르르, 나머지는 케이크 자리로
+      if (e >= G0) {
+        Src.forEach(function (sr, n) {
+          if (e < sr.go) { var hq = hh(n, fz); sq(sr.x, sr.y, sw0 - 1, sh0 - 1, hq < .08 ? "#D9FFE3" : "#00FF47", .55 + .45 * hh(fz, n)); }
+          else if (sr.crumb) { var s2 = (e - sr.go) / 1000; if (s2 < .65) sq(sr.x + sr.vx * s2, sr.y + 300 * s2 * s2, sw0 - 1, sh0 - 1, "#00FF47", 1 - s2 / .65); }
+        });
+        if (e < SHOW) Fl.forEach(function (fl) {
+          if (e < fl.t) return;
+          var p = Math.min(1, (e - fl.t) / fl.d), qq = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, g = fl.g, u = g.u;
+          var x = fl.sx + (g.x - fl.sx) * qq, y = fl.sy + (g.y - fl.sy) * qq - Math.sin(Math.PI * qq) * u * 2.5, w = sw0 + (u - sw0) * qq, hgt = sh0 + (u - sh0) * qq;
+          if (p < 1) sq(x, y, w - (p < .9 ? 1 : 0), hgt - (p < .9 ? 1 : 0), p < .55 ? "#00FF47" : g.c, 1);
+          else {
+            var lt = e - fl.t - fl.d, col = lt < 80 ? "#D9FFE3" : g.c, al = g.f ? (Math.floor(e / 110) % 2 ? 1 : .45) : 1;
+            sq(g.x, g.y, u + .3, u + .3, col, al); sq(g.x, g.y + u * .78, u + .3, u * .22, "#131218", .45);
+          }
+        });
+      }
+      // 촛불 켜진 뒤 반짝이
+      tw.forEach(function (s3) {
+        var p = (e - s3.t) / 420; if (p < 0 || p > 1) return; var al = Math.sin(Math.PI * p), u = Math.max(2, cs * .6);
+        sq(s3.x, s3.y, u, u, "#D9FFE3", al); sq(s3.x - u, s3.y, u, u, "#00FF47", al * .8); sq(s3.x + u, s3.y, u, u, "#00FF47", al * .8); sq(s3.x, s3.y - u, u, u, "#00FF47", al * .8); sq(s3.x, s3.y + u, u, u, "#00FF47", al * .8);
+      });
+      P = P.filter(function (o2) {
+        o2.a += dt; if (o2.a > o2.l) return false; o2.vy += 380 * dt; o2.x += o2.vx * dt; o2.y += o2.vy * dt;
+        sq(Math.round(o2.x), Math.round(o2.y), o2.s, o2.s, o2.a < .1 ? "#D9FFE3" : o2.c, 1 - o2.a / o2.l); return true;
+      });
+      c.globalAlpha = 1;
+      if (e < END) requestAnimationFrame(f); else cv.remove();
+    })(t0);
+    // 5) 캔버스 케이크 → 진짜 케이크(같은 자리), or 나타남
+    at(SHOW, function () { W.wr.style.opacity = 1; W.ck.classList.add("lit"); if (W.ck2) W.ck2.classList.add("lit"); });
+    if (W.or) at(SHOW + 350, function () { W.or.classList.add("on"); });
+    at(SHOW + 600, function () { B.classList.add("fin"); });   // 6) 매출·고정비용 글자가 천천히 사라짐
+    at(SHOW + 1300, function () {   // 7) 천천히, 튕김 없이 가운데로 커짐
+      an(W.wr, [{ transform: tf0 }, { transform: "none" }], { duration: 1600, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+    });
+    // 8) '이익' 타자: 커서 깜빡 → 한 글자씩 → 커서 사라짐
+    at(SHOW + 2700, function () { W.em.style.opacity = 1; });
+    [].forEach.call(W.em.querySelectorAll(".tc"), function (e, n) { at(SHOW + 3050 + n * 260, function () { e.classList.add("on"); }); });
+    at(SHOW + 4500, function () { var cu = W.em.querySelector(".cur"); if (cu) cu.remove(); });
+    // 9) 시점 전환: 카메라가 위로 올라가듯 케이크가 천천히 기울며 윗면(O)이 드러남. 처음·끝은 느리게, 칸 모양이 바뀔 때만 다시 그림
+    at(SHOW + 5000, function () {
+      var T1 = performance.now(), DU = 1800, last = "";
+      (function f(t) {
+        if (my !== ckRun || !W.ck.isConnected) return;
+        var q = Math.min(1, (t - T1) / DU), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, G = ckGrid(e), key = G.join("");
+        if (key !== last) { last = key; ckPaint(W.ck, G); }
+        if (q < 1) requestAnimationFrame(f);
+      })(T1);
     });
   }
   addEventListener("resize", function () {   // 창 크기가 바뀌면 다 된 케이크를 다시 가운데로
     var B = S[cur] && S[cur].querySelector(".bars.fin"), wr = B && B.querySelector(".ckw"); if (!wr) return;
     var o = B.getBoundingClientRect(), FH = Math.round(Math.min(o.height * 1.05, 120)), ck = wr.querySelector(".ck"), em = wr.querySelector("em");
-    wr.getAnimations().forEach(function (a) { a.finish(); }); ck.style.width = Math.round(FH * 16 / 12) + "px"; ck.style.height = FH + "px"; em.style.fontSize = Math.round(FH * .4) + "px";
+    wr.getAnimations().forEach(function (a) { a.finish(); }); FH = Math.round(Math.min(FH, (o.width - 10) / 4.4)); ckSize(wr, FH);
     wr.style.left = (o.width - wr.offsetWidth) / 2 + "px"; wr.style.top = (o.height - wr.offsetHeight) / 2 + "px";
   });
   // HR 장 무한궤도: 첫 원~끝 원을 감싸는 알약 모양 궤도. 초록 마디는 바퀴 테두리와 같은 빠르기로 시계 방향
@@ -1193,6 +1373,7 @@
   var hrRun = 0;
   function hrSpin(s) {
     var my = ++hrRun, q = s.querySelector(".quad"); if (!q || RM) return;
+    (function g() { if (my !== hrRun || !s.classList.contains("on")) return; trkDraw(); requestAnimationFrame(g); })();   // 궤도 칸 그리기(빠르기는 trkA를 따름)
     function all() { var A = trkA ? [trkA] : []; [].forEach.call(q.querySelectorAll(".tk"), function (e) { e.getAnimations().forEach(function (a) { if (a.animationName === "spin") A.push(a); }); }); return A; }
     all().forEach(function (a) { a.playbackRate = 1; if (a.playState === "paused") a.play(); });
     var T0 = performance.now(), RUN = 5300, DEC = 2600;
@@ -1204,24 +1385,89 @@
       requestAnimationFrame(f);
     })(T0);
   }
+  // (12/7 밤 픽셀) 궤도 = 알약 둘레를 칸 격자에 맞춘 계단 고리. 짙은 칸(초록 30%) 위로 초록 마디가 칸 단위로 시계 방향 이동, 칸 사이 1px 틈
+  var TK = null;
+  function trkDraw() {
+    if (!TK) return;
+    var c = TK.c, C = TK.C, n = C.length, k = TK.k, pp = k + 1, D = TK.D, t = trkA ? trkA.currentTime || 0 : 0, ph = (t % D) / D * n, i, j;
+    c.setTransform(TK.dpr, 0, 0, TK.dpr, 0, 0); c.clearRect(0, 0, TK.W, TK.H);
+    var L = new Array(n), m = Math.max(3, Math.round(n / 4)), fz = Math.floor(performance.now() / 160);
+    for (j = 0; j < m; j++) { var hd = Math.floor(ph + j * n / m) % n; L[hd] = 2; if (L[(hd - 1 + n) % n] !== 2) L[(hd - 1 + n) % n] = 1; }
+    for (i = 0; i < n; i++) {
+      var q = Math.sin(i * 127.1 + fz * 311.7) * 43758.5453; q -= Math.floor(q);
+      if (L[i] === 2) { c.fillStyle = "#00FF47"; c.globalAlpha = 1; }
+      else if (L[i] === 1) { c.fillStyle = "#00FF47"; c.globalAlpha = .55; }
+      else if (q < .015) { c.fillStyle = "#D9FFE3"; c.globalAlpha = .75; }   // 데이터처럼 살짝 깜빡이는 칸
+      else { c.fillStyle = "#00FF47"; c.globalAlpha = .3; }
+      c.fillRect(TK.ox + C[i][0] * pp, TK.oy + C[i][1] * pp, k, k);
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = "destination-out"; c.fillStyle = "rgba(0,0,0,.22)";
+    for (var yy = 0; yy < TK.H; yy += 3) c.fillRect(0, yy, TK.W, 1);   // 옅은 주사선(픽셀 그림에만)
+    c.globalCompositeOperation = "source-over";
+  }
   function track() {
     var q = document.querySelector(".sp4 .quad"); if (!q) return;
     var cs = q.querySelectorAll(".cir"), a = cs[0], z = cs[cs.length - 1], W = a.offsetWidth, P = Math.max(4, W * .05);
     var x = a.offsetLeft - P, y = a.offsetTop - P, w = z.offsetLeft + z.offsetWidth - a.offsetLeft + 2 * P, h = W + 2 * P, r = h / 2;
-    var sv = q.querySelector(".trk");
-    if (!sv) { sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "trk"); sv.setAttribute("aria-hidden", "true");
-      sv.innerHTML = '<rect class="tb"/><rect class="tt"/>'; q.insertBefore(sv, q.firstChild); }
-    sv.setAttribute("width", q.offsetWidth); sv.setAttribute("height", q.offsetHeight);
-    [].forEach.call(sv.querySelectorAll("rect"), function (rc) { rc.setAttribute("x", x); rc.setAttribute("y", y); rc.setAttribute("width", w); rc.setAttribute("height", h); rc.setAttribute("rx", r); rc.setAttribute("ry", r); });
-    var tt = sv.querySelector(".tt"), seg = Math.max(4, W * .045), gp = Math.max(8, W * .09), per = seg + gp, v = 2 * Math.PI * r / 5;   // 바퀴 한 바퀴 5초와 같은 빠르기(px/초)
-    tt.style.strokeDasharray = seg + " " + gp;
+    var cv = q.querySelector(".trk");
+    if (!cv) { cv = document.createElement("canvas"); cv.className = "trk"; cv.setAttribute("aria-hidden", "true"); q.insertBefore(cv, q.firstChild); }
+    var k = Math.max(3, Math.round(W * .032)), pp = k + 1, M = 2 * pp, CW = Math.ceil(w + 2 * M), CH = Math.ceil(h + 2 * M), dpr = Math.min(2, window.devicePixelRatio || 1);   // 캔버스는 궤도 둘레만 감쌈(원 줄이 .quad 밖으로 넘쳐도 안 잘리게)
+    var LX = Math.round(x - M), LY = Math.round(y - M); cv.style.left = LX + "px"; cv.style.top = LY + "px"; cv.style.width = CW + "px"; cv.style.height = CH + "px"; cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
+    var nx = Math.round(w / pp) + 1, ny = Math.round(h / pp) + 1, R = (ny - 1) / 2, ox = Math.round(x - LX + (w - (nx - 1) * pp - k) / 2), oy = Math.round(y - LY + (h - (ny - 1) * pp - k) / 2), C = [], i, j;
+    function inn(i, j) { if (i < 0 || j < 0 || i >= nx || j >= ny) return false; var cx = Math.max(R, Math.min(nx - 1 - R, i)); return Math.hypot(i - cx, j - R) <= R + .3; }
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) if (inn(i, j) && (!inn(i - 1, j) || !inn(i + 1, j) || !inn(i, j - 1) || !inn(i, j + 1))) C.push([i, j, Math.atan2(j - R, i - (nx - 1) / 2)]);   // 알약 테두리 칸(계단)
+    C.sort(function (a, b) { return a[2] - b[2]; });   // 가운데에서 본 각도순 = 시계 방향
+    var v = 2 * Math.PI * r / 5, D = C.length * pp / v * 1000;   // 바퀴 한 바퀴 5초와 같은 빠르기(px/초)
+    TK = { c: cv.getContext("2d"), C: C, k: k, ox: ox, oy: oy, W: CW, H: CH, dpr: dpr, D: D };
     if (trkA) trkA.cancel();
-    if (!RM) { trkA = tt.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -per }], { duration: per / v * 1000, iterations: Infinity });
+    if (!RM) { trkA = cv.animate([{ transform: "none" }, { transform: "none" }], { duration: D, iterations: Infinity });   // 궤도 시계(보이는 변화 없음): hrSpin이 빠르기·멈춤을 조절
       var tk = q.querySelector(".tk"), sa = tk && tk.getAnimations().filter(function (a) { return a.animationName === "spin"; })[0];   // 바퀴가 느려지거나 멈춘 상태를 이어받음
       if (sa) { trkA.playbackRate = sa.playbackRate; if (sa.playState === "paused") trkA.pause(); } }
+    trkDraw();
   }
   track(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(track);
   addEventListener("resize", track);
+  // (12/7 밤 픽셀) 제품 장 연결선: 곡선 대신 짙은 칸 계단. 초록 칸 줄은 시스템→시설·콘텐츠(위로), 밝은 칸 줄은 시설·콘텐츠→시스템(아래로) 오감. 오른쪽 선은 반 박자 어긋남
+  (function () {
+    var s = document.querySelector(".sp2"), cv = s && s.querySelector("canvas.lnk"); if (!cv) return;
+    var c = cv.getContext("2d"), Z = null, run = false, T0 = 0, TL = 2800, SL = 5;
+    function bz(t, a, b, e, d) { var u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * e + t * t * t * d; }
+    function size() {
+      var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, k = Math.max(4, Math.round(w / 110)), pp = k;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      var cols = Math.floor(w / pp), rows = Math.floor(h / pp), ox = Math.floor((w - cols * pp) / 2), oy = Math.floor((h - rows * pp) / 2), L = [];
+      for (var i = 0; i <= 500; i++) {
+        var t = i / 500, cx = Math.min(cols - 1, Math.floor(bz(t, 74, 74, 150, 150) / 300 * cols)), cy = Math.min(rows - 1, Math.floor(bz(t, 0, 32, 28, 60) / 60 * rows)), l = L[L.length - 1];
+        if (l && l[0] === cx && l[1] === cy) continue;
+        if (l && l[0] !== cx && l[1] !== cy) L.push([cx, l[1]]);   // 대각선 대신 계단
+        L.push([cx, cy]);
+      }
+      return { w: w, h: h, k: k, dpr: dpr, ox: ox, oy: oy, P: [L, L.map(function (e) { return [cols - 1 - e[0], e[1]]; })] };
+    }
+    function cell(e, col, al) { c.fillStyle = col; c.globalAlpha = al; c.fillRect(Z.ox + e[0] * Z.k, Z.oy + e[1] * Z.k, Z.k - 1, Z.k - 1); }
+    function snake(L, ph, up, col, fa) {   // 칸 줄 하나: 머리는 col, 꼬리는 초록으로 옅어짐
+      var n = L.length, hd = Math.floor(ph * (n + SL));
+      for (var j = 0; j < SL; j++) { var ix = hd - j; if (ix < 0 || ix >= n) continue; cell(L[up ? n - 1 - ix : ix], j ? "#00FF47" : col, fa * (j ? .75 - j * .13 : 1)); }
+    }
+    function draw(t) {
+      if (!Z || cv.clientWidth !== Z.w || cv.clientHeight !== Z.h) Z = size();
+      c.setTransform(Z.dpr, 0, 0, Z.dpr, 0, 0); c.clearRect(0, 0, Z.w, Z.h);
+      var tau = RM ? -1 : (t - T0 - 1300) / TL, fz = Math.floor(t / 170);
+      Z.P.forEach(function (L, s2) {
+        L.forEach(function (e, i) { var q = Math.sin(i * 127.1 + s2 * 74.7 + fz * 311.7) * 43758.5453; q -= Math.floor(q); if (q < .012) cell(e, "#D9FFE3", .75); else cell(e, "#00FF47", .3); });   // 짙은 칸 + 드물게 깜빡이는 칸
+        if (tau < 0) return;
+        var fa = Math.min(1, tau * TL / 500), o = s2 ? .5 : 0;
+        snake(L, (tau + o) % 1, true, "#00FF47", fa);   // 위로
+        snake(L, (tau + o + .5) % 1, false, "#D9FFE3", fa);   // 아래로
+      });
+      c.globalAlpha = 1; c.globalCompositeOperation = "destination-out"; c.fillStyle = "rgba(0,0,0,.22)";
+      for (var yy = 0; yy < Z.h; yy += 3) c.fillRect(0, yy, Z.w, 1);   // 옅은 주사선(픽셀 그림에만)
+      c.globalCompositeOperation = "source-over";
+    }
+    function loop(t) { if (!s.classList.contains("on")) { run = false; return; } draw(t); if (!RM) requestAnimationFrame(loop); else run = false; }
+    function chk() { if (s.classList.contains("on") && !run) { run = true; T0 = performance.now(); requestAnimationFrame(loop); } }
+    new MutationObserver(chk).observe(s, { attributes: true, attributeFilter: ["class"] }); chk();
+  })();
   // (12/7 밤 단 쌤 "모 / 록.에 저 영어 철자가 딱 맞닿도록") 2장 영문 줄 글자 크기를 제목 폭(가장 긴 줄)에 맞춤. 끝 글자 뒤 자간만큼 왼쪽을 채워 가운데를 맞춤
   function fitEng() {
     var h = document.querySelector(".s1 h1"), e = document.querySelector(".s1 .eng"), fan = h && h.parentNode; if (!h || !e) return;

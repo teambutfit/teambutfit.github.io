@@ -173,7 +173,7 @@
   .msn { font-size: clamp(26px, 5.4vw, 56px); font-weight: 800; line-height: 1.35; letter-spacing: -.02em; }
   .msn > span { display: block; }
   .msn .gap { margin-top: .9em; }
-  .msn .sig { margin-top: 1.5em; font-size: max(12px, .28em); font-weight: 600; letter-spacing: .04em; color: var(--text); }
+  .msn .sig { margin-top: 1.5em; font-size: max(13px, .28em); font-weight: 600; letter-spacing: .04em; color: var(--text); }
   /* (12/7 밤 단 쌤) 첫 장: 글 덩어리는 화면 가운데, 줄은 왼쪽 맞춤 */
   .msn { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; text-align: left; }
   .s.on .msn > span { animation: mask .95s var(--ease-x) backwards; animation-delay: calc(.25s + var(--i) * .3s); }
@@ -246,6 +246,11 @@
   .cir .ph ~ b { text-shadow: 0 1px 12px rgba(9, 8, 14, .9); }
   .s.on .cir .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.75s + var(--i) * .45s); }
   .s.sxl.on .cir .ph img { animation-delay: calc(1.9s + var(--i) * .45s); }
+  /* (fix3) 수익관리(그래프 캡처)·운영(코치 등판) 원 사진만 키워 씀. 가장자리 흐림은 사진 대신 원 틀(.ph)에 걸어 다른 원과 같은 테두리. 수익관리 = 바깥 검은 틀 띠를 원 밖으로 밀고 더 어둡게(흰 글자가 HR 원처럼 또렷), 운영 = --op 세로 0%(위 기준)로 키워 'COACH' 글자를 원 아래 가장자리로 */
+  .cir .ph:has(> img[src="sop-sales.jpg"]), .cir .ph:has(> img[src="sop-ops.jpg"]) { -webkit-mask-image: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.55) 80%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.55) 80%, transparent 100%); }
+  .cir .ph img[src="sop-sales.jpg"], .cir .ph img[src="sop-ops.jpg"] { -webkit-mask-image: none; mask-image: none; transform-origin: var(--op, 50% 50%); scale: 1.3; }
+  .cir .ph img[src="sop-sales.jpg"] { filter: grayscale(1) brightness(.3) contrast(1.05); }
+  .cir .ph img[src="sop-ops.jpg"] { scale: 1.38; }   /* 'COACH'가 원 아래 흐려지는 테두리 안쪽으로 */
   .cir b { font-size: clamp(22px, 3.4vw, 40px); font-weight: 800; line-height: 1.25; word-break: keep-all; }
   .xx { flex: none; color: var(--green); font-size: clamp(26px, 3.6vw, 44px); font-weight: 400; line-height: 1; }
   .s.on .cir circle:not(.tk) { animation: cdraw .9s var(--ease) backwards; animation-delay: calc(.3s + var(--i) * .45s); }
@@ -316,6 +321,7 @@
   .pc3 .pbx b { display: inline-block; padding: 0 .5em 7px; margin-bottom: 7px; }
   .pc3 .pbx ul { gap: 3px; align-items: center; }
   .pc3 .pbx li { font-size: clamp(11.5px, 1.35vw, 14px); }
+  .pc3 .pbx li.lsp { visibility: hidden; }   /* (fix3) 목록 두 줄 원(시설·시스템)의 빈 셋째 줄: 세 줄인 콘텐츠 원과 제목 높이를 맞춤 */
   /* (12/7 밤 단 쌤 "4P의 제품 원이 좌우로 퍼지면서 시설 콘텐츠 시스템을 이루는 다음 페이지가 나오게") 제품 원에서 갈라져 나온 고리가 자리에 닿으면 원이 드러남. 이때는 아래에서 올라오는 움직임 없이 글자만 차례로 */
   .deck[data-dir="z"] .s.on.spl { animation: fade .5s ease both; }
   .s.on.spl .pc3 .pbx.f { animation: gl 2.4s ease-in-out 2.51s infinite backwards; }
@@ -494,9 +500,10 @@
   }
   @media (max-width: 600px) {
     .cir { width: clamp(118px, 36vw, 150px); }
-    .quad .cir { width: 72px; } .quad .cir b { font-size: 11.5px; } .quad { gap: 2px; } .quad .xx { font-size: 15px; }
+    .quad .cir { width: 72px; } .quad .cir b { font-size: 12.5px; letter-spacing: -.03em; }   /* (fix3) 7장 원 이름 11.5 → 12.5px */
+    .quad { gap: 2px; } .quad .xx { font-size: 15px; }
     .pc3 { gap: 6px; } .pbx { padding: 12px 8px; } .pbx b { font-size: 15px; padding-bottom: 8px; margin-bottom: 8px; } .pbx li { font-size: 12px; }
-    .pc3 { row-gap: 0; column-gap: 0; } .pc3 .pbx, .pc3 .sys { width: min(150px, 42vw); padding: 0 12px; } .pc3 .pbx b { font-size: 15px; padding-bottom: 6px; margin-bottom: 6px; } .pc3 .pbx li { font-size: 11px; }
+    .pc3 { row-gap: 0; column-gap: 0; } .pc3 .pbx, .pc3 .sys { width: min(150px, 42vw); padding: 0 12px; } .pc3 .pbx b { font-size: 15px; padding-bottom: 6px; margin-bottom: 6px; } .pc3 .pbx li { font-size: 13px; }   /* (fix3) 5장 원 안 목록 11 → 13px */
   }
 
   /* 2 · 공격 + 수비: 고객 관리 → 세로선 → 공격(위) → 수비(아래) (12/7 위아래로) */
@@ -889,6 +896,10 @@
     .sp { width: min(100%, 520px, (100vh - 162px) * 1.064); }
     .lgn { flex-direction: column; align-items: flex-start; gap: 8px; }
   }
+  /* (fix3) 발표 편의: 정밀 포인터일 때 마우스가 2.5초 멈추면 커서 숨김(JS가 body.idle을 붙이고, 움직이면 바로 뗌) */
+  body.idle, body.idle * { cursor: none !important; }
+  /* (fix3) 안 보이는 장의 끝없는 CSS 움직임은 멈춰 둠. 사라지는 중인 장(.out)·되돌아보기 복제(.rc)는 빼서 보이는 모습은 그대로. 케이크 장 비용 줄은 들어올 때 JS(cwSync)가 같은 시계로 다시 맞춤 */
+  .s:not(.on):not(.out):not(.rc), .s:not(.on):not(.out):not(.rc) *, .s:not(.on):not(.out):not(.rc) *::before, .s:not(.on):not(.out):not(.rc) *::after { animation-play-state: paused !important; }
 </style>
 </head>
 <body>
@@ -916,21 +927,21 @@
 
   <section class="s sp1">
     <h2>팀버핏을 이루는 두 가지 큰 틀</h2>
-    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-10.jpg" alt="" style="--op:40% 62%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-ops.jpg" alt="" style="--op:42% 45%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
+    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-10.jpg" alt="" style="--op:40% 62%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-ops.jpg" alt="" style="--op:42% 0%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
   </section>
 
   <section class="s sp2">
     <h2>팀버핏이 정의하는 제품</h2>
     <div class="pd">
       <div class="pc3">
-        <div class="pbx f" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-5.jpg" alt="" style="--op:50% 60%"></span><b>시설</b><ul><li>압도적 규모의 공간</li><li>다양한 기구</li></ul></div>
+        <div class="pbx f" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-5.jpg" alt="" style="--op:50% 60%"></span><b>시설</b><ul><li>압도적 규모의 공간</li><li>다양한 기구</li><li class="lsp" aria-hidden="true">&nbsp;</li></ul></div>
         <div class="pbx c" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-cnt.jpg" alt="" style="--op:50% 45%"></span><b>콘텐츠</b><ul><li>Curriculum</li><li>Community</li><li>특화된 Personal Care</li></ul></div>
         <svg class="lnk" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
           <path class="bl" d="M74 0C74 32 150 28 150 60"/><path class="bl" d="M226 0C226 32 150 28 150 60"/>
           <path class="pu up" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu up b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
           <path class="pu dn" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu dn b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
         </svg>
-        <div class="pbx sys" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-rev.jpg" alt="" style="--op:50% 40%"></span><b>시스템</b><ul><li>고객 케어 서비스</li><li>뛰어난 UX</li></ul></div>
+        <div class="pbx sys" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-rev.jpg" alt="" style="--op:50% 40%"></span><b>시스템</b><ul><li>고객 케어 서비스</li><li>뛰어난 UX</li><li class="lsp" aria-hidden="true">&nbsp;</li></ul></div>
       </div>
     </div>
   </section>
@@ -1252,15 +1263,16 @@
   S.forEach(function (s, i) { s.setAttribute("role", "group"); s.setAttribute("aria-roledescription", "슬라이드"); s.setAttribute("aria-label", (i + 1) + " / " + N); s.setAttribute("aria-hidden", "true"); });
   var deck = document.querySelector(".deck"), outT, run = 0;
   var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function hashCur() { var h = "#" + (cur + 1); if (location.hash !== h) history.replaceState(null, "", h); }   // (fix3) 18장 단계만 넘길 때도 주소를 지금 장으로(주소창에 #19를 쳐도 새로고침 때 19장으로 튀지 않게)
   function go(i) {
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
     if (cur >= 0 && S[cur].classList.contains("s5") && Math.abs(i - cur) === 1) {   // (12/7 밤 단 쌤) 수비 4영역 장: 넘길 때마다 1→2→3→4 카드가 차례로 빛남, 끝난 뒤에야 다음 장
       var st = +(S[cur].dataset.st || 0);
-      if (i > cur && st < 4) { clearTimeout(arT); arSet(S[cur], st + 1); return; }
-      if (i < cur && st > 0) { clearTimeout(arT); arSet(S[cur], st - 1, 1); return; }   // 1: 뒤로 한 단계(단계 0으로 돌아와도 네 칸이 다시 날아오지 않게)
+      if (i > cur && st < 4) { clearTimeout(arT); arSet(S[cur], st + 1); hashCur(); return; }
+      if (i < cur && st > 0) { clearTimeout(arT); arSet(S[cur], st - 1, 1); hashCur(); return; }   // 1: 뒤로 한 단계(단계 0으로 돌아와도 네 칸이 다시 날아오지 않게)
     }
     var fwd = i > cur;
-    hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill();
+    hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill(); zoKill();   // (fix3) zoKill: 확대 고리
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
@@ -1289,6 +1301,7 @@
       if (zks) ksOpen(p, S[i], i > cur);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
+    cwSync(S[i]);   // (fix3) 케이크 장 비용 줄 흐름을 같은 시계로
     bar.style.setProperty("--p", (i + 1) / N);
     cnt.innerHTML = "<b>" + (i + 1) + "</b> / " + N;
     prv.disabled = i === 0; nxt.disabled = i === N - 1;
@@ -1417,14 +1430,19 @@
     L.style.visibility = "hidden"; if (zc) zc.style.visibility = "hidden";
   }
   // '제품' 원 자리에서 원을 키워 다음 장을 드러냄(원 테두리는 초록 고리로 함께 퍼짐)
+  // (fix3) 확대 고리·다음 장 원 확대를 붙잡아 둠 → 넘김이 겹치면 go()가 zoKill로 바로 걷음(빠르게 되돌리면 고리가 남아 퍼지던 것)
+  var zoNow = null;
+  function zoKill() { if (zoNow) { zoNow.a.cancel(); zoNow.r.remove(); zoNow = null; } }
   function zoomOpen(cir, nx) {
+    zoKill();
     var b = cir.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, r = b.width / 2;
     var R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 4, E = "cubic-bezier(.7, 0, .3, 1)", DU = 900;
     var at = " at " + cx + "px " + cy + "px)";
-    nx.animate([{ clipPath: "circle(" + r + "px" + at }, { clipPath: "circle(" + R + "px" + at }], { duration: DU, easing: E });
+    var za = nx.animate([{ clipPath: "circle(" + r + "px" + at }, { clipPath: "circle(" + R + "px" + at }], { duration: DU, easing: E });
     var ring = document.createElement("div"); ring.className = "zr"; ring.style.left = cx + "px"; ring.style.top = cy + "px"; document.body.appendChild(ring);
+    zoNow = { a: za, r: ring };
     ring.animate([{ width: 2 * r + "px", height: 2 * r + "px", opacity: 1 }, { opacity: 1, offset: .7 }, { width: 2 * R + "px", height: 2 * R + "px", opacity: 0 }], { duration: DU, easing: E, fill: "forwards" })
-      .onfinish = function () { ring.remove(); };
+      .onfinish = function () { ring.remove(); if (zoNow && zoNow.r === ring) zoNow = null; };
   }
   // (12/7 밤 단 쌤 "SOP가 앞으로 달려나오는 느낌보다는, SOP라는 세 글자가 그 다음 페이지가 된다는 느낌") 제자리에서: 초록 S·O·P가 각각 초록 블록으로 굳음 → 블록이 화면을 세 칸으로 나눠 채움 → 걷히며 그 세 칸이 다음 장
   // (12/7 밤 단 쌤 "누구나 꾸준히 운동할 수 있도록 -> 꾸준히 하나만 녹색이 되게 하고, 그 꾸 준 히 세 글자가 (다음 페이지의) S O P로 가게 하자")
@@ -1840,6 +1858,12 @@
       requestAnimationFrame(f);
     })(t0);
   }
+  // (fix3) 안 보이는 장의 CSS 움직임은 멈춰 두므로, 케이크 장 비용 줄(cw-run)은 장에 들어올 때 페이지 시계에 맞춰 다시 놓음 → 예전처럼 8·9·10장이 같은 위상(넘겨도 안 튐)
+  function cwSync(s) {
+    if (!s.classList.contains("sp5") || !document.timeline || !s.getAnimations) return;
+    var t = document.timeline.currentTime || 0;
+    [].forEach.call(s.querySelectorAll(".bb .co .cw > span"), function (r) { r.getAnimations().forEach(function (a) { if (a.animationName === "cw-run") a.currentTime = t; }); });
+  }
   function runCake(s) {
     var my = ++ckRun; ckT.forEach(clearTimeout); ckT = [];
     S.forEach(function (x) { if (x === s || !x.classList.contains("out")) cakeReset(x); });   // 사라지는 중인 장은 다 사라진 뒤 리셋
@@ -2124,7 +2148,7 @@
   // (12/7 밤 단 쌤 "몇 초 정도 돌다가 자연스럽게 천천히 멈추게") HR 바퀴·궤도: 약 3초 돌고 2.6초 동안 서서히 느려지다 멈춤
   var hrRun = 0;
   function hrSpin(s) {
-    var my = ++hrRun, q = s.querySelector(".quad"); if (!q || RM) return;
+    var my = ++hrRun, q = s.querySelector(".quad"); if (!q || RM) { if (!q && trkA) trkA.pause(); return; }   // (fix3) HR 장이 아니면 궤도 시계(끝없는 애니메이션)도 멈춰 둠. 다시 들어오면 아래에서 play()
     (function g() { if (my !== hrRun) return; if (!s.classList.contains("on")) { if (trkA) trkA.pause(); return; } trkDraw(); requestAnimationFrame(g); })();   // 궤도 칸 그리기(빠르기는 trkA를 따름)
     function all() { return trkA ? [trkA] : []; }   // 궤도·톱니 모두 trkA 시계를 따름
     all().forEach(function (a) { a.playbackRate = 1; if (a.playState === "paused") a.play(); });
@@ -2342,12 +2366,27 @@
   document.addEventListener("keydown", function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var k = e.key; ptype = "key";
-    if (k === "ArrowRight" || k === "PageDown" || (k === " " && !e.shiftKey)) { e.preventDefault(); go(cur + 1); }
-    else if (k === "ArrowLeft" || k === "PageUp" || (k === " " && e.shiftKey)) { e.preventDefault(); go(cur - 1); }
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) { e.preventDefault(); go(cur + 1); }   // (fix3) 리모컨: ↓ = 다음
+    else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) { e.preventDefault(); go(cur - 1); }   // (fix3) ↑ = 이전
     else if (k === "Home") { e.preventDefault(); go(0); }
     else if (k === "End") { e.preventDefault(); go(N - 1); }
     else if (k === "Escape") hideTip();
+    else if ((k === "f" || k === "F") && !inField(e.target)) { e.preventDefault(); fsToggle(); }   // (fix3) f = 전체 화면 켜고 끄기
   });
+  function inField(t) { return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))); }
+  function fsToggle() {   // (fix3) 안 되는 브라우저이거나 거절돼도 오류 없이 넘어감
+    try {
+      var d = document, el = d.documentElement, p;
+      if (d.fullscreenElement || d.webkitFullscreenElement) p = d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen && d.webkitExitFullscreen();
+      else p = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen && el.webkitRequestFullscreen();
+      if (p && p.catch) p.catch(function () {});
+    } catch (er) {}
+  }
+  // (fix3) 정밀 포인터(마우스·트랙패드)일 때만: 2.5초 움직임이 없으면 커서 숨김, 움직이면 바로 다시 보임
+  if (window.matchMedia && matchMedia("(pointer: fine)").matches) {
+    var idT, wake = function () { if (document.body.classList.contains("idle")) document.body.classList.remove("idle"); clearTimeout(idT); idT = setTimeout(function () { document.body.classList.add("idle"); }, 2500); };
+    document.addEventListener("mousemove", wake, { passive: true }); document.addEventListener("mousedown", wake, { passive: true }); wake();
+  }
   prv.addEventListener("click", function () { go(cur - 1); });
   nxt.addEventListener("click", function () { go(cur + 1); });
   var swAt = 0;

@@ -61,8 +61,10 @@
   @keyframes z-out { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
   /* (12/7 밤 단 쌤 "4->5p로 넘어갈 때, 다시 잠시 3p의 제품 운영 원을 보여줬다가 운영으로 넘어가는 느낌") 4장이 걷히면 3장 두 원(복제)이 잠깐 돌아옴 → 제품은 흐려지고 운영 원이 초록으로 켜짐 → 운영 원이 화면 가득 퍼지며 5장 */
   .deck[data-dir="r"] .s.on { animation: none; background: var(--bg) repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0, rgba(255,255,255,0) 2px, rgba(255,255,255,.028) 2px, rgba(255,255,255,.028) 3px) fixed; }
-  .deck[data-dir="r"] .s.out { animation: r-out .38s ease both; }
-  .s.rc { visibility: visible; opacity: 1; z-index: 0; pointer-events: none; animation: r-in .45s ease .2s both; }
+  .deck[data-dir="r"] .s.out { animation: none; z-index: 2; opacity: 1; background: var(--bg); }
+  .s.rc { visibility: visible; opacity: 1; z-index: 0; pointer-events: none; }
+  .s.rc.k .cir:last-child { animation: rc-pick .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+  @keyframes rc-pick { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
   .s.rc .cir:first-child, .s.rc .xx { transition: opacity .45s ease; }
   .s.rc .cir circle, .s.rc .cir b { transition: stroke .3s ease, color .3s ease, text-shadow .3s ease; }
   .s.rc .cir:last-child::before { transition: opacity .3s ease; }
@@ -123,17 +125,18 @@
   /* (12/7 밤 단 쌤 "더 웨이브를 줘. 횡스크롤로 보는 느낌. 찰랑찰랑거려서 흰색 텍스트가 윗부분이 보였다가 안 보였다가") 글자 안 = 옆에서 본 물. 픽셀 칸 수면(앞 초록 물결 + 뒤 짙은 초록 물결)이 왼쪽→오른쪽 칸 단위로 흐르고, 수면이 위아래로 출렁여 흰 글자 윗부분이 드러났다 잠김 */
   @property --ux { syntax: "<length>"; inherits: false; initial-value: 0px; }
   @property --ub { syntax: "<length>"; inherits: false; initial-value: 0px; }
-  @property --uy { syntax: "<length>"; inherits: false; initial-value: -.1em; }
+  @property --uy { syntax: "<length>"; inherits: false; initial-value: -.3em; }
   @property --ud { syntax: "<length>"; inherits: false; initial-value: 0px; }
   .u::after { content: attr(data-t); position: absolute; inset: 0; white-space: nowrap; pointer-events: none; opacity: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40' shape-rendering='crispEdges'%3E%3Crect x='0' y='8' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='0' y='9' width='1' height='31' fill='%2300FF47'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='1' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='2' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='3' y='9' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='3' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='4' y='9' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='4' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='5' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='6' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='7' y='11' width='1' height='29' fill='%2300FF47'/%3E%3Crect x='8' y='10' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='8' y='11' width='1' height='29' fill='%2300FF47'/%3E%3Crect x='9' y='10' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='9' y='11' width='1' height='29' fill='%2300FF47'/%3E%3Crect x='10' y='9' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='10' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='11' y='8' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='11' y='9' width='1' height='31' fill='%2300FF47'/%3E%3Crect x='12' y='8' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='12' y='9' width='1' height='31' fill='%2300FF47'/%3E%3Crect x='13' y='7' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='13' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='14' y='7' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='14' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='15' y='7' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='15' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='16' y='7' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='16' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='17' y='7' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='17' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='18' y='7' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='18' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='19' y='6' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='19' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='20' y='6' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='20' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='21' y='6' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='21' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='22' y='7' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='22' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='23' y='8' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='23' y='9' width='1' height='31' fill='%2300FF47'/%3E%3Crect x='2' y='13' width='1' height='1' fill='%230D5926'/%3E%3Crect x='5' y='16' width='1' height='1' fill='%230D5926'/%3E%3Crect x='9' y='13' width='1' height='1' fill='%230D5926'/%3E%3Crect x='13' y='13' width='1' height='1' fill='%230D5926'/%3E%3Crect x='16' y='16' width='1' height='1' fill='%230D5926'/%3E%3Crect x='20' y='11' width='1' height='1' fill='%230D5926'/%3E%3Crect x='22' y='18' width='1' height='1' fill='%230D5926'/%3E%3Crect x='7' y='22' width='1' height='1' fill='%230D5926'/%3E%3Crect x='11' y='10' width='1' height='1' fill='%23D9FFE3'/%3E%3Crect x='18' y='8' width='1' height='1' fill='%23D9FFE3'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='0' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='1' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='1' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='2' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='2' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='3' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='3' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='4' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='4' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='5' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='5' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='6' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='6' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='7' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='7' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='8' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='8' y='7' width='1' height='33' fill='%230D5926'/%3E%3Crect x='9' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='9' y='7' width='1' height='33' fill='%230D5926'/%3E%3Crect x='10' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='10' y='7' width='1' height='33' fill='%230D5926'/%3E%3Crect x='11' y='0' width='1' height='6' fill='%23F2F2F2'/%3E%3Crect x='11' y='6' width='1' height='34' fill='%230D5926'/%3E%3Crect x='12' y='0' width='1' height='6' fill='%23F2F2F2'/%3E%3Crect x='12' y='6' width='1' height='34' fill='%230D5926'/%3E%3Crect x='13' y='0' width='1' height='6' fill='%23F2F2F2'/%3E%3Crect x='13' y='6' width='1' height='34' fill='%230D5926'/%3E%3Crect x='14' y='0' width='1' height='6' fill='%23F2F2F2'/%3E%3Crect x='14' y='6' width='1' height='34' fill='%230D5926'/%3E%3Crect x='15' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='15' y='7' width='1' height='33' fill='%230D5926'/%3E%3Crect x='16' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='16' y='7' width='1' height='33' fill='%230D5926'/%3E%3Crect x='17' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='17' y='7' width='1' height='33' fill='%230D5926'/%3E%3Crect x='18' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='18' y='7' width='1' height='33' fill='%230D5926'/%3E%3Crect x='19' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='19' y='7' width='1' height='33' fill='%230D5926'/%3E%3Crect x='20' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='20' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='21' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='21' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='22' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='22' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='23' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='23' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='24' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='24' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='25' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='25' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='26' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='26' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='27' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='27' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='28' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='28' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='29' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='29' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='30' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='30' y='8' width='1' height='32' fill='%230D5926'/%3E%3Crect x='31' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='31' y='8' width='1' height='32' fill='%230D5926'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40' shape-rendering='crispEdges'%3E%3Crect x='0' y='8' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='0' y='9' width='1' height='31' fill='%2300FF47'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='1' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='2' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='3' y='9' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='3' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='4' y='9' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='4' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='5' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='6' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='7' y='11' width='1' height='29' fill='%2300FF47'/%3E%3Crect x='8' y='10' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='8' y='11' width='1' height='29' fill='%2300FF47'/%3E%3Crect x='9' y='10' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='9' y='11' width='1' height='29' fill='%2300FF47'/%3E%3Crect x='10' y='9' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='10' y='10' width='1' height='30' fill='%2300FF47'/%3E%3Crect x='11' y='8' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='11' y='9' width='1' height='31' fill='%2300FF47'/%3E%3Crect x='12' y='8' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='12' y='9' width='1' height='31' fill='%2300FF47'/%3E%3Crect x='13' y='7' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='13' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='14' y='7' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='14' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='15' y='7' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='15' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='16' y='7' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='16' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='17' y='7' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='17' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='18' y='7' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='18' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='19' y='6' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='19' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='20' y='6' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='20' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='21' y='6' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='21' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='22' y='7' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='22' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='23' y='8' width='1' height='1' fill='%23F2F2F2'/%3E%3Crect x='23' y='9' width='1' height='31' fill='%2300FF47'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='0' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='1' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='1' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='2' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='2' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='3' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='3' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='4' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='4' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='5' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='5' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='6' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='6' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='7' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='7' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='8' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='8' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='9' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='9' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='10' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='10' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='11' y='0' width='1' height='6' fill='%23F2F2F2'/%3E%3Crect x='11' y='6' width='1' height='34' fill='%2300FF47'/%3E%3Crect x='12' y='0' width='1' height='6' fill='%23F2F2F2'/%3E%3Crect x='12' y='6' width='1' height='34' fill='%2300FF47'/%3E%3Crect x='13' y='0' width='1' height='6' fill='%23F2F2F2'/%3E%3Crect x='13' y='6' width='1' height='34' fill='%2300FF47'/%3E%3Crect x='14' y='0' width='1' height='6' fill='%23F2F2F2'/%3E%3Crect x='14' y='6' width='1' height='34' fill='%2300FF47'/%3E%3Crect x='15' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='15' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='16' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='16' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='17' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='17' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='18' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='18' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='19' y='0' width='1' height='7' fill='%23F2F2F2'/%3E%3Crect x='19' y='7' width='1' height='33' fill='%2300FF47'/%3E%3Crect x='20' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='20' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='21' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='21' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='22' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='22' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='23' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='23' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='24' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='24' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='25' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='25' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='26' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='26' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='27' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='27' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='28' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='28' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='29' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='29' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='30' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='30' y='8' width='1' height='32' fill='%2300FF47'/%3E%3Crect x='31' y='0' width='1' height='8' fill='%23F2F2F2'/%3E%3Crect x='31' y='8' width='1' height='32' fill='%2300FF47'/%3E%3C/svg%3E");
     background-repeat: repeat-x; background-size: 1.800em 3.000em, 2.400em 3.000em;
     background-position: var(--ux) calc(var(--uy) + var(--ud)), var(--ub) calc(var(--uy) + var(--ud));
     -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
   @keyframes u-x { to { --ux: 1.800em; } }
   @keyframes u-b { to { --ub: 2.400em; } }
-  @keyframes u-y { 0% { --uy: -0.075em; } 8% { --uy: -0.075em; } 17% { --uy: 0.000em; } 25% { --uy: -0.075em; } 33% { --uy: -0.075em; } 42% { --uy: -0.075em; } 50% { --uy: -0.075em; } 58% { --uy: -0.150em; } 67% { --uy: -0.150em; } 75% { --uy: -0.225em; } 83% { --uy: -0.225em; } 92% { --uy: -0.150em; } 100% { --uy: -0.075em; } }
+  /* (12/7 밤 단 쌤 "녹색이 거의 가득, 위에 아주 살짝 흰색이 보여(물의 흐름에 따라서)", "잔여물 도트는 거의 안 보이게, 보여도 흰색 위주") 수위를 올리고, 짙은 점·뒤 물결 짙은 초록을 없앰. 수면 끝 칸만 흰색 */
+  @keyframes u-y { 0% { --uy: -0.300em; } 8% { --uy: -0.300em; } 17% { --uy: -0.225em; } 25% { --uy: -0.300em; } 33% { --uy: -0.375em; } 42% { --uy: -0.375em; } 50% { --uy: -0.300em; } 58% { --uy: -0.300em; } 67% { --uy: -0.225em; } 75% { --uy: -0.300em; } 83% { --uy: -0.375em; } 92% { --uy: -0.300em; } 100% { --uy: -0.300em; } }
   @keyframes u-d { from { --ud: -.75em; } to { --ud: 0px; } }
   @keyframes flow-in { to { opacity: 1; } }
 
@@ -377,10 +380,6 @@
   /* 공격 ↔ 수비: 나무는 그대로, 초록만 옮겨 감 */
   .deck[data-dir="t"] .s.on, .deck[data-dir="t"] .s.on h2 { animation: none; }
   .deck[data-dir="t"] .s.out { animation: none; visibility: hidden; }
-  .deck[data-dir="t"] .s.tA.on .tsv .a, .deck[data-dir="t"] .s.tD.on .tsv .d { animation: hl-on .6s ease .1s backwards; }
-  .deck[data-dir="t"] .s.tA.on .tsv .d, .deck[data-dir="t"] .s.tD.on .tsv .a { animation: hl-off .5s ease backwards; }
-  .deck[data-dir="t"] .s.tA.on .tls .a, .deck[data-dir="t"] .s.tD.on .tls .d { animation: hl-on-c .6s ease .1s backwards; }
-  .deck[data-dir="t"] .s.tA.on .tls .d, .deck[data-dir="t"] .s.tD.on .tls .a { animation: hl-off-c .5s ease backwards; }
   .deck[data-dir="t"] .s.on .tag { animation: flip .5s var(--ease-x) backwards; }
   @keyframes hl-on { from { fill: var(--dim); } } @keyframes hl-off { from { fill: var(--green); } }
   @keyframes hl-on-c { from { color: var(--dim); } } @keyframes hl-off-c { from { color: var(--green); } }
@@ -727,8 +726,38 @@
     </div>
   </section>
 
-  <section class="s tr tA">
+  <section class="s tr tN">
+    <!-- (12/7 밤 단 쌤 "8P는 아무것도 안 켜져 있게. 아무것도 안 켜진 페이지를 하나 추가하고, 다음으로 넘기면 공격, 그 다음 수비, 그 다음 다 켜짐") -->
     <h2><span class="kk">고객 관리</span>가 잘된다는 것</h2>
+    <p class="tag" aria-hidden="true" style="visibility:hidden">공격</p>
+    <div class="tree">
+      <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
+      <ul class="tls">
+          <li><span class="n rt1">매출</span>
+            <ul>
+              <li><span class="n">신규 매출</span>
+                <ul>
+                  <li><span class="n d">노출</span><span class="n d sub">온라인·오프라인</span></li>
+                  <li><span class="n d">유입</span><span class="n d sub">온라인·오프라인</span></li>
+                  <li><span class="n a">전환</span><span class="n a sub">온라인·오프라인</span></li>
+                </ul></li>
+              <li><span class="n">재등록 매출</span><span class="n sub">= 회원님 만족·회원님 감동</span>
+                <ul>
+                  <li><span class="n d">제품 관리</span></li>
+                  <li><span class="n d">공간, 환경 관리</span></li>
+                  <li><span class="n a">회원 관리</span>
+                    <ul>
+                      <li><span class="n d">기본 Attitude</span><span class="n d sub">VOC·CS Attitude</span></li>
+                      <li><span class="n a">회원 시기별 관리</span><span class="n a sub">첫 방문·초기 케어·비활성화 케어·재등록 케어·휴면 케어</span></li>
+                    </ul></li>
+                </ul></li>
+            </ul></li>
+        </ul>
+    </div>
+  </section>
+
+  <section class="s tr tA">
+    <h2>고객 관리가 잘된다는 것</h2>
     <p class="tag" data-tip="우리가 먼저 회원님을 보는 것.">공격</p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
@@ -759,6 +788,35 @@
   <section class="s tr tD">
     <h2>고객 관리가 잘된다는 것</h2>
     <p class="tag" data-tip="회원님이 먼저 우리를 보는 것.">수비</p>
+    <div class="tree">
+      <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
+      <ul class="tls">
+          <li><span class="n rt1">매출</span>
+            <ul>
+              <li><span class="n">신규 매출</span>
+                <ul>
+                  <li><span class="n d">노출</span><span class="n d sub">온라인·오프라인</span></li>
+                  <li><span class="n d">유입</span><span class="n d sub">온라인·오프라인</span></li>
+                  <li><span class="n a">전환</span><span class="n a sub">온라인·오프라인</span></li>
+                </ul></li>
+              <li><span class="n">재등록 매출</span><span class="n sub">= 회원님 만족·회원님 감동</span>
+                <ul>
+                  <li><span class="n d">제품 관리</span></li>
+                  <li><span class="n d">공간, 환경 관리</span></li>
+                  <li><span class="n a">회원 관리</span>
+                    <ul>
+                      <li><span class="n d">기본 Attitude</span><span class="n d sub">VOC·CS Attitude</span></li>
+                      <li><span class="n a">회원 시기별 관리</span><span class="n a sub">첫 방문·초기 케어·비활성화 케어·재등록 케어·휴면 케어</span></li>
+                    </ul></li>
+                </ul></li>
+            </ul></li>
+        </ul>
+    </div>
+  </section>
+
+  <section class="s tr tB tA tD">
+    <h2>고객 관리가 잘된다는 것</h2>
+    <p class="tag">공격 + 수비</p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
       <ul class="tls">
@@ -939,14 +997,14 @@
       var zrc = !RM && i === cur + 1 && p.classList.contains("sp2") && S[i].classList.contains("sp3");   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감
       if (zoom || zcard) deck.setAttribute("data-dir", "z");
       if (zrc) deck.setAttribute("data-dir", "r");
-      var zck = !RM && i === cur + 1 && p.classList.contains("sp5") && S[i].classList.contains("tA") && p.querySelector(".ckl.done");   // (12/7 밤 단 쌤) 7→8: 케이크·글자는 부스러지고 '고객 관리'만 8장 제목 자리로
+      var zck = !RM && i === cur + 1 && p.classList.contains("sp5") && S[i].classList.contains("tN") && p.querySelector(".ckl.done");   // (12/7 밤 단 쌤) 7→8: 케이크·글자는 부스러지고 '고객 관리'만 8장 제목 자리로
       if (zck) { deck.setAttribute("data-dir", "c"); ckOut(p, S[i]); }
       if (zcard) { var pk = p.querySelectorAll(".ar")[1]; pk.classList.add("pick"); setTimeout(function () { pk.classList.remove("pick"); }, 1100); }
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
-      clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard ? 1150 : 480);
+      clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard || zrc ? 1150 : 480);
       if (zsop) sopOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
-      if (zrc) rcOpen(S[i]);
+      if (zrc) rcOpen(p, S[i]);
       if (zks) ksOpen(p, S[i], i > cur);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
@@ -965,17 +1023,26 @@
   }
   // (12/7 밤) 4→5 되돌아보기: 3장 복제를 5장 바로 아래에 깔고, 5장은 운영 원이 퍼질 때까지 가려 둠
   var rcT = [], rcNow = null;
-  function rcKill() { rcT.forEach(clearTimeout); rcT = []; if (rcNow) { rcNow.c.remove(); rcNow.nx.style.clipPath = ""; rcNow = null; } }
-  function rcOpen(nx) {
+  function rcKill() { rcT.forEach(clearTimeout); rcT = []; if (rcNow) { rcNow.c.remove(); rcNow.nx.style.clipPath = ""; rcNow.a.cancel(); if (rcNow.g) rcNow.g.remove(); rcNow = null; } }
+  // (12/7 밤 단 쌤 "4->5p 어색해. 다시 되돌아갔다가 운영을 선택한다 이 느낌이 아니야") 3→4장 확대를 거꾸로: 4장이 '제품' 원 안으로 쏙 접혀 3장으로 돌아감 → '운영' 원이 톡 튀며 켜짐(고름) → 운영 원이 퍼지며 5장
+  function rcOpen(p, nx) {
     var o = document.querySelector(".s.sp1"); if (!o) return;
     var c = o.cloneNode(true); c.className = "s sp1 rc"; c.setAttribute("aria-hidden", "true"); nx.parentNode.insertBefore(c, nx);
-    nx.style.clipPath = "circle(0px at 50% 50%)"; rcNow = { c: c, nx: nx };
-    rcT.push(setTimeout(function () { c.classList.add("k"); }, 820));   // 제품은 흐려지고 운영이 켜짐
+    nx.style.clipPath = "circle(0px at 50% 50%)";
+    var b = c.querySelectorAll(".cir")[0].getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, r = b.width / 2;
+    var R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 4, E = "cubic-bezier(.7, 0, .3, 1)", DU = 820, at = " at " + cx + "px " + cy + "px)";
+    var an = p.animate([{ clipPath: "circle(" + R + "px" + at }, { clipPath: "circle(" + r + "px" + at, opacity: 1, offset: .92 }, { clipPath: "circle(" + r + "px" + at, opacity: 0 }], { duration: DU, easing: E, fill: "forwards" });
+    var g = document.createElement("div"); g.className = "zr"; g.style.left = cx + "px"; g.style.top = cy + "px"; document.body.appendChild(g);
+    g.animate([{ width: 2 * R + "px", height: 2 * R + "px", opacity: 0 }, { opacity: 1, offset: .3 }, { width: 2 * r + "px", height: 2 * r + "px", opacity: 1, offset: .9 }, { width: 2 * r + "px", height: 2 * r + "px", opacity: 0 }], { duration: DU + 260, easing: E, fill: "forwards" })
+      .onfinish = function () { g.remove(); if (rcNow) rcNow.g = null; };
+    rcNow = { c: c, nx: nx, a: an, g: g };
+    rcT.push(setTimeout(function () { c.classList.add("k"); }, 1080));   // 제품은 흐려지고 운영이 톡 튀며 켜짐
+    rcT.push(setTimeout(function () { an.cancel(); }, 1200));
     rcT.push(setTimeout(function () {   // 운영 원이 퍼지며 5장(5장 움직임은 이때 처음부터)
       nx.style.clipPath = ""; nx.classList.remove("on"); void nx.offsetWidth; nx.classList.add("on");
       zoomOpen(c.querySelectorAll(".cir")[1], nx); c.classList.add("go");
-    }, 1650));
-    rcT.push(setTimeout(function () { c.remove(); if (rcNow && rcNow.c === c) rcNow = null; }, 2650));
+    }, 1780));
+    rcT.push(setTimeout(function () { c.remove(); if (rcNow && rcNow.c === c) rcNow = null; }, 2780));
   }
   // (12/7 밤) 공격 ↔ 수비 카드섹션. 단 쌤 "전 화면을 다 채우는 거 별로야", "실제 글자가 아니어도 되고, 바뀌는 부분만 카드섹션 느낌으로 샤라락 넘어가는 느낌"
   // → 장은 그대로(나무 초록만 옮겨 감). 바뀌는 곳(꼬리표·켜지고 꺼지는 나무 항목) 위에만 작은 카드가 들렸다가, 넘기는 방향으로 파도처럼 한 장씩 뒤집혀 새 색이 되고, 접히며 새 글자가 드러남
@@ -983,8 +1050,8 @@
   function ksKill() { ksRun++; if (ksNow) { ksNow.remove(); ksNow = null; } }
   function ksOpen(p, nx, fw) {
     var my = ++ksRun, W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    var oc = p.classList.contains("tA") ? "a" : "d", ncl = nx.classList.contains("tA") ? "a" : "d", E = [];
-    [].forEach.call(nx.querySelectorAll(".tsv .a, .tsv .d"), function (e) { E.push({ r: e.getBoundingClientRect(), o: e.classList.contains(oc), n: e.classList.contains(ncl) }); });
+    var E = [], lit = function (pg, e) { return pg.classList.contains("tA") && e.classList.contains("a") || pg.classList.contains("tD") && e.classList.contains("d"); };   // 장마다 켜진 항목(없음·공격·수비·다)
+    [].forEach.call(nx.querySelectorAll(".tsv .a, .tsv .d"), function (e) { E.push({ r: e.getBoundingClientRect(), o: lit(p, e), n: lit(nx, e) }); });
     var tg = nx.querySelector(".tag"); if (tg) E.push({ r: tg.getBoundingClientRect(), o: true, n: true, tag: true });
     var Cc = [];
     E.forEach(function (z) {
@@ -1084,10 +1151,11 @@
     var my = ++sopRun, W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     // (12/7 밤 단 쌤 "SOP가 픽셀로 변환됐을 때의 퀄리티가 조금 아쉬워") 큰 'SOP'를 바로 고운 칸(글자 높이 약 22칸)으로 찍고, 칸마다 덮인 비율로 윤곽을 깔끔하게. 모든 칸을 그리고 원에서는 여러 칸이 한 자리로 모임
     // (12/7 밤 단 쌤 "SOP란 텍스트 조금만 더 슬림하게, 멋진 폰트로 표현해줘. 지금은 너무 구여워") 굵은 800 → 가는 기하 글꼴(Avenir Next 중간 굵기, 없으면 Helvetica Neue·Pretendard 500), 자간 넓게, 칸은 더 곱게(글자 높이 약 28칸)
+    // (12/7 밤 단 쌤 "SOP는 사용중인 폰트를 그대로 쓰자", "그게 순간적으로 도트로 깨지는 것만 잘 표현해봐") 글꼴은 화면의 S·O·P 그대로. 처음 0.24초에 실제 글자가 칸 단위로 지직 깨지며(흰 칸 번쩍·가로 어긋남) 도트가 됨 → 모임
     var st = getComputedStyle(bs[0]), fs = parseFloat(st.fontSize), sc = 2.3, k = Math.max(3, Math.round(fs * sc / 28));
     var off = document.createElement("canvas"); off.width = W; off.height = H;
     var ox = off.getContext("2d"), Q = [], gp = fs * .32;
-    ox.font = "500 " + (fs * sc) + 'px "Avenir Next", "Helvetica Neue", "Pretendard Variable", sans-serif'; ox.fillStyle = "#000"; ox.textBaseline = "middle";
+    ox.font = st.fontWeight + " " + (fs * sc) + "px " + st.fontFamily; ox.fillStyle = "#000"; ox.textBaseline = "middle";
     bs.forEach(function (b) { var r = document.createRange(); r.selectNodeContents(b); Q.push(r.getBoundingClientRect()); });
     var WQ = bs.map(function (b) { return ox.measureText(b.textContent).width; }), tw = WQ.reduce(function (m, n) { return m + n; }, 0) + gp * sc * (Q.length - 1), lx = W / 2 - tw / 2;   // 가운데에 큰 'SOP'로 모임
     var DX = WQ.map(function (w) { var nl = lx; lx += w + gp * sc; return nl; });
@@ -1099,7 +1167,7 @@
       var hit = 0; for (var u = .125; u < 1; u += .25) for (var v = .125; v < 1; v += .25) { var px = Math.round(gx + u * k), py = Math.round(gy + v * k); if (px >= 0 && py >= 0 && px < W && py < H && img[(py * W + px) * 4 + 3] > 128) hit++; }
       if (hit < 6) continue;
       var li = 0; for (var z = 0; z < Q.length; z++) if (gx + k / 2 >= DX[z] - gp * sc / 2) li = z;
-      src[gx + k / 2 < mid ? 0 : 1].push({ x: Q[li].left + (gx - DX[li]) / WQ[li] * Q[li].width, y: cyQ + (gy - gy0) / sc, gx: gx, gy: gy });
+      src[gx + k / 2 < mid ? 0 : 1].push({ h: Math.random(), x: Q[li].left + (gx - DX[li]) / WQ[li] * Q[li].width, y: cyQ + (gy - gy0) / sc, gx: gx, gy: gy });
     }
     var cells = [];
     cs.slice(0, 2).forEach(function (c, ci) {
@@ -1110,7 +1178,7 @@
         // 다음 장 원 그리기(.sxl로 늦춘 cdraw)와 같은 시각
       for (var n = 0; n < S0.length; n++) {
         var o = S0[n], f = Math.floor(n / S0.length * M) / M, an = -Math.PI / 2 + f * 2 * Math.PI, ar = d0 + dd * (f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2) + 140;
-        cells.push({ sx: o.x, sy: o.y, gx: o.gx, gy: o.gy, tx: cx + Math.cos(an) * R - k / 2, ty: cy + Math.sin(an) * R - k / 2, ar: ar, dp: Math.max(1040, ar - 700 + (n % 3) * 25), sd: ci ? 1 : -1 });
+        cells.push({ h: o.h, sx: o.x, sy: o.y, gx: o.gx, gy: o.gy, tx: cx + Math.cos(an) * R - k / 2, ty: cy + Math.sin(an) * R - k / 2, ar: ar, dp: Math.max(1040, ar - 700 + (n % 3) * 25), sd: ci ? 1 : -1 });
       }
     });
     var cv = document.createElement("canvas"); cv.className = "sopx"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; document.body.appendChild(cv);
@@ -1120,14 +1188,21 @@
     var DU = 3420, t0 = performance.now();
     (function f(t) {
       if (my !== sopRun) return;
-      var e = t - t0, fz = Math.floor(e / 60); c.clearRect(0, 0, W, H);
+      var e = t - t0, fz = Math.floor(e / 40), BR = 240, GE = 540; c.clearRect(0, 0, W, H);
+      if (e < BR) {   // 0) 실제 글자: 가로 띠가 칸 단위로 어긋나며 지직거리다 사라짐
+        var bq = Math.floor(e / 40) / (BR / 40); c.font = st.fontWeight + " " + fs + "px " + st.fontFamily; c.textBaseline = "middle"; c.fillStyle = "#00FF47";
+        bs.forEach(function (b, z) { var y0 = Q[z].top, hh = Q[z].height, nb = 4;
+          for (var n = 0; n < nb; n++) { var sy = y0 + hh * n / nb, js = ((z * 5 + n * 3 + fz) % 3 - 1) * Math.round(k / sc) * (bq > .2 ? 1 : 0);
+            c.save(); c.beginPath(); c.rect(0, sy, W, hh / nb + .5); c.clip(); c.globalAlpha = Math.max(0, 1 - bq * 1.25); c.fillText(b.textContent, Q[z].left + js, cyQ); c.restore(); } });
+      }
       for (var m = 0; m < cells.length; m++) {
         var o = cells[m], x, y, col = "#00FF47", al = 1;
-        if (e < 520) { var g1 = e / 520, gg = g1 < .5 ? 4 * g1 * g1 * g1 : 1 - Math.pow(-2 * g1 + 2, 3) / 2; x = o.sx + (o.gx - o.sx) * gg; y = o.sy + (o.gy - o.sy) * gg; }   // 1) 세 글자가 가운데로 모여 큰 'SOP'
+        if (e < BR) { if (o.h > e / BR * 1.15) continue; x = o.sx + ((m + fz) % 3 - 1) * k / sc * .6; y = o.sy; col = (o.h * 7 + fz) % 1 < .45 ? "#F2F2F2" : "#00FF47"; }   // 칸이 무작위로 번쩍 켜지며 글자를 대신함
+        else if (e < GE) { var g1 = (e - BR) / (GE - BR), gg = g1 < .5 ? 4 * g1 * g1 * g1 : 1 - Math.pow(-2 * g1 + 2, 3) / 2; x = o.sx + (o.gx - o.sx) * gg; y = o.sy + (o.gy - o.sy) * gg; }   // 1) 세 글자가 가운데로 모여 큰 'SOP'
         else if (e < o.dp) { var sp = Math.max(0, Math.min(1, (e - 920) / 120)); x = o.gx + o.sd * sp * k * 1.5; y = o.gy; if (e > 560 && e < 680) col = "#D9FFE3"; }   // 2) 한 번 빛나고 → 3) 가운데가 살짝 벌어지며 쪼개짐
         else if (e < o.ar) { var q = (e - o.dp) / (o.ar - o.dp), qq = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, bx = o.gx + o.sd * k * 1.5; x = bx + (o.tx - bx) * qq; y = o.gy + (o.ty - o.gy) * qq - Math.sin(Math.PI * qq) * 40; }   // 4) 각자 원으로
         else { var lt = e - o.ar; if (lt > 420) continue; x = o.tx; y = o.ty; col = lt < 90 ? "#D9FFE3" : "#00FF47"; al = 1 - Math.max(0, lt - 120) / 300; }
-        var kz = e < 520 ? k / sc + (k - k / sc) * Math.min(1, e / 520) : k;   // 처음엔 원래 글자 크기의 칸 → 모이며 커짐
+        var kz = e < GE ? k / sc + (k - k / sc) * Math.max(0, Math.min(1, (e - BR) / (GE - BR))) : k;   // 처음엔 원래 글자 크기의 칸 → 모이며 커짐
         c.globalAlpha = al; c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(kz) - 1), Math.max(1, Math.round(kz) - 1));
       }
       c.globalAlpha = 1;
@@ -1226,62 +1301,50 @@
   }
   // (12/7 밤 단 쌤 "핍보이처럼 데이터 조각? 픽셀 같은 느낌의 웨이브가 와르르") 물결 = 픽셀 칸
   // (12/7 밤 단 쌤 "너무 진행이 빨라", "물이 아니라 에너지파 같아", "거대한 웨이브라는 느낌이 안 들어") 천천히 부풀어 오른 큰 마루가 앞으로 말리며(끝이 앞으로 넘어짐) 밀려오고, 하얀 포말·물보라. 지나간 뒤엔 물이 차서 계속 흐름
-  // (12/7 밤 단 쌤 "지금 댐이 터지는 광경은 너무 과해. 이전 버전이 나았어") 쓰나미 판을 걷고 그 전 물마루 판으로 되돌림
+  // (12/7 밤 단 쌤 "11p 이거보다 더 전 버전이 나아") 물마루 판을 걷고 맨 처음 판으로 되돌림. (원래 요청 "핍보이처럼 데이터 조각? 픽셀 같은 느낌의 웨이브가 와르르 흘러가는 느낌") 물결 = 픽셀 칸. 칸이 데이터처럼 깜빡이고, 윗면 조각이 떨어져 나가 굴러감
   function damBurst(s, fl, my) {
     var cvs = s.querySelector(".dam"), sv = s.querySelector(".wv"), svgs = s.querySelectorAll(".wv"); if (!cvs) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1), T0 = performance.now() + 450, hit = false, brk = false, c = cvs.getContext("2d"), Z, bits = [], tp = 0;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), T0 = performance.now() + 250, hit = false, c = cvs.getContext("2d"), Z, bits = [], tp = 0;
     function size() { var w = sv.clientWidth, h = sv.clientHeight, H = Math.round(h * 1.4); cvs.style.top = (h - H) + "px"; cvs.style.height = H + "px"; cvs.width = Math.round(w * dpr); cvs.height = Math.round(H * dpr); return { w: w, H: H, k: Math.max(5, Math.round(w / 150)) }; }
     function hh(x, y, z) { var n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - Math.floor(n); }
     Z = size();
-    var TR = 4.8;   // 마루가 화면을 건너는 시간(초)
     (function f(t) {
       if (my !== wvRun || !s.classList.contains("on")) return;
       if (sv.clientWidth !== Z.w) Z = size();
       var w = Z.w, H = Z.H, k = Z.k, tau = (t - T0) / 1000, dt = tp ? Math.min(.05, (t - tp) / 1000) : .016; tp = t;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H);
       if (tau < 0) { requestAnimationFrame(f); return; }
-      var fr = Math.min(1, tau / TR), sm = fr * fr * (3 - 2 * fr), front = (.45 * sm + .55 * fr) * w * 1.3 - w * .08, spd = w * 1.3 / TR;
-      var A = .6 * Math.min(1, Math.pow(tau / 1.3, .8)) * (tau < TR * .8 ? 1 : Math.max(.12, 1 - (tau - TR * .8) / 1.8));   // 마루 높이: 부풀었다가 끝에서 부서짐
-      var lvl = .28 * Math.min(1, tau / 1.6), cols = Math.ceil(w / k), fz = Math.floor(tau * 8), rowsMax = Math.floor(H / k);
-      var df = Math.max(k * 3, w * .045), lip = A > .22 ? w * .06 * A / .6 : 0, nT = Math.round(H * Math.min(.96, lvl + A) / k);
+      var fr = Math.min(1, tau / 1.1), front = (1 - Math.pow(1 - fr, 3)) * w * 1.25, head = Math.max(0, 1 - Math.max(0, tau - .5) / 1.8), lvl = .3 + .2 * Math.max(0, 1 - tau / 2.6);
+      var cols = Math.ceil(w / k), fz = Math.floor(tau * 9), rowsMax = Math.floor(H / k);
       for (var i = 0; i < cols; i++) {
-        var X = i * k + k / 2, d = front - X;
-        if (d < 0) {   // 마루 끝이 앞으로 말려 넘어오는 부분(아래는 빈 굴)
-          if (lip && -d < lip) {
-            var dd = -d / lip, lt = nT - Math.round(dd * dd * 4), lb = lt - Math.max(1, Math.round((1 - dd) * A * H * .2 / k));
-            for (var r = Math.max(0, lb); r < lt; r++) { var q0 = hh(i, r, fz); c.globalAlpha = 1; c.fillStyle = q0 < .55 ? "#D9FFE3" : "#00FF47"; c.fillRect(i * k, H - (r + 1) * k, k - 1, k - 1); }
-            if (bits.length < 170 && Math.random() < .05 * A) bits.push({ x: X, y: H - lt * k, vx: spd * .6 + Math.random() * 60, vy: -(40 + Math.random() * 120), l: .5 + Math.random() * .5, a: 0 });
-          }
-          continue;
-        }
-        var g = d < df ? Math.pow(d / df, .7) : Math.exp(-(d - df) / (w * .3));
-        var y = lvl * Math.min(1, d / (w * .1) + .4) + A * g + .05 * Math.sin(X / w * 8 - tau * 2.1) + .03 * Math.sin(X / w * 21 - tau * 3.1 + 1.3);
-        var n = Math.min(rowsMax, Math.max(0, Math.round(H * Math.min(.96, y) / k))), foam = d < w * .2 && A > .2;
-        for (var r2 = 0; r2 < n; r2++) {
-          var q = hh(i, r2, fz + i), top = r2 >= n - (foam ? 2 : 1), al;
+        var X = i * k + k / 2; if (X > front) break;
+        var d = front - X, y = lvl + .07 * Math.sin(X / w * 9 - tau * 2.4) + .04 * Math.sin(X / w * 23 - tau * 3.7 + 1.3) + .36 * head * Math.exp(-Math.pow(d / (w * .16), 2));
+        var n = Math.min(rowsMax, Math.round(H * Math.min(.98, y) * Math.min(1, d / 26 + .12) / k));
+        for (var r = 0; r < n; r++) {
+          var q = hh(i, r, fz + i), top = r === n - 1, a;
           if (!top && q < .07) continue;   // 빈칸 = 데이터 조각 느낌
-          if (top) { c.fillStyle = foam ? (q < .6 ? "#D9FFE3" : "#00FF47") : (q < .4 ? "#D9FFE3" : "rgba(0,255,71,.95)"); al = 1; }
-          else if (r2 === n - (foam ? 3 : 2)) { c.fillStyle = "#00FF47"; al = .55; }
-          else { c.fillStyle = "#00FF47"; al = .1 + .22 * r2 / n + (q > .93 ? .35 : 0); }
-          c.globalAlpha = al; c.fillRect(i * k, H - (r2 + 1) * k, k - 1, k - 1);
+          if (top) { c.fillStyle = q < .5 ? "#D9FFE3" : "rgba(0,255,71,.95)"; a = 1; }
+          else if (r === n - 2) { c.fillStyle = "#00FF47"; a = .55; }
+          else { c.fillStyle = "#00FF47"; a = .1 + .2 * r / n + (q > .93 ? .35 : 0); }
+          c.globalAlpha = a; c.fillRect(i * k, H - (r + 1) * k, k - 1, k - 1);
         }
-        if (n > 1 && bits.length < 170 && Math.random() < (foam ? .05 : .008)) bits.push({ x: X, y: H - n * k, vx: (foam ? spd * .4 : 20) + Math.random() * 50, vy: -(25 + Math.random() * (foam ? 90 : 35)), l: .45 + Math.random() * .45, a: 0 });
+        // 윗면에서 떨어져 나가는 조각
+        if (n > 1 && bits.length < 140 && Math.random() < (fr < 1 && d < w * .2 ? .14 : .03)) bits.push({ x: X, y: H - n * k, vx: 30 + Math.random() * 90, vy: -(30 + Math.random() * (fr < 1 ? 90 : 50)), l: .45 + Math.random() * .45, a: 0 });
       }
       c.globalAlpha = 1;
       bits = bits.filter(function (o) {
         o.a += dt; if (o.a > o.l) return false;
-        o.vy += 380 * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > H) return false;
-        c.globalAlpha = 1 - o.a / o.l; c.fillStyle = o.a < .2 ? "#D9FFE3" : "#00FF47"; c.fillRect(Math.round(o.x / k) * k, Math.round(o.y / k) * k, k - 1, k - 1); return true;
+        o.vy += 420 * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > H) return false;
+        c.globalAlpha = 1 - o.a / o.l; c.fillStyle = o.a < .15 ? "#D9FFE3" : "#00FF47"; c.fillRect(Math.round(o.x / k) * k, Math.round(o.y / k) * k, k - 1, k - 1); return true;
       });
       c.globalAlpha = 1;
       c.globalCompositeOperation = "destination-out"; c.fillStyle = "rgba(0,0,0,.4)"; for (var yy = 0; yy < H; yy += 3) c.fillRect(0, yy, w, 1); c.globalCompositeOperation = "source-over";   // 주사선
-      if (!hit && front > w * .06) { hit = true; buzz(fl); fl.classList.add("hold"); [].forEach.call(svgs, function (v) { v.classList.add("sink"); }); }
-      if (!brk && tau > TR * .8) { brk = true; buzz(fl); }   // 마루가 부서질 때 한 번 더 버팀
+      if (!hit && front > 24) { hit = true; buzz(fl); fl.classList.add("hold"); [].forEach.call(svgs, function (v) { v.classList.add("sink"); }); }
       requestAnimationFrame(f);
     })(performance.now());
   }
   // (12/7) 미니맵: 장마다 [지금 칸들, 지나온 칸들]. k0~k6 = SOP 아래 소제목 7장(판단 순서~찾는 곳)
-  var MMS = { sp1: ["p o", ""], sp2: ["p", ""], sp3: ["o", ""], sp4: ["h", "o"], sp5: ["r", "o"], tA: ["a", "o r c"], tD: ["d", "o r c"], s2: ["a d", "o r c"], s3: ["s", "o r c d"],
+  var MMS = { sp1: ["p o", ""], sp2: ["p", ""], sp3: ["o", ""], sp4: ["h", "o"], sp5: ["r", "o"], tN: ["c", "o r c"], tB: ["a d", "o r c"], tA: ["a", "o r c"], tD: ["d", "o r c"], s2: ["a d", "o r c"], s3: ["s", "o r c d"],
     s4: ["k0", "o r c d s"], s5: ["k1", "o r c d s k0"], s6: ["k2", "o r c d s k0 k1"], s6b: ["k3", "o r c d s k0 k1 k2"], s7: ["k4", "o r c d s k0 k1 k2 k3"], s8: ["k5", "o r c d s k0 k1 k2 k3 k4"], s9: ["k6", "o r c d s k0 k1 k2 k3 k4 k5"] };
   var mm = document.createElement("nav"); mm.className = "mm off nt"; mm.setAttribute("aria-hidden", "true");
   var N_ = function (id, t) { return '<span class="n" data-m="' + id + '">' + t + "</span>"; }, LN = '<i class="ln"></i>', X = function (t) { return '<span class="x">' + t + "</span>"; };

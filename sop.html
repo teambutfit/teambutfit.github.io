@@ -385,6 +385,7 @@
   .tsv .rt0 { fill: var(--text); }
   .tsv .rtt { fill: var(--black); font-weight: 800; text-anchor: middle; font-size: 15px; }
   .tA .tsv .a, .tD .tsv .d { fill: var(--green); font-weight: 800; }
+  .tB .tsv .n { fill: var(--green); font-weight: 800; }   /* (12/7 밤 단 쌤 "11p의 공수가 갖춰졌을 땐 회원님 만족 감동, 신규 매출 등도 다 불이 들어오게") */
   .tls { display: none; }
   .deck:not([data-dir="t"]) .s.on.tr .tsv .ln path { animation: draw .9s ease-out backwards; animation-delay: .5s; }
   .deck:not([data-dir="t"]) .s.on.tr .tsv text, .deck:not([data-dir="t"]) .s.on.tr .tls { animation: fade .6s ease backwards; animation-delay: .35s; }
@@ -407,8 +408,8 @@
     .tls .n { color: var(--dim); font-size: 14px; font-weight: 600; transition: color .45s ease; }
     .tls .sub { display: block; font-size: 12.5px; font-weight: 500; line-height: 1.45; word-break: keep-all; }
     .tls .rt1 { color: var(--text); font-weight: 800; }
-    .tA .tls .a, .tD .tls .d { color: var(--green); font-weight: 800; }
-    .tA .tls .sub.a, .tD .tls .sub.d { font-weight: 600; }
+    .tA .tls .a, .tD .tls .d, .tB .tls .n:not(.rt1) { color: var(--green); font-weight: 800; }
+    .tA .tls .sub.a, .tD .tls .sub.d, .tB .tls .sub { font-weight: 600; }
     .tag { height: 32px; font-size: 15px; padding: 0 14px; }
   }
   @media (max-width: 600px) {
@@ -1066,8 +1067,8 @@
   function ksKill() { ksRun++; if (ksNow) { ksNow.remove(); ksNow = null; } }
   function ksOpen(p, nx, fw) {
     var my = ++ksRun, W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    var E = [], lit = function (pg, e) { return pg.classList.contains("tA") && e.classList.contains("a") || pg.classList.contains("tD") && e.classList.contains("d"); };   // 장마다 켜진 항목(없음·공격·수비·다)
-    [].forEach.call(nx.querySelectorAll(".tsv .a, .tsv .d"), function (e) { E.push({ r: e.getBoundingClientRect(), o: lit(p, e), n: lit(nx, e) }); });
+    var E = [], lit = function (pg, e) { return pg.classList.contains("tB") || pg.classList.contains("tA") && e.classList.contains("a") || pg.classList.contains("tD") && e.classList.contains("d"); };   // 장마다 켜진 항목(없음·공격·수비·다)
+    [].forEach.call(nx.querySelectorAll(".tsv .n"), function (e) { E.push({ r: e.getBoundingClientRect(), o: lit(p, e), n: lit(nx, e) }); });
     var tg = nx.querySelector(".tag"), tp = p.querySelector(".tag");
     if (tg) { var a1 = tg.getBoundingClientRect(), a0 = tp && !tp.style.visibility ? tp.getBoundingClientRect() : a1, l1 = Math.min(a0.left, a1.left), r1 = Math.max(a0.right, a1.right);   // 꼬리표는 앞뒤 장 중 넓은 쪽(공격 ↔ 공격 + 수비)
       E.push({ r: { left: l1, width: r1 - l1, top: a1.top, height: a1.height }, o: true, n: true, tag: true }); }

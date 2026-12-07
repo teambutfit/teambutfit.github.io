@@ -669,6 +669,7 @@
   @keyframes sign { from { opacity: 0; transform: translateY(10px) scale(.94); } }
 
   /* (12/7) 설명 카드 */
+  /* (12/7 밤 단 쌤 "호버링하면 뜨는 설명들은 싹 빼자. 의미 없게 느껴져") 모든 data-tip을 뺌. 아래 규칙은 남아도 걸리는 곳 없음 */
   [data-tip] { cursor: help; transition: border-color .2s, background-color .2s, color .2s; }
   [data-tip]:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   .rw[data-tip], .jr[data-tip] { margin: 0 -8px; padding: 4px 8px; border-radius: 8px; }
@@ -788,7 +789,7 @@
 
   <section class="s tr tA">
     <h2>고객 관리가 잘된다는 것</h2>
-    <p class="tag" data-tip="우리가 먼저 회원님을 보는 것.">공격</p>
+    <p class="tag">공격</p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
       <ul class="tls">
@@ -817,7 +818,7 @@
 
   <section class="s tr tD">
     <h2>고객 관리가 잘된다는 것</h2>
-    <p class="tag" data-tip="회원님이 먼저 우리를 보는 것.">수비</p>
+    <p class="tag">수비</p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
       <ul class="tls">
@@ -879,8 +880,8 @@
       <div class="root a-up" style="--d:.2s">고객 관리</div>
       <i class="vl a-wd" style="--d:.45s" aria-hidden="true"></i>
       <div class="two">
-        <div class="cd ca" data-tip="회원님마다·상황마다 다름. 원맨쇼가 가능함.&#10;SOP가 아닌 고객관리 매뉴얼에서 다룸(7대 케어콜·4대 대면톡·핵심 케어)."><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fl" d="M4 62H116"/><path class="ar" pathLength="1" d="M8 60C34 58 48 50 62 38S92 14 110 10"/><path class="ah" d="M100 7L111 9.5L104 18"/></svg><div class="ct"><b>공격</b><span>더 잘하기</span><small>지향점 · 우리가 먼저 회원님을 보는 것.</small><div class="tags"><em style="--i:0">시팅톡</em><em style="--i:1">케어콜</em><em style="--i:2">핵심 케어</em></div></div></div>
-        <div class="cd cdd" data-tip="혼자서는 할 수 있는 게 없음. 철저한 협동 플레이. 조직이 커질수록 중요해짐.&#10;SOP가 다루는 쪽. 지점에 요구하는 것은 이 최저선 이상."><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fg" d="M4 62H116"/><path class="wv2" pathLength="1" d="M4 42C16 34 24 34 34 44S52 54 62 46S80 32 92 40S108 50 116 42"/><path class="ah2" d="M107.1 43.6L116 42L114.4 50.9"/></svg><div class="ct"><b class="g">수비</b><span>떨어지면 안 되는 선</span><small>최저선 · 회원님이 먼저 우리를 보는 것.</small><div class="tags"><em style="--i:3">공간·환경</em><em style="--i:4">제품</em><em style="--i:5">고객 응대</em><em style="--i:6">유입</em></div></div></div>
+        <div class="cd ca"><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fl" d="M4 62H116"/><path class="ar" pathLength="1" d="M8 60C34 58 48 50 62 38S92 14 110 10"/><path class="ah" d="M100 7L111 9.5L104 18"/></svg><div class="ct"><b>공격</b><span>더 잘하기</span><small>지향점 · 우리가 먼저 회원님을 보는 것.</small><div class="tags"><em style="--i:0">시팅톡</em><em style="--i:1">케어콜</em><em style="--i:2">핵심 케어</em></div></div></div>
+        <div class="cd cdd"><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fg" d="M4 62H116"/><path class="wv2" pathLength="1" d="M4 42C16 34 24 34 34 44S52 54 62 46S80 32 92 40S108 50 116 42"/><path class="ah2" d="M107.1 43.6L116 42L114.4 50.9"/></svg><div class="ct"><b class="g">수비</b><span>떨어지면 안 되는 선</span><small>최저선 · 회원님이 먼저 우리를 보는 것.</small><div class="tags"><em style="--i:3">공간·환경</em><em style="--i:4">제품</em><em style="--i:5">고객 응대</em><em style="--i:6">유입</em></div></div></div>
       </div>
     </div>
   </section>
@@ -903,8 +904,8 @@
   <section class="s s4">
     <h2>판단 순서</h2>
     <div class="stack">
-      <div class="blk b1" data-tip="안전 품목은 1개만 모자라도 미흡.&#10;채워질 때까지 그 자리는 쓰지 않음."><i class="g">1</i><span>회원님 안전</span></div>
-      <div class="blk b2" data-tip="지켜지지 않았을 때&#10;브랜드 경험을 얼마나 해치는가로 판단."><i>2</i><span>브랜드 경험</span></div>
+      <div class="blk b1"><i class="g">1</i><span>회원님 안전</span></div>
+      <div class="blk b2"><i>2</i><span>브랜드 경험</span></div>
     </div>
   </section>
 
@@ -912,9 +913,9 @@
     <!-- 카드 사진: 팀버핏 지점 사진 br-1(가산)·br-10·br-3·br-4(마곡)을 잘라 흑백 처리 -->
     <h2>수비 <span class="g cn" data-to="4" data-fr="1" data-lin data-d=".35" data-du="1.35">4</span>영역</h2>
     <div class="areas">
-      <div class="ar" style="--i:0" data-tip="비비 비정기 점검 분류: 위생.&#10;지점마다 사진 촬영 1 + 확인 후 댓글 1."><span class="ph" aria-hidden="true"><img src="sop-space.jpg" alt="" style="--op:50% 70%"></span><i>01</i><b>공간 환경 관리</b><span>위생·청결, 오픈·마감</span></div>
-      <div class="ar" style="--i:1" data-tip="비비 비정기 점검 분류: 기구·VM.&#10;기구는 품목 등급별 허용 부족으로 판정."><span class="ph" aria-hidden="true"><img src="sop-product.jpg" alt="" style="--op:50% 55%"></span><i>02</i><b>제품 관리</b><span>기구·소도구, VM</span></div>
-      <div class="ar" style="--i:2" data-tip="비비가 VOC 봇 글에 반응해&#10;처리·후속까지 맡음."><span class="ph" aria-hidden="true"><img src="sop-service.jpg" alt="" style="--op:50% 45%"></span><i>03</i><b>고객 응대</b><span>VOC 처리</span></div>
+      <div class="ar" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-space.jpg" alt="" style="--op:50% 70%"></span><i>01</i><b>공간 환경 관리</b><span>위생·청결, 오픈·마감</span></div>
+      <div class="ar" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-product.jpg" alt="" style="--op:50% 55%"></span><i>02</i><b>제품 관리</b><span>기구·소도구, VM</span></div>
+      <div class="ar" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-service.jpg" alt="" style="--op:50% 45%"></span><i>03</i><b>고객 응대</b><span>VOC 처리</span></div>
       <div class="ar" style="--i:3"><span class="ph" aria-hidden="true"><img src="sop-inflow.jpg" alt="" style="--op:50% 45%"></span><i>04</i><b>유입 관리</b><span>첫 문의·첫 방문 응대</span></div>
     </div>
   </section>
@@ -924,9 +925,9 @@
     <h2>기구는 모자라도 되는 개수가 정해져 있다</h2>
     <div class="rows">
       <p class="lgd a-fd" style="--d:.2s"><span><i></i>기준 수량 1개</span><span><i class="ok"></i>빠져도 되는 칸</span></p>
-      <div class="rw" style="--rd:.4s; --n:8" data-tip="렉 1대당 1개. 렉 8대면 8개.&#10;1개만 모자라도 회원님이 다치실 수 있는 자리."><span class="lb"><small>안전</small>원판 고정 칼라 8개</span><span class="slots" data-n="8" data-a="0"></span><span class="alw">0개까지</span></div>
-      <div class="rw" style="--rd:1.2s; --n:12" data-tip="수업 흐름 품목은 기준의 10%(내림)까지.&#10;덤벨 12개 → 1.2 → 1개."><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="slots" data-n="12" data-a="1"></span><span class="alw">1개까지<small>10%</small></span></div>
-      <div class="rw" style="--rd:2.25s; --n:6" data-tip="보조 품목은 기준의 25%(반올림)까지.&#10;밴드 6개 → 1.5 → 2개."><span class="lb"><small>보조</small>밴드 6개</span><span class="slots" data-n="6" data-a="2"></span><span class="alw">2개까지<small>25%</small></span></div>
+      <div class="rw" style="--rd:.4s; --n:8"><span class="lb"><small>안전</small>원판 고정 칼라 8개</span><span class="slots" data-n="8" data-a="0"></span><span class="alw">0개까지</span></div>
+      <div class="rw" style="--rd:1.2s; --n:12"><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="slots" data-n="12" data-a="1"></span><span class="alw">1개까지<small>10%</small></span></div>
+      <div class="rw" style="--rd:2.25s; --n:6"><span class="lb"><small>보조</small>밴드 6개</span><span class="slots" data-n="6" data-a="2"></span><span class="alw">2개까지<small>25%</small></span></div>
     </div>
   </section>
 
@@ -935,23 +936,23 @@
     <h2>허용을 넘으면 판정</h2>
     <div class="rows">
       <p class="lgd a-fd" style="--d:.2s"><span><i class="e"></i>빠진 칸</span><span><i class="ok"></i>빠져도 되는 칸</span></p>
-      <div class="jr" style="--rd:.4s; --n:8; --vx:.85s" data-tip="안전 품목은 1개만 모자라도 미흡.&#10;즉시 보고, 채워질 때까지 그 렉은 안 씀."><span class="lb"><small>안전</small>원판 고정 칼라</span><span class="ln"><span class="slots" data-n="8" data-e="1" data-a="0"></span><span class="cmp"><span><b>1개</b> 빠짐</span><i>›</i><em>허용 0개 <b class="ov">넘음</b></em></span><span class="vd v1">미흡 <small>그 렉 사용 중지</small></span></span></div>
-      <div class="jr" style="--rd:1.4s; --n:12; --vx:.85s" data-tip="수업 흐름 품목 하나만 넘으면 지점 판정은 주의.&#10;2개 이상 넘으면 미흡."><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="ln"><span class="slots" data-n="12" data-e="2" data-a="1"></span><span class="cmp"><span><b>2개</b> 빠짐</span><i>›</i><em>허용 1개 <b class="ov">넘음</b></em></span><span class="vd v2">주의 <small>개선 요청</small></span></span></div>
-      <div class="jr" style="--rd:2.4s; --n:12; --vx:.85s" data-tip="쓸 수 있는 수량(정상 + 낡음)으로 셈.&#10;덤벨은 짝으로 셈."><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="ln"><span class="slots" data-n="12" data-e="1" data-a="1"></span><span class="cmp"><span><b>1개</b> 빠짐</span><i>›</i><em>허용 1개 <b>안</b></em></span><span class="vd v3">적정</span></span></div>
+      <div class="jr" style="--rd:.4s; --n:8; --vx:.85s"><span class="lb"><small>안전</small>원판 고정 칼라</span><span class="ln"><span class="slots" data-n="8" data-e="1" data-a="0"></span><span class="cmp"><span><b>1개</b> 빠짐</span><i>›</i><em>허용 0개 <b class="ov">넘음</b></em></span><span class="vd v1">미흡 <small>그 렉 사용 중지</small></span></span></div>
+      <div class="jr" style="--rd:1.4s; --n:12; --vx:.85s"><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="ln"><span class="slots" data-n="12" data-e="2" data-a="1"></span><span class="cmp"><span><b>2개</b> 빠짐</span><i>›</i><em>허용 1개 <b class="ov">넘음</b></em></span><span class="vd v2">주의 <small>개선 요청</small></span></span></div>
+      <div class="jr" style="--rd:2.4s; --n:12; --vx:.85s"><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="ln"><span class="slots" data-n="12" data-e="1" data-a="1"></span><span class="cmp"><span><b>1개</b> 빠짐</span><i>›</i><em>허용 1개 <b>안</b></em></span><span class="vd v3">적정</span></span></div>
     </div>
   </section>
 
   <section class="s s7">
     <h2>어떻게 확인하나</h2>
     <div class="flw">
-      <div><div class="bx" style="--i:0" data-tip="청결·위생·기구 VOC가 쌓이면 다음 점검에 뽑힐 가능성이 커짐."><i>01</i><b>신호</b><span>VOC·현장 보고로 가중치가 오름</span></div></div>
+      <div><div class="bx" style="--i:0"><i>01</i><b>신호</b><span>VOC·현장 보고로 가중치가 오름</span></div></div>
       <div class="aw" style="--i:0"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
-      <div><div class="bx" style="--i:1" data-tip="한 번에 1~5곳, 같은 지점은 14일에 한 번까지."><i>02</i><b>비비</b><span>지점에 사진 점검 요청, 사업운영실에 먼저 보고</span></div></div>
+      <div><div class="bx" style="--i:1"><i>02</i><b>비비</b><span>지점에 사진 점검 요청, 사업운영실에 먼저 보고</span></div></div>
       <div class="aw" style="--i:1"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
-      <div><div class="bx" style="--i:2" data-tip="#tb_biz_ops에서 통과·보완을 정함. 바꾼 기록은 장부에 남음."><i>03</i><b>사업운영실</b><span>판정</span><span class="pls"><em class="ok" style="--k:0">적정</em><em style="--k:1">주의</em><em style="--k:2">미흡</em></span></div>
+      <div><div class="bx" style="--i:2"><i>03</i><b>사업운영실</b><span>판정</span><span class="pls"><em class="ok" style="--k:0">적정</em><em style="--k:1">주의</em><em style="--k:2">미흡</em></span></div>
         <p class="rt"><span style="--k:0"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 6.5A4.5 4.5 0 1 1 9.6 3"/><path d="M9.5 .8v2.4h2.4"/></svg>적정 → 한동안 점검 쉼</span><span style="--k:1"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 6.5A4.5 4.5 0 1 1 9.6 3"/><path d="M9.5 .8v2.4h2.4"/></svg>미흡 → 보완 뒤 다시 점검</span></p></div>
       <div class="aw" style="--i:2"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
-      <div><div class="bx" style="--i:3" data-tip="보완 실패·미제출 누적·안전 위험이 실사 대상."><i>04</i><b>운영지원팀</b><span>미흡이 쌓이거나 안전 문제면 방문 실사</span></div></div>
+      <div><div class="bx" style="--i:3"><i>04</i><b>운영지원팀</b><span>미흡이 쌓이거나 안전 문제면 방문 실사</span></div></div>
     </div>
   </section>
 
@@ -964,9 +965,9 @@
         <em class="vv" style="--x:3.00%; --y:97.07%; --t:0.35s">v1</em><em class="vv" style="--x:31.75%; --y:89.10%; --t:1.25s">v2</em><em class="vv g" style="--x:74.25%; --y:81.12%; --t:2.15s">v3</em>
       </div>
       <div class="lgn">
-        <div class="st" style="--t:0.35s" data-tip="총괄·헤드코치는 100% 준수가 목표."><i>1</i>SOP 설정</div>
-        <div class="st" style="--t:0.69s" data-tip="정한 대로 지점에서 해 보기. 새 방식은 본사와 미리 협의하고 시도."><i>2</i>현장 적용</div>
-        <div class="st" style="--t:0.94s" data-tip="해 본 결과를 돌아보고 기준을 한 단계 올림. 지점이 혼자 기준을 빼지 않고 SOP 수정 제안으로 올림."><i>3</i>회고와 상향</div>
+        <div class="st" style="--t:0.35s"><i>1</i>SOP 설정</div>
+        <div class="st" style="--t:0.69s"><i>2</i>현장 적용</div>
+        <div class="st" style="--t:0.94s"><i>3</i>회고와 상향</div>
       </div>
     </div>
   </section>
@@ -974,8 +975,8 @@
   <section class="s s9">
     <h2>어디서 찾나</h2>
     <div class="find">
-      <a class="fd a-up" style="--d:.25s" href="./" data-tip="본문·초성·다른 이름으로 찾고&#10;맞은 소제목으로 바로 내려감."><span class="msb"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><span class="ty">오픈 루틴</span><i class="cr"></i></span><b>TB WIKI 검색</b></a>
-      <a class="fd a-up" style="--d:.4s" href="./#/map" data-tip="포지션·지점을 고르면&#10;읽을 문서가 길로 보임."><svg class="mp" viewBox="0 0 120 40" aria-hidden="true"><path pathLength="1" d="M6 34H36V24H66V14H96V6H114"/><circle style="--i:0" cx="6" cy="34" r="4"/><circle style="--i:1" cx="36" cy="24" r="4"/><circle style="--i:2" cx="66" cy="14" r="4"/><circle style="--i:3" cx="96" cy="6" r="4"/></svg><b>구성원 로드맵</b></a>
+      <a class="fd a-up" style="--d:.25s" href="./"><span class="msb"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><span class="ty">오픈 루틴</span><i class="cr"></i></span><b>TB WIKI 검색</b></a>
+      <a class="fd a-up" style="--d:.4s" href="./#/map"><svg class="mp" viewBox="0 0 120 40" aria-hidden="true"><path pathLength="1" d="M6 34H36V24H66V14H96V6H114"/><circle style="--i:0" cx="6" cy="34" r="4"/><circle style="--i:1" cx="36" cy="24" r="4"/><circle style="--i:2" cx="66" cy="14" r="4"/><circle style="--i:3" cx="96" cy="6" r="4"/></svg><b>구성원 로드맵</b></a>
     </div>
   </section>
 

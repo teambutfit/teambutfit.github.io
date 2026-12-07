@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1203z27";
+  var APP_VER = "1207a";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -218,6 +218,9 @@
   function ddFoot() { return document.body.className === "home" && S.cntH ? '<div class="dd-f">' + S.cntH + "</div>" : ""; }
   // 대문 버튼(12/3 i, 9차 추천안): 검색 상자 폭에 맞춘 한 줄. 볼트 두 개는 한 알약 안 반반(↗ = 바깥으로 나감), 글쓰기는 따로 한 칸(연필)
   var HB_OUT = '<svg class="hb-ic" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3.5 10.5l7-7M4.5 3.5h6v6"/></svg>';
+  // (12/7 단 쌤) 대문 검색 상자 바로 아래 바로 가기 두 칸(로그인과 상관없이 늘 보임): 구성원 로드맵 · SOP 설명(넘겨 보는 자료라 오른쪽에 재생 표시)
+  var HQ_LOGO = '<img class="hq-lg" src="tb-logo.svg" alt="" width="151" height="90">';
+  var HQ_ROW = '<nav class="hq" aria-label="바로 가기"><a class="hq-b" style="--i:0" href="#/map">' + HQ_LOGO + '<span>구성원 로드맵</span></a><a class="hq-b" style="--i:1" href="./sop.html">' + HQ_LOGO + '<span>SOP 설명</span><svg class="hq-pl" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2.5 1.5v7l6-3.5z"/></svg></a></nav>';
   var HB_PEN = '<svg class="hb-pn" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/><path d="M14 7l3 3"/></svg>';
   function viewHome() {
     setMode("home"); title(""); q.value = ""; dd.style.display = "none";
@@ -226,8 +229,9 @@
     // (12/2) 버튼 줄 = 글쓰기(로그인한 누구나) · 볼트에게 물어보기 · 버핏볼트 열기(버핏서울 계정만). 비로그인이면 줄 없음
     // (12/2 i) 대문 = 가운데 큰 검색 상자 + 그 아래 볼트 버튼(버핏서울 계정만). 분류·안내·보관함은 햄버거 안. 인기·최근은 넓은 화면 오른쪽 사이드바
     dockSearch(false);
+    var hqA = Date.now() - (S.hqAt || 0) > 2000; S.hqAt = Date.now();   // (12/7) 바로 가기 떠오름은 대문에 새로 들어올 때만(로그인 확인 뒤 다시 그릴 땐 생략)
     // (12/3 n) 위계: 소개 두 줄(사이트 소개) → 검색 상자(주인공) → 낮은 단추 줄. 소개는 단추에 붙어 보이지 않게 검색 상자 위로
-    main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +
+    main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' + (hqA ? HQ_ROW.replace('class="hq"', 'class="hq hq-in"') : HQ_ROW) +
       (lv >= 1 ? '<div class="hbtns' + (lv >= 2 ? "" : " one") + '"' + ghost + ">" + (lv >= 2 ? '<span class="hb-v"><a class="hb-a" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기' + HB_OUT + '</a><i class="hb-sep" aria-hidden="true"></i><a class="hb-a" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">볼트에게 물어보기' + HB_OUT + "</a></span>" : "") + '<a class="hb-w" href="#/new">' + HB_PEN + "글쓰기</a></div>" : "") + "</section>";   // (12/3 v) 소개 두 줄은 대문 상단바 가운데(index.html #hcnt, 단 쌤)
     dockSearch(true); drawCount();
     drawCards();

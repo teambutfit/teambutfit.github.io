@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1203z27"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1207a"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -1167,6 +1167,18 @@
   .pg-s { flex: none; width: 1px; height: 12px; background: var(--line); }
   .pg-e { min-width: 14px; text-align: center; color: var(--dim); }
   @media (max-width: 600px), (pointer: coarse) { .pg button { min-width: 44px; height: 44px; padding: 0; } }
+  /* (12/7 단 쌤) 대문 바로 가기 두 칸: 검색 상자 바로 아래 14px, 같은 600 폭에 반반. 로그인과 상관없이 늘 보임. 검색 펼침을 따라 내려감(.hbtns와 같은 방식) */
+  .hq { display: flex; gap: var(--sp-2); width: 100%; max-width: 600px; margin: 14px auto 0; box-sizing: border-box; }
+  .hq-b { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; height: var(--touch); padding: 0 12px; box-sizing: border-box; border: var(--bw) solid var(--btn-line); border-radius: var(--r-pill); color: var(--text); font-size: var(--fs-md); font-weight: 500; text-decoration: none; white-space: nowrap; transition: border-color .15s, background .15s; }
+  .hq-b span { overflow: hidden; text-overflow: ellipsis; }
+  .hq-lg { flex: none; width: auto; height: 17px; display: block; }
+  .hq-pl { flex: none; width: 9px; height: 9px; margin-left: 1px; fill: currentColor; opacity: .8; transition: fill .15s, opacity .15s; }
+  @media (hover: hover) { .hq-b:hover { border-color: var(--line-strong); } .hq-b:hover .hq-pl { fill: var(--green); opacity: 1; } }
+  .hq-b:active { background: var(--hover); } .hq-b:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .hsrch .hq { transition: transform .34s cubic-bezier(.2, .8, .2, 1); } .hsrch.dd-on .hq { transform: translateY(var(--ddh, 0px)); }
+  .hq.hq-in .hq-b { animation: hq-in .32s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(120ms + var(--i) * 60ms); } @keyframes hq-in { from { opacity: 0; transform: translateY(6px); } }
+  @media (max-width: 480px) { .hq-b { gap: 6px; padding: 0 10px; font-size: var(--fs-sm); } .hq-lg { height: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .hq.hq-in .hq-b { animation: none; } .hsrch .hq { transition: none; } }
 </style>
 </head>
 <body class="home">

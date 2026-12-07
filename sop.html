@@ -86,7 +86,12 @@
   .s.sxl.on .cir circle:not(.tk) { animation-delay: calc(1.27s + var(--i) * .45s); }   /* SOP 조각이 원을 그리는 시각에 맞춤 */
   .s.sxl.on .cir i, .s.sxl.on .cir b { animation-delay: calc(1.57s + var(--i) * .45s); }
   .s.sxl.on .xx { animation-delay: 1.92s; }
-  .s.sxl.on .duo:not(.quad) .cir::before { animation-delay: calc(2.92s + var(--i) * 1.6s); }   /* (12/7 밤 단 쌤 "3P는 제품이 먼저 빛나는 게 맞겠다") 운영 먼저 → 다시 제품 → 운영 순 */
+  .s.sxl.on h2 { animation-delay: 2.9s; }   /* (12/7 밤 단 쌤 "4P는, SOP의 애니메이션이 끝난 후 팀버핏을 이루는 두 가지 큰 틀이 나와야") 가루가 원에 다 내려앉은 뒤 제목 */
+  .s.sxl.on .duo:not(.quad) .cir::before { animation-delay: calc(3.7s + var(--i) * 1.6s); }   /* (12/7 밤 단 쌤 "3P는 제품이 먼저 빛나는 게 맞겠다") 운영 먼저 → 다시 제품 → 운영 순 */
+  /* (12/7 밤 단 쌤 "꾸준히 하나만 녹색, 그 꾸 준 히 세 글자가 다음 페이지의 S O P로") 2→3 날아가는 글자 */
+  .kjx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; display: grid; place-items: center; transform: translate(-50%, -50%); color: var(--green); font-weight: 800; line-height: normal; letter-spacing: 0; white-space: nowrap; text-shadow: 0 0 .45em rgba(0,255,71,.5); }
+  .kjx > span { grid-area: 1 / 1; }
+  .s0.kjo .msn .u { visibility: hidden; }
   .sopx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; }
   .sopb { position: fixed; z-index: 4; background: #00FF47; box-shadow: 0 0 24px rgba(0,255,71,.45); pointer-events: none; }
   .zr { position: fixed; z-index: 2; left: 0; top: 0; border: 1.5px solid var(--green); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 24px rgba(0,255,71,.35), inset 0 0 24px rgba(0,255,71,.2); }
@@ -221,6 +226,14 @@
   .cir svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
   .cir circle { fill: none; stroke: var(--line-strong); stroke-width: .9; }   /* (12/7) 다 그린 뒤엔 점선을 풀어 맨 위 이음새 구멍이 안 보이게 */
   .cir i { display: none; }   /* (12/7 밤 단 쌤 "원형 안의 텍스트 위 아주 작은 숫자들은 없애줘") */
+  /* (12/7 밤 단 쌤 "제품과 운영의 원에도 뭔가 넣어야겠다", "16P처럼 넣어줘") 원 안에 흑백 지점 사진: 제품 = 기구·공간, 운영 = 코치와 회원님. 가장자리로 갈수록 투명 */
+  .sp1 .cir { isolation: isolate; }
+  .cir .ph { position: absolute; inset: 1.5%; border-radius: 50%; overflow: hidden; z-index: -1; pointer-events: none; }
+  .cir .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); filter: grayscale(1) brightness(.5) contrast(1.05);
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.55) 80%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.55) 80%, transparent 100%); }
+  .sp1 .cir b { text-shadow: 0 1px 12px rgba(9, 8, 14, .9); }
+  .s.on .cir .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.75s + var(--i) * .45s); }
+  .s.sxl.on .cir .ph img { animation-delay: calc(1.9s + var(--i) * .45s); }
   .cir b { font-size: clamp(22px, 3.4vw, 40px); font-weight: 800; line-height: 1.25; word-break: keep-all; }
   .xx { flex: none; color: var(--green); font-size: clamp(26px, 3.6vw, 44px); font-weight: 400; line-height: 1; }
   .s.on .cir circle:not(.tk) { animation: cdraw .9s var(--ease) backwards; animation-delay: calc(.3s + var(--i) * .45s); }
@@ -718,11 +731,10 @@
   <!-- (12/7 밤 단 쌤 "1P 앞에 대문 같은 게 하나 필요", "대문도 텍스트로", "너무 빰! 하는 느낌보다는, 약간 희미하게 지직··· 지직") 이름 = 팀버핏 표준운영절차 안내 -->
   <section class="s gate">
     <h1 class="gt" data-t="팀버핏 표준운영절차 안내">팀버핏 표준운영절차 안내</h1>
-    <p class="hint a-fd" style="--d:1.6s"><span class="key">← → 키나 화면 클릭으로 넘기기</span><span class="tch">옆으로 밀어 넘기기</span></p>
   </section>
 
   <section class="s s0">
-    <p class="msn"><span style="--i:0">우리는</span><span style="--i:1"><span class="u" data-t="누구나">누구나</span> <span class="u" data-t="꾸준히">꾸준히</span></span><span style="--i:2"><span class="u" data-t="운동할 수 있도록">운동할 수 있도록</span> 돕고,</span><span class="gap" style="--i:3">인류의</span><span style="--i:4">육체적 정신적</span><span style="--i:5">건강에 기여한다.</span><span class="sig" style="--i:6">Butfitseoul Mission -</span></p>
+    <p class="msn"><span style="--i:0">우리는</span><span style="--i:1">누구나 <span class="u" data-t="꾸준히">꾸준히</span></span><span style="--i:2">운동할 수 있도록 돕고,</span><span class="gap" style="--i:3">인류의</span><span style="--i:4">육체적 정신적</span><span style="--i:5">건강에 기여한다.</span><span class="sig" style="--i:6">Butfitseoul Mission -</span></p>
   </section>
 
   <section class="s s1">
@@ -735,7 +747,7 @@
 
   <section class="s sp1">
     <h2>팀버핏을 이루는 두 가지 큰 틀</h2>
-    <div class="duo"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
+    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-10.jpg" alt="" style="--op:40% 62%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-service.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
   </section>
 
   <section class="s sp2">
@@ -1037,7 +1049,7 @@
   var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function go(i) {
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
-    hideTip(); sopKill(); rcKill(); cxKill(); ksKill();
+    hideTip(); kjKill(); sopKill(); rcKill(); cxKill(); ksKill();
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
@@ -1047,6 +1059,7 @@
       var zcard = !RM && i === cur + 1 && p.classList.contains("s5") && S[i].classList.contains("s6");
       var zsop = !RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("sp1");   // (12/7 밤 단 쌤) 초록 S·O·P 글자가 다음 장이 됨
       if (zsop) zoom = true;
+      var zkj = !RM && i === cur + 1 && p.classList.contains("s0") && S[i].classList.contains("s1");   // (12/7 밤 단 쌤) 꾸·준·히 → 다음 장 S·O·P
       var zrc = !RM && i === cur + 1 && p.classList.contains("sp2") && S[i].classList.contains("sp3");   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감
       if (zoom || zcard) deck.setAttribute("data-dir", "z");
       if (zrc) deck.setAttribute("data-dir", "r");
@@ -1055,6 +1068,7 @@
       if (zcard) { var pk = p.querySelectorAll(".ar")[1]; pk.classList.add("pick"); setTimeout(function () { pk.classList.remove("pick"); }, 1100); }
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
       clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard || zrc ? 1150 : 480);
+      if (zkj) kjOpen(p, S[i]);
       if (zsop) sopOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
       if (zrc) rcOpen(p, S[i]);
@@ -1198,6 +1212,40 @@
       .onfinish = function () { ring.remove(); };
   }
   // (12/7 밤 단 쌤 "SOP가 앞으로 달려나오는 느낌보다는, SOP라는 세 글자가 그 다음 페이지가 된다는 느낌") 제자리에서: 초록 S·O·P가 각각 초록 블록으로 굳음 → 블록이 화면을 세 칸으로 나눠 채움 → 걷히며 그 세 칸이 다음 장
+  // (12/7 밤 단 쌤 "누구나 꾸준히 운동할 수 있도록 -> 꾸준히 하나만 녹색이 되게 하고, 그 꾸 준 히 세 글자가 (다음 페이지의) S O P로 가게 하자")
+  // 2→3: 초록 '꾸·준·히'만 남아 한 자씩 다음 장 영문 줄의 S·O·P 자리로 날아가며 줄어들고, 가는 도중 S·O·P로 바뀌어 내려앉음
+  var kjRun = 0, kjNow = null;
+  function kjKill() { kjRun++; if (kjNow) { kjNow.G.forEach(function (o) { o.remove(); }); kjNow.bs.forEach(function (b) { b.style.visibility = ""; }); kjNow.p.classList.remove("kjo"); kjNow = null; } }
+  function kjOpen(p, nx) {
+    var u = p.querySelector(".msn .u"), bs = [].slice.call(nx.querySelectorAll(".eng b")), tn = u && u.firstChild; if (!tn || bs.length < 3 || tn.textContent.length < 3) return;
+    var my = ++kjRun, A = [], f0 = parseFloat(getComputedStyle(u).fontSize), f1 = parseFloat(getComputedStyle(bs[0]).fontSize), ls = parseFloat(getComputedStyle(bs[0]).letterSpacing) || 0;
+    function ctr(r, w) { return [r.left + (w == null ? r.width : w) / 2, r.top + r.height / 2]; }
+    for (var k = 0; k < 3; k++) {   // 다음 장은 아직 'on' 전이라 펼침·밀려 들어옴 없이 제자리 모양으로 잼
+      var r0 = document.createRange(); r0.setStart(tn, k); r0.setEnd(tn, k + 1);
+      var r1 = document.createRange(); r1.selectNodeContents(bs[k]); var b1 = r1.getBoundingClientRect();
+      A.push({ a: ctr(r0.getBoundingClientRect()), b: ctr(b1, b1.width - ls), kr: tn.textContent.charAt(k), en: bs[k].textContent.toUpperCase() });
+    }
+    var G = A.map(function (o) { var d = document.createElement("div"); d.className = "kjx"; d.setAttribute("aria-hidden", "true"); d.innerHTML = "<span>" + o.kr + "</span><span style=\"opacity:0\">" + o.en + "</span>"; document.body.appendChild(d); return d; });
+    p.classList.add("kjo"); bs.forEach(function (b) { b.style.visibility = "hidden"; });
+    kjNow = { G: G, bs: bs, p: p };
+    var DL = 120, DU = 1250, H = innerHeight, t0 = performance.now();
+    function E(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function sm(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+    (function f(t) {
+      if (my !== kjRun) return;
+      var e = t - t0, left = 0;
+      A.forEach(function (o, k) {
+        var d = G[k]; if (!d.parentNode) return;
+        var q = Math.max(0, Math.min(1, (e - k * DL) / DU)), z = E(q);
+        if (q >= 1) { d.remove(); bs[k].style.visibility = ""; return; }
+        left++;
+        var x = o.a[0] + (o.b[0] - o.a[0]) * z, y = o.a[1] + (o.b[1] - o.a[1]) * z - Math.sin(Math.PI * z) * H * .025;
+        d.style.left = x + "px"; d.style.top = y + "px"; d.style.fontSize = (f0 * Math.pow(f1 / f0, z)).toFixed(2) + "px";
+        var m = sm(.38, .68, q); d.firstChild.style.opacity = 1 - m; d.lastChild.style.opacity = m;
+      });
+      if (left) requestAnimationFrame(f); else { p.classList.remove("kjo"); kjNow = null; }
+    })(t0);
+  }
   var sopRun = 0, sopNow = null;   // 빠르게 앞뒤로 넘겨도 전환이 겹치지 않게
   function sopKill() { [].forEach.call(document.querySelectorAll(".sxl"), function (e) { e.classList.remove("sxl"); }); sopRun++; if (sopNow) { sopNow.G.forEach(function (o) { o.e.remove(); }); sopNow.nx.style.clipPath = ""; if (sopNow.p) sopNow.p.style.visibility = ""; sopNow = null; } }
   // (12/7 밤 단 쌤 "3P의 SOP라는 텍스트는 픽셀 느낌보다는, 그냥 가루로 깨어지게 해보자. 크기가 있는 픽셀로 텍스트를 만드려니 결과값이 잘 안 나오는 것 같아")

@@ -234,9 +234,23 @@
   .bb .gap { position: relative; flex: 1; margin-left: 6px; border: 1.5px dashed rgba(0,255,71,.75); border-radius: 8px; background: rgba(0,255,71,.1); display: flex; align-items: center; justify-content: center; }
   .bb .gap em { font-style: normal; color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; }
   .s.on .eqn .f1 { animation: mask .9s var(--ease-x) .2s backwards; }
-  .s.on .bb .nw { animation: grow .6s var(--ease-x) .7s backwards; }
-  .s.on .bb .re { animation: grow .7s var(--ease-x) 1.05s backwards; }
+  .s.on .bb .nw { animation: grow .6s var(--ease-x) .7s backwards, mg-n .6s ease 4.2s forwards; }
+  .s.on .bb .re { animation: grow .7s var(--ease-x) 1.05s backwards, mg-r .6s ease 4.2s forwards; }
+  /* (12/7 밤 단 쌤 "그러면 매출은 하나의 바가 되겠지?") 글자가 녹은 뒤 틈이 닫히고 색이 같아져 매출 막대 하나가 됨 */
+  @keyframes mg-n { to { margin-right: 0; background: var(--green); } }
+  @keyframes mg-r { to { width: calc(64% + 1px); margin-left: -1px; } }
   .s.on .bb .co { animation: grow .7s var(--ease-x) 1.4s backwards; }
+  /* (12/7 밤 단 쌤 "처음에 신규 | 재등록 이렇게 떴다가, 저 텍스트는 바 안으로 녹아들어 사라져") 글자가 흐려지며 아래로 내려앉아 막대 색에 스며듦 */
+  .bb .ml { display: inline-block; transform-origin: 50% 100%; }
+  @keyframes melt { 0% { opacity: 1; filter: none; transform: none; } 60% { opacity: .5; filter: blur(2px); } 100% { opacity: 0; filter: blur(5px); transform: translateY(.45em) scale(1.08, .5); } }
+  .s.on .bb .nw .ml { animation: melt 1s cubic-bezier(.5, 0, .7, .4) 3.2s forwards; }
+  .s.on .bb .re .ml { animation: melt 1s cubic-bezier(.5, 0, .7, .4) 3.45s forwards; }
+  /* (12/7 밤 단 쌤 "비용에도 모자이크나 패턴처럼 지리멸렬하게 비용 관련 텍스트들이 꽉 차있는 거") 비용 막대 안을 회색 비용 이름이 패턴처럼 줄줄이 빽빽이 채움. 줄마다 시작을 어긋나게 해 위아래·양옆 끝은 잘려 보임(단 쌤 "텍스트가 막 회색으로 잘려도 있어") */
+  .bb .co { position: relative; overflow: hidden; }
+  .bb .co .cw { position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; border-radius: 7px; }
+  .bb .co .cw > span { display: block; white-space: nowrap; font-size: 10.5px; font-weight: 600; line-height: 1.12; letter-spacing: -.01em; color: var(--dim); }
+  .bb .co .cw em { font-style: normal; }
+  .s.on .bb .co .cw { animation: fade .6s ease 2s backwards; }
   .s.on .bb .gap { animation: fade .5s ease 2.0s backwards; }
   @keyframes grow { from { transform: scaleX(0); opacity: 0; } }
   .s.on .eqn .f2 { animation: fade .5s ease 2.4s backwards; }
@@ -591,8 +605,8 @@
     <div class="eqn">
       <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
       <div class="bars" aria-hidden="true">
-        <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw">신규</i><i class="sg re">재등록</i></div></div>
-        <div class="br"><span class="lb">비용</span><div class="bb"><i class="sg co"></i><i class="gap"><em>이익</em></i></div></div>
+        <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw"><span class="ml">신규</span></i><i class="sg re"><span class="ml">재등록</span></i></div></div>
+        <div class="br"><span class="lb">비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
       </div>
       <p class="f2">매출은 모두 회원님에게서 나옴.</p>
       <i class="ve" aria-hidden="true"></i>

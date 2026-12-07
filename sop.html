@@ -663,6 +663,18 @@
   .aw path { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
   .rt { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding-left: 2px; }
   .rt span { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  @media (min-width: 1000px) and (min-height: 640px) {   /* (12/7 밤 점검) PC에서 19~21장·15장 본문이 제목에 비해 너무 작음 → 키움 */
+    .lgd { font-size: 15px; } .lgd i { width: 12px; height: 22px; }
+    .rows { max-width: 760px; gap: 20px; }
+    .rw { grid-template-columns: 11em 290px auto; gap: 10px 22px; }
+    .lb { font-size: 20px; } .lb small { font-size: 14px; }
+    .slots { gap: 5px; } .slots i { width: 18px; height: 30px; }
+    .alw { font-size: 22px; } .alw small { font-size: 14px; }
+    .jr .lb { font-size: 18px; } .cmp { font-size: 17px; } .vd { height: 38px; padding: 0 15px; font-size: 16px; } .vd small { font-size: 14px; }
+    .flw { max-width: 1120px; --bh: clamp(170px, 24vh, 200px); } .bx { padding: 18px 16px; }
+    .bx i { font-size: 13px; } .bx span { font-size: 16px; } .pls em { height: 28px; padding: 0 11px; font-size: 14px; } .rt span { font-size: 14.5px; } .rt svg { width: 15px; height: 15px; }
+    .s2 .ct small { font-size: 15px; } .tags em { font-size: 14px; padding: 4px 11px; }
+  }
   .rt svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .s.on .bx { animation: lit .55s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .6s); }
   .s.on .bx b { animation: fade .4s ease backwards; animation-delay: calc(.3s + var(--i) * .6s); }
@@ -822,7 +834,7 @@
   <section class="s sp4">
     <h2>HR이 잘된다는 것</h2>
     <div class="lead2">
-      <div class="duo quad"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-h1.jpg" alt="" style="--op:40% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>채용</b></div><span class="xx" style="--d:.7s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-h2.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>교육</b></div><span class="xx" style="--d:1.15s">×</span><div class="cir" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-h3.jpg" alt="" style="--op:30% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>목표 설정과<br>일하는 방식</b></div><span class="xx" style="--d:1.6s">×</span><div class="cir" style="--i:3"><span class="ph" aria-hidden="true"><img src="sop-h4.jpg" alt="" style="--op:50% 45%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>평가와<br>보상</b></div></div>
+      <div class="duo quad"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-h1.jpg" alt="" style="--op:40% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>채용</b></div><span class="xx" style="--d:.7s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-h2.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>교육</b></div><span class="xx" style="--d:1.15s">×</span><div class="cir" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-h3.jpg" alt="" style="--op:30% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>목표 설정과<br>일하는 방식</b></div><span class="xx" style="--d:1.6s">×</span><div class="cir" style="--i:3"><span class="ph" aria-hidden="true"><img src="sop-h4.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>평가와<br>보상</b></div></div>
     </div>
   </section>
 
@@ -1034,8 +1046,8 @@
     <div class="rows">
       <p class="lgd a-fd" style="--d:.2s"><span><i></i>기준 수량 1개</span><span><i class="ok"></i>빠져도 되는 칸</span></p>
       <div class="rw" style="--rd:.4s; --n:8"><span class="lb"><small>안전</small>원판 고정 칼라 8개</span><span class="slots" data-n="8" data-a="0"></span><span class="alw">0개까지</span></div>
-      <div class="rw" style="--rd:1.2s; --n:12"><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="slots" data-n="12" data-a="1"></span><span class="alw">1개까지<small>10%</small></span></div>
-      <div class="rw" style="--rd:2.25s; --n:6"><span class="lb"><small>보조</small>밴드 6개</span><span class="slots" data-n="6" data-a="2"></span><span class="alw">2개까지<small>25%</small></span></div>
+      <div class="rw" style="--rd:1.2s; --n:12"><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="slots" data-n="12" data-a="1"></span><span class="alw">1개까지<small>10% 내림</small></span></div>
+      <div class="rw" style="--rd:2.25s; --n:6"><span class="lb"><small>보조</small>밴드 6개</span><span class="slots" data-n="6" data-a="2"></span><span class="alw">2개까지<small>25% 반올림</small></span></div>
     </div>
   </section>
 
@@ -1055,7 +1067,7 @@
     <div class="flw">
       <div><div class="bx" style="--i:0"><i>01</i><b>신호</b><span>VOC·현장 보고로 가중치가 오름</span></div></div>
       <div class="aw" style="--i:0"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
-      <div><div class="bx" style="--i:1"><i>02</i><b>비비</b><span>지점에 사진 점검 요청, 사업운영실에 먼저 보고</span></div></div>
+      <div><div class="bx" style="--i:1"><i>02</i><b>비비</b><span>점검 봇. 지점에 사진 점검 요청, 사업운영실에 먼저 보고</span></div></div>
       <div class="aw" style="--i:1"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
       <div><div class="bx" style="--i:2"><i>03</i><b>사업운영실</b><span>판정</span><span class="pls"><em class="ok" style="--k:0">적정</em><em style="--k:1">주의</em><em style="--k:2">미흡</em></span></div>
         <p class="rt"><span style="--k:0"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 6.5A4.5 4.5 0 1 1 9.6 3"/><path d="M9.5 .8v2.4h2.4"/></svg>적정 → 한동안 점검 쉼</span><span style="--k:1"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 6.5A4.5 4.5 0 1 1 9.6 3"/><path d="M9.5 .8v2.4h2.4"/></svg>미흡 → 보완 뒤 다시 점검</span></p></div>
@@ -1125,8 +1137,8 @@
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
     if (cur >= 0 && S[cur].classList.contains("s5") && Math.abs(i - cur) === 1) {   // (12/7 밤 단 쌤) 수비 4영역 장: 넘길 때마다 1→2→3→4 카드가 차례로 빛남, 끝난 뒤에야 다음 장
       var st = +(S[cur].dataset.st || 1);
-      if (i > cur && st < 4) { arSet(S[cur], st + 1); return; }
-      if (i < cur && st > 1) { arSet(S[cur], st - 1); return; }
+      if (i > cur && st < 4) { clearTimeout(arT); arSet(S[cur], st + 1); return; }
+      if (i < cur && st > 1) { clearTimeout(arT); arSet(S[cur], st - 1); return; }
     }
     var fwd = i > cur;
     hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill();
@@ -1484,7 +1496,7 @@
     var nds = [].map.call(sp.querySelectorAll(".nd, .vv"), function (n) { return [n, (parseFloat(n.style.getPropertyValue("--t")) - .35) / 1.8]; });
     nds.forEach(function (n) { n[0].classList.remove("hit"); });
     g.style.strokeDashoffset = 1; dot.style.opacity = 0;
-    if (RM) { nds.forEach(function (n) { n[0].classList.add("hit"); }); return; }
+    if (RM) { g.style.strokeDashoffset = 0; nds.forEach(function (n) { n[0].classList.add("hit"); }); return; }
     var L = cv.getTotalLength(), D = 2450, DU = 2400, t0 = performance.now();
     (function f(t) {
       if (my !== dotRun || !s.classList.contains("on")) return;
@@ -1683,7 +1695,7 @@
       return;
     }
     var K0 = deck.getAttribute("data-dir") === "k" ? 1700 : 3000;   // 앞 장에서 이어 넘기면 녹고 합쳐진 뒤 바로
-    if (RM) { var w = cakeWrap(B); w.wr.style.opacity = 1; w.ck.classList.add("lit"); if (w.ck2) { w.ck2.classList.add("lit"); w.or.classList.add("on"); } w.em.style.opacity = 1; B.classList.add("ann", "fin"); B.querySelector(".bb").classList.add("gone"); return; }
+    if (RM) { cakeStatic(B); return; }   // 움직임 줄이기: 10장과 같은 끝난 모습
     ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) rubber(B, my); }, K0));
     ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeDrop(B, my); }, K0 + RUB + 400));
   }
@@ -1942,11 +1954,14 @@
       c.globalAlpha = 1;
     }
   }
-  addEventListener("resize", function () {   // 창 크기가 바뀌면 다 된 케이크를 다시 가운데로
-    var B = S[cur] && S[cur].querySelector(".bars.fin"), wr = B && B.querySelector(".ckw"); if (!wr) return;
-    var o = B.getBoundingClientRect(), FH = Math.round(Math.min(o.height * 1.05, 120)), ck = wr.querySelector(".ck"), em = wr.querySelector("em");
-    wr.getAnimations().forEach(function (a) { a.finish(); }); FH = Math.round(Math.min(FH, (o.width - 10) / 4.4)); ckSize(wr, FH); ckEm(wr);
-    wr.style.transform = ""; wr.style.left = (o.width - wr.offsetWidth) / 2 + "px"; wr.style.top = (o.height - wr.offsetHeight) / 2 + "px";
+  var ckRz;
+  addEventListener("resize", function () {   // (12/7 밤 점검 고침) 창 크기가 바뀌면 케이크 장면을 끝난 모습(조각 자리 위 케이크 + '이익')으로 다시 놓음. 10장은 이어서 확대
+    clearTimeout(ckRz); ckRz = setTimeout(function () {
+      var s = S[cur]; if (!s || !(s.classList.contains("ck1") || s.classList.contains("ck2")) || s.querySelector(".ckz")) return;   // 확대가 시작됐으면 그대로
+      var B = s.querySelector(".bars"); if (!B || !B.querySelector(".ckw")) return;   // 케이크가 생기기 전이면 그대로
+      var my = ++ckRun; ckT.forEach(clearTimeout); ckT = []; cakeReset(s); var W2 = cakeStatic(B);
+      if (s.classList.contains("ck2") && !RM) ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeZoom(B, W2, my); }, 600));
+    }, 150);
   });
   // HR 장 무한궤도: 첫 원~끝 원을 감싸는 알약 모양 궤도. 초록 마디는 바퀴 테두리와 같은 빠르기로 시계 방향
   var trkA;
@@ -1954,7 +1969,7 @@
   var hrRun = 0;
   function hrSpin(s) {
     var my = ++hrRun, q = s.querySelector(".quad"); if (!q || RM) return;
-    (function g() { if (my !== hrRun || !s.classList.contains("on")) return; trkDraw(); requestAnimationFrame(g); })();   // 궤도 칸 그리기(빠르기는 trkA를 따름)
+    (function g() { if (my !== hrRun) return; if (!s.classList.contains("on")) { if (trkA) trkA.pause(); return; } trkDraw(); requestAnimationFrame(g); })();   // 궤도 칸 그리기(빠르기는 trkA를 따름)
     function all() { return trkA ? [trkA] : []; }   // 궤도·톱니 모두 trkA 시계를 따름
     all().forEach(function (a) { a.playbackRate = 1; if (a.playState === "paused") a.play(); });
     var T0 = performance.now(), RUN = 5300, DEC = 2600;

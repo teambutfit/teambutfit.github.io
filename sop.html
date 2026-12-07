@@ -530,6 +530,8 @@
   .s2 .cd { display: grid; grid-template-columns: clamp(78px, 15vw, 128px) 1fr; align-items: center; gap: clamp(12px, 2.4vw, 22px); padding: clamp(14px, 2.4vh, 20px) clamp(14px, 2.6vw, 24px); text-align: left; }
   .s2 .ct { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
   .s2 .ct small { font-size: 12.5px; word-break: keep-all; line-height: 1.4; }
+  @media (min-width: 1000px) { .s2 .ct small { font-size: 17px !important; } }   /* (critQ) 1280에서 정의 문장 15→17(회색은 그대로) */
+  @media (min-width: 1600px) and (min-height: 900px) { .s2 .ct small { font-size: 25px !important; } }
   .s2 .tags { justify-content: flex-start; }
   .s2.abo.on .two .cd:first-child { animation-delay: .15s; } .s2.abo.on .two .cd:last-child { animation-delay: .4s; } .s2.abo.on .tags em { animation-delay: calc(.85s + var(--i) * .08s); }   /* 14→15(abOpen): 꼬리표 글자가 날아오는 동안 카드가 먼저 자리 잡음 */
   .cg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -544,7 +546,8 @@
   .s.on .cdd .fg { animation: floor 2.6s ease-in-out 1.6s infinite; }
   @keyframes floor { 0%, 100% { filter: drop-shadow(0 0 3px rgba(0,255,71,.5)); } 50% { filter: drop-shadow(0 0 9px rgba(0,255,71,1)); } }
   @media (max-width: 600px) { .s2 .cd b { font-size: 24px; } .s2 .ct span { font-size: 14px; } }
-  @media (max-width: 600px) { .s2 .cd { grid-template-columns: 56px 1fr; gap: 12px; } .s2 .ct small { font-size: 13px; } .s2 .tags em { font-size: 13px; padding: 3px 8px; } .s3 .eng { font-size: 13px; } }   /* 15·16장 휴대폰 글자 13px, 그림 칸 좁혀 칩 한 줄 */
+  @media (max-width: 600px) { .s2 .cd { grid-template-columns: 1fr; gap: 4px; } .s2 .cd .cg { width: 120px; } }   /* (critQ) 휴대폰: 그림을 글 위로 */
+  @media (max-width: 600px) { .s2 .ct small { font-size: 13px; } .s2 .tags em { font-size: 13px; padding: 3px 8px; } .s3 .eng { font-size: 13px; } }   /* 15·16장 휴대폰 글자 13px, 그림 칸 좁혀 칩 한 줄 */
   .s.on .two .cd:first-child { animation: up .7s var(--ease-x) .7s backwards; }
   .s.on .two .cd:last-child { animation: up .7s var(--ease-x) 1.4s backwards; }
   .s.on .tags em { animation: up .5s var(--ease-x) backwards; animation-delay: calc(1.05s + var(--i) * .1s); }
@@ -927,7 +930,7 @@
     .quad { gap: 24px; } .quad .cir { width: 232px; } .quad .cir b { font-size: 29px; } .quad .xx { font-size: 38px; }   /* 7장 */
     .tree { max-width: min(1180px, (100vh - 380px) * 1.756); } .tag { height: 48px; padding: 0 26px; font-size: 23px; }   /* 11~14장: 나무 글자 17.9 → 23.4px, 낮은 화면은 높이에 맞춤 */
     .s2 .fig { max-width: 780px; } .s2 .cd { grid-template-columns: 170px 1fr; padding: 26px 32px; gap: 30px; }
-    .s2 .cd b { font-size: 46px; } .s2 .cd span { font-size: 23px; } .s2 .ct small { font-size: 20px; } .s2 .tags em { font-size: 18px; padding: 5px 14px; }   /* 15장 */
+    .s2 .cd b { font-size: 46px; } .s2 .cd span { font-size: 23px; } .s2 .ct small { font-size: 25px; } .s2 .tags em { font-size: 18px; padding: 5px 14px; }   /* 15장 (critQ: 정의 문장 20→25) */
     .gate .gt { font-size: 70px; }   /* 1장: 1920에서 위계 유지(1280의 51px x 1.35) */
     .s1 h1 { font-size: 80px; }      /* 3장: 1280의 59px x 1.35. 영문 줄은 fitEng가 따라 맞춤 */
     .s3 .eng { font-size: 17px; }                                                                /* 16장(물결·선은 그대로) */
@@ -2328,7 +2331,7 @@
     var c = cv.getContext("2d"), Z = null, T0 = performance.now() + 2300, TD = 3400, b1 = st.querySelector(".b1"), b2 = st.querySelector(".b2");
     function key() { return [st.offsetWidth, st.offsetHeight, b1.offsetWidth, b1.offsetHeight, b2.offsetLeft, b2.offsetTop, b2.offsetWidth, b2.offsetHeight].join(); }
     function size() {
-      var dpr = Math.min(2, window.devicePixelRatio || 1), w = st.offsetWidth, h = st.offsetHeight, k = Math.max(2, Math.round(w / 150)), pp = k + 1, M = 3 * pp, P = [], PS = [];
+      var dpr = Math.min(2, window.devicePixelRatio || 1), w = st.offsetWidth, h = st.offsetHeight, k = Math.max(2, Math.round(Math.max(w / 150, innerWidth / 400))), pp = k + 1, M = 3 * pp, P = [], PS = [];
       cv.style.left = -M + "px"; cv.style.top = -M + "px"; cv.style.width = (w + 2 * M) + "px"; cv.style.height = (h + 2 * M) + "px"; cv.width = Math.round((w + 2 * M) * dpr); cv.height = Math.round((h + 2 * M) * dpr);
       function add(x, y) { var gx = Math.round(x / pp), gy = Math.round(y / pp), l = P[P.length - 1];
         if (l && l[0] === gx && l[1] === gy) return; if (l && l[0] !== gx && l[1] !== gy) P.push([gx, l[1]]); P.push([gx, gy]); }   // 대각선 대신 계단

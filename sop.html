@@ -351,6 +351,16 @@
   .cgd { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 1.5px dashed rgba(242,242,242,.35); opacity: 0; transition: opacity .5s; pointer-events: none; z-index: 2; }   /* 고정비용 끝 */
   .cgd.on { opacity: 1; }
   .s.sp5 .br:first-child .bb { transition: filter .25s; }
+  /* (12/7 밤 단 쌤 "8P도 나누자") 앞 장(ck0)은 신규 | 재등록 글자가 선 채 멈춤. 뒷 장(ck1)으로 이어 넘기면(data-dir k) 들어오는 움직임 없이 그 자리에서 글자가 녹고 막대가 합쳐진 뒤 고무줄·케이크로 이어짐 */
+  .s.on.ck0 .bb .nw { animation: grow .5s var(--ease-x) .5s backwards; }
+  .s.on.ck0 .bb .re { animation: grow .6s var(--ease-x) .8s backwards; }
+  .s.on.ck0 .bb .ml { animation: none; }
+  .deck[data-dir="k"] .s.on, .deck[data-dir="k"] .s.on h2, .deck[data-dir="k"] .s.on .eqn .f1, .deck[data-dir="k"] .s.on .bb .co, .deck[data-dir="k"] .s.on .bb .co .cw { animation: none; }
+  .deck[data-dir="k"] .s.out { animation: none; visibility: hidden; }
+  .deck[data-dir="k"] .s.on .bb .nw { animation: mg-n .5s ease 1.05s forwards; }
+  .deck[data-dir="k"] .s.on .bb .re { animation: mg-r .5s ease 1.05s forwards; }
+  .deck[data-dir="k"] .s.on .bb .nw .ml { animation-delay: .3s; }
+  .deck[data-dir="k"] .s.on .bb .re .ml { animation-delay: .45s; }
     .ckz { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
   .s.sp5 > :not(.ckz) { position: relative; z-index: 1; }
   .ckc { position: absolute; z-index: 4; pointer-events: none; image-rendering: pixelated; }
@@ -778,7 +788,21 @@
     </div>
   </section>
 
-  <section class="s sp5">
+  <section class="s sp5 ck0">
+    <!-- (12/7 밤 단 쌤 "8P도 나누자. 신규 | 재등록이 있는 것에서 멈추고, 거기서 다음 페이지로 넘기면 다음 애니메이션이 진행되게") 앞 장: 막대가 신규 | 재등록으로 선 채 멈춤 -->
+    <h2>수익관리</h2>
+    <div class="eqn">
+      <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
+      <div class="bars" aria-hidden="true">
+        <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw"><span class="ml">신규</span></i><i class="sg re"><span class="ml">재등록</span></i></div></div>
+        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
+      </div>
+      <!-- (12/7 밤 단 쌤 "밑의 매출은 모두 회원님에게서 나옴도 삭제") -->
+      <!-- (12/7 밤 단 쌤 "이 부분은 일단 빼도 좋아") = 고객 관리 줄 뺌 -->
+    </div>
+  </section>
+
+  <section class="s sp5 ck1">
     <h2>수익관리</h2>
     <div class="eqn">
       <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
@@ -1063,6 +1087,7 @@
       var zrc = !RM && i === cur + 1 && p.classList.contains("sp2") && S[i].classList.contains("sp3");   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감
       if (zoom || zcard) deck.setAttribute("data-dir", "z");
       if (zrc) deck.setAttribute("data-dir", "r");
+      if (!RM && i === cur + 1 && p.classList.contains("ck0") && S[i].classList.contains("ck1")) deck.setAttribute("data-dir", "k");   // (12/7 밤 단 쌤 "8P도 나누자") 케이크 앞 장 → 뒷 장은 그 자리에서 이어짐
       var zck = !RM && i === cur + 1 && p.classList.contains("sp5") && S[i].classList.contains("tN") && p.querySelector(".ckl.done");   // (12/7 밤 단 쌤) 7→8: 케이크·글자는 부스러지고 '고객 관리'만 8장 제목 자리로
       if (zck) { deck.setAttribute("data-dir", "c"); ckOut(p, S[i]); }
       if (zcard) { var pk = p.querySelectorAll(".ar")[1]; pk.classList.add("pick"); setTimeout(function () { pk.classList.remove("pick"); }, 1100); }
@@ -1539,10 +1564,11 @@
     var my = ++ckRun; ckT.forEach(clearTimeout); ckT = [];
     S.forEach(function (x) { if (x === s || !x.classList.contains("out")) cakeReset(x); });   // 사라지는 중인 장은 다 사라진 뒤 리셋
     setTimeout(function () { S.forEach(function (x) { if (x !== S[cur] && !x.classList.contains("out")) cakeReset(x); }); }, 1250);
-    var B = s.querySelector(".bars"); if (!B) return;
+    var B = s.querySelector(".bars"); if (!B || s.classList.contains("ck0")) return;   // 앞 장은 신규 | 재등록에서 멈춤
+    var K0 = deck.getAttribute("data-dir") === "k" ? 1700 : 3000;   // 앞 장에서 이어 넘기면 녹고 합쳐진 뒤 바로
     if (RM) { var w = cakeWrap(B); w.wr.style.opacity = 1; w.ck.classList.add("lit"); if (w.ck2) { w.ck2.classList.add("lit"); w.or.classList.add("on"); } w.em.style.opacity = 1; B.classList.add("ann", "fin"); B.querySelector(".bb").classList.add("gone"); return; }
-    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) rubber(B, my); }, 3000));
-    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeDrop(B, my); }, 3000 + RUB + 400));
+    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) rubber(B, my); }, K0));
+    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeDrop(B, my); }, K0 + RUB + 400));
   }
   // (12/7 밤 단 쌤 "케이크 쪽 애니메이션을 더 성의있게", "한 페이지가 아주 빠르게 진행될 필요는 없어") 기본 스타일 = 초록 픽셀
   // 1) 매출 막대가 비용 막대에 닿음 → 2) 닿은 선에서 위아래로 픽셀이 번쩍이며 쌍소멸 → 3) 받침이 사라진 넘친 부분이 기울다 바닥으로 떨어져 출렁

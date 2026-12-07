@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1207g"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1207h"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -207,6 +207,11 @@
   @media (min-width: 701px) { .map:not(.editing) .map-grid { border-top: var(--bw) solid var(--line); padding-top: var(--sp-5); margin-top: 0; } }
   @media (min-width: 1200px) { .map:not(.editing) .map-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5) 28px; } }
   @media (min-width: 1024px) { .map .map-grid { padding-top: var(--sp-5); } }
+  /* (12/7 밤 단 쌤 "폭을 좁히면 1~5 배치가 요상해") 중간 폭(701~1199)은 2단 격자 대신 신문 단: 1→2를 왼쪽 단에 위에서 아래로, 3→4→5를 오른쪽 단에. 짧은 묶음 옆에 긴 묶음이 붙어 빈칸이 생기던 것 없앰. 문서 수가 바뀌어도 두 단 높이를 알아서 맞춤 */
+  @media (min-width: 701px) and (max-width: 1199px) {
+    .map:not(.editing) .map-grid { display: block; columns: 2; column-gap: 56px; column-rule: var(--bw) solid var(--line); }
+    .map:not(.editing) .map-col { break-inside: avoid; -webkit-column-break-inside: avoid; display: block; padding-bottom: var(--sp-6); }
+  }
   .map-hp { max-width: 52em; }
   .map-ph { position: relative; }
   .map-ph .map-lb { position: absolute; left: 0; top: 24px; margin: 0; line-height: 30px; }
@@ -1181,11 +1186,15 @@
   .hq.hq-in .hq-b { animation: hq-in .32s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(120ms + var(--i) * 60ms); } @keyframes hq-in { from { opacity: 0; transform: translateY(6px); } }
   @media (max-width: 480px) { .hq-b { gap: 6px; padding: 0 10px; font-size: var(--fs-sm); } .hq-lg { height: 16px; } }
   @media (prefers-reduced-motion: reduce) { .hq.hq-in .hq-b { animation: none; } .hsrch .hq { transition: none; } }
+  /* (12/7 밤 단 쌤) 대문 맨 아래 구성원 로드맵 단추 하나: 가운데, 글 길이만큼 */
+  .hq.one { justify-content: center; margin-top: var(--sp-3); } .hq.one .hq-b { flex: none; padding: 0 22px; }
+  /* (12/7 밤 단 쌤) 로고 옆 beta: 로드맵 제목 beta와 같은 초록 필기체 */
+  .logo-s .logo-beta { position: absolute; right: -16px; bottom: -3px; color: var(--green); font-family: "Caveat", cursive; font-style: normal; font-size: 17px; font-weight: 700; line-height: 1; letter-spacing: .01em; white-space: nowrap; transform: rotate(-8deg); transform-origin: left bottom; pointer-events: none; }
 </style>
 </head>
 <body class="home">
 <header class="topbar">
-  <a class="logo-s" href="#/" aria-label="TB WIKI 대문"><img src="tb-logo.svg" alt="TEAMBUTFIT" width="151" height="90"><b>WIKI</b></a>
+  <a class="logo-s" href="#/" aria-label="TB WIKI 대문"><img src="tb-logo.svg" alt="TEAMBUTFIT" width="151" height="90"><b>WIKI</b><i class="logo-beta" aria-label="베타">beta</i></a>
   <div class="sb">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     <input id="q" type="search" placeholder="무엇이든 찾아보세요" aria-label="TB WIKI 검색" autocomplete="off" enterkeyhint="search">

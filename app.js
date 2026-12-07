@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1207g";
+  var APP_VER = "1207h";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -232,7 +232,7 @@
     var hqA = Date.now() - (S.hqAt || 0) > 2000; S.hqAt = Date.now();   // (12/7) 바로 가기 떠오름은 대문에 새로 들어올 때만(로그인 확인 뒤 다시 그릴 땐 생략)
     // (12/3 n) 위계: 소개 두 줄(사이트 소개) → 검색 상자(주인공) → 낮은 단추 줄. 소개는 단추에 붙어 보이지 않게 검색 상자 위로
     main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +   // (12/7 오후 단 쌤) 대문 바로 가기 단추 줄은 뺌 → SOP 설명·작성 가이드는 햄버거 메뉴로
-      (lv >= 1 ? '<div class="hbtns' + (lv >= 2 ? "" : " one") + '"' + ghost + ">" + (lv >= 2 ? '<span class="hb-v"><a class="hb-a" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기' + HB_OUT + '</a><i class="hb-sep" aria-hidden="true"></i><a class="hb-a" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">볼트에게 물어보기' + HB_OUT + "</a></span>" : "") + '<a class="hb-w" href="#/new">' + HB_PEN + "글쓰기</a></div>" : "") + "</section>";   // (12/3 v) 소개 두 줄은 대문 상단바 가운데(index.html #hcnt, 단 쌤)
+      (lv >= 1 ? '<div class="hbtns' + (lv >= 2 ? "" : " one") + '"' + ghost + ">" + (lv >= 2 ? '<span class="hb-v"><a class="hb-a" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기' + HB_OUT + '</a><i class="hb-sep" aria-hidden="true"></i><a class="hb-a" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">볼트에게 물어보기' + HB_OUT + "</a></span>" : "") + '<a class="hb-w" href="#/new">' + HB_PEN + "글쓰기</a></div>" : "") + '<nav class="hq one' + (hqA ? " hq-in" : "") + '" aria-label="바로 가기"><a class="hq-b" style="--i:0" href="#/map">' + HQ_LOGO + '<span>구성원 로드맵</span></a></nav>' + "</section>";   // (12/7 밤 단 쌤) 구성원 로드맵 단추는 맨 아래, 볼트에게 물어보기 줄 밑. 로그인과 상관없이 보임   // (12/3 v) 소개 두 줄은 대문 상단바 가운데(index.html #hcnt, 단 쌤)
     dockSearch(true); drawCount();
     drawCards();
     // 문서를 보고 돌아오면 순위를 새로 받아 옴(30초에 한 번까지)
@@ -482,7 +482,8 @@
   function viewAll() {
     setMode("page"); title("모든 문서"); q.value = "";
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
-    var F = { q: "", k: "", pos: "", st: "", g: "" }; try { var sv = JSON.parse(store("tbw_allf") || "null"); if (sv) Object.keys(F).forEach(function (k) { if (sv[k] != null && k !== "q") F[k] = sv[k]; }); } catch (e) {}
+    var F = { q: "", k: "", pos: "", st: "", g: "" }; store("tbw_allf", null);   // 옛 기기 기억(12/7 이전) 지움
+    try { var sv = S.back ? JSON.parse(sessionStorage.getItem("tbw_allf") || "null") : null; if (sv) Object.keys(F).forEach(function (k) { if (sv[k] != null && k !== "q") F[k] = sv[k]; }); else sessionStorage.removeItem("tbw_allf"); } catch (e) {}
     var all = S.docs.filter(function (d) { return d.status !== "보관됨"; });
     var kinds = KINDS.filter(function (k) { return all.some(function (d) { return d.kind === k; }); });
     var poss = []; all.forEach(function (d) { (d.pos || []).forEach(function (p) { if (poss.indexOf(p) < 0) poss.push(p); }); }); poss.sort(function (a, b) { return a.localeCompare(b, "ko"); });
@@ -529,7 +530,7 @@
         return '<section class="ns-s" data-pgs="' + esc(pk) + '"><h2 class="ns-h">' + (g.k ? '"' + esc(g.k) + '" 분류에 속하는 문서' : "분류가 없는 문서") + '</h2><p class="ns-n">전체 ' + g.l.length + "개 문서</p>" + cols(srt.slice(P.from, P.from + PG_N)) + (P.n > 1 ? pgNav(pk, P.p, P.n, true) : "") + "</section>";
       }).join("");
     }
-    function save() { try { store("tbw_allf", JSON.stringify({ k: F.k, pos: F.pos, st: F.st, g: F.g })); } catch (e) {} }
+    function save() { try { sessionStorage.setItem("tbw_allf", JSON.stringify({ k: F.k, pos: F.pos, st: F.st, g: F.g })); } catch (e) {} }
     af.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-f]"); if (!b) return; var nm = b.getAttribute("data-f");
       F[nm] = b.getAttribute("data-v"); [].forEach.call(af.querySelectorAll('button[data-f="' + nm + '"]'), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
@@ -2517,6 +2518,9 @@
     var RB = null, RBO = false;   // (z26 단 쌤 "전체로 설정돼 있을 시 지점 선택 → 이 아니라 전체 →") null = 아직 안 고름('지점 선택'), "" = 전체를 고름('전체')   // (z24 단 쌤 "로드맵에 지점을 선택할 수 있는 버튼도") 고른 지점·지점 판 열림. 포지션처럼 기기에 기억하지 않음
     var RP = "";   // (z18) 고른 포지션. "" = 전체. (z21 단 쌤 "포지션 기본값은 전체로") 들어올 때마다 전체, 기기에 기억하지 않음
     var RPO = false;   // (z20) 포지션 고르기 펼침
+    // (12/7 단 쌤) 모든 문서와 같은 규칙: 문서를 열었다가 뒤로 가기로 돌아오면 고른 포지션·지점 그대로, 다른 곳에서 들어오면 전체
+    try { var MSV = S.back ? JSON.parse(sessionStorage.getItem("tbw_mapf") || "null") : null; if (MSV) { RP = MSV.p || ""; RB = MSV.b === undefined ? null : MSV.b; } else sessionStorage.removeItem("tbw_mapf"); } catch (e) {}
+    function mapSave() { try { sessionStorage.setItem("tbw_mapf", JSON.stringify({ p: RP, b: RB })); } catch (e) {} }
     function fit(d) { return !!d && (!!E || (posFits(d, RP) && brFits(d, RB))); }   // 편집 중에는 거르지 않음(순서가 꼬이지 않게)
     function phil() {
       var all = S.docs.filter(function (d) { return d.kind === "철학" && fit(d); }).sort(mapSort), p0 = M0.phil && docById(M0.phil.id), p = p0 && fit(p0) ? p0 : all[0];
@@ -2668,9 +2672,9 @@
     main.onclick = function (e) {
       var q0 = e.target.closest("[data-q]"); if (q0 && !E) { e.preventDefault(); var t = $("map-" + q0.getAttribute("data-q")); if (t) t.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }); return; }
       var bo = e.target.closest("[data-rbo]"); if (bo && !E) { RBO = !RBO; RPO = false; draw(); var fo = main.querySelector("[data-rbo]"); if (fo) try { fo.focus({ preventScroll: true }); } catch (x) {} return; }   // (z24) 지점 판 펼치기·접기
-      var bs = e.target.closest("[data-rbs]"); if (bs && !E) { RB = bs.getAttribute("data-rbs"); RBO = false; draw(); var fs = main.querySelector("[data-rbo]"); if (fs) try { fs.focus({ preventScroll: true }); } catch (x) {} return; }   // (z24) 지점 고르기 → 접힘
+      var bs = e.target.closest("[data-rbs]"); if (bs && !E) { RB = bs.getAttribute("data-rbs"); RBO = false; mapSave(); draw(); var fs = main.querySelector("[data-rbo]"); if (fs) try { fs.focus({ preventScroll: true }); } catch (x) {} return; }   // (z24) 지점 고르기 → 접힘
       var ro = e.target.closest("[data-rpo]"); if (ro && !E) { RPO = !RPO; RBO = false; draw(); var ft = main.querySelector("[data-rpo]"); if (ft) try { ft.focus({ preventScroll: true }); } catch (x) {} return; }   // (z20) 펼치기·접기
-      var rp = e.target.closest("[data-rpos]"); if (rp && !E) { RP = rp.getAttribute("data-rpos"); RPO = false; draw(); var fb = main.querySelector("[data-rpo]"); if (fb) try { fb.focus({ preventScroll: true }); } catch (x) {} return; }   // (z18) 포지션 고르기 → (z20) 고르면 접힘
+      var rp = e.target.closest("[data-rpos]"); if (rp && !E) { RP = rp.getAttribute("data-rpos"); RPO = false; mapSave(); draw(); var fb = main.querySelector("[data-rpo]"); if (fb) try { fb.focus({ preventScroll: true }); } catch (x) {} return; }   // (z18) 포지션 고르기 → (z20) 고르면 접힘
       var nk = e.target.closest("[data-newk]"); if (nk) S.pendKind = nk.getAttribute("data-newk");
       var b = e.target.closest("[data-map]"); if (!b) return; var a = b.getAttribute("data-map"), k = b.getAttribute("data-k"), bi = +b.getAttribute("data-b"), di = +b.getAttribute("data-d"), id = b.getAttribute("data-id");
       if (a === "edit") {
@@ -2894,6 +2898,7 @@
     if (!histNav) try { history.replaceState({ tbw: Date.now() }, ""); } catch (e) {}
     if (changed) { S.edm = null; keepPos(lastHash); S.restore = S.fwd || !histNav ? null : backPos(location.hash); }   // 뒤로·앞으로 가기면 읽던 자리·연 토글 되살림
     else S.restore = curPos();                                                              // 같은 화면 다시 그리기: 지금 자리 유지
+    S.back = changed ? !S.fwd && histNav : true;   // (12/7 단 쌤) 모든 문서·로드맵 고르기: 뒤로·앞으로 가기(또는 같은 화면 다시 그리기)일 때만 되살리고, 다른 곳에서 들어오면 '전체'
     S.fwd = false;
     S.prevHash = lastHash;   // (12/3 z17) 편집 화면이 저장 뒤 돌아갈 곳
     lastHash = location.hash;

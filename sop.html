@@ -66,46 +66,140 @@
   @keyframes mask { from { transform: translateY(110%); clip-path: inset(-10% -10% 110% -10%); } to { transform: none; clip-path: inset(-10% -10% -10% -10%); } }
   .s.on h2, .s.on .a-mk { animation: mask .9s var(--ease-x) backwards; animation-delay: var(--d, .05s); }
   .cn { font-variant-numeric: tabular-nums; }
-  /* 초록 밑줄(0·10장) */
-  .u { position: relative; display: inline-block; }
-  .u::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.06em; height: 3px; background: var(--green); transform-origin: 0 50%; }
+  /* 초록 글자(0·마지막 장) */
+  /* (12/7) 초록 물결이 아래에서 차오르며 글자가 초록으로 → 꽉 차면 '푱' 튀어 오름. 마지막 모습 = 초록 글자 */
+  .u { position: relative; display: inline-block; color: transparent; -webkit-text-fill-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 120' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q10 0 20 6T40 6V120H0Z' fill='%2300FF47'/%3E%3C/svg%3E"), linear-gradient(var(--text), var(--text));
+    background-repeat: repeat-x, no-repeat; background-size: .9em 3em, 100% 100%; background-position: 0 -.6em, 0 0;
+    -webkit-background-clip: text; background-clip: text; }
+  @keyframes fill-up { from { background-position: 0 1.25em, 0 0; } to { background-position: -1.8em -.6em, 0 0; } }
+  @keyframes boing { 0% { transform: none; } 30% { transform: translateY(-.15em) scale(1.08); } 55% { transform: translateY(.03em) scale(.98); } 75% { transform: translateY(-.04em) scale(1.01); } 100% { transform: none; } }
 
   /* 0 · 처음 화면: 버핏서울 미션(12/7 단 쌤) */
   .msn { font-size: clamp(26px, 5.4vw, 56px); font-weight: 800; line-height: 1.35; letter-spacing: -.02em; }
   .msn > span { display: block; }
   .msn .gap { margin-top: .9em; }
   .s.on .msn > span { animation: mask .95s var(--ease-x) backwards; animation-delay: calc(.25s + var(--i) * .3s); }
-  .s.on .msn .u::after { animation: growx .8s var(--ease-x) 2.5s backwards; }
+  .s.on .msn .u { animation: fill-up 1.1s cubic-bezier(.45, .05, .35, 1) 2.5s backwards, boing .7s cubic-bezier(.3, 1.6, .5, 1) 3.6s; }
 
-  /* 1 · 표지 */
+  /* 1 · 표지: 로고 → 메인 문장 → Standard Operating Procedure(S·O·P만 초록) */
   .lg { display: block; height: clamp(44px, 9vh, 72px); width: auto; }
-  .s1 h1 { font-size: clamp(42px, 9vw, 92px); font-weight: 900; }
-  .ul { display: block; width: 56px; height: 3px; background: var(--green); transform-origin: 50% 50%; }
-  .s.on .ul { animation: growx .5s var(--ease) .5s backwards; }
-  .lead { font-size: clamp(17px, 2.6vw, 26px); font-weight: 600; line-height: 1.5; color: var(--text); }
+  .s1 h1 { font-size: clamp(28px, 4.6vw, 64px); font-weight: 900; line-height: 1.3; }
+  .s1 h1 > span { display: inline; }
+  .eng { color: var(--dim); font-size: clamp(11px, 1.3vw, 13px); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .eng b { color: var(--green); font-weight: 800; }
+  .s1 .eng { margin-top: clamp(12px, 2.4vh, 20px); }
   .hint { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); color: var(--dim); font-size: 12px; font-weight: 500; letter-spacing: .02em; }
   .hint .tch { display: none; } @media (hover: none) and (pointer: coarse) { .hint .tch { display: inline; } .hint .key { display: none; } }
+  @media (max-width: 600px) { .s1 h1 > span { display: block; } }
 
-  /* 2 · 공격 + 수비: 하나가 둘로 */
+  /* 3~9 · 고객 관리까지 가는 길(12/7 단 쌤 '직무 과제 1' 장표): 제품 × 운영 → 제품 → 운영 → HR → 수익관리 → 고객 관리 나무(공격·수비) */
+  .duo { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 44px); width: 100%; }
+  .cir { position: relative; flex: none; width: clamp(128px, 24vw, 250px); aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+  .cir svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .cir circle { fill: none; stroke: var(--line-strong); stroke-width: .9; stroke-dasharray: 1; }
+  .cir i { font-style: normal; color: var(--dim); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cir b { font-size: clamp(22px, 3.4vw, 40px); font-weight: 800; line-height: 1.25; word-break: keep-all; }
+  .xx { flex: none; color: var(--green); font-size: clamp(26px, 3.6vw, 44px); font-weight: 400; line-height: 1; }
+  .s.on .cir circle { animation: draw .9s var(--ease) backwards; animation-delay: calc(.3s + var(--i) * .45s); }
+  .s.on .cir i, .s.on .cir b { animation: fade .5s ease backwards; animation-delay: calc(.55s + var(--i) * .45s); }
+  .s.on .xx { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: var(--d, .75s); }
+  /* HR: 원 네 개 */
+  .quad { gap: clamp(4px, 1.4vw, 18px); }
+  .quad .cir { width: clamp(70px, 16vw, 176px); }
+  .quad .cir b { font-size: clamp(12px, 1.9vw, 22px); line-height: 1.3; }
+  .quad .xx { font-size: clamp(16px, 2.4vw, 30px); }
+  .lead2 { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 820px; }
+  .lead2 .bl { display: block; width: 100%; height: 1.5px; background: var(--line-strong); transform-origin: 50% 50%; }
+  .s.on .lead2 .bl { animation: growx .8s var(--ease-x) 2.2s backwards; }
+  .sub2 { color: var(--dim); font-size: clamp(14px, 1.8vw, 17px); font-weight: 600; word-break: keep-all; }
+  /* 제품: 세 칸 + 시스템에서 시설·콘텐츠로 이어 주는 호 */
+  .pd { width: 100%; max-width: 820px; }
+  .arc { display: block; width: 100%; height: clamp(34px, 7vh, 64px); overflow: visible; }
+  .arc path { fill: none; stroke: var(--green); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+  .arc circle { fill: var(--green); }
+  .s.on .arc { animation: wipe-l 1.1s var(--ease) 1.5s backwards; }
+  @keyframes wipe-l { from { clip-path: inset(-20% -2% -20% 100%); } to { clip-path: inset(-20% -2% -20% -2%); } }
+  .pc3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: left; }
+  .pbx { padding: clamp(14px, 2.4vh, 20px) clamp(10px, 1.6vw, 18px); border: 1px solid var(--btn-line); border-radius: 14px; }
+  .pbx b { display: block; text-align: center; font-size: clamp(17px, 2.2vw, 22px); font-weight: 800; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .pbx ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .pbx li { font-size: clamp(12.5px, 1.6vw, 15px); font-weight: 600; line-height: 1.35; word-break: keep-all; }
+  .s.on .pbx { animation: up .6s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .3s); }
+  /* 수익관리: 식 → = → 고객 관리가 떨어짐 */
+  .eqn { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vh, 14px); }
+  .eqn .f1 { font-size: clamp(32px, 5.6vw, 64px); font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  .eqn .f2 { color: var(--dim); font-size: clamp(14px, 1.9vw, 18px); font-weight: 600; }
+  .eqn .ve { display: block; width: 18px; height: clamp(26px, 5vh, 40px); border-left: 2px solid var(--text); border-right: 2px solid var(--text); transform-origin: 50% 0; }
+  .eqn .f3 { color: var(--green); font-size: clamp(36px, 6.4vw, 76px); font-weight: 900; letter-spacing: -.02em; }
+  .s.on .eqn .f1 { animation: mask .9s var(--ease-x) .2s backwards; }
+  .s.on .eqn .f2 { animation: fade .5s ease .8s backwards; }
+  .s.on .eqn .ve { animation: wipe-d .45s ease-out 1.3s backwards; }
+  .s.on .eqn .f3 { animation: fall .75s cubic-bezier(.3, 1.35, .5, 1) 1.75s backwards; }
+  @keyframes fall { from { opacity: 0; transform: translateY(-1.1em) scale(1.06); } 40% { opacity: 1; } }
+  /* 고객 관리 나무: PC는 가지 그림, 휴대폰은 들여쓴 목록. 두 장은 같은 나무에 초록 강조만 옮김 */
+  .tag { display: inline-flex; align-items: center; height: 38px; padding: 0 20px; margin-top: calc(-1 * clamp(6px, 2vh, 20px)); border: 1.5px solid var(--green); border-radius: 8px; color: var(--green); font-size: 18px; font-weight: 800; }
+  .tree { width: 100%; max-width: 900px; }
+  .tsv { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); }
+  .tsv .ln path { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 1; }
+  .tsv text { dominant-baseline: central; fill: var(--dim); font-size: 15px; font-weight: 600; transition: fill .45s ease; }
+  .tsv .rt0 { fill: var(--text); }
+  .tsv .rtt { fill: var(--black); font-weight: 800; text-anchor: middle; font-size: 15px; }
+  .tA .tsv .a, .tD .tsv .d { fill: var(--green); font-weight: 800; }
+  .tls { display: none; }
+  .deck:not([data-dir="t"]) .s.on.tr .tsv .ln path { animation: draw .9s ease-out backwards; animation-delay: .5s; }
+  .deck:not([data-dir="t"]) .s.on.tr .tsv text, .deck:not([data-dir="t"]) .s.on.tr .tls { animation: fade .6s ease backwards; animation-delay: .35s; }
+  .deck:not([data-dir="t"]) .s.on.tA .tsv .a, .deck:not([data-dir="t"]) .s.on.tD .tsv .d { animation: fade .6s ease .35s backwards, hl-on .6s ease 1.5s backwards; }
+  /* 공격 ↔ 수비: 나무는 그대로, 초록만 옮겨 감 */
+  .deck[data-dir="t"] .s.on, .deck[data-dir="t"] .s.on h2 { animation: none; }
+  .deck[data-dir="t"] .s.out { animation: none; visibility: hidden; }
+  .deck[data-dir="t"] .s.tA.on .tsv .a, .deck[data-dir="t"] .s.tD.on .tsv .d { animation: hl-on .6s ease .1s backwards; }
+  .deck[data-dir="t"] .s.tA.on .tsv .d, .deck[data-dir="t"] .s.tD.on .tsv .a { animation: hl-off .5s ease backwards; }
+  .deck[data-dir="t"] .s.tA.on .tls .a, .deck[data-dir="t"] .s.tD.on .tls .d { animation: hl-on-c .6s ease .1s backwards; }
+  .deck[data-dir="t"] .s.tA.on .tls .d, .deck[data-dir="t"] .s.tD.on .tls .a { animation: hl-off-c .5s ease backwards; }
+  .deck[data-dir="t"] .s.on .tag { animation: flip .5s var(--ease-x) backwards; }
+  @keyframes hl-on { from { fill: var(--dim); } } @keyframes hl-off { from { fill: var(--green); } }
+  @keyframes hl-on-c { from { color: var(--dim); } } @keyframes hl-off-c { from { color: var(--green); } }
+  @keyframes flip { from { opacity: 0; transform: rotateX(90deg); } }
+  @media (max-width: 760px) {
+    .tsv { display: none; }
+    .tls, .tls ul { display: block; margin: 0; padding: 0; list-style: none; text-align: left; }
+    .tree { max-width: 360px; }
+    .tls ul { margin-left: 7px; padding-left: 12px; border-left: 1px solid var(--line-strong); }
+    .tls li { padding: 3px 0; }
+    .tls ul > li { position: relative; }
+    .tls ul > li::before { content: ""; position: absolute; left: -12px; top: 13px; width: 8px; border-top: 1px solid var(--line-strong); }
+    .tls .n { color: var(--dim); font-size: 14px; font-weight: 600; transition: color .45s ease; }
+    .tls .sub { display: block; font-size: 12.5px; font-weight: 500; line-height: 1.45; word-break: keep-all; }
+    .tls .rt1 { color: var(--text); font-weight: 800; }
+    .tA .tls .a, .tD .tls .d { color: var(--green); font-weight: 800; }
+    .tA .tls .sub.a, .tD .tls .sub.d { font-weight: 600; }
+    .tag { height: 32px; font-size: 15px; padding: 0 14px; }
+  }
+  @media (max-width: 600px) {
+    .cir { width: clamp(118px, 36vw, 150px); }
+    .quad .cir { width: 72px; } .quad .cir b { font-size: 11.5px; } .quad { gap: 2px; } .quad .xx { font-size: 15px; }
+    .pc3 { gap: 6px; } .pbx { padding: 12px 8px; } .pbx b { font-size: 15px; padding-bottom: 8px; margin-bottom: 8px; } .pbx li { font-size: 12px; }
+  }
+
+  /* 2 · 공격 + 수비: 고객 관리 → 세로선 → 공격(위) → 수비(아래) (12/7 위아래로) */
+  .s2 .fig { display: flex; flex-direction: column; align-items: center; max-width: 440px; }
   .root { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border: 1.5px solid var(--text); border-radius: 999px; font-size: clamp(16px, 2vw, 19px); font-weight: 700; }
-  .br { display: block; width: 100%; height: clamp(36px, 7vh, 56px); }
-  .br path, .mg path { fill: none; stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; }
-  .cd { margin: 0 6px; padding: clamp(16px, 3vh, 24px) 12px; border: 1px solid var(--btn-line); border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .vl { display: block; width: 1.5px; height: clamp(22px, 4vh, 36px); background: var(--line-strong); }
+  .two { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .cd { padding: clamp(14px, 2.4vh, 22px) 12px; border: 1px solid var(--btn-line); border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .cd b { font-size: clamp(24px, 3.6vw, 34px); font-weight: 800; }
   .cd span { font-size: clamp(14px, 1.8vw, 17px); font-weight: 600; word-break: keep-all; }
   .cd small { color: var(--dim); font-size: 12px; font-weight: 500; }
+  .cd .cl { color: var(--dim); font-size: 13.5px; font-weight: 500; word-break: keep-all; }
   .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
   .tags em { font-style: normal; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 12px; font-weight: 500; white-space: nowrap; }
   .s.on .root { animation: pop .55s var(--ease-x) .2s backwards; }
-  .s.on .two .cd:first-child { animation: split-l .9s var(--ease-x) .55s backwards; }
-  .s.on .two .cd:last-child { animation: split-r .9s var(--ease-x) .55s backwards; }
-  .s.on .tags em { animation: up .5s var(--ease-x) backwards; animation-delay: calc(1.15s + var(--i) * .1s); }
-  @keyframes split-l { from { opacity: 0; transform: translateX(45%) scale(.8); } }
-  @keyframes split-r { from { opacity: 0; transform: translateX(-45%) scale(.8); } }
+  .s.on .two .cd:first-child { animation: up .7s var(--ease-x) .7s backwards; }
+  .s.on .two .cd:last-child { animation: up .7s var(--ease-x) 1.55s backwards; }
+  .s.on .tags em { animation: up .5s var(--ease-x) backwards; animation-delay: calc(1.05s + var(--i) * .1s); }
 
   /* 3 · 최저선: 화면을 가로지르는 선 */
-  .eng { color: var(--dim); font-size: clamp(11px, 1.3vw, 13px); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
   .bleed { width: 100vw; position: relative; }
   .wv { display: block; width: 100%; height: clamp(80px, 16vh, 130px); }
   .wv path { fill: none; stroke: var(--line-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -113,8 +207,13 @@
   /* 강조: 선이 한 번 굵어짐 */
   .s.on .floor { animation: growx 1s var(--ease-x) .35s backwards, thump .7s var(--ease) 2.75s; }
   @keyframes thump { 25% { transform: scaleY(3); } }
-  .s.on .wv { animation: wipe-r 1.6s ease-in-out 1.1s backwards; }
-  .below { margin-top: clamp(14px, 3vh, 24px); font-size: clamp(17px, 2.4vw, 24px); font-weight: 700; }
+  /* (12/7) 곡선은 JS(drawWave)가 펜 끝 점과 함께 왼쪽→오른쪽으로 그림 */
+  .s3 .wv { clip-path: inset(0 100% 0 0); }
+  .pen { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 4px rgba(242,242,242,.14), 0 0 14px rgba(242,242,242,.45); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  /* (12/7) 글자 윗변이 초록 선 밑면에 붙어 매달림 */
+  .below { margin: 0; padding: 0; color: var(--green); font-size: clamp(17px, 2.4vw, 24px); font-weight: 700; line-height: 1; margin-top: -.055em; }   /* Pretendard: line-height 1이면 줄 윗변 = 기준선 위 .855em, 한글 윗변 = .80em → .055em 끌어올려 선 밑면에 닿게 */
+  .s.on .below { animation: hang .55s cubic-bezier(.3, 1.4, .5, 1) 2.8s backwards; }
+  @keyframes hang { from { opacity: 0; transform: translateY(-.5em); clip-path: inset(.5em 0 0 0); } to { clip-path: inset(-20% -5% -20% -5%); } }
 
   /* 4 · 판단 순서: 아래(1)부터 쌓임 */
   .stack { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
@@ -124,88 +223,135 @@
   .b1 { border: 1.5px solid var(--text); }
   .b2 { width: 82%; border: 1px solid var(--line-strong); }
   .b2 i { color: var(--dim); }
-  .b1 { transform-origin: 50% 100%; }
-  .s.on .b1 { animation: drop .6s cubic-bezier(.3, 1.3, .5, 1) .35s backwards, squash .4s ease 1.5s; }
-  @keyframes squash { 35% { transform: scaleY(.93); } }
-  .s.on .b2 { animation: drop .6s cubic-bezier(.3, 1.3, .5, 1) 1.05s backwards; }
+  /* (12/7) 1등이 위: 회원님 안전이 먼저 떨어져 자리 잡고, 브랜드 경험이 아래에서 올라옴 */
+  .b1 { transform-origin: 50% 50%; }
+  .s.on .b1 { animation: drop .6s cubic-bezier(.3, 1.3, .5, 1) .35s backwards, crown .5s ease 1.6s; }
+  @keyframes crown { 40% { transform: scale(1.04); border-color: var(--green); } }
+  .s.on .b2 { animation: rise .55s var(--ease) 1.05s backwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
   @keyframes drop { from { opacity: 0; transform: translateY(-48px); } }
 
   /* 5 · 수비 4영역 */
   .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 720px; text-align: left; }
-  .ar { padding: clamp(14px, 2.6vh, 22px) 20px; border: 1px solid var(--btn-line); border-radius: 14px; }
+  .ar { position: relative; overflow: hidden; isolation: isolate; padding: clamp(14px, 2.6vh, 22px) 20px; border: 1px solid var(--btn-line); border-radius: 14px; background: var(--bg); }
   .ar i { display: block; font-style: normal; color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
   .ar b { display: block; margin-top: 4px; font-size: clamp(18px, 2.4vw, 23px); font-weight: 800; }
   .ar span { display: block; margin-top: 4px; color: var(--dim); font-size: clamp(13px, 1.6vw, 15px); font-weight: 500; }
+  .ar i, .ar b, .ar span { text-shadow: 0 1px 10px rgba(9, 8, 14, .85); }
+  /* (12/7) 카드 사진: 오른쪽에 두고 왼쪽(글자 쪽)으로 갈수록 투명. 흑백으로 눌러 초록 포인트는 제목 숫자 하나만 */
+  .ar .ph { position: absolute; margin: 0; top: 0; right: 0; bottom: 0; width: 64%; z-index: -1; pointer-events: none; }
+  .ar .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); filter: grayscale(1) brightness(.62) contrast(1.05); transition: filter .3s ease;
+    -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.3) 65%, transparent 100%); mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.3) 65%, transparent 100%); }
+  .ar.tipon .ph img { filter: grayscale(1) brightness(.8) contrast(1.05); }
   .s.on .ar { animation: card .8s var(--ease-x) backwards; animation-delay: calc(.35s + var(--i) * .45s); }
+  .s.on .ar .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.35s + var(--i) * .45s); }
   @keyframes card { from { opacity: 0; transform: translateY(28px) scale(.97); } }
-  @media (max-width: 600px) { .areas { grid-template-columns: 1fr; gap: 8px; } .ar { padding: 12px 16px; } .ar b { display: inline; margin: 0 8px 0 0; } .ar i { display: inline; margin-right: 8px; } .ar span { margin-top: 3px; } }
+  @keyframes zoom { from { opacity: 0; transform: scale(1.14); } }
+  @media (max-width: 600px) { .areas { grid-template-columns: 1fr; gap: 8px; } .ar { padding: 12px 16px; } .ar b { display: inline; margin: 0 8px 0 0; } .ar i { display: inline; margin-right: 8px; } .ar span { margin-top: 3px; } .ar .ph { width: 58%; } }
 
-  /* 6 · 예시: 기구 — 기준 칸이 차고, 판정이 붙음 */
+  /* 6 · 예시: 기구 (12/7 두 장으로 나눔) A: 등급별로 빠져도 되는 칸 · B: 빠진 칸이 허용을 넘는지로 판정 */
+  .lgd { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; color: var(--dim); font-size: 13px; font-weight: 500; }
+  .lgd span { display: inline-flex; align-items: center; gap: 7px; }
+  .lgd i { display: inline-block; width: 10px; height: 18px; border-radius: 3px; background: var(--text); }
+  .lgd i.ok { background: none; border: 1.5px dashed var(--green); }
+  .lgd i.e { background: none; border: 1.5px dashed var(--line-strong); }
   .rows { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 600px; text-align: left; }
-  .rw { display: grid; grid-template-columns: 11em 1fr auto; align-items: center; gap: 10px 14px; }
-  .rw .lb { font-size: clamp(14px, 1.8vw, 16px); font-weight: 600; word-break: keep-all; }
+  .rw { display: grid; grid-template-columns: 10em 232px auto; justify-content: center; align-items: center; gap: 10px 18px; }
+  .lb { font-size: clamp(15px, 1.9vw, 17px); font-weight: 700; word-break: keep-all; }
+  .lb small { display: block; margin-bottom: 2px; color: var(--dim); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
   .slots { display: flex; gap: 4px; }
-  .slots i { width: clamp(10px, 1.6vw, 14px); height: clamp(18px, 3vh, 24px); border-radius: 3px; background: var(--text); }
-  .slots i.e { background: none; border: 1.5px dashed var(--line-strong); }
+  .slots i { flex: none; width: clamp(10px, 1.6vw, 14px); height: clamp(18px, 3vh, 24px); border-radius: 3px; background: var(--text); }
+  .slots i.e, .slots i.ok { background: none; border: 1.5px dashed var(--line-strong); }
+  .slots i.ok { border-color: var(--green); }
   .s.on .slots i { animation: fade .25s ease backwards; animation-delay: calc(var(--rd) + var(--k) * 70ms); }
-  /* 빈 칸: 하나가 빠져나감 */
+  /* A: 빠져도 되는 칸은 흰 칸으로 들어왔다가 초록 점선으로 비워짐 */
+  .s.on .slots i.ok:not(.e) { animation: fade .25s ease backwards, unfill .45s ease backwards; animation-delay: calc(var(--rd) + var(--k) * 70ms), calc(var(--rd) + var(--n) * 70ms + .15s); }
+  @keyframes unfill { from { background: var(--text); border-color: var(--text); } }
+  /* B: 빠진 칸 하나하나가 빠져나감 */
   .slots i.e { position: relative; }
   .slots i.e::after { content: ""; position: absolute; inset: -1.5px; border-radius: 3px; background: var(--text); opacity: 0; }
   .s.on .slots i.e::after { animation: slip .55s cubic-bezier(.5, 0, .75, 0) backwards; animation-delay: calc(var(--rd) + var(--n) * 70ms + .1s); }
   @keyframes slip { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(18px) rotate(10deg); } }
+  .alw { text-align: left; font-size: clamp(16px, 2vw, 19px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .alw small { margin-left: 6px; color: var(--dim); font-size: 12px; font-weight: 500; }
+  .s.on .alw { animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--rd) + var(--n) * 70ms + .45s); }
+  .jr { display: flex; flex-direction: column; gap: 8px; }
+  .jr .lb { font-size: 14px; }
+  .jr .ln { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .cmp { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .cmp b { font-weight: 800; }
+  .cmp i { font-style: normal; color: var(--dim); }
+  .cmp em { font-style: normal; color: var(--dim); }
+  .cmp em b { color: var(--text); font-weight: 700; }
+  .cmp .ov { text-decoration: underline; text-underline-offset: 3px; }
+  .s.on .cmp { animation: up .45s var(--ease-x) backwards; animation-delay: calc(var(--rd) + var(--n) * 70ms + .5s); }
   .vd { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 14px; font-weight: 700; white-space: nowrap; }
   .vd small { font-size: 12px; font-weight: 500; }
   .vd.v1 { background: var(--text); border-color: var(--text); color: var(--black); }
   .vd.v2 { border-color: var(--text); }
   .vd.v3 { color: var(--dim); }
-  .s.on .vd { animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--rd) + var(--n) * 70ms + var(--vx, .15s)); }
+  .s.on .vd { animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--rd) + var(--n) * 70ms + var(--vx, .8s)); }
   .s.on .vd.v1 { animation-name: pop-hard; animation-duration: .6s; }
   @keyframes pop { from { opacity: 0; transform: scale(.7); } }
   @keyframes pop-hard { 0% { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.12); } }
-  .grades { width: 100%; max-width: 600px; margin-top: clamp(6px, 2vh, 16px); padding-top: clamp(14px, 3vh, 22px); border-top: 1px solid var(--line); text-align: left; }
-  .grades > p { margin-bottom: 10px; color: var(--dim); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
-  .gr { display: grid; grid-template-columns: 6em 1fr 4.2em; align-items: center; gap: 12px; height: 30px; font-size: 14px; font-weight: 600; }
-  .gr em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
-  .tr { position: relative; height: 8px; border-radius: 4px; background: var(--line); }
-  .tr i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 4px; background: var(--text); transform-origin: 0 50%; transform: scaleX(var(--w)); }
-  .tr b { position: absolute; left: 0; top: -5px; width: 3px; height: 18px; border-radius: 2px; background: var(--green); }
-  .s.on .tr i { animation: grow0 .8s var(--ease-x) backwards; animation-delay: var(--d); }
-  @keyframes grow0 { from { transform: scaleX(0); } }
-  .s.on .tr b { animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) 2.85s backwards; }
-  @media (max-width: 600px) { .rw { grid-template-columns: 1fr auto; gap: 6px 10px; } .rw .lb { grid-column: 1 / -1; } .rows { gap: 12px; } }
+  @media (max-width: 600px) {
+    .rw { grid-template-columns: 1fr auto; justify-content: stretch; gap: 6px 10px; } .alw { text-align: right; } .rw .lb { grid-column: 1 / -1; } .rows { gap: 16px; }
+    .slots { gap: 3px; } .slots i { width: 11px; }
+    .jr .ln { gap: 8px 10px; } .jr .slots { flex-basis: 100%; }
+  }
 
-  /* 7 · 누가 확인하나 */
-  .src { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .nd { margin: 0 6px; padding: clamp(14px, 2.6vh, 20px) 6px; border: 1px solid var(--btn-line); border-radius: 14px; display: flex; flex-direction: column; gap: 4px; }
-  .nd b { font-size: clamp(16px, 2.6vw, 26px); font-weight: 800; word-break: keep-all; }
-  .nd span { color: var(--dim); font-size: clamp(12px, 1.5vw, 14px); font-weight: 500; word-break: keep-all; }
-  .mg { display: block; width: 100%; height: clamp(48px, 9vh, 72px); }
-  .cells { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .c { margin: 0 6px; height: clamp(48px, 8vh, 64px); display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--text); border-radius: 12px; color: var(--text); font-size: clamp(16px, 2.2vw, 20px); font-weight: 800; }
-  .c3 { border-color: var(--green); color: var(--green); }
-  .s.on .c { animation: lit .55s var(--ease-x) backwards; animation-delay: calc(1.25s + var(--i) * .4s); }
+  /* 9 · 어떻게 확인하나: 신호 → 비비 → 사업운영실 판정 → 운영지원팀 실사 (12/7 한 줄 흐름) */
+  .flw { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr 34px 1fr; align-items: start; width: 100%; max-width: 980px; text-align: left; --bh: clamp(150px, 22vh, 176px); }
+  .bx { min-height: var(--bh); padding: 16px 14px; border: 1px solid var(--btn-line); border-radius: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .bx i { font-style: normal; color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+  .bx b { font-size: clamp(18px, 1.9vw, 22px); font-weight: 800; word-break: keep-all; }
+  .bx span { color: var(--dim); font-size: 14px; font-weight: 500; line-height: 1.45; word-break: keep-all; }
+  .pls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .pls em { font-style: normal; display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pls em.ok { border-color: var(--green); color: var(--green); }
+  .aw { height: var(--bh); display: grid; place-items: center; }
+  .aw svg { width: 26px; height: 14px; overflow: visible; }
+  .aw path { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .rt { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding-left: 2px; }
+  .rt span { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .rt svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .s.on .bx { animation: lit .55s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .6s); }
+  .s.on .bx b { animation: fade .4s ease backwards; animation-delay: calc(.3s + var(--i) * .6s); }
+  .s.on .aw path { animation: draw .4s ease-out backwards; animation-delay: calc(.6s + var(--i) * .6s); }
+  .s.on .pls em { animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(1.65s + var(--k) * .12s); }
+  .s.on .rt span { animation: up .45s var(--ease-x) backwards; animation-delay: calc(2.75s + var(--k) * .15s); }
   @keyframes lit { from { border-color: var(--line); color: var(--line-strong); transform: scale(.94); } }
+  @media (max-width: 760px) {
+    .flw { grid-template-columns: 1fr; max-width: 360px; --bh: auto; }
+    .bx { min-height: 0; padding: 10px 14px; gap: 2px; }
+    .bx b { font-size: 17px; } .bx span { font-size: 13px; } .bx i { display: none; }
+    .pls { margin-top: 6px; }
+    .aw { height: 20px; } .aw svg { transform: rotate(90deg); width: 16px; height: 10px; }
+    .rt { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 4px; }
+  }
 
-  /* 8 · 표준이 바뀌는 길: 고리가 한 바퀴씩 돎 */
-  .ring { position: relative; width: min(100%, 440px, 52vh); aspect-ratio: 1; --r: 27%; }
-  .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .ring circle { fill: none; stroke: var(--line-strong); stroke-width: .5; stroke-dasharray: 1; }
-  .s.on .ring circle { animation: draw 1.1s linear .3s backwards; }
-  .st { position: absolute; left: calc(50% + var(--x) * var(--r)); top: calc(50% + var(--y) * var(--r)); width: 0; height: 0; }
-  .st i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--text); border-radius: 50%; background: var(--bg); font-style: normal; font-size: 14px; font-weight: 800; }
-  .st span { position: absolute; width: 7.4em; font-size: clamp(12px, 1.7vw, 15px); font-weight: 600; line-height: 1.35; word-break: keep-all; }
-  .st.t span { left: -3.7em; bottom: 26px; text-align: center; }
-  .st.r span { left: 26px; top: -.7em; text-align: left; }
-  .st.l span { right: 26px; top: -.7em; text-align: right; }
-  .st.b span { left: -3.7em; top: 26px; text-align: center; }
-  .s.on .st span { animation: up .5s var(--ease-x) backwards; animation-delay: calc(.45s + var(--i) * .275s); }
-  .orb { position: absolute; inset: 0; pointer-events: none; }
-  .orb::before { content: ""; position: absolute; left: 50%; top: calc(50% - var(--r)); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--green); }
-  .s.on .orb { animation: fade .3s ease 1.4s backwards, spin 7.5s linear 1.6s infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .s.on .st i { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards, blink 7.5s linear infinite; animation-delay: calc(.3s + var(--i) * .275s), calc(1.6s + var(--i) * 1.875s); }
-  @media (max-width: 600px) { .ring { --r: 22%; } .ring svg { transform: scale(.8148); } .ring circle { stroke-width: .6; } .st span { width: 6.2em; } .st.t span, .st.b span { left: -3.1em; } }   /* 휴대폰: 고리를 줄여 양옆 글자가 화면 밖으로 안 나가게 */
-  @keyframes blink { 0%, 7% { background: var(--text); color: var(--black); } 11%, 100% { background: var(--bg); color: var(--text); } }
+  /* 10 · 표준의 점진적 상향 조정: 한 바퀴(1→2→3) 돌 때마다 한 칸 높은 곳의 'SOP 설정'으로 (12/7) */
+  .spw { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 3vh, 26px); width: 100%; }
+  .sp { position: relative; width: min(100%, 520px, 62vh * 1.064); aspect-ratio: 400 / 376; }
+  .sp svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sp .cv { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
+  .sp .stp { fill: none; stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .sp .nd { position: absolute; left: var(--x); top: var(--y); width: 28px; height: 28px; margin: -14px 0 0 -14px; display: grid; place-items: center; border: 1.5px solid var(--text); border-radius: 50%; background: var(--bg); font-style: normal; font-size: 13px; font-weight: 800; }
+  .sp .vv { position: absolute; left: var(--x); top: var(--y); color: var(--dim); font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+  .sp .vv.g { color: var(--green); }
+  .s.on .sp .cv { animation: draw 3.0s linear 0.35s backwards; }
+  .s.on .sp .nd { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: var(--t); }
+  .s.on .sp .vv { animation: up .45s var(--ease-x) backwards; animation-delay: var(--t); }
+  .s.on .sp .tr1 { animation: fade .3s ease backwards .2s; }
+  .s.on .sp .tr2, .s.on .sp .rs1 { animation: stepup .5s var(--ease-x) backwards; animation-delay: 1.70s; }
+  .s.on .sp .tr3, .s.on .sp .rs2 { animation: stepup .5s var(--ease-x) backwards; animation-delay: 3.20s; }
+  @keyframes stepup { from { opacity: 0; transform: translateY(14px); } }
+  .lgn { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .lgn .st { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border: 1px solid var(--btn-line); border-radius: 999px; font-size: clamp(14px, 1.7vw, 16px); font-weight: 700; white-space: nowrap; }
+  .lgn .st i { width: 28px; height: 28px; display: grid; place-items: center; border: 1.5px solid var(--text); border-radius: 50%; font-style: normal; font-size: 13px; font-weight: 800; }
+  .s.on .lgn .st { animation: up .5s var(--ease-x) backwards; animation-delay: var(--t); }
+  .lgn .st.tipon { border-color: var(--text); }
+  @media (max-width: 600px) { .sp .nd { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 12px; } .lgn { gap: 6px; } .lgn .st { height: 36px; padding: 0 11px 0 4px; font-size: 13px; gap: 6px; } .lgn .st i { width: 24px; height: 24px; font-size: 12px; } }
 
   /* 9 · 어디서 찾나 */
   .find { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 640px; }
@@ -233,20 +379,19 @@
   .end > span { display: block; }
   /* 줄 → 밑줄 → 로고 */
   .s.on .end > span { animation: mask .95s var(--ease-x) backwards; animation-delay: calc(.2s + var(--i) * .35s); }
-  .s.on .end .u::after { animation: growx .8s var(--ease-x) 1.45s backwards; }
+  .s.on .end .u { animation: fill-up 1.1s cubic-bezier(.45, .05, .35, 1) 1.45s backwards, boing .7s cubic-bezier(.3, 1.6, .5, 1) 2.55s; }
   .s.on.s10 .lg { animation: sign 1.1s var(--ease-x) 2.1s backwards; }
   @keyframes sign { from { opacity: 0; transform: translateY(10px) scale(.94); } }
 
   /* (12/7) 설명 카드 */
   [data-tip] { cursor: help; transition: border-color .2s, background-color .2s, color .2s; }
   [data-tip]:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  .rw[data-tip], .gr[data-tip] { margin: 0 -8px; padding: 0 8px; border-radius: 8px; }
-  .rw[data-tip] { padding-block: 4px; }
-  .cd.tipon, .ar.tipon, .nd.tipon, .fd.tipon, .b2.tipon { border-color: var(--text); }
+  .rw[data-tip], .jr[data-tip] { margin: 0 -8px; padding: 4px 8px; border-radius: 8px; }
+  .tag.tipon, .cd.tipon, .ar.tipon, .bx.tipon, .fd.tipon, .b2.tipon { border-color: var(--text); }
   .st:focus-visible { outline: 0; } .st:focus-visible i { outline: 2px solid #fff; outline-offset: 3px; }
   .st.tipon span { color: #fff; }
   .st.tipon i { box-shadow: 0 0 0 5px rgba(255, 255, 255, .14); }
-  .c.tipon, .rw.tipon, .gr.tipon, .b1.tipon { background: var(--box); }
+  .c.tipon, .rw.tipon, .jr.tipon, .b1.tipon { background: var(--box); }
   .tip { position: fixed; left: 0; top: 0; z-index: 5; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 10px 14px; border: 1px solid var(--btn-line); border-radius: 12px; background: var(--box); color: var(--text); font-size: 13.5px; font-weight: 500; line-height: 1.55; text-align: left; white-space: pre-line; word-break: keep-all; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(8px) scale(.96); transform-origin: var(--ox, 50%) 100%; transition: opacity .18s ease, transform .3s var(--ease-x), visibility 0s .3s; }
   .tip.dn { transform-origin: var(--ox, 50%) 0; transform: translateY(-8px) scale(.96); }
   .tip.show { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .3s var(--ease-x); }
@@ -275,20 +420,119 @@
   <section class="s s1">
     <img class="lg a-up" src="tb-logo.svg" alt="TEAM BUTFIT" width="151" height="90">
     <div>
-      <h1 class="a-mk" style="--d:.12s">SOP 설명</h1>
-      <i class="ul" style="margin:16px auto 0"></i>
+      <h1 class="a-mk" style="--d:.12s"><span>모든 지점이 </span><span>하나의 팀버핏이 될 수 있도록.</span></h1>
+      <p class="eng a-fd" style="--d:.75s"><b>S</b>tandard <b>O</b>perating <b>P</b>rocedure</p>
     </div>
-    <p class="lead a-up" style="--d:.7s">어느 지점에서든,<br>회원님이 다치지 않고 같은 팀버핏을.</p>
+  </section>
+
+  <section class="s sp1">
+    <h2>TB 지점을 이루는 두 가지 큰 틀</h2>
+    <div class="duo"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
+  </section>
+
+  <section class="s sp2">
+    <h2>우리가 정의하는 제품</h2>
+    <div class="pd">
+      <svg class="arc" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M250 40C250 2 50 2 50 40"/><path d="M250 40C250 16 150 16 150 40"/></svg>
+      <div class="pc3">
+        <div class="pbx" style="--i:0"><b>시설</b><ul><li>압도적 규모의 공간</li><li>다양한 기구</li></ul></div>
+        <div class="pbx" style="--i:1"><b>콘텐츠</b><ul><li>Curriculum</li><li>Community</li><li>특화된 Personal Care</li></ul></div>
+        <div class="pbx" style="--i:2"><b>시스템</b><ul><li>고객 케어 서비스</li><li>뛰어난 UX</li></ul></div>
+      </div>
+    </div>
+    <p class="sub2 a-fd" style="--d:2.4s">시설과 콘텐츠, 그걸 이어 주는 시스템.</p>
+  </section>
+
+  <section class="s sp3">
+    <h2>우리가 정의하는 운영</h2>
+    <div class="duo"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-1</i><b>HR</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-2</i><b>수익관리</b></div></div>
+  </section>
+
+  <section class="s sp4">
+    <h2>HR이 잘된다는 것</h2>
+    <div class="lead2">
+      <div class="duo quad"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>채용</b></div><span class="xx" style="--d:.7s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>교육</b></div><span class="xx" style="--d:1.15s">×</span><div class="cir" style="--i:2"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>목표 설정과<br>일하는 방식</b></div><span class="xx" style="--d:1.6s">×</span><div class="cir" style="--i:3"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>평가와<br>보상</b></div></div>
+      <i class="bl" aria-hidden="true"></i>
+      <p class="sub2 a-fd" style="--d:2.5s">인사팀·SV팀 주도.</p>
+    </div>
+  </section>
+
+  <section class="s sp5">
+    <h2>수익관리</h2>
+    <div class="eqn">
+      <p class="f1">매출 − 비용 &gt; 0</p>
+      <p class="f2">(매출 = 신규 + 재등록)</p>
+      <i class="ve" aria-hidden="true"></i>
+      <p class="f3">고객 관리</p>
+    </div>
+  </section>
+
+  <section class="s tr tA">
+    <h2>고객 관리가 잘된다는 것</h2>
+    <p class="tag" data-tip="우리가 먼저 회원님을 보는 것.">공격</p>
+    <div class="tree">
+      <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
+      <ul class="tls">
+          <li><span class="n rt1">매출</span>
+            <ul>
+              <li><span class="n">신규 매출</span>
+                <ul>
+                  <li><span class="n d">노출</span><span class="n d sub">온라인·오프라인</span></li>
+                  <li><span class="n d">유입</span><span class="n d sub">온라인·오프라인</span></li>
+                  <li><span class="n a">전환</span><span class="n a sub">온라인·오프라인</span></li>
+                </ul></li>
+              <li><span class="n">재등록 매출</span><span class="n sub">= 회원님 만족·회원님 감동</span>
+                <ul>
+                  <li><span class="n d">제품 관리</span></li>
+                  <li><span class="n d">공간, 환경 관리</span></li>
+                  <li><span class="n a">회원 관리</span>
+                    <ul>
+                      <li><span class="n d">기본 Attitude</span><span class="n d sub">VOC·CS Attitude</span></li>
+                      <li><span class="n a">회원 시기별 관리</span><span class="n a sub">첫 방문·초기 케어·비활성화 케어·재등록 케어·휴면 케어</span></li>
+                    </ul></li>
+                </ul></li>
+            </ul></li>
+        </ul>
+    </div>
+  </section>
+
+  <section class="s tr tD">
+    <h2>고객 관리가 잘된다는 것</h2>
+    <p class="tag" data-tip="회원님이 먼저 우리를 보는 것.">수비</p>
+    <div class="tree">
+      <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
+      <ul class="tls">
+          <li><span class="n rt1">매출</span>
+            <ul>
+              <li><span class="n">신규 매출</span>
+                <ul>
+                  <li><span class="n d">노출</span><span class="n d sub">온라인·오프라인</span></li>
+                  <li><span class="n d">유입</span><span class="n d sub">온라인·오프라인</span></li>
+                  <li><span class="n a">전환</span><span class="n a sub">온라인·오프라인</span></li>
+                </ul></li>
+              <li><span class="n">재등록 매출</span><span class="n sub">= 회원님 만족·회원님 감동</span>
+                <ul>
+                  <li><span class="n d">제품 관리</span></li>
+                  <li><span class="n d">공간, 환경 관리</span></li>
+                  <li><span class="n a">회원 관리</span>
+                    <ul>
+                      <li><span class="n d">기본 Attitude</span><span class="n d sub">VOC·CS Attitude</span></li>
+                      <li><span class="n a">회원 시기별 관리</span><span class="n a sub">첫 방문·초기 케어·비활성화 케어·재등록 케어·휴면 케어</span></li>
+                    </ul></li>
+                </ul></li>
+            </ul></li>
+        </ul>
+    </div>
   </section>
 
   <section class="s s2">
     <h2>고객 관리 = 공격 + 수비</h2>
     <div class="fig">
       <div class="root a-up" style="--d:.2s">고객 관리</div>
-      <svg class="br a-wd" style="--d:.45s" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V26H100V56"/><path d="M200 26H300V56"/></svg>
+      <i class="vl a-wd" style="--d:.45s" aria-hidden="true"></i>
       <div class="two">
-        <div class="cd" data-tip="지향점이라 SOP가 아닌 고객관리 매뉴얼에서 다룸.&#10;7대 케어콜·4대 대면톡·핵심 케어."><b>공격</b><span>더 잘하기</span><small>지향점</small><div class="tags"><em style="--i:0">시팅톡</em><em style="--i:1">케어콜</em><em style="--i:2">핵심 케어</em></div></div>
-        <div class="cd" data-tip="SOP가 다루는 쪽.&#10;지점에 요구하는 것은 이 최저선 이상."><b class="g">수비</b><span>떨어지면 안 되는 선</span><small>최저선</small></div>
+        <div class="cd" data-tip="회원님마다·상황마다 다름. 원맨쇼가 가능함.&#10;SOP가 아닌 고객관리 매뉴얼에서 다룸(7대 케어콜·4대 대면톡·핵심 케어)."><b>공격</b><span>더 잘하기</span><small>지향점</small><p class="cl">우리가 먼저 회원님을 보는 것.</p><div class="tags"><em style="--i:0">시팅톡</em><em style="--i:1">케어콜</em><em style="--i:2">핵심 케어</em></div></div>
+        <div class="cd" data-tip="혼자서는 할 수 있는 게 없음. 철저한 협동 플레이. 조직이 커질수록 중요해짐.&#10;SOP가 다루는 쪽. 지점에 요구하는 것은 이 최저선 이상."><b class="g">수비</b><span>떨어지면 안 되는 선</span><small>최저선</small><p class="cl">회원님이 먼저 우리를 보는 것.</p></div>
       </div>
     </div>
   </section>
@@ -296,70 +540,82 @@
   <section class="s s3">
     <div>
       <h2>SOP = 최저선이 있는 기준</h2>
-      <p class="eng a-fd" style="--d:.3s; margin-top:10px">Standard Operating Procedure</p>
+      <p class="eng a-fd" style="--d:.3s; margin-top:10px"><b>S</b>tandard <b>O</b>perating <b>P</b>rocedure</p>
     </div>
     <div class="bleed">
       <svg class="wv" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 10 190 8 290 52S430 118 520 118S650 22 760 34S890 118 960 118S1110 40 1200 24"/></svg>
       <div class="floor"></div>
+      <p class="below">이 밑으로는 내려가지 않는다.</p>
+      <i class="pen" aria-hidden="true"></i>
     </div>
-    <p class="below a-up" style="--d:2.85s">이 밑으로는 내려가지 않는다.</p>
   </section>
 
   <section class="s s4">
     <h2>판단 순서</h2>
     <div class="stack">
-      <div class="blk b2" data-tip="지켜지지 않았을 때&#10;브랜드 경험을 얼마나 해치는가로 판단."><i>2</i><span>브랜드 경험</span></div>
       <div class="blk b1" data-tip="안전 품목은 1개만 모자라도 미흡.&#10;채워질 때까지 그 자리는 쓰지 않음."><i class="g">1</i><span>회원님 안전</span></div>
+      <div class="blk b2" data-tip="지켜지지 않았을 때&#10;브랜드 경험을 얼마나 해치는가로 판단."><i>2</i><span>브랜드 경험</span></div>
     </div>
   </section>
 
   <section class="s s5">
+    <!-- 카드 사진: 팀버핏 지점 사진 br-1(가산)·br-10·br-3·br-4(마곡)을 잘라 흑백 처리 -->
     <h2>수비 <span class="g cn" data-to="4" data-fr="1" data-lin data-d=".35" data-du="1.35">4</span>영역</h2>
     <div class="areas">
-      <div class="ar" style="--i:0" data-tip="비비 비정기 점검 분류: 위생.&#10;지점마다 사진 촬영 1 + 확인 후 댓글 1."><i>01</i><b>공간 환경 관리</b><span>위생·청결, 오픈·마감</span></div>
-      <div class="ar" style="--i:1" data-tip="비비 비정기 점검 분류: 기구·VM.&#10;기구는 품목 등급별 허용 부족으로 판정."><i>02</i><b>제품 관리</b><span>기구·소도구, VM</span></div>
-      <div class="ar" style="--i:2" data-tip="비비가 VOC 봇 글에 반응해&#10;처리·후속까지 맡음."><i>03</i><b>고객 응대</b><span>VOC 처리</span></div>
-      <div class="ar" style="--i:3"><i>04</i><b>유입 관리</b><span>첫 문의·첫 방문 응대</span></div>
+      <div class="ar" style="--i:0" data-tip="비비 비정기 점검 분류: 위생.&#10;지점마다 사진 촬영 1 + 확인 후 댓글 1."><span class="ph" aria-hidden="true"><img src="sop-space.jpg" alt="" style="--op:50% 70%"></span><i>01</i><b>공간 환경 관리</b><span>위생·청결, 오픈·마감</span></div>
+      <div class="ar" style="--i:1" data-tip="비비 비정기 점검 분류: 기구·VM.&#10;기구는 품목 등급별 허용 부족으로 판정."><span class="ph" aria-hidden="true"><img src="sop-product.jpg" alt="" style="--op:50% 55%"></span><i>02</i><b>제품 관리</b><span>기구·소도구, VM</span></div>
+      <div class="ar" style="--i:2" data-tip="비비가 VOC 봇 글에 반응해&#10;처리·후속까지 맡음."><span class="ph" aria-hidden="true"><img src="sop-service.jpg" alt="" style="--op:50% 45%"></span><i>03</i><b>고객 응대</b><span>VOC 처리</span></div>
+      <div class="ar" style="--i:3"><span class="ph" aria-hidden="true"><img src="sop-inflow.jpg" alt="" style="--op:50% 45%"></span><i>04</i><b>유입 관리</b><span>첫 문의·첫 방문 응대</span></div>
     </div>
   </section>
 
   <section class="s s6">
-    <h2>예시: 기구</h2>
+    <h2>기구는 모자라도 되는 개수가 정해져 있다</h2>
     <div class="rows">
-      <div class="rw" style="--rd:.3s; --n:4; --vx:.6s" data-tip="칼라는 1등급(안전). 1개만 모자라도 미흡.&#10;즉시 보고, 채워질 때까지 그 렉은 안 씀."><span class="lb">원판 고정 칼라 1개가 빠지면</span><span class="slots" data-n="4" data-e="1"></span><span class="vd v1">미흡 <small>그 렉 사용 중지</small></span></div>
-      <div class="rw" style="--rd:.9s; --n:10; --vx:.6s" data-tip="덤벨은 무게별로 2등급 또는 3등급.&#10;한 품목만 미흡이면 지점 판정은 주의."><span class="lb">덤벨이 조금 모자라면</span><span class="slots" data-n="10" data-e="1"></span><span class="vd v2">주의</span></div>
-      <div class="rw" style="--rd:1.9s; --n:6" data-tip="쓸 수 있는 수량(정상 + 낡음)으로 셈.&#10;덤벨은 짝으로 셈."><span class="lb">기준 수량만큼 있으면</span><span class="slots" data-n="6" data-e="0"></span><span class="vd v3">적정</span></div>
+      <p class="lgd a-fd" style="--d:.2s"><span><i></i>기준 수량 1개</span><span><i class="ok"></i>빠져도 되는 칸</span></p>
+      <div class="rw" style="--rd:.4s; --n:8" data-tip="렉 1대당 1개. 렉 8대면 8개.&#10;1개만 모자라도 회원님이 다치실 수 있는 자리."><span class="lb"><small>안전</small>원판 고정 칼라 8개</span><span class="slots" data-n="8" data-a="0"></span><span class="alw">0개까지</span></div>
+      <div class="rw" style="--rd:1.2s; --n:12" data-tip="수업 흐름 품목은 기준의 10%(내림)까지.&#10;덤벨 12개 → 1.2 → 1개."><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="slots" data-n="12" data-a="1"></span><span class="alw">1개까지<small>10%</small></span></div>
+      <div class="rw" style="--rd:2.25s; --n:6" data-tip="보조 품목은 기준의 25%(반올림)까지.&#10;밴드 6개 → 1.5 → 2개."><span class="lb"><small>보조</small>밴드 6개</span><span class="slots" data-n="6" data-a="2"></span><span class="alw">2개까지<small>25%</small></span></div>
     </div>
-    <div class="grades a-fd" style="--d:.2s">
-      <p>품목 등급별 허용</p>
-      <div class="gr" data-tip="원판 고정 칼라·바벨 받침(J컵)·렉 기둥·풀업 바.&#10;모자라면 회원님이 다치실 수 있는 자리."><span>안전</span><span class="tr"><i style="--w:0; --d:2.8s"></i><b></b></span><em class="g">0</em></div>
-      <div class="gr" data-tip="카디오·바벨·덤벨·케틀벨·원판·매트 등.&#10;기준의 10%(내림)까지. 덤벨 12개면 1개."><span>수업 흐름</span><span class="tr"><i style="--w:.4; --d:3s"></i></span><em class="cn" data-to="10" data-suf="%" data-d="3" data-du=".8">10%</em></div>
-      <div class="gr" data-tip="월볼·밴드·박스·배틀 로프 등.&#10;기준의 25%(반올림)까지. 6개면 2개."><span>보조</span><span class="tr"><i style="--w:1; --d:3.2s"></i></span><em class="cn" data-to="25" data-suf="%" data-d="3.2" data-du=".8">25%</em></div>
+  </section>
+
+  <section class="s s6b">
+    <h2>허용을 넘으면 판정</h2>
+    <div class="rows">
+      <p class="lgd a-fd" style="--d:.2s"><span><i class="e"></i>빠진 칸</span><span><i class="ok"></i>빠져도 되는 칸</span></p>
+      <div class="jr" style="--rd:.4s; --n:8; --vx:.85s" data-tip="안전 품목은 1개만 모자라도 미흡.&#10;즉시 보고, 채워질 때까지 그 렉은 안 씀."><span class="lb"><small>안전</small>원판 고정 칼라</span><span class="ln"><span class="slots" data-n="8" data-e="1" data-a="0"></span><span class="cmp"><span><b>1개</b> 빠짐</span><i>›</i><em>허용 0개 <b class="ov">넘음</b></em></span><span class="vd v1">미흡 <small>그 렉 사용 중지</small></span></span></div>
+      <div class="jr" style="--rd:1.4s; --n:12; --vx:.85s" data-tip="수업 흐름 품목 하나만 넘으면 지점 판정은 주의.&#10;2개 이상 넘으면 미흡."><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="ln"><span class="slots" data-n="12" data-e="2" data-a="1"></span><span class="cmp"><span><b>2개</b> 빠짐</span><i>›</i><em>허용 1개 <b class="ov">넘음</b></em></span><span class="vd v2">주의 <small>개선 요청</small></span></span></div>
+      <div class="jr" style="--rd:2.4s; --n:12; --vx:.85s" data-tip="쓸 수 있는 수량(정상 + 낡음)으로 셈.&#10;덤벨은 짝으로 셈."><span class="lb"><small>수업 흐름</small>덤벨 12개</span><span class="ln"><span class="slots" data-n="12" data-e="1" data-a="1"></span><span class="cmp"><span><b>1개</b> 빠짐</span><i>›</i><em>허용 1개 <b>안</b></em></span><span class="vd v3">적정</span></span></div>
     </div>
   </section>
 
   <section class="s s7">
-    <h2>누가 확인하나</h2>
-    <div class="fig">
-      <div class="src">
-        <div class="nd a-up" style="--d:.2s" data-tip="한 글에서 2개 지점에 사진 점검 요청.&#10;판단은 사업운영실에 먼저 보고한 뒤 지점에 안내."><b>비비</b><span>비대면·비정기 점검 봇</span></div>
-        <div class="nd a-up" style="--d:.4s" data-tip="비비가 처리하고&#10;지점 후속 공유까지 스레드에서 확인."><b>VOC</b><span>처리·후속까지</span></div>
-        <div class="nd a-up" style="--d:.6s" data-tip="운영지원팀이 지점 기록을 모아&#10;사업운영실과 함께 판정·후속을 확인."><b>운영지원팀</b><span>사업운영실과 함께 확인</span></div>
-      </div>
-      <svg class="mg a-wd" style="--d:.9s" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true"><path d="M66.7 0V24H333.3V0"/><path d="M200 0V72"/><path d="M66.7 72V48H333.3V72"/></svg>
-      <div class="cells"><span class="c" style="--i:0" data-tip="기구 기준: 1등급 미흡 하나라도,&#10;2등급 미흡 2개 이상, 사용 중인 파손 기구.">미흡</span><span class="c" style="--i:1" data-tip="기구 기준: 2등급 미흡 1개 또는 3등급 미흡.&#10;개선 요청은 하되 실사 대상은 아님.">주의</span><span class="c c3" style="--i:2" data-tip="기구 기준: 미흡·주의에 해당 없음.">적정</span></div>
+    <h2>어떻게 확인하나</h2>
+    <div class="flw">
+      <div><div class="bx" style="--i:0" data-tip="청결·위생·기구 VOC가 쌓이면 다음 점검에 뽑힐 가능성이 커짐."><i>01</i><b>신호</b><span>VOC·현장 보고로 가중치가 오름</span></div></div>
+      <div class="aw" style="--i:0"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
+      <div><div class="bx" style="--i:1" data-tip="한 번에 1~5곳, 같은 지점은 14일에 한 번까지."><i>02</i><b>비비</b><span>지점에 사진 점검 요청, 사업운영실에 먼저 보고</span></div></div>
+      <div class="aw" style="--i:1"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
+      <div><div class="bx" style="--i:2" data-tip="#tb_biz_ops에서 통과·보완을 정함. 바꾼 기록은 장부에 남음."><i>03</i><b>사업운영실</b><span>판정</span><span class="pls"><em class="ok" style="--k:0">적정</em><em style="--k:1">주의</em><em style="--k:2">미흡</em></span></div>
+        <p class="rt"><span style="--k:0"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 6.5A4.5 4.5 0 1 1 9.6 3"/><path d="M9.5 .8v2.4h2.4"/></svg>적정 → 한동안 점검 쉼</span><span style="--k:1"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 6.5A4.5 4.5 0 1 1 9.6 3"/><path d="M9.5 .8v2.4h2.4"/></svg>미흡 → 보완 뒤 다시 점검</span></p></div>
+      <div class="aw" style="--i:2"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
+      <div><div class="bx" style="--i:3" data-tip="보완 실패·미제출 누적·안전 위험이 실사 대상."><i>04</i><b>운영지원팀</b><span>미흡이 쌓이거나 안전 문제면 방문 실사</span></div></div>
     </div>
   </section>
 
   <section class="s s8">
-    <h2>표준이 바뀌는 길</h2>
-    <div class="ring">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="27" pathLength="1" transform="rotate(-90 50 50)"/></svg>
-      <div class="orb" aria-hidden="true"></div>
-      <div class="st t" style="--x:0; --y:-1; --i:0" data-tip="총괄·헤드코치는 100% 준수가 목표."><i>1</i><span>SOP 설정</span></div>
-      <div class="st r" style="--x:1; --y:0; --i:1" data-tip="새 방식은 본사와 미리 협의해 시도하고&#10;해 본 뒤 회고."><i>2</i><span>시도와 회고</span></div>
-      <div class="st b" style="--x:0; --y:1; --i:2" data-tip="회고한 결과를 표준에 반영.&#10;지점이 혼자 기준을 빼지 않고 SOP 수정 제안으로 올림."><i>3</i><span>SOP 수정</span></div>
-      <div class="st l" style="--x:-1; --y:0; --i:3" data-tip="고친 SOP로 다시 시도하고 회고."><i>4</i><span>시도와 회고</span></div>
+    <h2>표준의 점진적 상향 조정</h2>
+    <div class="spw">
+      <div class="sp" aria-hidden="true">
+        <svg viewBox="0 0 400 376" preserveAspectRatio="none"><path class="stp tr1" d="M0 362H115"/><path class="stp rs1" d="M115 362V332"/><path class="stp tr2" d="M115 332H285"/><path class="stp rs2" d="M285 332V302"/><path class="stp tr3" d="M285 302H400"/><path class="cv" pathLength="1" d="M30.0 295.8 L39.2 294.9 L48.4 293.7 L57.6 292.3 L66.6 290.5 L75.6 288.4 L84.4 286.0 L93.0 283.3 L101.4 280.3 L109.6 277.0 L117.5 273.5 L125.2 269.7 L132.5 265.7 L139.6 261.4 L146.3 257.0 L152.6 252.3 L158.5 247.4 L164.1 242.4 L169.2 237.2 L173.9 231.9 L178.1 226.5 L181.9 221.0 L185.3 215.4 L188.2 209.7 L190.6 204.0 L192.5 198.3 L194.0 192.6 L195.0 186.8 L195.5 181.2 L195.5 175.6 L195.1 170.1 L194.3 164.6 L193.0 159.3 L191.3 154.1 L189.1 149.1 L186.6 144.3 L183.7 139.6 L180.4 135.1 L176.7 130.9 L172.8 126.8 L168.5 123.1 L164.0 119.5 L159.2 116.3 L154.2 113.3 L149.0 110.6 L143.6 108.2 L138.0 106.1 L132.4 104.3 L126.6 102.8 L120.8 101.6 L115.0 100.8 L109.2 100.2 L103.4 100.0 L97.6 100.1 L92.0 100.5 L86.4 101.2 L81.0 102.2 L75.8 103.5 L70.8 105.1 L66.0 106.9 L61.5 109.1 L57.2 111.4 L53.3 114.1 L49.6 116.9 L46.3 120.0 L43.4 123.3 L40.9 126.7 L38.7 130.3 L37.0 134.1 L35.7 138.0 L34.9 142.1 L34.5 146.2 L34.5 150.4 L35.0 154.6 L36.0 159.0 L37.5 163.3 L39.4 167.6 L41.8 171.9 L44.7 176.2 L48.1 180.4 L51.9 184.5 L56.1 188.5 L60.8 192.4 L65.9 196.2 L71.5 199.8 L77.4 203.3 L83.7 206.6 L90.4 209.6 L97.5 212.5 L104.8 215.1 L112.5 217.5 L120.4 219.6 L128.6 221.5 L137.0 223.1 L145.6 224.4 L154.4 225.4 L163.4 226.1 L172.4 226.5 L181.6 226.5 L190.8 226.3 L200.0 225.8 L209.2 224.9 L218.4 223.7 L227.6 222.3 L236.6 220.5 L245.6 218.4 L254.4 216.0 L263.0 213.3 L271.4 210.3 L279.6 207.0 L287.5 203.5 L295.2 199.7 L302.5 195.7 L309.6 191.4 L316.3 187.0 L322.6 182.3 L328.5 177.4 L334.1 172.4 L339.2 167.2 L343.9 161.9 L348.1 156.5 L351.9 151.0 L355.3 145.4 L358.2 139.7 L360.6 134.0 L362.5 128.3 L364.0 122.6 L365.0 116.8 L365.5 111.2 L365.5 105.6 L365.1 100.1 L364.3 94.6 L363.0 89.3 L361.3 84.1 L359.1 79.1 L356.6 74.3 L353.7 69.6 L350.4 65.1 L346.7 60.9 L342.8 56.8 L338.5 53.1 L334.0 49.5 L329.2 46.3 L324.2 43.3 L319.0 40.6 L313.6 38.2 L308.0 36.1 L302.4 34.3 L296.6 32.8 L290.8 31.6 L285.0 30.8 L279.2 30.2 L273.4 30.0 L267.6 30.1 L262.0 30.5 L256.4 31.2 L251.0 32.2 L245.8 33.5 L240.8 35.1 L236.0 36.9 L231.5 39.1 L227.2 41.4 L223.3 44.1 L219.6 46.9 L216.3 50.0 L213.4 53.3 L210.9 56.7 L208.7 60.3 L207.0 64.1 L205.7 68.0 L204.9 72.1 L204.5 76.2 L204.5 80.4 L205.0 84.6 L206.0 89.0 L207.5 93.3 L209.4 97.6 L211.8 101.9 L214.7 106.2 L218.1 110.4 L221.9 114.5 L226.1 118.5 L230.8 122.4 L235.9 126.2 L241.5 129.8 L247.4 133.3 L253.7 136.6 L260.4 139.6 L267.5 142.5 L274.8 145.1 L282.5 147.5 L290.4 149.6 L298.6 151.5 L307.0 153.1 L315.6 154.4 L324.4 155.4 L333.4 156.1 L342.4 156.5 L351.6 156.5 L360.8 156.3 L370.0 155.8"/></svg>
+        <i class="nd" style="--x:7.50%; --y:78.67%; --t:0.35s">1</i><i class="nd" style="--x:47.65%; --y:40.53%; --t:0.92s">2</i><i class="nd" style="--x:9.85%; --y:34.34%; --t:1.34s">3</i><i class="nd" style="--x:50.00%; --y:60.05%; --t:1.85s">1</i><i class="nd" style="--x:90.15%; --y:21.91%; --t:2.42s">2</i><i class="nd" style="--x:52.35%; --y:15.72%; --t:2.84s">3</i><i class="nd e" style="--x:92.50%; --y:41.44%; --t:3.35s">1</i>
+        <em class="vv" style="--x:3.00%; --y:97.07%; --t:0.35s">v1</em><em class="vv" style="--x:31.75%; --y:89.10%; --t:1.85s">v2</em><em class="vv g" style="--x:74.25%; --y:81.12%; --t:3.35s">v3</em>
+      </div>
+      <div class="lgn">
+        <div class="st" style="--t:0.35s" data-tip="총괄·헤드코치는 100% 준수가 목표."><i>1</i>SOP 설정</div>
+        <div class="st" style="--t:0.92s" data-tip="정한 대로 지점에서 해 보기. 새 방식은 본사와 미리 협의하고 시도."><i>2</i>현장 적용</div>
+        <div class="st" style="--t:1.34s" data-tip="해 본 결과를 돌아보고 기준을 한 단계 올림. 지점이 혼자 기준을 빼지 않고 SOP 수정 제안으로 올림."><i>3</i>회고와 상향</div>
+      </div>
     </div>
   </section>
 
@@ -387,10 +643,10 @@
   // (12/7) 장 넘기기: PC ←/→·스페이스·클릭(오른쪽 반 다음, 왼쪽 반 이전), 휴대폰 좌우 밀기. 주소 #3 = 3장
   var S = [].slice.call(document.querySelectorAll(".s")), N = S.length, cur = -1;
   var bar = document.getElementById("bar"), cnt = document.getElementById("cnt"), prv = document.getElementById("prv"), nxt = document.getElementById("nxt");
-  // 6장 기준 칸: data-n개 중 뒤에서 data-e개는 빈 칸
+  // 기구 예시 칸: data-n개 중 뒤에서 data-e개는 빠진 칸, data-a개는 빠져도 되는 칸(초록 점선)
   [].forEach.call(document.querySelectorAll(".slots"), function (el) {
-    var n = +el.dataset.n, e = +el.dataset.e, h = "";
-    for (var k = 0; k < n; k++) h += '<i style="--k:' + k + '"' + (k >= n - e ? ' class="e"' : "") + "></i>";
+    var n = +el.dataset.n, e = +(el.dataset.e || 0), a = +(el.dataset.a || 0), h = "";
+    for (var k = 0; k < n; k++) { var c = (k >= n - e ? "e " : "") + (k >= n - a ? "ok" : ""); h += '<i style="--k:' + k + '"' + (c.trim() ? ' class="' + c.trim() + '"' : "") + "></i>"; }
     el.innerHTML = h;
   });
   S.forEach(function (s, i) { s.setAttribute("role", "group"); s.setAttribute("aria-roledescription", "슬라이드"); s.setAttribute("aria-label", (i + 1) + " / " + N); s.setAttribute("aria-hidden", "true"); });
@@ -401,7 +657,7 @@
     hideTip();
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
-      var p = S[cur]; deck.setAttribute("data-dir", i > cur ? "f" : "b");
+      var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));   // 고객 관리 나무 두 장끼리는 밀지 않고 초록만 옮김
       if (p.contains(document.activeElement)) document.activeElement.blur();
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
       clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, 480);
@@ -412,6 +668,28 @@
     prv.disabled = i === 0; nxt.disabled = i === N - 1;
     var h = "#" + (i + 1); if (location.hash !== h) history.replaceState(null, "", h);   // 뒤로 가기는 위키로 바로(장마다 기록 안 쌓음)
     count(S[i]);
+    drawWave(S[i]);
+  }
+  // (12/7) 3장 곡선: 펜 끝이 곡선을 따라가며 왼쪽→오른쪽으로 그림
+  var wvRun = 0;
+  function drawWave(s) {
+    var svg = s.querySelector(".wv"); if (!svg) return;
+    var path = svg.querySelector("path"), pen = s.querySelector(".pen"), my = ++wvRun;
+    var L = path.getTotalLength(), D = 1100, DU = 1700, t0 = performance.now();
+    function place(q) {
+      var p = path.getPointAtLength(L * q), w = svg.clientWidth, h = svg.clientHeight;
+      svg.style.clipPath = "inset(-20% " + (100 - p.x / 12) + "% -20% 0)";
+      pen.style.transform = "translate(" + (p.x / 1200 * w) + "px," + (p.y / 120 * h) + "px)";
+    }
+    if (RM) { svg.style.clipPath = "none"; pen.style.opacity = 0; return; }
+    place(0); pen.style.opacity = 0;
+    (function f(t) {
+      if (my !== wvRun || !s.classList.contains("on")) return;
+      var q = Math.min(1, Math.max(0, (t - t0 - D) / DU)), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+      if (t - t0 >= D) pen.style.opacity = q < 1 ? 1 : 0;
+      place(e);
+      if (q < 1) requestAnimationFrame(f); else svg.style.clipPath = "none";
+    })(t0);
   }
   // 숫자 세기(data-to)
   function count(s) {

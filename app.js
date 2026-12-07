@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1207c";
+  var APP_VER = "1207d";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -231,7 +231,7 @@
     dockSearch(false);
     var hqA = Date.now() - (S.hqAt || 0) > 2000; S.hqAt = Date.now();   // (12/7) 바로 가기 떠오름은 대문에 새로 들어올 때만(로그인 확인 뒤 다시 그릴 땐 생략)
     // (12/3 n) 위계: 소개 두 줄(사이트 소개) → 검색 상자(주인공) → 낮은 단추 줄. 소개는 단추에 붙어 보이지 않게 검색 상자 위로
-    main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' + (hqA ? HQ_ROW.replace('class="hq"', 'class="hq hq-in"') : HQ_ROW) +
+    main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +   // (12/7 오후 단 쌤) 대문 바로 가기 단추 줄은 뺌 → SOP 설명·작성 가이드는 햄버거 메뉴로
       (lv >= 1 ? '<div class="hbtns' + (lv >= 2 ? "" : " one") + '"' + ghost + ">" + (lv >= 2 ? '<span class="hb-v"><a class="hb-a" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기' + HB_OUT + '</a><i class="hb-sep" aria-hidden="true"></i><a class="hb-a" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">볼트에게 물어보기' + HB_OUT + "</a></span>" : "") + '<a class="hb-w" href="#/new">' + HB_PEN + "글쓰기</a></div>" : "") + "</section>";   // (12/3 v) 소개 두 줄은 대문 상단바 가운데(index.html #hcnt, 단 쌤)
     dockSearch(true); drawCount();
     drawCards();
@@ -394,7 +394,7 @@
   // (12/2 r) 햄버거 메뉴 항목 아이콘: 선 아이콘, 글자보다 어둡게(눈에 덜 띄게)
   var MI = { my: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/>', fav: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
     map: '<circle cx="12" cy="12" r="8.5"/><path d="M15.6 8.4l-2.3 4.9-4.9 2.3 2.3-4.9z"/><path d="M15.6 8.4l-4.9 2.3 2.6 2.6z" fill="currentColor"/>', all: '<path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/>',
-    rep: '<path d="M5.5 21V4.5h12l-2.5 4 2.5 4h-12"/>', guide: '<circle cx="12" cy="12" r="8.5"/><rect x="11.1" y="10.6" width="1.8" height="6" rx=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor" stroke="none"/>', arch: '<path d="M3.5 5h17v4h-17z"/><path d="M5 9v10.5h14V9M10 13h4"/>' };
+    rep: '<path d="M5.5 21V4.5h12l-2.5 4 2.5 4h-12"/>', sop: '<path d="M5 4.5h14v15H5z"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/>', pen: '<path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/><path d="M14 7l3 3"/>', guide: '<circle cx="12" cy="12" r="8.5"/><rect x="11.1" y="10.6" width="1.8" height="6" rx=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor" stroke="none"/>', arch: '<path d="M3.5 5h17v4h-17z"/><path d="M5 9v10.5h14V9M10 13h4"/>' };
   function mi(k) { return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">' + MI[k] + "</svg>"; }
   function myCnt() { var n = S.my ? S.my.draft.length : 0; return n ? '<span class="m-cnt">임시 저장 ' + n + "</span>" : ""; }
   function drawMenu() {
@@ -405,8 +405,9 @@
     function ln(h, t, on, ic) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + (ic ? mi(ic) : "") + esc(t) + "</a>"; }
     mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() + (canWrite() && c !== "new" ? '<div class="m-wrw"><a class="m-wr" href="#/new">글쓰기</a></div>' : "") +
       (S.user ? '<nav aria-label="내 글" class="m-fav"><a href="' + (S.my && S.my.draft.length ? "#/my/draft" : "#/my/made") + '" class="m-my' + (c === "my" ? ' on" aria-current="page' : "") + '">' + mi("my") + "내 글" + myCnt() + "</a>" + '<a href="#/fav"' + (c === "fav" ? ' class="on" aria-current="page"' : "") + ">" + mi("fav") + esc(FAV_T) + (S.fav && S.fav.length ? '<span class="m-cnt">' + S.fav.length + "</span>" : "") + "</a></nav>" : "") +
-      '<nav aria-label="' + MENU_T.wiki + '">' + ln("#/map", "구성원 로드맵", c === "map", "map") + ln("#/all", "모든 문서", c === "all", "all") +
-      (ce ? ln("#/archive", "보관 처리된 문서", c === "archive", "arch") : "") + ln(guideHref(), WIKI_GUIDE, false, "guide") + "</nav>";   // (12/3 w) 이름: SOP 지도 → 한눈에 보기, 보관함 → 보관 처리된 문서. 위키 안내는 맨 아래(단 쌤)
+      '<nav aria-label="' + MENU_T.wiki + '">' + ln("#/map", "구성원 로드맵", c === "map", "map") + ln("./sop-guide.html", "SOP 문서 작성 가이드라인", false, "pen") + ln("#/all", "모든 문서", c === "all", "all") +
+      (ce ? ln("#/archive", "보관 처리된 문서", c === "archive", "arch") : "") + ln(guideHref(), WIKI_GUIDE, false, "guide") + "</nav>" +
+      '<div class="m-foot"><a href="./sop.html">SOP 운영지원 업무 소개</a></div>';   // (12/7 오후 단 쌤) SOP 설명 → 메뉴 오른쪽 아래 작은 글자   // (12/3 w) 이름: SOP 지도 → 한눈에 보기, 보관함 → 보관 처리된 문서. 위키 안내는 맨 아래(단 쌤)
   }
   function drawRep() {
     var mn = $("menu"), d = curDoc(); mn.classList.add("rep");

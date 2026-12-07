@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tb-ver" content="1207c"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
+<meta name="tb-ver" content="1207d"><!-- (12/2) 배포 묶음 번호. 화면엔 안 보임, 배포 때마다 바꿈 -->
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
@@ -774,6 +774,8 @@
   #menu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 20; width: min(340px, 85vw); max-height: none; padding: 0 0 var(--sp-4); border: 0; border-left: var(--bw) solid var(--line); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .6); }
   @media (max-width: 480px) { #menu { width: 100vw; border-left: 0; } html.sopen .topbar > .sb { clip-path: inset(0 -80px -100vh 0); } .topbar > .sb .dd { right: -80px; } .topbar > .sb .dd-h { padding-left: var(--sp-4); padding-right: var(--sp-4); } }   /* (12/2 u) 휴대폰 상단바 검색 패널 폭 */
   .m-top { display: flex; align-items: center; justify-content: flex-end; height: var(--hd); padding: 0 var(--sp-2); }
+  #menu:not([hidden]) { display: flex; flex-direction: column; } #menu > * { flex: none; }   /* (12/7 오후) 맨 아래 작은 글자 링크를 오른쪽 아래에 붙이려고 세로 흐름 */
+  #menu .m-foot { margin-top: auto; padding: var(--sp-5) var(--sp-5) var(--sp-2); text-align: right; } #menu .m-foot a { display: inline; min-height: 0; padding: 0; color: var(--dim); font-family: var(--font-body); font-weight: 400; font-size: var(--fs-xs); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); } @media (hover: hover) { #menu .m-foot a:hover { color: var(--text); } }
   .m-x, .m-bk { width: var(--touch); height: var(--touch); padding: 0; border: 0; background: none; color: var(--white); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .m-x svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
   .m-bk { width: auto; margin-right: auto; padding: 0 var(--sp-3); font-size: var(--fs-md); color: var(--dim); }

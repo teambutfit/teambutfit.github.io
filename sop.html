@@ -165,12 +165,12 @@
   /* (12/7 밤 단 쌤 "무한궤도가 돌아가는 느낌") HR 네 원 = 바퀴(안쪽 톱니가 시계 방향으로 돎), 둘레 = 궤도(초록 마디가 같은 속도로 돎). 궤도 크기는 JS(track)가 원 자리에 맞춰 그림 */
   .quad { position: relative; }
   .quad .cir .tk { stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: .014 .0485; opacity: 0; transform-box: fill-box; transform-origin: center; }
-  .s.on .quad .cir .tk { animation: fade .6s ease 2.3s forwards, spin 5s linear infinite; }
+  .s.on .quad .cir .tk { animation: flow-in .6s ease 2.3s forwards, spin 5s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .trk { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; opacity: 0; }
   .trk .tb { fill: none; stroke: rgba(242,242,242,.22); stroke-width: 1.5; }
   .trk .tt { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(0,255,71,.5)); }
-  .s.on .trk { animation: fade .7s ease 2.3s forwards; }
+  .s.on .trk { animation: flow-in .7s ease 2.3s forwards; }
   .sub2 { color: var(--dim); font-size: clamp(14px, 1.8vw, 17px); font-weight: 600; word-break: keep-all; }
   /* 제품: 세 칸 + 시스템에서 시설·콘텐츠로 이어 주는 호 */
   .pd { width: 100%; max-width: 820px; }

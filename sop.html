@@ -517,14 +517,15 @@
   .s2 .ct { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
   .s2 .ct small { font-size: 12.5px; word-break: keep-all; line-height: 1.4; }
   .s2 .tags { justify-content: flex-start; }
+  .s2.abo.on .two .cd:first-child { animation-delay: .15s; } .s2.abo.on .two .cd:last-child { animation-delay: .4s; } .s2.abo.on .tags em { animation-delay: calc(.85s + var(--i) * .08s); }   /* 14→15(abOpen): 꼬리표 글자가 날아오는 동안 카드가 먼저 자리 잡음 */
   .cg { display: block; width: 100%; height: auto; overflow: visible; }
   .cg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .cg .fl { stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 3 4; }
-  .cg .ar { stroke: var(--green); stroke-width: 2.4; stroke-dasharray: 1; }
+  .cg .ar { stroke: var(--green); stroke-width: 2.4; stroke-dasharray: 1 2; }   /* (12/7 밤 단 쌤 "화살표가 움직이기 전에 화살표가 도착하는 끝부분에 작은 점") 대시 1·틈 1이면 끝에 길이 0 대시가 둥근 점으로 보임 → 틈 2 */
   .cg .ah { stroke: var(--green); stroke-width: 2.4; }   /* (12/7 밤 단 쌤 "공격 아래의 선은 흰 선으로" → 다시 "12p의 공격 화살표를 녹색으로") */
   .cg .ah2 { stroke: var(--text); stroke-width: 2.4; }
   .cg .fg { stroke: var(--green); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(0,255,71,.7)); }
-  .cg .wv2 { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 1; }
+  .cg .wv2 { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 1 2; }
   /* (12/7 밤 단 쌤 "화살표의 진행방향에 따라서 > 모양도 같이 움직이는 게 좋아") 선과 화살촉은 JS(runArw)가 함께 그림 */
   .s.on .cdd .fg { animation: floor 2.6s ease-in-out 1.6s infinite; }
   @keyframes floor { 0%, 100% { filter: drop-shadow(0 0 3px rgba(0,255,71,.5)); } 50% { filter: drop-shadow(0 0 9px rgba(0,255,71,1)); } }
@@ -583,7 +584,7 @@
   .ar .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); filter: grayscale(1) brightness(.62) contrast(1.05); transition: filter .3s ease;
     -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.3) 65%, transparent 100%); mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.3) 65%, transparent 100%); }
   .ar.tipon .ph img { filter: grayscale(1) brightness(.8) contrast(1.05); }
-  .s.on .ar { animation: card .8s var(--ease-x) backwards; animation-delay: calc(.35s + var(--i) * .45s); }
+  .s.on .ar { animation: card .8s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .12s); }   /* (12/7 밤 단 쌤 "한 번에 네 개가 잘 이어지게") */
   /* (12/7 밤 단 쌤 "17p부터 18p를 넘길 때마다 1, 2, 3, 4가 각자 빛나도록. 그렇게 넘길 때마다 1, 2, 3, 4영역 이렇게 카운트 되게") 넘길 때마다 한 카드만 초록으로 빛나고 제목 숫자가 그 번호로 */
   .ar { transition: border-color .35s ease, box-shadow .35s ease; }
   .ar i { transition: color .35s ease; }
@@ -593,7 +594,7 @@
   .cn.ac { display: inline-block; }
   .cn.ac.tk { animation: ac-tk .4s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes ac-tk { from { transform: translateY(-.25em) scale(1.25); opacity: .3; } }
-  .s.on .ar .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.35s + var(--i) * .45s); }
+  .s.on .ar .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .12s); }
   @keyframes card { from { opacity: 0; transform: translateY(28px) scale(.97); } }
   @keyframes zoom { from { opacity: 0; transform: scale(1.14); } }
   @media (max-width: 600px) { .areas { grid-template-columns: 1fr; gap: 8px; } .ar { padding: 12px 16px; } .ar b { display: inline; margin: 0 8px 0 0; } .ar i { display: inline; margin-right: 8px; } .ar span { margin-top: 3px; } .ar .ph { width: 58%; } }
@@ -660,7 +661,7 @@
   .pls em.ok { border-color: var(--green); color: var(--green); }
   .aw { height: var(--bh); display: grid; place-items: center; }
   .aw svg { width: 26px; height: 14px; overflow: visible; }
-  .aw path { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .aw path { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; }
   .rt { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding-left: 2px; }
   .rt span { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
   @media (min-width: 1000px) and (min-height: 640px) {   /* (12/7 밤 점검) PC에서 19~21장·15장 본문이 제목에 비해 너무 작음 → 키움 */
@@ -695,14 +696,14 @@
   .spw { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 3vh, 26px); width: 100%; }
   .sp { position: relative; width: min(100%, 520px, 62vh * 1.064); aspect-ratio: 400 / 376; }
   .sp svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .sp .cv { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
+  .sp .cv { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 2; }
   .sp .stp { fill: none; stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .sp .nd { position: absolute; left: var(--x); top: var(--y); width: 28px; height: 28px; margin: -14px 0 0 -14px; display: grid; place-items: center; border: 1.5px solid var(--text); border-radius: 50%; background: var(--bg); font-style: normal; font-size: 13px; font-weight: 800; }
   .sp .vv { position: absolute; left: var(--x); top: var(--y); color: var(--dim); font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
   .sp .vv { transition: color .35s, text-shadow .35s; }
   .sp .vv.hit { color: var(--green); text-shadow: 0 0 8px rgba(0,255,71,.6); }   /* (12/7 밤 단 쌤 "녹색이 채워지는 것에 따라 v1 -> 2 -> 3가 순서대로 점등") */
   /* (12/7) 곡선을 다 그린 뒤 초록 점이 선을 따라 올라가고, 지난 선은 초록으로. 지나간 번호도 초록 */
-  .sp .cvg { fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .sp .cvg { fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; }
   .sp .gd { position: absolute; left: 0; top: 0; z-index: 2; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(0,255,71,.18), 0 0 16px 4px rgba(0,255,71,.55); opacity: 0; pointer-events: none; transition: opacity .35s; }
   .sp .nd { transition: border-color .3s, color .3s, box-shadow .3s; }
   .sp .nd.hit { border-color: var(--green); color: var(--green); box-shadow: 0 0 12px rgba(0,255,71,.35); }
@@ -969,7 +970,7 @@
 
   <section class="s tr tB tA tD">
     <h2>고객 관리가 잘된다는 것</h2>
-    <p class="tag">공격 + 수비</p>
+    <p class="tag"><span class="tw">공격</span> + <span class="tw">수비</span></p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><g class="gf"><path pathLength="1" style="--d:1.5s" d="M317 330H356V270H366"/><path pathLength="1" style="--d:1.5s" d="M317 330H356V330H366"/><path pathLength="1" style="--d:1.5s" d="M317 330H356V390H366"/><path pathLength="1" style="--d:2.35s" d="M190 110H228V40H240"/><path pathLength="1" style="--d:2.35s" d="M190 110H228V110H240"/><path pathLength="1" style="--d:2.35s" d="M190 110H228V180H240"/><path pathLength="1" style="--d:2.4s" d="M86 110H104V330H116"/><path pathLength="1" style="--d:2.85s" d="M86 110H104V110H116"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n k" style="--d:2.75s" x="122" y="110">신규 매출</text><text class="n k" style="--d:2.2s" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n k" style="--d:2.05s" x="220" y="330">=</text><text class="n k" style="--d:1.9s" x="240" y="319" font-size="14">회원님 만족</text><text class="n k" style="--d:1.95s" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
       <ul class="tls">
@@ -1031,7 +1032,7 @@
 
   <section class="s s5">
     <!-- 카드 사진: 팀버핏 지점 사진 br-1(가산)·br-10·br-3·br-4(마곡)을 잘라 흑백 처리 -->
-    <h2>수비 <span class="g cn ac">1</span>영역</h2>
+    <h2>수비 <span class="g cn ac">4</span>영역</h2>
     <div class="areas">
       <div class="ar" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-space.jpg" alt="" style="--op:50% 70%"></span><i>01</i><b>공간 환경 관리</b><span>위생·청결, 오픈·마감</span></div>
       <div class="ar" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-product.jpg" alt="" style="--op:50% 55%"></span><i>02</i><b>제품 관리</b><span>기구·소도구, VM</span></div>
@@ -1136,12 +1137,12 @@
   function go(i) {
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
     if (cur >= 0 && S[cur].classList.contains("s5") && Math.abs(i - cur) === 1) {   // (12/7 밤 단 쌤) 수비 4영역 장: 넘길 때마다 1→2→3→4 카드가 차례로 빛남, 끝난 뒤에야 다음 장
-      var st = +(S[cur].dataset.st || 1);
+      var st = +(S[cur].dataset.st || 0);
       if (i > cur && st < 4) { clearTimeout(arT); arSet(S[cur], st + 1); return; }
-      if (i < cur && st > 1) { clearTimeout(arT); arSet(S[cur], st - 1); return; }
+      if (i < cur && st > 0) { clearTimeout(arT); arSet(S[cur], st - 1); return; }
     }
     var fwd = i > cur;
-    hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill();
+    hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill();
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
@@ -1162,7 +1163,8 @@
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
       clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard || zrc ? 1150 : 480);
       if (zkj) kjOpen(p, S[i]);
-      if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
+      if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);
+      if (!RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s2")) abOpen(p, S[i]);   // (12/7 밤 단 쌤) 공격 + 수비 → 두 카드 제목   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
       if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
       if (zrc) rcOpen(p, S[i]);
@@ -1181,7 +1183,7 @@
     hrSpin(S[i]);
     runJdg(S[i]);   /* (12/7 밤 단 쌤 "12p에도 디자인을 더해봐") 판단 순서 칸 줄 */
     mmSet(S[i]);
-    clearTimeout(arT); if (S[i].classList.contains("s5")) { if (fwd || RM) { S[i].dataset.st = 1; [].forEach.call(S[i].querySelectorAll(".ar"), function (a) { a.classList.remove("lit"); }); S[i].querySelector(".cn.ac").textContent = "1"; arT = setTimeout(function () { arSet(S[i], 1); }, RM ? 0 : 900); } else arSet(S[i], 4); }
+    clearTimeout(arT); if (S[i].classList.contains("s5")) { if (fwd) { S[i].dataset.st = 0; [].forEach.call(S[i].querySelectorAll(".ar"), function (a) { a.classList.remove("lit"); }); S[i].querySelector(".cn.ac").textContent = "4"; } else arSet(S[i], 4); }   // 앞으로 들어오면 네 칸 한꺼번에, 뒤로 들어오면 4번 조명
   }
   // (12/7 밤) 4→5 되돌아보기: 3장 복제를 5장 바로 아래에 깔고, 5장은 운영 원이 퍼질 때까지 가려 둠
   var rcT = [], rcNow = null;
@@ -1368,6 +1370,39 @@
       if (q < 1) requestAnimationFrame(f); else { d.remove(); w.style.visibility = ""; p.classList.remove("svo"); svNow = null; }
     })(t0);
   }
+  // (12/7 밤 단 쌤 "14 -> 15p가 허전하게 페이지가 넘어가") 나무 장 꼬리표 '공격 + 수비'가 갈라져 '공격'·'수비'가 각 카드 제목 자리로 날아가 앉음(초록 → 흰색)
+  var abRun = 0, abNow = null;
+  function abKill() { abRun++; [].forEach.call(document.querySelectorAll(".abo"), function (e) { e.classList.remove("abo"); }); if (abNow) { abNow.D.forEach(function (d) { d.remove(); }); abNow.H.forEach(function (e) { e.style.visibility = ""; }); abNow = null; } }   // abo는 장을 떠날 때 뺌(머무는 중에 빼면 카드 지연이 바뀌어 다시 나타남)
+  function abOpen(p, nx) {
+    var src = p.querySelectorAll(".tag .tw"), dst = [nx.querySelector(".ca .ct > b"), nx.querySelector(".cdd .ct > b")]; if (src.length < 2 || !dst[0] || !dst[1]) return;
+    var my = ++abRun, Hh = innerHeight, G = "#00FF47", D = [], H = [], J = [];
+    nx.classList.add("abo");
+    [0, 1].forEach(function (k) {
+      var b = src[k], w = dst[k], r0 = b.getBoundingClientRect(), r1 = w.getBoundingClientRect(), s0 = getComputedStyle(b), s1 = getComputedStyle(w);
+      var d = document.createElement("div"); d.className = "kjx"; d.setAttribute("aria-hidden", "true"); d.textContent = w.textContent; d.style.fontWeight = s1.fontWeight;
+      var a = [r0.left + r0.width / 2, r0.top + r0.height / 2], z = [r1.left + r1.width / 2, r1.top + r1.height / 2];
+      d.style.left = a[0] + "px"; d.style.top = a[1] + "px"; d.style.fontSize = s0.fontSize; document.body.appendChild(d);
+      b.style.visibility = w.style.visibility = "hidden"; D.push(d); H.push(b, w);
+      J.push({ d: d, w: w, a: a, z: z, f0: parseFloat(s0.fontSize), f1: parseFloat(s1.fontSize), dl: k * 260, WT: s1.color });
+    });
+    abNow = { D: D, H: H, nx: nx };
+    var DU = 1000, t0 = performance.now();
+    function E(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function sm(a0, b0, x) { x = Math.max(0, Math.min(1, (x - a0) / (b0 - a0))); return x * x * (3 - 2 * x); }
+    (function f(t) {
+      if (my !== abRun) return;
+      var live = false;
+      J.forEach(function (j) {
+        if (j.done) return;
+        var q = Math.min(1, Math.max(0, (t - t0 - j.dl) / DU)), y = E(q);
+        j.d.style.left = j.a[0] + (j.z[0] - j.a[0]) * y + "px"; j.d.style.top = j.a[1] + (j.z[1] - j.a[1]) * y - Math.sin(Math.PI * y) * Hh * .03 + "px";
+        j.d.style.fontSize = (j.f0 * Math.pow(j.f1 / j.f0, y)).toFixed(2) + "px";
+        var c = sm(.8, 1, q); j.d.style.color = c > .5 ? j.WT : G; j.d.style.textShadow = c > .5 ? "none" : "0 0 .45em rgba(0,255,71,.5)";
+        if (q < 1) live = true; else { j.done = true; j.d.remove(); j.w.style.visibility = ""; }
+      });
+      if (live) requestAnimationFrame(f); else { [].forEach.call(src, function (e) { e.style.visibility = ""; }); abNow = null; }
+    })(t0);
+  }
   // (12/7 밤 단 쌤 "4P의 제품 원이 좌우로 퍼지면서 시설 콘텐츠 시스템을 이루는 다음 페이지가 나오게 하자") 제품 원 → 초록 고리 셋으로 갈라져 시설(왼쪽)·콘텐츠(오른쪽)는 좌우로, 시스템은 조금 늦게 아래로 → 자리에 닿으면 원이 드러남
   var spRun = 0, spNow = null;
   function spKill() { spRun++; [].forEach.call(document.querySelectorAll(".spl"), function (e) { e.classList.remove("spl"); }); if (spNow) { spNow.G.forEach(function (d) { d.remove(); }); spNow.B.forEach(function (b) { b.style.visibility = ""; }); spNow = null; } }
@@ -1389,11 +1424,11 @@
     spNow = { G: G, B: B };
   }
   var arT;
-  function arSet(sl, k) {   // k번째 카드만 빛나고 제목 숫자 = k
-    sl.dataset.st = k;
+  function arSet(sl, k) {   // k번째 카드만 빛나고 제목 숫자 = k (k = 0이면 조명 없이 '수비 4영역')
+    sl.dataset.st = k; var nm = k || 4;
     [].forEach.call(sl.querySelectorAll(".ar"), function (a, n) { a.classList.toggle("lit", n === k - 1); });
     var c = sl.querySelector(".cn.ac"); if (!c) return;
-    if (c.textContent !== String(k)) { c.textContent = k; c.classList.remove("tk"); void c.offsetWidth; c.classList.add("tk"); }
+    if (c.textContent !== String(nm)) { c.textContent = nm; c.classList.remove("tk"); void c.offsetWidth; c.classList.add("tk"); }
   }
   var sopRun = 0, sopNow = null;   // 빠르게 앞뒤로 넘겨도 전환이 겹치지 않게
   function sopKill() { [].forEach.call(document.querySelectorAll(".sxl"), function (e) { e.classList.remove("sxl"); }); sopRun++; if (sopNow) { sopNow.G.forEach(function (o) { o.e.remove(); }); sopNow.nx.style.clipPath = ""; if (sopNow.p) sopNow.p.style.visibility = ""; sopNow = null; } }

@@ -59,7 +59,7 @@
   @keyframes z-out { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
   /* (12/7 밤 단 쌤 "폴아웃 핍보이 느낌이 아주 좋으니까 잘 활용해봐. 너무 오버하지는 말고") 옛 단말기 화면 느낌을 살짝: 주사선·가장자리 어둠·초록 형광 번짐·칸 나뉜 진행 막대 */
   body::after { content: ""; position: fixed; inset: 0; z-index: 6; pointer-events: none;
-    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.16) 2px, rgba(0,0,0,.16) 3px), radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.32) 100%); }
+    background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.32) 100%); }   /* (12/7 밤 단 쌤 "흰 텍스트에는 가로선 빼줘. 가독성이 떨어져") 화면 전체 주사선 뺌. 주사선은 픽셀 그림(케이크·물결)에만 */
   .eng b, .todo li > i { text-shadow: 0 0 .45em rgba(0,255,71,.5); }
   .bar { height: 3px; background: rgba(0,255,71,.12); }
   .bar i { background: var(--green); box-shadow: 0 0 8px rgba(0,255,71,.7); -webkit-mask: repeating-linear-gradient(90deg, #000 0, #000 7px, transparent 7px, transparent 9px); mask: repeating-linear-gradient(90deg, #000 0, #000 7px, transparent 7px, transparent 9px); }

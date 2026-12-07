@@ -277,6 +277,8 @@
   /* (12/7 밤 단 쌤 "매출 부분이 고무줄처럼 변동하고, 비용은 '고정비용'이라고") */
   .s.sp5 .br { grid-template-columns: 58px 1fr; }
   /* (12/7 밤 단 쌤 "케이크가 두 개야. 홀 케이크, 케이크 한 조각. 그 사이에 or") 케이크 연출용 픽셀 캔버스·조각 케이크·or·타자 글자 */
+  .ckz { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
+  .s.sp5 > :not(.ckz) { position: relative; z-index: 1; }
   .ckc { position: absolute; z-index: 4; pointer-events: none; image-rendering: pixelated; }
   .ckw .ck.lit { opacity: 1; animation: ck-flick 3.4s steps(1) infinite; }
   .ckw .or { color: var(--dim); font-weight: 700; letter-spacing: .02em; opacity: 0; transition: opacity .7s ease; }
@@ -1142,31 +1144,9 @@
   }
   // (12/7 밤 단 쌤) 수익관리: 매출 막대 → 비용 막대 위로 떨어짐 → 넘친 부분이 '이익' 케이크로
   var ckRun = 0, ckT = [];
-  // (12/7 밤 단 쌤 "케이크의 시점을 전환해서 케이크 상단이 보이게 해봐 O 모양으로", "애니메이션을 설득력 있게") 원통을 기울기 p(0 = 옆모습, 1 = 비스듬히 위)로 계산해 칸을 찍음. 열마다 뒤 테두리·앞 테두리·아랫단 줄을 하나씩 → 곡선이 깔끔
-  function ckGrid(p) {
-    var ry = 2.3 * p, yb = 9.6, yt = yb - (5.6 - 1.1 * p), R = [];
-    for (var y = 0; y < 12; y++) R.push((y === 11 ? "++++++++++++++++" : "                ").split(""));
-    for (var x = 0; x < 16; x++) {
-      var dx = (x + .5 - 8) / 8, w = Math.sqrt(Math.max(0, 1 - dx * dx)), edge = x === 0 || x === 15;
-      var rb = Math.round(yt - ry * w), rf = Math.round(yt + ry * w), rbot = Math.min(10, Math.round(yb + ry * .45 * w));
-      if (edge) { rb = Math.round(yt); rf = rb; }
-      for (var y = rb; y <= rbot && y < 11; y++) {
-        var c;
-        if (y === rb || y === rf) c = "#";
-        else if (y < rf) c = "+";
-        else if (y === rbot) c = edge ? " " : "#";
-        else if (y === rf + 1) c = edge ? "#" : (x % 3 === 1 ? "+" : "#");
-        else c = edge ? "#" : "+";
-        R[y][x] = c;
-      }
-    }
-    for (var y3 = 0; y3 < 11; y3++) { var r = R[y3], l = -1, h = -1; for (var x3 = 0; x3 < 16; x3++) if (r[x3] !== " ") { if (l < 0) l = x3; h = x3; } if (l >= 0 && h - l > 3) { if (r[l] === "+") r[l] = "#"; if (r[h] === "+") r[h] = "#"; } }   // 바깥 테두리
-    var ct = Math.round(yt);
-    for (var y2 = ct - 3; y2 < ct; y2++) if (y2 >= 0) { R[y2][7] = "#"; R[y2][8] = "#"; }
-    if (ct - 4 >= 0) { R[ct - 4][7] = "f"; R[ct - 4][8] = "f"; } if (ct - 5 >= 0) R[ct - 5][7] = "f";
-    return R.map(function (r) { return r.join(""); });
-  }
-  var CK = ckGrid(0), DUO = false;   // DUO: 홀 케이크 or 조각 케이크(지금은 끔)
+  // (12/7 밤 단 쌤 "케이크 생긴 건 이전이 더 나았어") 옛 옆모습 그대로
+  var CK = ["        f       ", "       ff       ", "       ##       ", "       ##       ", "  ############  ", " ############## ",
+    " #+#++#++#++#+# ", " #++++++++++++# ", " ############## ", " #++++++++++++# ", "################", " ++++++++++++++ "], DUO = false;   // DUO: 홀 케이크 or 조각 케이크(지금은 끔)
   var CK2 = ["            ", "            ", "         ss ", "         ss ", "      ######", "   #########",
     "############", "#++++++++++#", "############", "#++++++++++#", "############", "++++++++++++"];   // 케이크 한 조각(옆에서 본 쐐기 + 딸기)
   function mkCake(G, u) {
@@ -1187,6 +1167,7 @@
   // (12/7 밤 단 쌤) 매출 막대가 비용 막대와 부딪혀 쌍소멸 → 남는 부분은 땅에 떨어지며 케이크로 → 매출·비용 글자 사라짐 → 케이크가 막대 자리 가운데로 커짐(이름 = 이익)
   var ckAn = [];
   function cakeReset(s) {
+    [].forEach.call(s.querySelectorAll(".ckz"), function (e) { e.remove(); });
     var B = s.querySelector(".bars"); if (!B) return;
     ckAn = ckAn.filter(function (a) { var t = a.effect && a.effect.target; if (t && B.contains(t)) { a.cancel(); return false; } return true; });   // 지우기 전에 취소(쌓이지 않게)
     [].forEach.call(B.querySelectorAll(".ck-p, .ckw, .spk, .ckc"), function (e) { e.remove(); });
@@ -1223,7 +1204,7 @@
     S.forEach(function (x) { if (x === s || !x.classList.contains("out")) cakeReset(x); });   // 사라지는 중인 장은 다 사라진 뒤 리셋
     setTimeout(function () { S.forEach(function (x) { if (x !== S[cur] && !x.classList.contains("out")) cakeReset(x); }); }, 1250);
     var B = s.querySelector(".bars"); if (!B) return;
-    if (RM) { var w = cakeWrap(B); w.wr.style.opacity = 1; ckPaint(w.ck, ckGrid(1)); w.ck.classList.add("lit"); if (w.ck2) { w.ck2.classList.add("lit"); w.or.classList.add("on"); } w.em.style.opacity = 1; B.classList.add("ann", "fin"); B.querySelector(".bb").classList.add("gone"); return; }
+    if (RM) { var w = cakeWrap(B); w.wr.style.opacity = 1; w.ck.classList.add("lit"); if (w.ck2) { w.ck2.classList.add("lit"); w.or.classList.add("on"); } w.em.style.opacity = 1; B.classList.add("ann", "fin"); B.querySelector(".bb").classList.add("gone"); return; }
     ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) rubber(B); }, 3000));
     ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeDrop(B, my); }, 3000 + RUB + 400));
   }
@@ -1350,16 +1331,64 @@
     at(SHOW + 2700, function () { W.em.style.opacity = 1; });
     [].forEach.call(W.em.querySelectorAll(".tc"), function (e, n) { at(SHOW + 3050 + n * 260, function () { e.classList.add("on"); }); });
     at(SHOW + 4500, function () { var cu = W.em.querySelector(".cur"); if (cu) cu.remove(); });
-    // 9) 시점 전환: 카메라가 위로 올라가듯 케이크가 천천히 기울며 윗면(O)이 드러남. 처음·끝은 느리게, 칸 모양이 바뀔 때만 다시 그림
-    at(SHOW + 5000, function () {
-      var T1 = performance.now(), DU = 1800, last = "";
-      (function f(t) {
-        if (my !== ckRun || !W.ck.isConnected) return;
-        var q = Math.min(1, (t - T1) / DU), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, G = ckGrid(e), key = G.join("");
-        if (key !== last) { last = key; ckPaint(W.ck, G); }
-        if (q < 1) requestAnimationFrame(f);
-      })(T1);
-    });
+    // 9) (12/7 밤 단 쌤 "이전 모습의 케이크가 확대되면서 O 모양으로", "한쪽 면을 차지하면서 커지는 걸 원했어") 카메라가 위로 올라가며 케이크가 커지고 왼쪽 위로 옮겨 가 윗면이 화면 한쪽을 차지하는 큰 O가 됨
+    at(SHOW + 5200, function () { cakeZoom(B, W, my); });
+  }
+  // 케이크를 원통으로 계산해 칸을 찍음: 기울기 th(0 = 옆모습, 90° = 위에서 본 O), 반지름 Rr, 칸 k
+  function cakeZoom(B, W, my) {
+    var s = B.closest(".s"); if (!s || RM) return;
+    var cv = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext("2d");
+    cv.className = "ckz"; s.insertBefore(cv, s.firstChild);
+    var r0 = W.ck.getBoundingClientRect(), so = s.getBoundingClientRect(), k0 = r0.width / 16;
+    var A = { cx: r0.left - so.left + 8 * k0, cy: r0.top - so.top + 5.5 * k0, R: 7 * k0 }, cw0 = 0, ch0 = 0, T1 = performance.now(), DU = 2600, last = "";
+    W.ck.classList.remove("lit"); W.ck.style.visibility = "hidden";   // 깜빡임 애니메이션이 opacity를 덮으므로 클래스를 빼고 숨김
+    function E(q) { return q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; }
+    (function f(t) {
+      if (my !== ckRun || !cv.isConnected || !s.classList.contains("on")) return;
+      var Wd = s.clientWidth, Hd = s.clientHeight;
+      if (Wd !== cw0 || Hd !== ch0) { cw0 = Wd; ch0 = Hd; cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); cv.style.width = Wd + "px"; cv.style.height = Hd + "px"; last = ""; }
+      var q = Math.min(1, (t - T1) / DU), e = E(q), et = E(Math.min(1, q * 1.15));
+      var Rt = Math.min(Hd * .74, Wd * .92), cx = A.cx + (Wd * .03 - A.cx) * e, cy = A.cy + (Hd * .1 - A.cy) * e, Rr = A.R + (Rt - A.R) * e, th = et * Math.PI / 2;
+      var k = Math.max(k0, Math.round(Rr / 30)), fl = Math.floor(t / 230) % 2, key = [Math.round(cx), Math.round(cy), Math.round(Rr), k, Math.round(th * 100), fl, Wd, Hd].join();
+      if (key !== last) { last = key; draw(c, cx, cy, Rr, th, k, fl, Wd, Hd); }
+      requestAnimationFrame(f);
+    })(T1);
+    function draw(c, cx, cy, Rr, th, k, fl, Wd, Hd) {
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, Wd, Hd);
+      var sn = Math.sin(th), cs = Math.cos(th), ry = Rr * sn, sH = Rr * 6 / 7 * cs, Hc = Rr * 2 / 7 * cs, cwd = Math.max(k * .9, Rr * .075), Rp = Rr * 1.08;
+      var x0 = Math.max(0, cx - Rp - k), x1 = Math.min(Wd, cx + Rp + k), y0 = Math.max(0, cy - ry - Hc - Rr * .2 - 2 * k), y1 = Math.min(Hd, cy + sH + Rp * sn + 3 * k);
+      var ix0 = Math.floor((x0 - cx) / k), ix1 = Math.ceil((x1 - cx) / k), iy0 = Math.floor((y0 - cy) / k), iy1 = Math.ceil((y1 - cy) / k), thin = ry < k * .7;
+      for (var j = iy0; j <= iy1; j++) for (var i = ix0; i <= ix1; i++) {
+        var px = cx + i * k, py = cy + j * k, dx = px - cx, ax = Math.abs(dx), col = null;
+        // 초·불꽃(맨 위)
+        var fy = cy - Hc - k * 1.2 * cs;
+        if (Math.pow(dx / (cwd * 1.1), 2) + Math.pow((py - fy) / (cwd * (1.1 * sn + 1.6 * cs)), 2) <= 1 && (Hc > k || ax < cwd)) col = fl ? "#D9FFE3" : "rgba(217,255,227,.75)";
+        else if (ax <= cwd && py >= cy - Hc - cwd * sn && py <= cy) col = "#00FF47";
+        else if (ax <= Rr) {
+          var w = Math.sqrt(Math.max(0, 1 - Math.pow(dx / Rr, 2))), fr = cy + ry * w;
+          var et2 = thin ? (Math.abs(py - cy) <= k * .5 ? 0 : (py < cy && py >= cy - k * 1.5 && ax <= Rr - k * 1.5 ? 0 : 2)) : Math.pow(dx / Rr, 2) + Math.pow((py - cy) / ry, 2);
+          if (et2 <= 1) {   // 윗면
+            var bw = 1 - Math.min(.5, 1.5 * k / Rr), ros = false, rose = false;
+            if (!thin) for (var a = 0; a < 12; a++) { var an = a * Math.PI / 6 + .26, rx = Math.cos(an) * Rr * .8, ryy = Math.sin(an) * ry * .8, rr = Rr * .075; if (Math.pow((dx - rx) / rr, 2) + Math.pow((py - cy - ryy) / (rr * Math.max(.2, sn)), 2) <= 1) { ros = true; rose = a % 2 === 0; break; } }
+            col = thin || et2 > bw * bw ? "#00FF47" : ros ? (rose ? "#D9FFE3" : "#00FF47") : "rgba(0,255,71," + (.3 - .19 * sn).toFixed(3) + ")";   // 위에서 볼수록 안쪽은 옅게(글자가 읽히게)
+          } else if (py > fr && py <= fr + sH && sH > k * .5) {   // 옆면: 테두리·크림·빵·띠·빵·아랫단
+            var band = Math.min(5, Math.floor((py - fr) / sH * 6)), ix = Math.round(dx / k);
+            if (ax > Rr - k) col = "#00FF47";
+            else if (band === 0 || band === 3 || band === 5) col = "#00FF47";
+            else if (band === 1) col = ((ix % 3) + 3) % 3 === 0 ? "#00FF47" : "rgba(0,255,71,.3)";
+            else col = "rgba(0,255,71,.3)";
+          }
+        }
+        if (!col) {   // 접시
+          var cyp = cy + sH, ryp = Rp * sn + k * .6;
+          if (Math.pow(dx / Rp, 2) + Math.pow((py - cyp - k * .8 * cs) / ryp, 2) <= 1) col = "rgba(0,255,71,.3)";
+        }
+        if (!col) continue;
+        c.globalAlpha = 1; c.fillStyle = col; c.fillRect(px - k / 2, py - k / 2, k - (k > 6 ? 1 : 0), k - (k > 6 ? 1 : 0));
+        c.globalAlpha = .45; c.fillStyle = "#131218"; c.fillRect(px - k / 2, py - k / 2 + k * .78, k, k * .22);
+      }
+      c.globalAlpha = 1;
+    }
   }
   addEventListener("resize", function () {   // 창 크기가 바뀌면 다 된 케이크를 다시 가운데로
     var B = S[cur] && S[cur].querySelector(".bars.fin"), wr = B && B.querySelector(".ckw"); if (!wr) return;

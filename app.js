@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1207a";
+  var APP_VER = "1207b";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -405,7 +405,7 @@
     function ln(h, t, on, ic) { return '<a href="' + h + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + (ic ? mi(ic) : "") + esc(t) + "</a>"; }
     mn.innerHTML = '<div class="m-top"><button type="button" class="m-x" data-m="x" aria-label="메뉴 닫기">' + X_SVG + "</button></div>" + mProf() + (canWrite() && c !== "new" ? '<div class="m-wrw"><a class="m-wr" href="#/new">글쓰기</a></div>' : "") +
       (S.user ? '<nav aria-label="내 글" class="m-fav"><a href="' + (S.my && S.my.draft.length ? "#/my/draft" : "#/my/made") + '" class="m-my' + (c === "my" ? ' on" aria-current="page' : "") + '">' + mi("my") + "내 글" + myCnt() + "</a>" + '<a href="#/fav"' + (c === "fav" ? ' class="on" aria-current="page"' : "") + ">" + mi("fav") + esc(FAV_T) + (S.fav && S.fav.length ? '<span class="m-cnt">' + S.fav.length + "</span>" : "") + "</a></nav>" : "") +
-      '<nav aria-label="' + MENU_T.wiki + '">' + ln("#/map", "팀버핏 로드맵", c === "map", "map") + ln("#/all", "모든 문서", c === "all", "all") +
+      '<nav aria-label="' + MENU_T.wiki + '">' + ln("#/map", "구성원 로드맵", c === "map", "map") + ln("#/all", "모든 문서", c === "all", "all") +
       (ce ? ln("#/archive", "보관 처리된 문서", c === "archive", "arch") : "") + ln(guideHref(), WIKI_GUIDE, false, "guide") + "</nav>";   // (12/3 w) 이름: SOP 지도 → 한눈에 보기, 보관함 → 보관 처리된 문서. 위키 안내는 맨 아래(단 쌤)
   }
   function drawRep() {
@@ -569,7 +569,7 @@
       var x = a.order == null ? Infinity : a.order, y = b.order == null ? Infinity : b.order;
       return x - y || String(a.title || "").localeCompare(String(b.title || ""), "ko");
     });
-    main.innerHTML = '<p class="crumb"><a href="#/map">팀버핏 로드맵</a> › ' + esc(name) + '</p><h1 class="rt">' + esc(name) + ' <span class="cnt">' + list.length + "건</span></h1>" +
+    main.innerHTML = '<p class="crumb"><a href="#/map">구성원 로드맵</a> › ' + esc(name) + '</p><h1 class="rt">' + esc(name) + ' <span class="cnt">' + list.length + "건</span></h1>" +
       (list.length ? '<ol class="pl" data-pgk="kind:' + esc(name) + '">' + list.map(function (d, i) {
         return '<li><a href="#/d/' + d.id + '"><b class="n">' + (i + 1) + '</b><span class="t">' + (d.icon ? esc(d.icon) + " " : "") + esc(d.title || "제목 없음") + lock(d) + "</span>" + ((d.pos || []).length ? '<span class="k">' + esc(d.pos.join(", ")) + "</span>" : "") + "</a></li>";
       }).join("") + "</ol>" : note(S.ready ? "아직 문서가 없어요" : "불러오는 중…"));
@@ -2510,7 +2510,7 @@
   }
   var CK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function viewMap() {
-    setMode("page"); q.value = ""; title("팀버핏 로드맵");
+    setMode("page"); q.value = ""; title("구성원 로드맵");
     if (!S.ready) { main.innerHTML = note("불러오는 중…"); return; }
     var staff = isStaff(), E = null, M0 = S.map || {}, guard = null, RD = {};
     var RB = null, RBO = false;   // (z26 단 쌤 "전체로 설정돼 있을 시 지점 선택 → 이 아니라 전체 →") null = 아직 안 고름('지점 선택'), "" = 전체를 고름('전체')   // (z24 단 쌤 "로드맵에 지점을 선택할 수 있는 버튼도") 고른 지점·지점 판 열림. 포지션처럼 기기에 기억하지 않음
@@ -2523,7 +2523,7 @@
     }
     function head(total) {
       var meta = "문서 " + total + "개" + (M0.at ? " · 마지막 수정 " + fmtDay(M0.at) + (M0.by ? " · <b class=\"un\">" + esc(M0.by) + "</b>" : "") : "");
-      return '<div class="map-top"><div>' + '<img class="map-hl" alt="TEAM BUTFIT" src="tb-logo.svg"><h1 class="rt">팀버핏 로드맵<span class="map-beta" aria-label="베타">beta</span></h1>' + (E ? "" : (function () { var L = phil().line; return L ? '<p class="map-hp">' + esc(L) + "</p>" : ""; })()) + (E ? '<p class="map-meta">' + meta + "</p>" : "") + "</div>" + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
+      return '<div class="map-top"><div>' + '<img class="map-hl" alt="TEAM BUTFIT" src="tb-logo.svg"><h1 class="rt">구성원 로드맵<span class="map-beta" aria-label="베타">beta</span></h1>' + (E ? "" : (function () { var L = phil().line; return L ? '<p class="map-hp">' + esc(L) + "</p>" : ""; })()) + (E ? '<p class="map-meta">' + meta + "</p>" : "") + "</div>" + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
     }
     function philCol() {
       var P = phil(), ds = (P.main ? [P.main] : []).concat(P.rest);
@@ -3093,7 +3093,7 @@
     setMode("page"); q.value = ""; var dk = docById(id); title("역사" + (dk ? " · " + dk.title : ""));
     if (!S.ready) { main.innerHTML = '<section class="hist">' + skel() + "</section>"; return; }
     if (!isStaff()) { main.innerHTML = S.user ? note("수정 기록은 버핏서울 계정으로 로그인하면 볼 수 있어요.") : '<h1 class="rt">역사</h1><p class="state">수정 기록은 <a href="#" data-login>로그인</a>한 뒤에 볼 수 있어요.</p>'; return; }
-    var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : id === "map" ? "#/map" : "#/d/" + id) + '">← ' + (hid ? "역사" : id === "map" ? "팀버핏 로드맵" : esc(dk ? dk.title : "문서로")) + "</a></p>";
+    var back = '<p class="hback"><a href="' + (hid ? "#/h/" + id : id === "map" ? "#/map" : "#/d/" + id) + '">← ' + (hid ? "역사" : id === "map" ? "구성원 로드맵" : esc(dk ? dk.title : "문서로")) + "</a></p>";
     main.innerHTML = '<section class="hist">' + back + skel() + "</section>";
     var here = location.hash;
     if (!hid) {

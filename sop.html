@@ -185,6 +185,7 @@
 
   /* 대문(12/7 밤 단 쌤 "희미하게 지직··· 지직"): 흐린 흰 글자가 천천히 떠오르고, 4.6초마다 두 번 짧게 지직(가로 조각이 어긋나며 초록·밝은 초록 잔상) */
   .gate .gt { position: relative; margin: 0; font-size: clamp(24px, 4vw, 52px); font-weight: 800; letter-spacing: -.02em; line-height: 1.3; color: var(--text); opacity: .5; word-break: keep-all; }
+  .gate .by { position: absolute; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); margin: 0; color: var(--dim); font-size: 11px; font-weight: 600; letter-spacing: .24em; }   /* (12/7 밤 단 쌤 "1P 밑에 아주 작게 김단 이렇게 써줘", "하단 부분에") */
   .gate .gt::before, .gate .gt::after { content: attr(data-t); position: absolute; inset: 0; opacity: 0; pointer-events: none; }
   .gate .gt::before { color: var(--green); }
   .gate .gt::after { color: #D9FFE3; }
@@ -231,8 +232,16 @@
   /* (12/7 밤 단 쌤 "제품과 운영의 원에도 뭔가 넣어야겠다", "16P처럼 넣어줘") 원 안에 흑백 지점 사진: 제품 = 기구·공간, 운영 = 코치와 회원님. 가장자리로 갈수록 투명 */
   /* (12/7 밤 단 쌤 "제품은 좋은데 운영이 운영인지 잘 모르겠어. 팀버핏 코치분들이 나오는 이미지로, 얼굴이 직접적으로 나오지 않게", "HR과 수익관리도 같은 방식으로", "7P도") 운영 = 코치 뒷모습 브리핑, HR = 그룹 수업 단체(멀리), 수익관리 = 예약·멤버십 앱, 채용·교육·목표·평가 = 각 장면. 출처는 볼트 TB_WIKI_문서/지점_사진/출처.md */
   .cir:has(.ph) { isolation: isolate; }
+  /* (12/7 밤 단 쌤 "5P도 원형으로 바꾸고 나면 적절한 이미지 넣고") 시설 = 지점 공간(br-5), 콘텐츠 = 수업 장면, 시스템 = 예약·멤버십 앱. 수익관리 원은 매출 추이 그래프로 바꿈 */
+  .pc3 .pbx { position: relative; isolation: isolate; }
+  .pc3 .pbx b, .pc3 .pbx li { text-shadow: 0 1px 10px rgba(9, 8, 14, .95); }
+  .pc3 .pbx .ph { position: absolute; inset: 1.5%; border-radius: 50%; overflow: hidden; z-index: -1; pointer-events: none; }
+  .pc3 .pbx .ph img { filter: grayscale(1) brightness(.4) contrast(1.05); }
+  .s.on .pc3 .pbx .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.4s + var(--i) * .3s); }
+  .s.on.spl .pc3 .pbx .ph img { animation: zoom 1.4s var(--ease-x) backwards; animation-delay: .95s; }
+  .s.on.spl .pc3 .pbx.sys .ph img { animation-delay: 1.15s; }
   .cir .ph { position: absolute; inset: 1.5%; border-radius: 50%; overflow: hidden; z-index: -1; pointer-events: none; }
-  .cir .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); filter: grayscale(1) brightness(.5) contrast(1.05);
+  .cir .ph img, .pc3 .pbx .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); filter: grayscale(1) brightness(.5) contrast(1.05);
     -webkit-mask-image: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.55) 80%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.55) 80%, transparent 100%); }
   .cir .ph ~ b { text-shadow: 0 1px 12px rgba(9, 8, 14, .9); }
   .s.on .cir .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.75s + var(--i) * .45s); }
@@ -575,6 +584,15 @@
     -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.3) 65%, transparent 100%); mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.3) 65%, transparent 100%); }
   .ar.tipon .ph img { filter: grayscale(1) brightness(.8) contrast(1.05); }
   .s.on .ar { animation: card .8s var(--ease-x) backwards; animation-delay: calc(.35s + var(--i) * .45s); }
+  /* (12/7 밤 단 쌤 "17p부터 18p를 넘길 때마다 1, 2, 3, 4가 각자 빛나도록. 그렇게 넘길 때마다 1, 2, 3, 4영역 이렇게 카운트 되게") 넘길 때마다 한 카드만 초록으로 빛나고 제목 숫자가 그 번호로 */
+  .ar { transition: border-color .35s ease, box-shadow .35s ease; }
+  .ar i { transition: color .35s ease; }
+  .ar.lit { border-color: var(--green); box-shadow: 0 0 22px rgba(0,255,71,.28), inset 0 0 18px rgba(0,255,71,.08); }
+  .ar.lit i { color: var(--green); }
+  .ar.lit .ph img { filter: grayscale(1) brightness(.85) contrast(1.05); }
+  .cn.ac { display: inline-block; }
+  .cn.ac.tk { animation: ac-tk .4s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes ac-tk { from { transform: translateY(-.25em) scale(1.25); opacity: .3; } }
   .s.on .ar .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.35s + var(--i) * .45s); }
   @keyframes card { from { opacity: 0; transform: translateY(28px) scale(.97); } }
   @keyframes zoom { from { opacity: 0; transform: scale(1.14); } }
@@ -760,6 +778,7 @@
   <!-- (12/7 밤 단 쌤 "1P 앞에 대문 같은 게 하나 필요", "대문도 텍스트로", "너무 빰! 하는 느낌보다는, 약간 희미하게 지직··· 지직") 이름 = 팀버핏 표준운영절차 안내 -->
   <section class="s gate">
     <h1 class="gt" data-t="팀버핏 표준운영절차 안내">팀버핏 표준운영절차 안내</h1>
+    <p class="by a-fd" style="--d:1.6s">김단</p>
   </section>
 
   <section class="s s0">
@@ -783,21 +802,21 @@
     <h2>팀버핏이 정의하는 제품</h2>
     <div class="pd">
       <div class="pc3">
-        <div class="pbx f" style="--i:0"><b>시설</b><ul><li>압도적 규모의 공간</li><li>다양한 기구</li></ul></div>
-        <div class="pbx c" style="--i:1"><b>콘텐츠</b><ul><li>Curriculum</li><li>Community</li><li>특화된 Personal Care</li></ul></div>
+        <div class="pbx f" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-5.jpg" alt="" style="--op:50% 60%"></span><b>시설</b><ul><li>압도적 규모의 공간</li><li>다양한 기구</li></ul></div>
+        <div class="pbx c" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-cnt.jpg" alt="" style="--op:50% 45%"></span><b>콘텐츠</b><ul><li>Curriculum</li><li>Community</li><li>특화된 Personal Care</li></ul></div>
         <svg class="lnk" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
           <path class="bl" d="M74 0C74 32 150 28 150 60"/><path class="bl" d="M226 0C226 32 150 28 150 60"/>
           <path class="pu up" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu up b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
           <path class="pu dn" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu dn b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
         </svg>
-        <div class="pbx sys" style="--i:2"><b>시스템</b><ul><li>고객 케어 서비스</li><li>뛰어난 UX</li></ul></div>
+        <div class="pbx sys" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-rev.jpg" alt="" style="--op:50% 40%"></span><b>시스템</b><ul><li>고객 케어 서비스</li><li>뛰어난 UX</li></ul></div>
       </div>
     </div>
   </section>
 
   <section class="s sp3">
     <h2>팀버핏이 정의하는 운영</h2>
-    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-hr.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-1</i><b>HR</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-rev.jpg" alt="" style="--op:50% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-2</i><b>수익관리</b></div></div>
+    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-hr.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-1</i><b>HR</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-sales.jpg" alt="" style="--op:45% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-2</i><b>수익관리</b></div></div>
   </section>
 
   <section class="s sp4">
@@ -822,6 +841,20 @@
   </section>
 
   <section class="s sp5 ck1">
+    <h2>수익관리</h2>
+    <div class="eqn">
+      <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
+      <div class="bars" aria-hidden="true">
+        <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw"><span class="ml">신규</span></i><i class="sg re"><span class="ml">재등록</span></i></div></div>
+        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
+      </div>
+      <!-- (12/7 밤 단 쌤 "밑의 매출은 모두 회원님에게서 나옴도 삭제") -->
+      <!-- (12/7 밤 단 쌤 "이 부분은 일단 빼도 좋아") = 고객 관리 줄 뺌 -->
+    </div>
+  </section>
+
+  <section class="s sp5 ck2">
+    <!-- (12/7 밤 단 쌤 "9P를 페이지를 나누자. 케이크 옆에 이익이라고 써있는 딱 거기까지") 뒷 장: 케이크 + 이익에서 시작해 확대 → 고객 관리 = 이익 -->
     <h2>수익관리</h2>
     <div class="eqn">
       <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
@@ -986,7 +1019,7 @@
 
   <section class="s s5">
     <!-- 카드 사진: 팀버핏 지점 사진 br-1(가산)·br-10·br-3·br-4(마곡)을 잘라 흑백 처리 -->
-    <h2>수비 <span class="g cn" data-to="4" data-fr="1" data-lin data-d=".35" data-du="1.35">4</span>영역</h2>
+    <h2>수비 <span class="g cn ac">1</span>영역</h2>
     <div class="areas">
       <div class="ar" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-space.jpg" alt="" style="--op:50% 70%"></span><i>01</i><b>공간 환경 관리</b><span>위생·청결, 오픈·마감</span></div>
       <div class="ar" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-product.jpg" alt="" style="--op:50% 55%"></span><i>02</i><b>제품 관리</b><span>기구·소도구, VM</span></div>
@@ -1090,6 +1123,12 @@
   var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function go(i) {
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
+    if (cur >= 0 && S[cur].classList.contains("s5") && Math.abs(i - cur) === 1) {   // (12/7 밤 단 쌤) 수비 4영역 장: 넘길 때마다 1→2→3→4 카드가 차례로 빛남, 끝난 뒤에야 다음 장
+      var st = +(S[cur].dataset.st || 1);
+      if (i > cur && st < 4) { arSet(S[cur], st + 1); return; }
+      if (i < cur && st > 1) { arSet(S[cur], st - 1); return; }
+    }
+    var fwd = i > cur;
     hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill();
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
@@ -1104,7 +1143,7 @@
       var zrc = !RM && i === cur + 1 && p.classList.contains("sp2") && S[i].classList.contains("sp3");   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감
       if (zoom || zcard) deck.setAttribute("data-dir", "z");
       if (zrc) deck.setAttribute("data-dir", "r");
-      if (!RM && i === cur + 1 && p.classList.contains("ck0") && S[i].classList.contains("ck1")) deck.setAttribute("data-dir", "k");   // (12/7 밤 단 쌤 "8P도 나누자") 케이크 앞 장 → 뒷 장은 그 자리에서 이어짐
+      if (!RM && i === cur + 1 && (p.classList.contains("ck0") && S[i].classList.contains("ck1") || p.classList.contains("ck1") && S[i].classList.contains("ck2"))) deck.setAttribute("data-dir", "k");   // (12/7 밤 단 쌤 "8P도 나누자") 케이크 앞 장 → 뒷 장은 그 자리에서 이어짐
       var zck = !RM && i === cur + 1 && p.classList.contains("sp5") && S[i].classList.contains("tN") && p.querySelector(".ckl.done");   // (12/7 밤 단 쌤) 7→8: 케이크·글자는 부스러지고 '고객 관리'만 8장 제목 자리로
       if (zck) { deck.setAttribute("data-dir", "c"); ckOut(p, S[i]); }
       if (zcard) { var pk = p.querySelectorAll(".ar")[1]; pk.classList.add("pick"); setTimeout(function () { pk.classList.remove("pick"); }, 1100); }
@@ -1130,6 +1169,7 @@
     hrSpin(S[i]);
     runJdg(S[i]);   /* (12/7 밤 단 쌤 "12p에도 디자인을 더해봐") 판단 순서 칸 줄 */
     mmSet(S[i]);
+    clearTimeout(arT); if (S[i].classList.contains("s5")) { if (fwd || RM) { S[i].dataset.st = 1; [].forEach.call(S[i].querySelectorAll(".ar"), function (a) { a.classList.remove("lit"); }); S[i].querySelector(".cn.ac").textContent = "1"; arT = setTimeout(function () { arSet(S[i], 1); }, RM ? 0 : 900); } else arSet(S[i], 4); }
   }
   // (12/7 밤) 4→5 되돌아보기: 3장 복제를 5장 바로 아래에 깔고, 5장은 운영 원이 퍼질 때까지 가려 둠
   var rcT = [], rcNow = null;
@@ -1335,6 +1375,13 @@
       B[k].style.visibility = "hidden"; return d;
     });
     spNow = { G: G, B: B };
+  }
+  var arT;
+  function arSet(sl, k) {   // k번째 카드만 빛나고 제목 숫자 = k
+    sl.dataset.st = k;
+    [].forEach.call(sl.querySelectorAll(".ar"), function (a, n) { a.classList.toggle("lit", n === k - 1); });
+    var c = sl.querySelector(".cn.ac"); if (!c) return;
+    if (c.textContent !== String(k)) { c.textContent = k; c.classList.remove("tk"); void c.offsetWidth; c.classList.add("tk"); }
   }
   var sopRun = 0, sopNow = null;   // 빠르게 앞뒤로 넘겨도 전환이 겹치지 않게
   function sopKill() { [].forEach.call(document.querySelectorAll(".sxl"), function (e) { e.classList.remove("sxl"); }); sopRun++; if (sopNow) { sopNow.G.forEach(function (o) { o.e.remove(); }); sopNow.nx.style.clipPath = ""; if (sopNow.p) sopNow.p.style.visibility = ""; sopNow = null; } }
@@ -1630,6 +1677,11 @@
     S.forEach(function (x) { if (x === s || !x.classList.contains("out")) cakeReset(x); });   // 사라지는 중인 장은 다 사라진 뒤 리셋
     setTimeout(function () { S.forEach(function (x) { if (x !== S[cur] && !x.classList.contains("out")) cakeReset(x); }); }, 1250);
     var B = s.querySelector(".bars"); if (!B || s.classList.contains("ck0")) return;   // 앞 장은 신규 | 재등록에서 멈춤
+    if (s.classList.contains("ck2")) {   // 케이크 + 이익 상태로 시작 → 곧바로 확대
+      var W2 = cakeStatic(B); if (RM) return;
+      ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeZoom(B, W2, my); }, deck.getAttribute("data-dir") === "k" ? 350 : 1200));
+      return;
+    }
     var K0 = deck.getAttribute("data-dir") === "k" ? 1700 : 3000;   // 앞 장에서 이어 넘기면 녹고 합쳐진 뒤 바로
     if (RM) { var w = cakeWrap(B); w.wr.style.opacity = 1; w.ck.classList.add("lit"); if (w.ck2) { w.ck2.classList.add("lit"); w.or.classList.add("on"); } w.em.style.opacity = 1; B.classList.add("ann", "fin"); B.querySelector(".bb").classList.add("gone"); return; }
     ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) rubber(B, my); }, K0));
@@ -1638,6 +1690,17 @@
   // (12/7 밤 단 쌤 "케이크 쪽 애니메이션을 더 성의있게", "한 페이지가 아주 빠르게 진행될 필요는 없어") 기본 스타일 = 초록 픽셀
   // 1) 매출 막대가 비용 막대에 닿음 → 2) 닿은 선에서 위아래로 픽셀이 번쩍이며 쌍소멸 → 3) 받침이 사라진 넘친 부분이 기울다 바닥으로 떨어져 출렁
   // 4) 넘친 부분이 픽셀로 부서져 홀 케이크·조각 케이크를 아래층부터 쌓음(남는 조각은 와르르) → 5) 촛불 켜짐·반짝 → 6) 글자 사라짐 → 7) 천천히 가운데로 → 8) '이익' 타자
+  // 앞 장(ck1)이 끝난 모습 그대로: 떨어진 조각 자리 위 케이크 + 왼쪽 '이익'. 장이 들어오는 중이어도 맞게 레이아웃 값(offset)으로 잼
+  function cakeStatic(B) {
+    var rv = B.querySelector(".bb"), co = B.querySelector(".co"), Wb = B.offsetWidth, ground = B.offsetHeight, x0 = rv.offsetLeft, wa = co.offsetWidth, wb = rv.offsetWidth - wa;
+    var W = cakeWrap(B), LC = W.ck2 || W.ck, ckL = W.ck.offsetLeft, ckTp = W.ck.offsetTop, gwc = LC.offsetLeft + LC.offsetWidth - ckL;
+    if (!(ckL >= 0)) { var wrr = W.wr.getBoundingClientRect(), c0r = W.ck.getBoundingClientRect(), c1r = LC.getBoundingClientRect(); ckL = c0r.left - wrr.left; ckTp = c0r.top - wrr.top; gwc = c1r.right - c0r.left; }   // 케이크가 SVG라 offset이 없을 때
+    var gl = Math.max(0, Math.min(Wb - gwc, x0 + wa + wb / 2 - gwc / 2));
+    W.wr.style.transform = "translate(" + (gl - ckL - W.fl) + "px," + (ground - ckTp - W.FH - W.ft) + "px)";
+    W.wr.style.opacity = 1; W.ck.classList.add("lit"); W.em.style.opacity = 1;
+    B.classList.add("ann", "fin"); rv.classList.add("gone");
+    return W;
+  }
   function cakeDrop(B, my) {
     var rv = B.querySelector(".bb"), co = B.querySelector(".co");
     var o = B.getBoundingClientRect(), R = rv.getBoundingClientRect(), C = co.getBoundingClientRect();
@@ -1762,7 +1825,7 @@
     [].forEach.call(W.em.querySelectorAll(".tc"), function (e, n) { at(SHOW + 1450 + n * 260, function () { e.classList.add("on"); }); });
     at(SHOW + 2900, function () { var cu = W.em.querySelector(".cur"); if (cu) cu.remove(); });
     // 9) (12/7 밤 단 쌤 "이전 모습의 케이크가 확대되면서 O 모양으로", "한쪽 면을 차지하면서 커지는 걸 원했어") 카메라가 위로 올라가며 케이크가 커지고 왼쪽 위로 옮겨 가 윗면이 화면 한쪽을 차지하는 큰 O가 됨
-    at(SHOW + 3600, function () { cakeZoom(B, W, my); });
+    // (12/7 밤 단 쌤 "9P를 페이지를 나누자. 케이크 옆에 이익이라고 써있는 딱 거기까지") 확대는 다음 장(ck2)에서
   }
   // 케이크를 원통으로 계산해 칸을 찍음: 기울기 th(0 = 옆모습, 90° = 위에서 본 O), 반지름 Rr, 칸 k
   function cakeZoom(B, W, my) {

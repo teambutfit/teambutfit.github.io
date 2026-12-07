@@ -586,7 +586,7 @@
   .ar.tipon .ph img { filter: grayscale(1) brightness(.8) contrast(1.05); }
   .s.on .ar { animation: card .8s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .12s); }   /* (12/7 밤 단 쌤 "한 번에 네 개가 잘 이어지게") */
   /* (12/7 밤 단 쌤 "17p부터 18p를 넘길 때마다 1, 2, 3, 4가 각자 빛나도록. 그렇게 넘길 때마다 1, 2, 3, 4영역 이렇게 카운트 되게") 넘길 때마다 한 카드만 초록으로 빛나고 제목 숫자가 그 번호로 */
-  .ar { transition: border-color .35s ease, box-shadow .35s ease; }
+  .ar { transition: border-color .35s ease, box-shadow .35s ease, opacity .35s ease; }
   .ar i { transition: color .35s ease; }
   .ar.lit { border-color: var(--green); box-shadow: 0 0 22px rgba(0,255,71,.28), inset 0 0 18px rgba(0,255,71,.08); }
   .ar.lit i { color: var(--green); }
@@ -596,6 +596,51 @@
   @keyframes ac-tk { from { transform: translateY(-.25em) scale(1.25); opacity: .3; } }
   .s.on .ar .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.3s + var(--i) * .12s); }
   @keyframes card { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+  /* (12/7 밤) 수비 집중 조명: 단계 0 = 네 칸 + 정의 한 줄 / 1~4 = 네 칸이 위 띠로 줄고 그 영역의 하는 일·최저선·숫자 */
+  .s5 .sd { margin: calc(-1 * clamp(4px, 1.4vh, 12px)) 0 clamp(12px, 2.4vh, 22px); color: var(--dim); font-size: clamp(14px, 1.7vw, 17px); font-weight: 500; }
+  .s.on.s5 .sd { animation: up .6s var(--ease-x) .2s backwards; }
+  .s5.fo .sd { display: none; }
+  .s5.fo .areas { grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 900px; animation: fo-in .45s var(--ease-x); }
+  .s5.fo .ar { padding: 10px 14px; border-radius: 12px; animation: none; }
+  .s5.fo .ar > span:not(.ph) { display: none; }
+  .s5.fo .ar b { margin-top: 2px; font-size: clamp(13px, 1.5vw, 16px); word-break: keep-all; }
+  .s5.fo .ar .ph { width: 100%; }
+  .s5.fo .ar .ph img { animation: none; }
+  .s5.fo .ar:not(.lit) { opacity: .5; }
+  @keyframes fo-in { from { opacity: .3; transform: scale(.98); } }
+  .dts { display: none; width: 100%; max-width: 900px; margin-top: 12px; text-align: left; }
+  .s5.fo .dts { display: block; }
+  .dt { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dt.on { display: grid; }
+  .dc { padding: clamp(14px, 2.2vh, 20px) 20px; border: 1px solid var(--btn-line); border-radius: 14px; background: var(--bg); }
+  .dt.on .dc { animation: up .5s var(--ease-x) backwards; animation-delay: calc(.08s + var(--k) * .09s); }
+  .dc.dw { grid-column: 1 / -1; }
+  .dl { margin: 0 0 10px; color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+  .dj { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 18px; }
+  .dj li { display: flex; align-items: flex-start; gap: 10px; font-size: clamp(15px, 1.7vw, 18px); font-weight: 700; line-height: 1.35; word-break: keep-all; }
+  .dj li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: .5em; background: var(--green); }   /* 픽셀 칸 글머리 */
+  .dt.on .dj li { animation: up .45s var(--ease-x) backwards; animation-delay: calc(.2s + var(--j) * .08s); }
+  .dm { margin: 0; padding-bottom: 10px; border-bottom: 3px solid var(--green); box-shadow: 0 8px 10px -9px rgba(0,255,71,.7); color: var(--green); font-size: clamp(17px, 2vw, 21px); font-weight: 800; line-height: 1.35; word-break: keep-all; }   /* 밑줄 = 최저선 */
+  .dm.tbd { border-bottom: 2px dashed var(--line-strong); box-shadow: none; color: var(--dim); }
+  .dn { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+  .dn b { color: var(--text); font-size: clamp(30px, 4vw, 44px); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .dn span { color: var(--dim); font-size: 14px; font-weight: 500; word-break: keep-all; }
+  .dg { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .dg em { font-style: normal; display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--dim); font-size: 14px; font-weight: 600; }
+  .dg em b { color: var(--text); font-size: 18px; font-weight: 800; }
+  @media (max-width: 600px) {
+    .s5.fo .areas { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .s5.fo .ar { padding: 8px 6px; text-align: center; }
+    .s5.fo .ar i { display: block; margin: 0; font-size: 11px; }
+    .s5.fo .ar b { display: block; margin: 2px 0 0; font-size: 11.5px; line-height: 1.25; }
+    .dt { grid-template-columns: 1fr; gap: 8px; }
+    .dc { padding: 12px 14px; }
+    .dj { grid-template-columns: 1fr; gap: 8px; }
+    .dj li { font-size: 15px; }
+    .dl { margin-bottom: 8px; }
+    .dm { font-size: 17px; }
+    .dn b { font-size: 30px; }
+  }
   @keyframes zoom { from { opacity: 0; transform: scale(1.14); } }
   @media (max-width: 600px) { .areas { grid-template-columns: 1fr; gap: 8px; } .ar { padding: 12px 16px; } .ar b { display: inline; margin: 0 8px 0 0; } .ar i { display: inline; margin-right: 8px; } .ar span { margin-top: 3px; } .ar .ph { width: 58%; } }
 
@@ -1032,12 +1077,20 @@
 
   <section class="s s5">
     <!-- 카드 사진: 팀버핏 지점 사진 br-1(가산)·br-10·br-3·br-4(마곡)을 잘라 흑백 처리 -->
+    <!-- (12/7 밤 단 쌤 "결국 이건 '수비는 뭐고, 수비가 하는 건 뭐야'를 집중조명해야 해. 그 부분의 밸류를 많이 올려봐") 조명 단계마다 그 영역의 하는 일·최저선·숫자가 펼쳐짐. 내용은 볼트 운영표준·VOC 기록에서 옮김(scratchpad sooobi_material.md), 단 쌤 확인 전 초안 -->
     <h2>수비 <span class="g cn ac">4</span>영역</h2>
+    <p class="sd">최저선 · 회원님이 먼저 우리를 보는 것</p>
     <div class="areas">
       <div class="ar" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-space.jpg" alt="" style="--op:50% 70%"></span><i>01</i><b>공간 환경 관리</b><span>위생·청결, 오픈·마감</span></div>
       <div class="ar" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-product.jpg" alt="" style="--op:50% 55%"></span><i>02</i><b>제품 관리</b><span>기구·소도구, VM</span></div>
       <div class="ar" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-service.jpg" alt="" style="--op:50% 45%"></span><i>03</i><b>고객 응대</b><span>VOC 처리</span></div>
       <div class="ar" style="--i:3"><span class="ph" aria-hidden="true"><img src="sop-inflow.jpg" alt="" style="--op:50% 45%"></span><i>04</i><b>유입 관리</b><span>첫 문의·첫 방문 응대</span></div>
+    </div>
+    <div class="dts">
+      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">수업 전후 바닥·인포데스크 정리</li><li style="--j:1">소도구·슬레드존 주 1회 청소</li><li style="--j:2">마감 때 다음 날 수업 세팅</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">구역마다 정해진 주기로 청소</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>13건</b><span>탈의실·샤워실 위생 VOC · 6개 지점 · 26년 6~11월</span></p></div></div>
+      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">기준 수량만큼 있는지 확인</li><li style="--j:1">고장·노후는 사진 1장으로 보고</li><li style="--j:2">안전 품목이 모자라면 그 렉 사용 중지</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">안전 품목은 1개도 모자라지 않게</p></div><div class="dc" style="--k:2"><p class="dl">모자라도 되는 개수</p><p class="dg"><em>안전 <b>0개</b></em><em>수업 흐름 <b>10%</b></em><em>보조 <b>25%</b></em></p></div></div>
+      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">접수 다음 영업일까지 첫 연락</li><li style="--j:1">레벨을 보고 담당 정하기</li><li style="--j:2">방안 2개 + 근거로 총괄이 결정</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">접수 다음 영업일까지 첫 연락</p></div><div class="dc" style="--k:2"><p class="dl">지난 6개월</p><p class="dn"><b>133건</b><span>VOC · 불만 70 · 요청 63</span></p></div></div>
+      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">체험 문의 응대</li><li style="--j:1">첫 방문 예약 응대</li><li style="--j:2">첫 방문 안내</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm tbd">정하는 중</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>9~14건</b><span>첫 방문 안내 부족 VOC · 6개 지점</span></p></div></div>
     </div>
   </section>
 
@@ -1183,7 +1236,7 @@
     hrSpin(S[i]);
     runJdg(S[i]);   /* (12/7 밤 단 쌤 "12p에도 디자인을 더해봐") 판단 순서 칸 줄 */
     mmSet(S[i]);
-    clearTimeout(arT); if (S[i].classList.contains("s5")) { if (fwd) { S[i].dataset.st = 0; [].forEach.call(S[i].querySelectorAll(".ar"), function (a) { a.classList.remove("lit"); }); S[i].querySelector(".cn.ac").textContent = "4"; } else arSet(S[i], 4); }   // 앞으로 들어오면 네 칸 한꺼번에, 뒤로 들어오면 4번 조명
+    clearTimeout(arT); if (S[i].classList.contains("s5")) { if (fwd) { S[i].querySelector(".cn.ac").textContent = "4"; arSet(S[i], 0); } else arSet(S[i], 4); }   // 앞으로 들어오면 네 칸 한꺼번에, 뒤로 들어오면 4번 조명
   }
   // (12/7 밤) 4→5 되돌아보기: 3장 복제를 5장 바로 아래에 깔고, 5장은 운영 원이 퍼질 때까지 가려 둠
   var rcT = [], rcNow = null;
@@ -1426,6 +1479,8 @@
   var arT;
   function arSet(sl, k) {   // k번째 카드만 빛나고 제목 숫자 = k (k = 0이면 조명 없이 '수비 4영역')
     sl.dataset.st = k; var nm = k || 4;
+    sl.classList.toggle("fo", k > 0);   // 1~4: 네 칸이 위 띠로 줄고 아래에 그 영역 상세
+    [].forEach.call(sl.querySelectorAll(".dt"), function (d, n) { d.classList.toggle("on", n === k - 1); });
     [].forEach.call(sl.querySelectorAll(".ar"), function (a, n) { a.classList.toggle("lit", n === k - 1); });
     var c = sl.querySelector(".cn.ac"); if (!c) return;
     if (c.textContent !== String(nm)) { c.textContent = nm; c.classList.remove("tk"); void c.offsetWidth; c.classList.add("tk"); }

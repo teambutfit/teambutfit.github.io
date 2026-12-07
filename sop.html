@@ -16,7 +16,9 @@
     --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
     --ease: cubic-bezier(.2, .8, .2, 1); --ease-x: cubic-bezier(.16, 1, .3, 1); --sd: clamp(28px, 7vw, 96px); }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  /* (12/7 밤 단 쌤 "텍스트 외에 가로선 느낌을 유지하는 건 좋아") 바탕에만 아주 옅은 가로선. 글자·상자는 그 위에 깨끗하게 */
+  body { background-image: repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0, rgba(255,255,255,0) 2px, rgba(255,255,255,.028) 2px, rgba(255,255,255,.028) 3px); background-attachment: fixed; }
+  html, body { margin: 0; height: 100%; background-color: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
   body { overscroll-behavior: none; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   a { color: inherit; }
 
@@ -64,6 +66,7 @@
   .bar { height: 3px; background: rgba(0,255,71,.12); }
   .bar i { background: var(--green); box-shadow: 0 0 8px rgba(0,255,71,.7); -webkit-mask: repeating-linear-gradient(90deg, #000 0, #000 7px, transparent 7px, transparent 9px); mask: repeating-linear-gradient(90deg, #000 0, #000 7px, transparent 7px, transparent 9px); }
   .cnt { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0; }
+  .sopx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; image-rendering: pixelated; }
   .sopb { position: fixed; z-index: 4; background: #00FF47; box-shadow: 0 0 24px rgba(0,255,71,.45); pointer-events: none; }
   .zr { position: fixed; z-index: 2; left: 0; top: 0; border: 1.5px solid var(--green); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 24px rgba(0,255,71,.35), inset 0 0 24px rgba(0,255,71,.2); }
   @keyframes in-x { from { transform: translateX(calc(var(--sx, 1) * var(--sd))); } }
@@ -173,7 +176,7 @@
   .s.on .cir i, .s.on .cir b { animation: fade .5s ease backwards; animation-delay: calc(.55s + var(--i) * .45s); }
   .s.on .xx { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: var(--d, .75s); }
   /* (12/7 밤 단 쌤) 두 원(제품×운영, HR×수익관리)이 왼쪽·오른쪽 번갈아 빛남 */
-  .duo:not(.quad) .cir::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--green); box-shadow: 0 0 22px rgba(0,255,71,.35), inset 0 0 22px rgba(0,255,71,.14); opacity: 0; pointer-events: none; }
+  .duo:not(.quad) .cir::before { content: ""; position: absolute; inset: calc(1% - .75px); border-radius: 50%; border: 1.5px solid var(--green);   /* (12/7 밤 단 쌤 "빛나는 애니메이션이 원래 원이랑 제대로 안 붙어있는 것 같아") 그려진 원(반지름 49%) 선 한가운데에 맞춤 */ box-shadow: 0 0 22px rgba(0,255,71,.35), inset 0 0 22px rgba(0,255,71,.14); opacity: 0; pointer-events: none; }
   .s.on .duo:not(.quad) .cir::before { animation: duo-gl 3.2s ease-in-out infinite; animation-delay: calc(1.9s + var(--i) * 1.6s); }
   @keyframes duo-gl { 0%, 50%, 100% { opacity: 0; } 25% { opacity: 1; } }
   @keyframes duo-t { 0%, 50%, 100% { color: var(--text); text-shadow: none; } 25% { color: var(--green); text-shadow: 0 0 14px rgba(0,255,71,.45); } }
@@ -286,7 +289,7 @@
   .ckw .ck .fl { animation: ck-fire .45s steps(2) infinite; }
   .ckw em { font-style: normal; color: var(--green); font-weight: 900; letter-spacing: .04em; text-shadow: 0 0 10px rgba(0,255,71,.8); opacity: 0; }
   .spk { position: absolute; z-index: 4; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; background: var(--green); pointer-events: none; }
-  .bars .lb { transition: opacity .4s ease; }
+  .bars .lb { transition: opacity .9s ease; }
   .bars.fin .lb { opacity: 0; }
   .bars.fin .bb.gone::after { animation: ck-off .4s ease forwards; }
   .bars.ann .co { opacity: 0; }
@@ -919,32 +922,43 @@
   }
   // (12/7 밤 단 쌤 "SOP가 앞으로 달려나오는 느낌보다는, SOP라는 세 글자가 그 다음 페이지가 된다는 느낌") 제자리에서: 초록 S·O·P가 각각 초록 블록으로 굳음 → 블록이 화면을 세 칸으로 나눠 채움 → 걷히며 그 세 칸이 다음 장
   var sopRun = 0, sopNow = null;   // 빠르게 앞뒤로 넘겨도 전환이 겹치지 않게
-  function sopKill() { sopRun++; if (sopNow) { sopNow.G.forEach(function (o) { o.e.remove(); }); sopNow.nx.style.clipPath = ""; sopNow = null; } }
+  function sopKill() { sopRun++; if (sopNow) { sopNow.G.forEach(function (o) { o.e.remove(); }); sopNow.nx.style.clipPath = ""; if (sopNow.p) sopNow.p.style.visibility = ""; sopNow = null; } }
+  // (12/7 밤 단 쌤 "2->3P의 넘김 애니메이션을 바꿔줘", 기본 스타일 = 초록 픽셀) 초록 S·O·P 글자가 픽셀로 부서짐 → 조각이 자기 칸(세 칸)으로 와르르 퍼져 화면을 채움 → 칸이 데이터처럼 흩어지며 그 자리에 다음 장
   function sopOpen(p, nx) {
     var bs = [].slice.call(p.querySelectorAll(".eng b")); if (!bs.length) return;
-    var my = ++sopRun;
-    var W = innerWidth, H = innerHeight, cv = document.createElement("canvas").getContext("2d"), cs = getComputedStyle(bs[0]), nb = nx.getBoundingClientRect(), n = bs.length;
-    cv.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-    var G = bs.map(function (b, i) {
-      var r = document.createRange(); r.selectNodeContents(b); var q = r.getBoundingClientRect(), m = cv.measureText(b.textContent), base = q.top + (m.fontBoundingBoxAscent || q.height * .8);
-      var e = document.createElement("i"); e.className = "sopb"; document.body.appendChild(e);
-      return { e: e, g: { l: q.left - (m.actualBoundingBoxLeft || 0), r: q.left + (m.actualBoundingBoxRight || q.width), t: base - (m.actualBoundingBoxAscent || q.height * .7), b: base + (m.actualBoundingBoxDescent || 0) },
-        f: { l: W * i / n, r: W * (i + 1) / n, t: 0, b: H } };
+    var my = ++sopRun, W = innerWidth, H = innerHeight, n = bs.length, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var k = Math.max(8, Math.round(Math.min(W, H) / 48)), C = Math.ceil(W / k), R = Math.ceil(H / k);
+    var off = document.createElement("canvas"); off.width = W; off.height = H;
+    var ox = off.getContext("2d"), cs = getComputedStyle(bs[0]); ox.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; ox.fillStyle = "#000";
+    var ctr = bs.map(function (b) {
+      var r = document.createRange(); r.selectNodeContents(b); var q = r.getBoundingClientRect(), m = ox.measureText(b.textContent);
+      ox.fillText(b.textContent, q.left, q.top + (m.fontBoundingBoxAscent || q.height * .8));
+      return { x: q.left + q.width / 2, y: q.top + q.height / 2 };
     });
-    sopNow = { G: G, nx: nx };
-    var DU = 1250, t0 = performance.now();
-    function ez(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-    function L(a, b, k) { return a + (b - a) * k; }
+    var img = ox.getImageData(0, 0, W, H).data, cells = [];
+    function ink(x, y) { for (var u = .25; u < 1; u += .5) for (var v = .25; v < 1; v += .5) { var px = Math.min(W - 1, Math.round(x + u * k)), py = Math.min(H - 1, Math.round(y + v * k)); if (img[(py * W + px) * 4 + 3] > 60) return true; } return false; }
+    for (var j = 0; j < R; j++) for (var i = 0; i < C; i++) {
+      var x = i * k, y = j * k, pi = Math.min(n - 1, Math.floor((x + k / 2) / W * n));
+      if (i > 0 && Math.min(n - 1, Math.floor((x - k / 2) / W * n)) !== pi) continue;   // 칸 사이 이음매 = 세 칸이 보이게
+      var c0 = ctr[pi], d = Math.hypot(x + k / 2 - c0.x, y + k / 2 - c0.y), dm = Math.hypot(W / n, H) * .85, on = ink(x, y);
+      var q = Math.random(), col = on ? "#00FF47" : q < .04 ? "#D9FFE3" : q < .14 ? "#00FF47" : q < .4 ? "rgba(0,255,71,.42)" : "rgba(0,255,71,.2)";   // (12/7 밤 단 쌤 "부담스러워") 대부분 옅은 초록, 밝은 칸은 드문드문
+      cells.push([x, y, on ? Math.random() * 60 : 200 + Math.min(1, d / dm) * 480 + Math.random() * 90, 860 + Math.random() * 420, col]);
+    }
+    var cv = document.createElement("canvas"); cv.className = "sopx"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; document.body.appendChild(cv);
+    var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sopNow = { G: [{ e: cv }], nx: nx, p: p };
+    nx.style.clipPath = "inset(0 0 100% 0)";
+    var DU = 1350, t0 = performance.now(), shown = false;
     (function f(t) {
       if (my !== sopRun) return;
-      var q = Math.min(1, (t - t0) / DU), a = Math.min(1, q / .2), k = ez(Math.min(1, Math.max(0, (q - .2) / .5))), fo = Math.max(0, (q - .72) / .28), path = "";
-      G.forEach(function (o) {
-        var l = L(o.g.l, o.f.l, k), r = L(o.g.r, o.f.r, k), tp = L(o.g.t, o.f.t, k), bt = L(o.g.b, o.f.b, k), st = o.e.style;
-        st.left = l + "px"; st.top = tp + "px"; st.width = (r - l) + "px"; st.height = (bt - tp) + "px"; st.opacity = (a * (1 - fo)).toFixed(3); st.borderRadius = ((1 - k) * 3).toFixed(1) + "px";
-        path += "M" + (l - nb.left) + " " + (tp - nb.top) + "H" + (r - nb.left) + "V" + (bt - nb.top) + "H" + (l - nb.left) + "Z";
-      });
-      nx.style.clipPath = q >= 1 ? "" : (a < 1 ? "inset(0 0 100% 0)" : "path('" + path + "')");
-      if (q < 1) requestAnimationFrame(f); else { G.forEach(function (o) { o.e.remove(); }); sopNow = null; }
+      var e = t - t0; c.clearRect(0, 0, W, H);
+      if (!shown && e >= 820) { shown = true; nx.style.clipPath = ""; p.style.visibility = "hidden"; }
+      for (var m = 0; m < cells.length; m++) {
+        var o = cells[m]; if (e < o[2] || e >= o[3]) continue;
+        c.globalAlpha = Math.min(1, (e - o[2]) / 70); c.fillStyle = o[4]; c.fillRect(o[0], o[1], k - 1, k - 1);
+      }
+      c.globalAlpha = 1;
+      if (e < DU) requestAnimationFrame(f); else { cv.remove(); p.style.visibility = ""; sopNow = null; }
     })(t0);
   }
   // 카드 자리에서 네모를 키워 다음 장을 드러냄. 카드가 먼저 초록으로 켜진 뒤(0.25초) 퍼짐
@@ -1160,10 +1174,11 @@
       { left: sl + "px", top: st + "px", width: sw + "px", height: sh + "px", transform: "rotate(0deg)", borderRadius: "2px", opacity: 0 }], { duration: 850, fill: "forwards" });
     function at(ms, fn) { ckT.push(setTimeout(function () { if (my === ckRun) fn(); }, ms)); }
     at(760, function () { W.wr.style.opacity = 1; W.ck.classList.add("in"); });
-    at(900, function () { B.classList.add("fin"); pa.remove(); pb.remove(); });   // 4) 매출·비용 글자 사라짐
-    at(1150, function () {   // 5) 케이크가 막대 자리 가운데로 커짐
-      an(W.wr, [{ transform: tf0 }, { transform: "none" }], { duration: 800, easing: "cubic-bezier(.3,1.15,.4,1)", fill: "forwards" });
-      an(W.em, [{ opacity: 0, transform: "translateX(-.3em)" }, { opacity: 1, transform: "none" }], { duration: 450, delay: 350, easing: "ease-out", fill: "forwards" });
+    at(900, function () { pa.remove(); pb.remove(); });
+    at(1500, function () { B.classList.add("fin"); });   // 4) 케이크가 땅에서 잠시 머문 뒤 매출·비용 글자가 천천히 사라짐
+    at(2100, function () {   // 5) (12/7 밤 단 쌤 "케이크가 중앙으로 오는 것이 너무 조급한 느낌") 한 박자 쉬고 천천히, 튕김 없이 가운데로 커짐
+      an(W.wr, [{ transform: tf0 }, { transform: "none" }], { duration: 1500, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+      an(W.em, [{ opacity: 0, transform: "translateX(-.3em)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 900, easing: "ease-out", fill: "forwards" });
     });
   }
   addEventListener("resize", function () {   // 창 크기가 바뀌면 다 된 케이크를 다시 가운데로

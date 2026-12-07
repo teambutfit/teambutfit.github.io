@@ -385,7 +385,19 @@
   .tsv .rt0 { fill: var(--text); }
   .tsv .rtt { fill: var(--black); font-weight: 800; text-anchor: middle; font-size: 15px; }
   .tA .tsv .a, .tD .tsv .d { fill: var(--green); font-weight: 800; }
-  .tB .tsv .n { fill: var(--green); font-weight: 800; }   /* (12/7 밤 단 쌤 "11p의 공수가 갖춰졌을 땐 회원님 만족 감동, 신규 매출 등도 다 불이 들어오게") */
+  /* (12/7 밤 단 쌤 "11p의 공수가 갖춰졌을 땐 회원님 만족 감동, 신규 매출 등도 다 불이 들어오게", "공수가 다 차고 오른쪽 -> 왼쪽으로 회원님 만족부터 재등록 매출, 신규 매출을 녹색이 채우다 매출로 이어지는 느낌")
+     공격·수비 칸이 먼저 켜진 뒤(1.5초~) 초록이 선을 따라 오른쪽→왼쪽: 관리 세 줄 → 회원님 만족·감동 → 재등록 매출 → 신규 매출 아래 줄 → 신규 매출 → 뿌리 선 → 매출 */
+  .tB .tsv .k { font-weight: 800; }
+  .gf path { fill: none; stroke: var(--green); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: -1; }
+  @keyframes gf-in { to { stroke-dashoffset: 0; } }
+  @keyframes gf-t { to { fill: var(--green); } }
+  @keyframes gf-c { to { color: var(--green); } }
+  @keyframes gf-r { to { fill: var(--green); } }
+  .s.on.tB .gf path { animation: gf-in .45s ease-in-out forwards; animation-delay: var(--d); }
+  .deck .s.on.tB .tsv .k { animation: gf-t .35s ease forwards; animation-delay: var(--d); }
+  .deck:not([data-dir="t"]) .s.on.tB .tsv .k { animation: fade .6s ease .35s backwards, gf-t .35s ease var(--d) forwards; }
+  .s.on.tB .tsv .rt0 { animation: gf-r .4s ease 3.3s forwards; }
+  .s.on.tB .tls .k { animation: gf-c .35s ease forwards; animation-delay: var(--d); }
   .tls { display: none; }
   .deck:not([data-dir="t"]) .s.on.tr .tsv .ln path { animation: draw .9s ease-out backwards; animation-delay: .5s; }
   .deck:not([data-dir="t"]) .s.on.tr .tsv text, .deck:not([data-dir="t"]) .s.on.tr .tls { animation: fade .6s ease backwards; animation-delay: .35s; }
@@ -408,8 +420,9 @@
     .tls .n { color: var(--dim); font-size: 14px; font-weight: 600; transition: color .45s ease; }
     .tls .sub { display: block; font-size: 12.5px; font-weight: 500; line-height: 1.45; word-break: keep-all; }
     .tls .rt1 { color: var(--text); font-weight: 800; }
-    .tA .tls .a, .tD .tls .d, .tB .tls .n:not(.rt1) { color: var(--green); font-weight: 800; }
-    .tA .tls .sub.a, .tD .tls .sub.d, .tB .tls .sub { font-weight: 600; }
+    .tA .tls .a, .tD .tls .d { color: var(--green); font-weight: 800; }
+    .tB .tls .k { font-weight: 800; }
+    .tA .tls .sub.a, .tD .tls .sub.d, .tB .tls .sub.k { font-weight: 600; }
     .tag { height: 32px; font-size: 15px; padding: 0 14px; }
   }
   @media (max-width: 600px) {
@@ -835,17 +848,17 @@
     <h2>고객 관리가 잘된다는 것</h2>
     <p class="tag">공격 + 수비</p>
     <div class="tree">
-      <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
+      <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><g class="gf"><path pathLength="1" style="--d:1.5s" d="M317 330H356V270H366"/><path pathLength="1" style="--d:1.5s" d="M317 330H356V330H366"/><path pathLength="1" style="--d:1.5s" d="M317 330H356V390H366"/><path pathLength="1" style="--d:2.35s" d="M190 110H228V40H240"/><path pathLength="1" style="--d:2.35s" d="M190 110H228V110H240"/><path pathLength="1" style="--d:2.35s" d="M190 110H228V180H240"/><path pathLength="1" style="--d:2.4s" d="M86 110H104V330H116"/><path pathLength="1" style="--d:2.85s" d="M86 110H104V110H116"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n k" style="--d:2.75s" x="122" y="110">신규 매출</text><text class="n k" style="--d:2.2s" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n k" style="--d:2.05s" x="220" y="330">=</text><text class="n k" style="--d:1.9s" x="240" y="319" font-size="14">회원님 만족</text><text class="n k" style="--d:1.95s" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
       <ul class="tls">
-          <li><span class="n rt1">매출</span>
+          <li><span class="n rt1 k" style="--d:3.3s">매출</span>
             <ul>
-              <li><span class="n">신규 매출</span>
+              <li><span class="n k" style="--d:2.75s">신규 매출</span>
                 <ul>
                   <li><span class="n d">노출</span><span class="n d sub">온라인·오프라인</span></li>
                   <li><span class="n d">유입</span><span class="n d sub">온라인·오프라인</span></li>
                   <li><span class="n a">전환</span><span class="n a sub">온라인·오프라인</span></li>
                 </ul></li>
-              <li><span class="n">재등록 매출</span><span class="n sub">= 회원님 만족·회원님 감동</span>
+              <li><span class="n k" style="--d:2.2s">재등록 매출</span><span class="n sub k" style="--d:1.9s">= 회원님 만족·회원님 감동</span>
                 <ul>
                   <li><span class="n d">제품 관리</span></li>
                   <li><span class="n d">공간, 환경 관리</span></li>
@@ -1067,7 +1080,7 @@
   function ksKill() { ksRun++; if (ksNow) { ksNow.remove(); ksNow = null; } }
   function ksOpen(p, nx, fw) {
     var my = ++ksRun, W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    var E = [], lit = function (pg, e) { return pg.classList.contains("tB") || pg.classList.contains("tA") && e.classList.contains("a") || pg.classList.contains("tD") && e.classList.contains("d"); };   // 장마다 켜진 항목(없음·공격·수비·다)
+    var E = [], lit = function (pg, e) { return pg.classList.contains("tA") && e.classList.contains("a") || pg.classList.contains("tD") && e.classList.contains("d"); };   // 장마다 켜진 항목(없음·공격·수비·다)
     [].forEach.call(nx.querySelectorAll(".tsv .n"), function (e) { E.push({ r: e.getBoundingClientRect(), o: lit(p, e), n: lit(nx, e) }); });
     var tg = nx.querySelector(".tag"), tp = p.querySelector(".tag");
     if (tg) { var a1 = tg.getBoundingClientRect(), a0 = tp && !tp.style.visibility ? tp.getBoundingClientRect() : a1, l1 = Math.min(a0.left, a1.left), r1 = Math.max(a0.right, a1.right);   // 꼬리표는 앞뒤 장 중 넓은 쪽(공격 ↔ 공격 + 수비)
@@ -1368,7 +1381,7 @@
     s4: ["k0", "o r c d s"], s5: ["k1", "o r c d s k0"], s6: ["k2", "o r c d s k0 k1"], s6b: ["k3", "o r c d s k0 k1 k2"], s7: ["k4", "o r c d s k0 k1 k2 k3"], s8: ["k5", "o r c d s k0 k1 k2 k3 k4"], s9: ["k6", "o r c d s k0 k1 k2 k3 k4 k5"] };
   var mm = document.createElement("nav"); mm.className = "mm off nt"; mm.setAttribute("aria-hidden", "true");
   var N_ = function (id, t) { return '<span class="n" data-m="' + id + '">' + t + "</span>"; }, LN = '<i class="ln"></i>', X = function (t) { return '<span class="x">' + t + "</span>"; };
-  mm.innerHTML = '<div class="mmt">' + N_("root", "TB 지점") + LN + N_("p", "제품") + X("×") + N_("o", "운영") + LN + N_("h", "HR") + X("×") + N_("r", "수익관리") + LN + N_("c", "고객 관리") + LN +
+  mm.innerHTML = '<div class="mmt">' + N_("root", "팀버핏") + LN + N_("p", "제품") + X("×") + N_("o", "운영") + LN + N_("h", "HR") + X("×") + N_("r", "수익관리") + LN + N_("c", "고객 관리") + LN +
     N_("a", "공격") + X("+") + N_("d", "수비") + LN + N_("s", "SOP") + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<i class="k" data-m="k' + k + '"></i>'; }).join("") + '<i class="mk"></i></div>';
   document.body.appendChild(mm);
   var mmt = mm.firstChild, mk = mmt.querySelector(".mk"), mmNow = null;

@@ -92,6 +92,8 @@
   .kjx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; display: grid; place-items: center; transform: translate(-50%, -50%); color: var(--green); font-weight: 800; line-height: normal; letter-spacing: 0; white-space: nowrap; text-shadow: 0 0 .45em rgba(0,255,71,.5); }
   .kjx > span { grid-area: 1 / 1; }
   .s0.kjo .msn .u { visibility: hidden; }
+  /* (12/7 밤 단 쌤 "공격 수비 둘 다 흰색 텍스트이다가, 다음 페이지로 넘기면 수비가 녹색으로 바뀌면서 SOP로 바뀌게") */
+  .s2.svo .cd b.sv { visibility: hidden; }
   .sopx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; }
   .sopb { position: fixed; z-index: 4; background: #00FF47; box-shadow: 0 0 24px rgba(0,255,71,.45); pointer-events: none; }
   .zr { position: fixed; z-index: 2; left: 0; top: 0; border: 1.5px solid var(--green); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 24px rgba(0,255,71,.35), inset 0 0 24px rgba(0,255,71,.2); }
@@ -227,17 +229,19 @@
   .cir circle { fill: none; stroke: var(--line-strong); stroke-width: .9; }   /* (12/7) 다 그린 뒤엔 점선을 풀어 맨 위 이음새 구멍이 안 보이게 */
   .cir i { display: none; }   /* (12/7 밤 단 쌤 "원형 안의 텍스트 위 아주 작은 숫자들은 없애줘") */
   /* (12/7 밤 단 쌤 "제품과 운영의 원에도 뭔가 넣어야겠다", "16P처럼 넣어줘") 원 안에 흑백 지점 사진: 제품 = 기구·공간, 운영 = 코치와 회원님. 가장자리로 갈수록 투명 */
-  .sp1 .cir { isolation: isolate; }
+  /* (12/7 밤 단 쌤 "제품은 좋은데 운영이 운영인지 잘 모르겠어. 팀버핏 코치분들이 나오는 이미지로, 얼굴이 직접적으로 나오지 않게", "HR과 수익관리도 같은 방식으로", "7P도") 운영 = 코치 뒷모습 브리핑, HR = 그룹 수업 단체(멀리), 수익관리 = 예약·멤버십 앱, 채용·교육·목표·평가 = 각 장면. 출처는 볼트 TB_WIKI_문서/지점_사진/출처.md */
+  .cir:has(.ph) { isolation: isolate; }
   .cir .ph { position: absolute; inset: 1.5%; border-radius: 50%; overflow: hidden; z-index: -1; pointer-events: none; }
   .cir .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); filter: grayscale(1) brightness(.5) contrast(1.05);
     -webkit-mask-image: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.55) 80%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.55) 80%, transparent 100%); }
-  .sp1 .cir b { text-shadow: 0 1px 12px rgba(9, 8, 14, .9); }
+  .cir .ph ~ b { text-shadow: 0 1px 12px rgba(9, 8, 14, .9); }
   .s.on .cir .ph img { animation: zoom 1.6s var(--ease-x) backwards; animation-delay: calc(.75s + var(--i) * .45s); }
   .s.sxl.on .cir .ph img { animation-delay: calc(1.9s + var(--i) * .45s); }
   .cir b { font-size: clamp(22px, 3.4vw, 40px); font-weight: 800; line-height: 1.25; word-break: keep-all; }
   .xx { flex: none; color: var(--green); font-size: clamp(26px, 3.6vw, 44px); font-weight: 400; line-height: 1; }
   .s.on .cir circle:not(.tk) { animation: cdraw .9s var(--ease) backwards; animation-delay: calc(.3s + var(--i) * .45s); }
-  @keyframes cdraw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  /* (12/7 밤 단 쌤 "3-4P에서 원이 시작되기 전에 작은 점 같은 게 보여") 대시 1·밀기 1은 반올림으로 시작점에 점이 남음 → 길이 0 대시에서 늘리는 방식으로 */
+  @keyframes cdraw { from { stroke-dasharray: 0 1.2; } to { stroke-dasharray: 1.2 0; } }
   .s.on .cir i, .s.on .cir b { animation: fade .5s ease backwards; animation-delay: calc(.55s + var(--i) * .45s); }
   .s.on .xx { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: var(--d, .75s); }
   /* (12/7 밤 단 쌤) 두 원(제품×운영, HR×수익관리)이 왼쪽·오른쪽 번갈아 빛남 */
@@ -757,7 +761,7 @@
 
   <section class="s sp1">
     <h2>팀버핏을 이루는 두 가지 큰 틀</h2>
-    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-10.jpg" alt="" style="--op:40% 62%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-service.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
+    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-10.jpg" alt="" style="--op:40% 62%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-ops.jpg" alt="" style="--op:42% 45%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
   </section>
 
   <section class="s sp2">
@@ -778,13 +782,13 @@
 
   <section class="s sp3">
     <h2>팀버핏이 정의하는 운영</h2>
-    <div class="duo"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-1</i><b>HR</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-2</i><b>수익관리</b></div></div>
+    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-hr.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-1</i><b>HR</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-rev.jpg" alt="" style="--op:50% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-2</i><b>수익관리</b></div></div>
   </section>
 
   <section class="s sp4">
     <h2>HR이 잘된다는 것</h2>
     <div class="lead2">
-      <div class="duo quad"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>채용</b></div><span class="xx" style="--d:.7s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>교육</b></div><span class="xx" style="--d:1.15s">×</span><div class="cir" style="--i:2"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>목표 설정과<br>일하는 방식</b></div><span class="xx" style="--d:1.6s">×</span><div class="cir" style="--i:3"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>평가와<br>보상</b></div></div>
+      <div class="duo quad"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-h1.jpg" alt="" style="--op:40% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>채용</b></div><span class="xx" style="--d:.7s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-h2.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>교육</b></div><span class="xx" style="--d:1.15s">×</span><div class="cir" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-h3.jpg" alt="" style="--op:30% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>목표 설정과<br>일하는 방식</b></div><span class="xx" style="--d:1.6s">×</span><div class="cir" style="--i:3"><span class="ph" aria-hidden="true"><img src="sop-h4.jpg" alt="" style="--op:50% 45%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>평가와<br>보상</b></div></div>
     </div>
   </section>
 
@@ -933,20 +937,18 @@
   </section>
 
   <section class="s s2">
-    <h2>고객 관리 = 공격 + 수비</h2>
+    <!-- (12/7 밤 단 쌤 "공격과 수비 부분만 집중해서 설명하는 페이지로", "고객관리 = 공격 + 수비 이 텍스트랑 고객 관리 저거 빼") 제목·'고객 관리' 상자·잇는 선 뺌 -->
     <div class="fig">
-      <div class="root a-up" style="--d:.2s">고객 관리</div>
-      <i class="vl a-wd" style="--d:.45s" aria-hidden="true"></i>
       <div class="two">
         <div class="cd ca"><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fl" d="M4 62H116"/><path class="ar" pathLength="1" d="M8 60C34 58 48 50 62 38S92 14 110 10"/><path class="ah" d="M100 7L111 9.5L104 18"/></svg><div class="ct"><b>공격</b><span>더 잘하기</span><small>지향점 · 우리가 먼저 회원님을 보는 것.</small><div class="tags"><em style="--i:0">시팅톡</em><em style="--i:1">케어콜</em><em style="--i:2">핵심 케어</em></div></div></div>
-        <div class="cd cdd"><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fg" d="M4 62H116"/><path class="wv2" pathLength="1" d="M4 42C16 34 24 34 34 44S52 54 62 46S80 32 92 40S108 50 116 42"/><path class="ah2" d="M107.1 43.6L116 42L114.4 50.9"/></svg><div class="ct"><b class="g">수비</b><span>떨어지면 안 되는 선</span><small>최저선 · 회원님이 먼저 우리를 보는 것.</small><div class="tags"><em style="--i:3">공간·환경</em><em style="--i:4">제품</em><em style="--i:5">고객 응대</em><em style="--i:6">유입</em></div></div></div>
+        <div class="cd cdd"><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fg" d="M4 62H116"/><path class="wv2" pathLength="1" d="M4 42C16 34 24 34 34 44S52 54 62 46S80 32 92 40S108 50 116 42"/><path class="ah2" d="M107.1 43.6L116 42L114.4 50.9"/></svg><div class="ct"><b class="sv">수비</b><span>떨어지면 안 되는 선</span><small>최저선 · 회원님이 먼저 우리를 보는 것.</small><div class="tags"><em style="--i:3">공간·환경</em><em style="--i:4">제품</em><em style="--i:5">고객 응대</em><em style="--i:6">유입</em></div></div></div>
       </div>
     </div>
   </section>
 
   <section class="s s3">
     <div>
-      <h2>SOP = 최저선이 있는 기준</h2>
+      <h2><span class="sw">SOP</span> = 최저선이 있는 기준</h2>
       <p class="eng a-fd" style="--d:.3s; margin-top:10px"><b>S</b>tandard <b>O</b>perating <b>P</b>rocedure</p>
     </div>
     <div class="bleed">
@@ -1073,7 +1075,7 @@
   var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function go(i) {
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
-    hideTip(); kjKill(); sopKill(); rcKill(); cxKill(); ksKill();
+    hideTip(); kjKill(); svKill(); sopKill(); rcKill(); cxKill(); ksKill();
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
@@ -1094,6 +1096,7 @@
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
       clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard || zrc ? 1150 : 480);
       if (zkj) kjOpen(p, S[i]);
+      if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
       if (zsop) sopOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
       if (zrc) rcOpen(p, S[i]);
@@ -1269,6 +1272,33 @@
         var m = sm(.38, .68, q); d.firstChild.style.opacity = 1 - m; d.lastChild.style.opacity = m;
       });
       if (left) requestAnimationFrame(f); else { p.classList.remove("kjo"); kjNow = null; }
+    })(t0);
+  }
+  // (12/7 밤 단 쌤 "공격 수비 둘 다 흰색 텍스트이다가, 다음 페이지로 넘기면 수비가 녹색으로 바뀌면서 SOP로 바뀌게")
+  // 공격·수비 장 → SOP 장: 흰 '수비'가 제자리에서 초록으로 켜짐 → 다음 장 제목의 'SOP' 자리로 날아가며 크기를 맞추고, 가는 도중 'SOP'로 바뀌어 내려앉음(내려앉으며 제목 색으로)
+  var svRun = 0, svNow = null;
+  function svKill() { svRun++; if (svNow) { svNow.d.remove(); svNow.w.style.visibility = ""; svNow.p.classList.remove("svo"); svNow = null; } }
+  function svOpen(p, nx) {
+    var b = p.querySelector(".cd b.sv"), w = nx.querySelector("h2 .sw"); if (!b || !w) return;
+    var my = ++svRun, r0 = b.getBoundingClientRect(), r1 = w.getBoundingClientRect(), s0 = getComputedStyle(b), s1 = getComputedStyle(w);
+    var a = [r0.left + r0.width / 2, r0.top + r0.height / 2], z = [r1.left + r1.width / 2, r1.top + r1.height / 2], f0 = parseFloat(s0.fontSize), f1 = parseFloat(s1.fontSize);
+    var d = document.createElement("div"); d.className = "kjx"; d.setAttribute("aria-hidden", "true"); d.style.color = s0.color; d.style.textShadow = "none";
+    d.innerHTML = "<span>" + b.textContent + "</span><span style=\"opacity:0;font-weight:" + s1.fontWeight + ";letter-spacing:" + s1.letterSpacing + "\">" + w.textContent + "</span>";
+    d.style.left = a[0] + "px"; d.style.top = a[1] + "px"; d.style.fontSize = f0 + "px"; document.body.appendChild(d);
+    p.classList.add("svo"); w.style.visibility = "hidden"; svNow = { d: d, w: w, p: p };
+    var ON = 380, DU = 1150, t0 = performance.now(), Hh = innerHeight, G = "#00FF47", WT = s1.color;
+    function E(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function sm(a0, b0, x) { x = Math.max(0, Math.min(1, (x - a0) / (b0 - a0))); return x * x * (3 - 2 * x); }
+    (function f(t) {
+      if (my !== svRun) return;
+      var e = t - t0;
+      if (e < ON) { var k = sm(0, 1, e / ON); d.style.color = k > .5 ? G : s0.color; d.style.textShadow = k > .5 ? "0 0 .45em rgba(0,255,71,.5)" : "none"; requestAnimationFrame(f); return; }   // 초록으로 켜짐(칸처럼 딱 바뀜)
+      var q = Math.min(1, (e - ON) / DU), y = E(q);
+      d.style.left = a[0] + (z[0] - a[0]) * y + "px"; d.style.top = a[1] + (z[1] - a[1]) * y - Math.sin(Math.PI * y) * Hh * .04 + "px";
+      d.style.fontSize = (f0 * Math.pow(f1 / f0, y)).toFixed(2) + "px";
+      var m = sm(.38, .68, q); d.firstChild.style.opacity = 1 - m; d.lastChild.style.opacity = m;
+      var c = sm(.8, 1, q); d.style.color = c > .5 ? WT : G; d.style.textShadow = c > .5 ? "none" : "0 0 .45em rgba(0,255,71,.5)";
+      if (q < 1) requestAnimationFrame(f); else { d.remove(); w.style.visibility = ""; p.classList.remove("svo"); svNow = null; }
     })(t0);
   }
   var sopRun = 0, sopNow = null;   // 빠르게 앞뒤로 넘겨도 전환이 겹치지 않게
@@ -1620,15 +1650,17 @@
     function hh(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
     // 2) 쌍소멸 칸: 닿은 선에서 먼 쪽으로 차례로 번쩍 → 사라짐
     var ac = Math.max(4, Math.round(h / 7)), yC = y0 + land + h, A = [];
-    function grid(L, Tp, Wd, Hd, up, dim) {
+    // (12/7 밤 단 쌤 "블럭끼리 맞닥뜨리면서 깨질 때, 둘 다 위에서 아래로 무너져내리게") 매출 막대 맨 윗줄부터 비용 막대 맨 아랫줄까지 한 번에 위→아래로 쓸려 내려가며, 깨진 칸은 대부분 아래로 떨어짐
+    var nyR = Math.max(1, Math.round(h / ac)), nyC = Math.max(1, Math.round(Chh / ac)), RT = nyR + nyC;
+    function grid(L, Tp, Wd, Hd, r0, dim) {
       var nx = Math.max(1, Math.round(Wd / ac)), ny = Math.max(1, Math.round(Hd / ac)), cw = Wd / nx, chh = Hd / ny;
       for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
-        var edge = i === 0 || j === 0 || i === nx - 1 || j === ny - 1, d = up ? ny - 1 - j : j;
-        A.push({ x: L + i * cw, y: Tp + j * chh, w: cw, h: chh, c: dim ? (edge ? "#6E6D75" : "rgba(144,143,151,.12)") : "#00FF47", fc: dim ? "rgba(242,242,242,.5)" : "#D9FFE3", pc: dim ? "#6E6D75" : "#00FF47", t: TL + 60 + d / ny * 720 + Math.random() * 170, up: up, done: false });
+        var edge = i === 0 || j === 0 || i === nx - 1 || j === ny - 1;
+        A.push({ x: L + i * cw, y: Tp + j * chh, w: cw, h: chh, c: dim ? (edge ? "#6E6D75" : "rgba(144,143,151,.12)") : "#00FF47", fc: dim ? "rgba(242,242,242,.5)" : "#D9FFE3", pc: dim ? "#6E6D75" : "#00FF47", t: TL + 60 + (r0 + j) / RT * 900 + Math.random() * 140, done: false });
       }
     }
     // (12/7 밤 단 쌤 "비용 부분이 깨지면서 회색 -> 녹색이 돼. 회색 그대로로") 비용 칸·번쩍임·튀는 조각 모두 회색 계열
-    grid(x0, y0 + land, wa, h, true, false); grid(Cx, Cy, Cw, Chh, false, true);
+    grid(x0, y0 + land, wa, h, 0, false); grid(Cx, Cy, Cw, Chh, nyR, true);
     // 4) 넘친 부분 → 픽셀 조각(바닥 자리)
     var px = x0 + wa, py = ground - h, nx = Math.max(1, Math.round(wb / cs)), ny = Math.max(1, Math.round(h / cs)), sw0 = wb / nx, sh0 = h / ny, Src = [];
     for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) Src.push({ x: px + i * sw0, y: py + j * sh0, go: Infinity, crumb: false });
@@ -1651,7 +1683,7 @@
         A.forEach(function (a) {
           if (e < a.t) sq(a.x, a.y, a.w - 1, a.h - 1, a.c, 1);
           else if (e < a.t + 90) sq(a.x, a.y, a.w - 1, a.h - 1, a.fc, 1);
-          else if (!a.done) { a.done = true; if (Math.random() < .3) P.push({ x: a.x, y: a.y, vx: (Math.random() - .5) * 90, vy: (a.up ? -1 : 1) * (20 + Math.random() * 80), l: .45 + Math.random() * .4, a: 0, s: ac * .55, c: a.pc }); }
+          else if (!a.done) { a.done = true; if (Math.random() < .7) P.push({ x: a.x, y: a.y, vx: (Math.random() - .5) * 46, vy: 10 + Math.random() * 55, l: .5 + Math.random() * .35, a: 0, s: ac * .75, c: a.pc }); }
         });
         if (e < TL + 950) { var lp = 1 - (e - TL) / 950; sq(x0 - 6, yC - 1, wa + 12, 2, "#D9FFE3", lp * (.55 + .45 * hh(fz, 3))); }
       }

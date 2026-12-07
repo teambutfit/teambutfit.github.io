@@ -86,7 +86,7 @@
   .s.sxl.on .cir circle:not(.tk) { animation-delay: calc(1.27s + var(--i) * .45s); }   /* SOP 조각이 원을 그리는 시각에 맞춤 */
   .s.sxl.on .cir i, .s.sxl.on .cir b { animation-delay: calc(1.57s + var(--i) * .45s); }
   .s.sxl.on .xx { animation-delay: 1.92s; }
-  .s.sxl.on .duo:not(.quad) .cir::before { animation-delay: calc(2.92s + (1 - var(--i)) * 1.6s); }   /* (12/7 밤 단 쌤 "3p 빛나는 건 운영이 먼저 빛나야 애니메이션과 연결될 것 같아") 3장은 운영 → 제품 순 */
+  .s.sxl.on .duo:not(.quad) .cir::before { animation-delay: calc(2.92s + var(--i) * 1.6s); }   /* (12/7 밤 단 쌤 "3P는 제품이 먼저 빛나는 게 맞겠다") 운영 먼저 → 다시 제품 → 운영 순 */
   .sopx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; }
   .sopb { position: fixed; z-index: 4; background: #00FF47; box-shadow: 0 0 24px rgba(0,255,71,.45); pointer-events: none; }
   .zr { position: fixed; z-index: 2; left: 0; top: 0; border: 1.5px solid var(--green); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 24px rgba(0,255,71,.35), inset 0 0 24px rgba(0,255,71,.2); }
@@ -212,7 +212,6 @@
   /* (12/7 밤 단 쌤) 두 원(제품×운영, HR×수익관리)이 왼쪽·오른쪽 번갈아 빛남 */
   .duo:not(.quad) .cir::before { content: ""; position: absolute; inset: calc(1% - .75px); border-radius: 50%; border: 1.5px solid var(--green);   /* (12/7 밤 단 쌤 "빛나는 애니메이션이 원래 원이랑 제대로 안 붙어있는 것 같아") 그려진 원(반지름 49%) 선 한가운데에 맞춤 */ box-shadow: 0 0 22px rgba(0,255,71,.35), inset 0 0 22px rgba(0,255,71,.14); opacity: 0; pointer-events: none; }
   .s.on .duo:not(.quad) .cir::before { animation: duo-gl 3.2s ease-in-out infinite; animation-delay: calc(1.9s + var(--i) * 1.6s); }
-  .s.sp1.on .duo .cir::before { animation-delay: calc(1.9s + (1 - var(--i)) * 1.6s); }
   @keyframes duo-gl { 0%, 50%, 100% { opacity: 0; } 25% { opacity: 1; } }
   @keyframes duo-t { 0%, 50%, 100% { color: var(--text); text-shadow: none; } 25% { color: var(--green); text-shadow: 0 0 14px rgba(0,255,71,.45); } }
   /* HR: 원 네 개 */

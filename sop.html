@@ -49,6 +49,13 @@
   .deck[data-dir="z"] .s.on { animation: none; background: var(--bg); }
   .deck[data-dir="z"] .s.out { animation: z-out .9s ease both; }
   .deck[data-dir="z"] .s.out .cir:first-child { opacity: 0; transition: opacity .15s; }
+  /* (12/7) 수비 4영역 → 기구: '02 제품 관리' 카드만 초록으로 켜지고, 그 카드가 화면 가득 커지며 기구 장이 드러남 */
+  .deck[data-dir="z"] .s.out .ar.pick { border-color: var(--green); box-shadow: 0 0 22px rgba(0,255,71,.3); transition: border-color .2s, box-shadow .2s; }
+  .zb { position: fixed; z-index: 2; border: 1.5px solid var(--green); border-radius: 14px; pointer-events: none; box-shadow: 0 0 24px rgba(0,255,71,.35), inset 0 0 24px rgba(0,255,71,.15); }
+  .crumb { display: inline-flex; align-items: center; gap: 6px; margin-bottom: calc(-1 * clamp(18px, 4vh, 40px) + 8px); color: var(--dim); font-size: 13px; font-weight: 700; }
+  .crumb b { color: var(--green); font-weight: 800; }
+  .crumb span { margin-left: 4px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .s.on .crumb { animation: fade .5s ease .1s backwards; }
   @keyframes z-out { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
   .zr { position: fixed; z-index: 2; left: 0; top: 0; border: 1.5px solid var(--green); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 24px rgba(0,255,71,.35), inset 0 0 24px rgba(0,255,71,.2); }
   @keyframes in-x { from { transform: translateX(calc(var(--sx, 1) * var(--sd))); } }
@@ -677,6 +684,7 @@
   </section>
 
   <section class="s s6">
+    <p class="crumb"><b>02</b> 제품 관리 › 기구 <span>예시</span></p>
     <h2>기구는 모자라도 되는 개수가 정해져 있다</h2>
     <div class="rows">
       <p class="lgd a-fd" style="--d:.2s"><span><i></i>기준 수량 1개</span><span><i class="ok"></i>빠져도 되는 칸</span></p>
@@ -687,6 +695,7 @@
   </section>
 
   <section class="s s6b">
+    <p class="crumb"><b>02</b> 제품 관리 › 기구 <span>예시</span></p>
     <h2>허용을 넘으면 판정</h2>
     <div class="rows">
       <p class="lgd a-fd" style="--d:.2s"><span><i class="e"></i>빠진 칸</span><span><i class="ok"></i>빠져도 되는 칸</span></p>
@@ -735,7 +744,6 @@
   </section>
 
   <section class="s s10">
-    <img class="lg" src="tb-logo.svg" alt="TEAM BUTFIT" width="151" height="90">
     <p class="end"><span style="--i:0">어느 지점에서든,</span><span style="--i:1">회원님이 다치지 않고</span><span style="--i:2"><span class="uw"><span class="u">같은 팀버핏</span></span>을.</span></p>
   </section>
 
@@ -767,10 +775,13 @@
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));   // 고객 관리 나무 두 장끼리는 밀지 않고 초록만 옮김
       if (p.contains(document.activeElement)) document.activeElement.blur();
       var zoom = !RM && i === cur + 1 && p.classList.contains("sp1") && S[i].classList.contains("sp2");
-      if (zoom) deck.setAttribute("data-dir", "z");
+      var zcard = !RM && i === cur + 1 && p.classList.contains("s5") && S[i].classList.contains("s6");
+      if (zoom || zcard) deck.setAttribute("data-dir", "z");
+      if (zcard) { var pk = p.querySelectorAll(".ar")[1]; pk.classList.add("pick"); setTimeout(function () { pk.classList.remove("pick"); }, 1100); }
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
-      clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom ? 920 : 480);
+      clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard ? 1150 : 480);
       if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
+      if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
     bar.style.setProperty("--p", (i + 1) / N);
@@ -791,6 +802,16 @@
     var ring = document.createElement("div"); ring.className = "zr"; ring.style.left = cx + "px"; ring.style.top = cy + "px"; document.body.appendChild(ring);
     ring.animate([{ width: 2 * r + "px", height: 2 * r + "px", opacity: 1 }, { opacity: 1, offset: .7 }, { width: 2 * R + "px", height: 2 * R + "px", opacity: 0 }], { duration: DU, easing: E, fill: "forwards" })
       .onfinish = function () { ring.remove(); };
+  }
+  // 카드 자리에서 네모를 키워 다음 장을 드러냄. 카드가 먼저 초록으로 켜진 뒤(0.25초) 퍼짐
+  function cardOpen(card, nx) {
+    var b = card.getBoundingClientRect(), W = innerWidth, H = innerHeight, E = "cubic-bezier(.7, 0, .3, 1)", DU = 850, DL = 250;
+    var c0 = "inset(" + b.top + "px " + (W - b.right) + "px " + (H - b.bottom) + "px " + b.left + "px round 14px)", t1 = DL / (DU + DL);
+    nx.animate([{ clipPath: "inset(50% 50% 50% 50% round 14px)" }, { clipPath: "inset(50% 50% 50% 50% round 14px)", offset: t1 - .001 }, { clipPath: c0, offset: t1, easing: E }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: DU + DL });
+    var box = document.createElement("div"); box.className = "zb"; document.body.appendChild(box);
+    box.animate([{ left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px", borderRadius: "14px", opacity: 0 }, { opacity: 1, offset: .05 },
+      { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px", borderRadius: "14px", opacity: 1, offset: DL / (DU + DL) }, { opacity: 1, offset: .8 },
+      { left: "0px", top: "0px", width: W + "px", height: H + "px", borderRadius: "0px", opacity: 0 }], { duration: DU + DL, easing: "linear", fill: "forwards" }).onfinish = function () { box.remove(); };
   }
   var dotRun = 0;
   function runDot(s) {

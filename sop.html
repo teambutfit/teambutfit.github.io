@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#09080E">
-<title>SOP 설명 · TB WIKI</title>
+<title>팀버핏 표준운영절차 안내 · TB WIKI</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<!-- (12/7 단 쌤) 신규 코치·오피스 직원 온보딩용 넘겨 보는 SOP 설명. 장마다 핵심 한마디 + 움직이는 그림 하나, 설명은 말로 채움. 외부 라이브러리 없음 -->
+<!-- (12/7 단 쌤) 신규 코치·오피스 직원 온보딩용 넘겨 보는 팀버핏 표준운영절차 안내(12/7 밤 이름 바꿈, 옛 이름 SOP 설명). 장마다 핵심 한마디 + 움직이는 그림 하나, 설명은 말로 채움. 외부 라이브러리 없음 -->
 <style>
   /* 색·글꼴은 위키(index.html 디자인 토큰)와 같은 값. 초록은 장마다 포인트 하나만 */
   :root { color-scheme: dark;
@@ -175,6 +175,24 @@
   .s.on .msn .u::after { animation: flow-in .01s linear 4.2s forwards, u-d 1.1s steps(10) 4.2s backwards, u-x 2.4s steps(24) 4.2s infinite, u-b 4.8s steps(32) 4.2s infinite, u-y 1.9s steps(1, end) 4.2s infinite; }
   .s.on .msn > span:nth-child(3) .u::after { animation-delay: 4.2s, 4.2s, 3.5s, 2.9s, 3.6s; }   /* 셋째 줄은 물결 박자를 어긋나게 */
   @media (prefers-reduced-motion: reduce) { .msn .u::after { opacity: 1; } }   /* 움직임 줄이기: 출렁이는 물의 한 장면으로 멈춤 */
+
+  /* 대문(12/7 밤 단 쌤 "희미하게 지직··· 지직"): 흐린 흰 글자가 천천히 떠오르고, 4.6초마다 두 번 짧게 지직(가로 조각이 어긋나며 초록·밝은 초록 잔상) */
+  .gate .gt { position: relative; margin: 0; font-size: clamp(24px, 4vw, 52px); font-weight: 800; letter-spacing: -.02em; line-height: 1.3; color: var(--text); opacity: .5; word-break: keep-all; }
+  .gate .gt::before, .gate .gt::after { content: attr(data-t); position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .gate .gt::before { color: var(--green); }
+  .gate .gt::after { color: #D9FFE3; }
+  .s.on.gate .gt { animation: g-in 1.6s ease .2s backwards, g-fl 4.6s steps(1) 2.2s infinite; }
+  .s.on.gate .gt::before { animation: g-gl1 4.6s steps(1) 2.2s infinite; }
+  .s.on.gate .gt::after { animation: g-gl2 4.6s steps(1) 2.2s infinite; }
+  @keyframes g-in { from { opacity: 0; } }
+  @keyframes g-fl { 0%, 100% { opacity: .5; } 41% { opacity: .3; } 42% { opacity: .58; } 43% { opacity: .38; } 44% { opacity: .5; } 61% { opacity: .32; } 62% { opacity: .56; } 63% { opacity: .5; } }
+  @keyframes g-gl1 { 0%, 40%, 44%, 60%, 63%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: none; }
+    41% { opacity: .55; clip-path: inset(18% 0 58% 0); transform: translateX(-4px); } 42% { opacity: .45; clip-path: inset(62% 0 14% 0); transform: translateX(3px); } 43% { opacity: .4; clip-path: inset(36% 0 42% 0); transform: translateX(-2px); }
+    61% { opacity: .5; clip-path: inset(46% 0 30% 0); transform: translateX(3px); } 62% { opacity: .4; clip-path: inset(8% 0 72% 0); transform: translateX(-3px); } }
+  @keyframes g-gl2 { 0%, 40%, 44%, 60%, 63%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: none; }
+    41% { opacity: .35; clip-path: inset(70% 0 8% 0); transform: translateX(3px); } 43% { opacity: .3; clip-path: inset(12% 0 70% 0); transform: translateX(2px); }
+    62% { opacity: .3; clip-path: inset(55% 0 25% 0); transform: translateX(-2px); } }
+  @media (prefers-reduced-motion: reduce) { .s.on.gate .gt, .s.on.gate .gt::before, .s.on.gate .gt::after { animation: none; } }
 
   /* 1 · 표지: 로고 → 메인 문장 → Standard Operating Procedure(S·O·P만 초록) */
   .lg { display: block; height: clamp(44px, 9vh, 72px); width: auto; }
@@ -695,11 +713,16 @@
 <body>
 <a class="back" href="./#/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>TB WIKI</a>
 
-<main class="deck" aria-roledescription="슬라이드 모음" aria-label="SOP 설명">
+<main class="deck" aria-roledescription="슬라이드 모음" aria-label="팀버핏 표준운영절차 안내">
+
+  <!-- (12/7 밤 단 쌤 "1P 앞에 대문 같은 게 하나 필요", "대문도 텍스트로", "너무 빰! 하는 느낌보다는, 약간 희미하게 지직··· 지직") 이름 = 팀버핏 표준운영절차 안내 -->
+  <section class="s gate">
+    <h1 class="gt" data-t="팀버핏 표준운영절차 안내">팀버핏 표준운영절차 안내</h1>
+    <p class="hint a-fd" style="--d:1.6s"><span class="key">← → 키나 화면 클릭으로 넘기기</span><span class="tch">옆으로 밀어 넘기기</span></p>
+  </section>
 
   <section class="s s0">
     <p class="msn"><span style="--i:0">우리는</span><span style="--i:1"><span class="u" data-t="누구나">누구나</span> <span class="u" data-t="꾸준히">꾸준히</span></span><span style="--i:2"><span class="u" data-t="운동할 수 있도록">운동할 수 있도록</span> 돕고,</span><span class="gap" style="--i:3">인류의</span><span style="--i:4">육체적 정신적</span><span style="--i:5">건강에 기여한다.</span><span class="sig" style="--i:6">Butfitseoul Mission -</span></p>
-    <p class="hint a-fd" style="--d:3.1s"><span class="key">← → 키나 화면 클릭으로 넘기기</span><span class="tch">옆으로 밀어 넘기기</span></p>
   </section>
 
   <section class="s s1">

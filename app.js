@@ -407,7 +407,7 @@
       (S.user ? '<nav aria-label="내 글" class="m-fav"><a href="' + (S.my && S.my.draft.length ? "#/my/draft" : "#/my/made") + '" class="m-my' + (c === "my" ? ' on" aria-current="page' : "") + '">' + mi("my") + "내 글" + myCnt() + "</a>" + '<a href="#/fav"' + (c === "fav" ? ' class="on" aria-current="page"' : "") + ">" + mi("fav") + esc(FAV_T) + (S.fav && S.fav.length ? '<span class="m-cnt">' + S.fav.length + "</span>" : "") + "</a></nav>" : "") +
       '<nav aria-label="' + MENU_T.wiki + '">' + ln("#/map", "구성원 로드맵", c === "map", "map") + ln("./sop-guide.html", "문서 작성 가이드라인", false, "pen") + ln("#/all", "모든 문서", c === "all", "all") +
       (ce ? ln("#/archive", "보관 처리된 문서", c === "archive", "arch") : "") + ln(guideHref(), WIKI_GUIDE, false, "guide") + "</nav>" +
-      '<div class="m-foot"><a href="./sop.html">SOP 운영지원 업무 소개</a></div>';   // (12/7 오후 단 쌤) SOP 설명 → 메뉴 오른쪽 아래 작은 글자   // (12/3 w) 이름: SOP 지도 → 한눈에 보기, 보관함 → 보관 처리된 문서. 위키 안내는 맨 아래(단 쌤)
+      '<div class="m-foot"><a href="./sop.html">팀버핏 표준운영절차 안내</a></div>';   // (12/7 오후 단 쌤) SOP 설명 → 메뉴 오른쪽 아래 작은 글자   // (12/3 w) 이름: SOP 지도 → 한눈에 보기, 보관함 → 보관 처리된 문서. 위키 안내는 맨 아래(단 쌤)
   }
   function drawRep() {
     var mn = $("menu"), d = curDoc(); mn.classList.add("rep");

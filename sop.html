@@ -87,13 +87,15 @@
     -webkit-background-clip: text; background-clip: text; }
   /* 앞 물결은 왼쪽, 뒤 물결(옅은 초록)은 오른쪽으로 흐르며 아래에서 위로. 끝에 가까울수록 천천히 */
   @keyframes fill-up { 0% { background-position: -0.000em 1.30em, 0.000em 1.14em, 0 0; } 12% { background-position: -0.432em 1.08em, 0.264em 0.92em, 0 0; } 25% { background-position: -0.900em 0.80em, 0.550em 0.64em, 0 0; } 40% { background-position: -1.440em 0.46em, 0.880em 0.30em, 0 0; } 55% { background-position: -1.980em 0.14em, 1.210em -0.02em, 0 0; } 70% { background-position: -2.520em -0.17em, 1.540em -0.33em, 0 0; } 82% { background-position: -2.952em -0.38em, 1.804em -0.54em, 0 0; } 92% { background-position: -3.312em -0.52em, 2.024em -0.68em, 0 0; } 100% { background-position: -3.600em -0.62em, 2.200em -0.78em, 0 0; } }
-  /* (12/7 밤 단 쌤 "팡 터지는 애니메이션은 없애자. 계속 반복되는 물이 흐르는 듯한") 차오른 뒤 글자 안에서 물결 줄 두 겹이 서로 반대로 끝없이 흐름. 같은 글자를 ::after로 겹쳐 그 위에만 물결을 칠함 */
+  /* (12/7 밤 단 쌤 "팡 터지는 애니메이션은 없애자. 계속 반복되는 물이 흐르는 듯한") 차오른 뒤 글자 안에서 물결 줄이 끝없이 흐름. 같은 글자를 ::after로 겹쳐 그 위에만 물결을 칠함 */
   .u::after { content: attr(data-t); position: absolute; inset: 0; white-space: nowrap; pointer-events: none; opacity: 0;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q10 1.5 20 6T40 6' fill='none' stroke='%23F2FFF6' stroke-opacity='.8' stroke-width='1.7'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q10 10 20 6T40 6' fill='none' stroke='%23008C2D' stroke-opacity='.55' stroke-width='2'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12' preserveAspectRatio='none'%3E%3Cpath d='M3 3.5H17M24 8.5H35' fill='none' stroke='%23FFFFFF' stroke-opacity='.6' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E"),
       linear-gradient(105deg, transparent 30%, rgba(255,255,255,.38) 50%, transparent 70%);
-    background-repeat: repeat, repeat, repeat-x; background-size: 2.2em .6em, 1.6em .44em, 4.4em 100%; background-position: 0 0, 0 .17em, 0 0;
+    background-repeat: repeat, repeat, repeat, repeat-x; background-size: 2.2em .6em, 1.6em .44em, 1.8em .5em, 4.4em 100%; background-position: 0 0, 0 .17em, 0 .1em, 0 0;
     -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-  @keyframes flow { to { background-position: -2.2em 0, 1.6em .17em, -4.4em 0; } }
+  /* (12/7 밤 단 쌤 "왼쪽에서 오른쪽으로 급류가 파바박 계속해서 흐르는 느낌") 모든 겹이 오른쪽으로, 겹마다 속도를 달리해 빠르게(1.2초에 물결 4.4·4.8em, 물살 줄 5.4em) */
+  @keyframes flow { to { background-position: 4.4em 0, 4.8em .17em, 5.4em .1em, 4.4em 0; } }
   @keyframes flow-in { to { opacity: 1; } }
 
   /* (12/7) 미니맵: 위쪽 줄에 흐름 전체를 늘 써 두고, 지금 칸만 초록으로 깜빡임. 장을 넘기면 초록 막대가 앞 칸 → 새 칸으로 미끄러짐 */
@@ -124,7 +126,7 @@
   .msn { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; text-align: left; }
   .s.on .msn > span { animation: mask .95s var(--ease-x) backwards; animation-delay: calc(.25s + var(--i) * .3s); }
   .s.on .msn .u { animation: fill-up 1.8s linear 2.4s backwards; }
-  .s.on .msn .u::after { animation: flow-in 1.2s ease 4s forwards, flow 3.2s linear 4s infinite; }
+  .s.on .msn .u::after { animation: flow-in 1.2s ease 4s forwards, flow 1.2s linear 4s infinite; }
 
   /* 1 · 표지: 로고 → 메인 문장 → Standard Operating Procedure(S·O·P만 초록) */
   .lg { display: block; height: clamp(44px, 9vh, 72px); width: auto; }
@@ -148,7 +150,7 @@
   .cir i { font-style: normal; color: var(--dim); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .cir b { font-size: clamp(22px, 3.4vw, 40px); font-weight: 800; line-height: 1.25; word-break: keep-all; }
   .xx { flex: none; color: var(--green); font-size: clamp(26px, 3.6vw, 44px); font-weight: 400; line-height: 1; }
-  .s.on .cir circle { animation: cdraw .9s var(--ease) backwards; animation-delay: calc(.3s + var(--i) * .45s); }
+  .s.on .cir circle:not(.tk) { animation: cdraw .9s var(--ease) backwards; animation-delay: calc(.3s + var(--i) * .45s); }
   @keyframes cdraw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
   .s.on .cir i, .s.on .cir b { animation: fade .5s ease backwards; animation-delay: calc(.55s + var(--i) * .45s); }
   .s.on .xx { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: var(--d, .75s); }
@@ -160,6 +162,15 @@
   .lead2 { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 820px; }
   .lead2 .bl { display: block; width: 100%; height: 1.5px; background: var(--line-strong); transform-origin: 50% 50%; }
   .s.on .lead2 .bl { animation: growx .8s var(--ease-x) 2.2s backwards; }
+  /* (12/7 밤 단 쌤 "무한궤도가 돌아가는 느낌") HR 네 원 = 바퀴(안쪽 톱니가 시계 방향으로 돎), 둘레 = 궤도(초록 마디가 같은 속도로 돎). 궤도 크기는 JS(track)가 원 자리에 맞춰 그림 */
+  .quad { position: relative; }
+  .quad .cir .tk { stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: .014 .0485; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .s.on .quad .cir .tk { animation: fade .6s ease 2.3s forwards, spin 5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .trk { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; opacity: 0; }
+  .trk .tb { fill: none; stroke: rgba(242,242,242,.22); stroke-width: 1.5; }
+  .trk .tt { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(0,255,71,.5)); }
+  .s.on .trk { animation: fade .7s ease 2.3s forwards; }
   .sub2 { color: var(--dim); font-size: clamp(14px, 1.8vw, 17px); font-weight: 600; word-break: keep-all; }
   /* 제품: 세 칸 + 시스템에서 시설·콘텐츠로 이어 주는 호 */
   .pd { width: 100%; max-width: 820px; }
@@ -563,9 +574,8 @@
   <section class="s sp4">
     <h2>HR이 잘된다는 것</h2>
     <div class="lead2">
-      <div class="duo quad"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>채용</b></div><span class="xx" style="--d:.7s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>교육</b></div><span class="xx" style="--d:1.15s">×</span><div class="cir" style="--i:2"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>목표 설정과<br>일하는 방식</b></div><span class="xx" style="--d:1.6s">×</span><div class="cir" style="--i:3"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>평가와<br>보상</b></div></div>
+      <div class="duo quad"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/><circle class="tk" cx="50" cy="50" r="43" pathLength="1"/></svg><b>채용</b></div><span class="xx" style="--d:.7s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/><circle class="tk" cx="50" cy="50" r="43" pathLength="1"/></svg><b>교육</b></div><span class="xx" style="--d:1.15s">×</span><div class="cir" style="--i:2"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/><circle class="tk" cx="50" cy="50" r="43" pathLength="1"/></svg><b>목표 설정과<br>일하는 방식</b></div><span class="xx" style="--d:1.6s">×</span><div class="cir" style="--i:3"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/><circle class="tk" cx="50" cy="50" r="43" pathLength="1"/></svg><b>평가와<br>보상</b></div></div>
       <i class="bl" aria-hidden="true"></i>
-      <p class="sub2 a-fd" style="--d:2.5s">인사팀·SV팀 주도.</p>
     </div>
   </section>
 
@@ -880,6 +890,24 @@
     mm.classList.remove("off"); mmNow = sl;
     if (first) { void mm.offsetWidth; requestAnimationFrame(function () { mm.classList.remove("nt"); }); }
   }
+  // HR 장 무한궤도: 첫 원~끝 원을 감싸는 알약 모양 궤도. 초록 마디는 바퀴 테두리와 같은 빠르기로 시계 방향
+  var trkA;
+  function track() {
+    var q = document.querySelector(".sp4 .quad"); if (!q) return;
+    var cs = q.querySelectorAll(".cir"), a = cs[0], z = cs[cs.length - 1], W = a.offsetWidth, P = Math.max(5, W * .07);
+    var x = a.offsetLeft - P, y = a.offsetTop - P, w = z.offsetLeft + z.offsetWidth - a.offsetLeft + 2 * P, h = W + 2 * P, r = h / 2;
+    var sv = q.querySelector(".trk");
+    if (!sv) { sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "trk"); sv.setAttribute("aria-hidden", "true");
+      sv.innerHTML = '<rect class="tb"/><rect class="tt"/>'; q.insertBefore(sv, q.firstChild); }
+    sv.setAttribute("width", q.offsetWidth); sv.setAttribute("height", q.offsetHeight);
+    [].forEach.call(sv.querySelectorAll("rect"), function (rc) { rc.setAttribute("x", x); rc.setAttribute("y", y); rc.setAttribute("width", w); rc.setAttribute("height", h); rc.setAttribute("rx", r); rc.setAttribute("ry", r); });
+    var tt = sv.querySelector(".tt"), seg = Math.max(4, W * .045), gp = Math.max(8, W * .09), per = seg + gp, v = 2 * Math.PI * r / 5;   // 바퀴 한 바퀴 5초와 같은 빠르기(px/초)
+    tt.style.strokeDasharray = seg + " " + gp;
+    if (trkA) trkA.cancel();
+    if (!RM) trkA = tt.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -per }], { duration: per / v * 1000, iterations: Infinity });
+  }
+  track(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(track);
+  addEventListener("resize", track);
   // 2장 거울: 제목 글자 밑선과 영문 글자 밑선이 정확히 맞닿게 영문 줄 위치·뒤집는 축을 잼
   function fitMirror() {
     var h = document.querySelector(".s1 h1"), e = document.querySelector(".s1 .eng"); if (!h || !e) return;

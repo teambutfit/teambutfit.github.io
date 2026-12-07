@@ -202,7 +202,7 @@
   .cir { position: relative; flex: none; width: clamp(128px, 24vw, 250px); aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
   .cir svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
   .cir circle { fill: none; stroke: var(--line-strong); stroke-width: .9; }   /* (12/7) 다 그린 뒤엔 점선을 풀어 맨 위 이음새 구멍이 안 보이게 */
-  .cir i { font-style: normal; color: var(--dim); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cir i { display: none; }   /* (12/7 밤 단 쌤 "원형 안의 텍스트 위 아주 작은 숫자들은 없애줘") */
   .cir b { font-size: clamp(22px, 3.4vw, 40px); font-weight: 800; line-height: 1.25; word-break: keep-all; }
   .xx { flex: none; color: var(--green); font-size: clamp(26px, 3.6vw, 44px); font-weight: 400; line-height: 1; }
   .s.on .cir circle:not(.tk) { animation: cdraw .9s var(--ease) backwards; animation-delay: calc(.3s + var(--i) * .45s); }
@@ -241,8 +241,20 @@
   /* (12/7) 시설·콘텐츠 위, 시스템 아래 가운데. 시스템과 두 상자를 잇는 선에 초록 빛이 쉬지 않고 오감(위로 짙은 초록, 아래로 옅은 초록) */
   .pc3 { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 10px; row-gap: 0; text-align: left; max-width: 640px; margin: 0 auto; }
   .pc3 .sys { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
-  .lnk { grid-column: 1 / -1; display: block; width: 100%; height: clamp(34px, 7vh, 60px); image-rendering: pixelated; }   /* (12/7 밤) 곡선 대신 픽셀 칸 계단(JS lnkPix) */
+  /* (12/7 밤 단 쌤 "4P의 서로 주고받는 느낌은 이전 버전이 더 효과적으로 전달") 픽셀 계단을 걷고 예전 곡선 + 오가는 빛으로 되돌림 */
+  .lnk { grid-column: 1 / -1; display: block; width: 100%; height: clamp(34px, 7vh, 60px); overflow: visible; filter: drop-shadow(0 0 3px rgba(0,255,71,.55)); }
+  .lnk path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .lnk .bl { stroke: var(--line-strong); stroke-width: 1.2; }
+  .lnk .pu { stroke-dasharray: .16 .84; opacity: 0; }
+  .lnk .up { stroke: var(--green); stroke-width: 2.6; }
+  .lnk .dn { stroke: #B8FFD0; stroke-width: 2; }
+  @keyframes pu-up { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 1; } }
+  @keyframes pu-dn { from { stroke-dashoffset: .5; } to { stroke-dashoffset: -.5; } }
+  @keyframes pu-on { to { opacity: 1; } }
   .s.on .lnk { animation: fade .6s ease 1.1s backwards; }
+  .s.on .lnk .up { animation: pu-up 2.4s linear infinite, pu-on .5s ease 1.3s forwards; }
+  .s.on .lnk .dn { animation: pu-dn 2.4s linear infinite, pu-on .5s ease 1.3s forwards; }
+  .s.on .lnk .b { animation-delay: -1.2s, 1.3s; }   /* 오른쪽 선은 반 박자 어긋나게 */
   /* (12/7 밤 단 쌤 "에너지를 전달함에 따라 해당하는 박스들이 녹색으로 조금씩 빛나도록") 초록 알맹이가 시설·콘텐츠에 닿을 때 그 박스가, 옅은 알맹이가 시스템에 닿을 때 시스템이 살짝 빛남. 알맹이와 같은 2.4초 박자 */
   /* (12/7 밤 단 쌤 "아예 빛이 안 나다가 나니까 너무 깜빡거리는 느낌. 애초에 빛이 나는데 조금만 더 나게") 늘 은은하게 빛나고, 알맹이가 닿을 때만 조금 더 밝아짐 */
   @keyframes gl { 0%, 40%, 100% { border-color: rgba(0,255,71,.3); box-shadow: 0 0 10px rgba(0,255,71,.09), inset 0 0 10px rgba(0,255,71,.03); } 8% { border-color: rgba(0,255,71,.6); box-shadow: 0 0 18px rgba(0,255,71,.22), inset 0 0 16px rgba(0,255,71,.07); } }
@@ -323,9 +335,9 @@
   .ckw .ck { display: block; flex: none; opacity: 0; filter: drop-shadow(0 0 4px rgba(0,255,71,.75)); }
   .ckw .ck.in { animation: ck-scan .5s steps(7) forwards, ck-flick 3.4s steps(1) .5s infinite; }
   .ckw .ck .fl { animation: ck-fire .45s steps(2) infinite; }
-  .ckw em { font-style: normal; color: var(--green); font-weight: 900; letter-spacing: .04em; text-shadow: 0 0 10px rgba(0,255,71,.8); opacity: 0; }
+  .ckw em { position: absolute; top: 50%; translate: 0 -50%; font-style: normal; color: var(--green); font-weight: 900; letter-spacing: .04em; text-shadow: 0 0 10px rgba(0,255,71,.8); opacity: 0; }
   .spk { position: absolute; z-index: 4; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; background: var(--green); pointer-events: none; }
-  .bars .lb { transition: opacity .9s ease; }
+  .bars .lb { transition: opacity .25s ease; }
   /* (12/7 밤 단 쌤 "케이크의 확대에 따라 원래 있던 텍스트들은 자연스럽게 사라져", "확대된 케이크를 한 조각 떠가. 그 빈 자리에는 고객관리 = 라고 적혀있어", "그 텍스트가 이익과 이어져서 고객관리 = 이익") */
   .s.sp5.zm > h2, .s.sp5.zm .eqn .f1, .s.sp5.zm .eqn .f2 { opacity: 0; transition: opacity 1.5s ease .15s; }
   .s.sp5 > .ckl { position: absolute; left: 0; top: 0; z-index: 2; display: flex; align-items: baseline; white-space: nowrap; pointer-events: none; color: var(--green); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-shadow: 0 0 .25em rgba(0,255,71,.7); }
@@ -343,7 +355,7 @@
   .cks { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; }
   .ckq { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; }
   .bars.fin .lb { opacity: 0; }
-  .bars.fin .bb.gone::after { animation: ck-off .4s ease forwards; }
+  .bars.fin .bb.gone::after { animation: ck-off .2s ease forwards; }
   .bars.ann .co { opacity: 0; }
   @keyframes ck-off { from { opacity: 1; } to { opacity: 0; } }
   .ck-p { position: absolute; z-index: 3; background: var(--green); pointer-events: none; will-change: transform; }
@@ -426,8 +438,8 @@
   .cg { display: block; width: 100%; height: auto; overflow: visible; }
   .cg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .cg .fl { stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 3 4; }
-  .cg .ar { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 1; }
-  .cg .ah { stroke: var(--text); stroke-width: 2.4; }   /* (12/7 밤 단 쌤 "공격 아래의 선은 흰 선으로") */
+  .cg .ar { stroke: var(--green); stroke-width: 2.4; stroke-dasharray: 1; }
+  .cg .ah { stroke: var(--green); stroke-width: 2.4; }   /* (12/7 밤 단 쌤 "공격 아래의 선은 흰 선으로" → 다시 "12p의 공격 화살표를 녹색으로") */
   .cg .ah2 { stroke: var(--text); stroke-width: 2.4; }
   .cg .fg { stroke: var(--green); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(0,255,71,.7)); }
   .cg .wv2 { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 1; }
@@ -685,7 +697,7 @@
   </section>
 
   <section class="s sp1">
-    <h2>TB 지점을 이루는 두 가지 큰 틀</h2>
+    <h2>팀버핏을 이루는 두 가지 큰 틀</h2>
     <div class="duo"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
   </section>
 
@@ -695,7 +707,11 @@
       <div class="pc3">
         <div class="pbx f" style="--i:0"><b>시설</b><ul><li>압도적 규모의 공간</li><li>다양한 기구</li></ul></div>
         <div class="pbx c" style="--i:1"><b>콘텐츠</b><ul><li>Curriculum</li><li>Community</li><li>특화된 Personal Care</li></ul></div>
-        <canvas class="lnk" aria-hidden="true"></canvas>
+        <svg class="lnk" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+          <path class="bl" d="M74 0C74 32 150 28 150 60"/><path class="bl" d="M226 0C226 32 150 28 150 60"/>
+          <path class="pu up" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu up b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
+          <path class="pu dn" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu dn b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
+        </svg>
         <div class="pbx sys" style="--i:2"><b>시스템</b><ul><li>고객 케어 서비스</li><li>뛰어난 UX</li></ul></div>
       </div>
     </div>
@@ -721,7 +737,7 @@
         <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw"><span class="ml">신규</span></i><i class="sg re"><span class="ml">재등록</span></i></div></div>
         <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
       </div>
-      <p class="f2">매출은 모두 회원님에게서 나옴.</p>
+      <!-- (12/7 밤 단 쌤 "밑의 매출은 모두 회원님에게서 나옴도 삭제") -->
       <!-- (12/7 밤 단 쌤 "이 부분은 일단 빼도 좋아") = 고객 관리 줄 뺌 -->
     </div>
   </section>
@@ -1052,15 +1068,18 @@
     var my = ++ksRun, W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     var E = [], lit = function (pg, e) { return pg.classList.contains("tA") && e.classList.contains("a") || pg.classList.contains("tD") && e.classList.contains("d"); };   // 장마다 켜진 항목(없음·공격·수비·다)
     [].forEach.call(nx.querySelectorAll(".tsv .a, .tsv .d"), function (e) { E.push({ r: e.getBoundingClientRect(), o: lit(p, e), n: lit(nx, e) }); });
-    var tg = nx.querySelector(".tag"); if (tg) E.push({ r: tg.getBoundingClientRect(), o: true, n: true, tag: true });
+    var tg = nx.querySelector(".tag"), tp = p.querySelector(".tag");
+    if (tg) { var a1 = tg.getBoundingClientRect(), a0 = tp && !tp.style.visibility ? tp.getBoundingClientRect() : a1, l1 = Math.min(a0.left, a1.left), r1 = Math.max(a0.right, a1.right);   // 꼬리표는 앞뒤 장 중 넓은 쪽(공격 ↔ 공격 + 수비)
+      E.push({ r: { left: l1, width: r1 - l1, top: a1.top, height: a1.height }, o: true, n: true, tag: true }); }
     var Cc = [];
     E.forEach(function (z) {
       var r = z.r; if (!r.width || z.o === z.n && !z.tag) return;
-      var cs = Math.max(4, Math.round(r.height / 2)), x0 = Math.round(r.left - 2), y0 = Math.round(r.top + r.height / 2 - cs), nc = Math.ceil((r.width + 4) / cs);
+      // (12/7 밤 단 쌤 "카드섹션의 크기가 잘 안 맞아. 공격 / 수비 부분은 오른쪽에 거의 카드 섹션 한 칸 만큼이 쓸데없이 더 많은 느낌") 칸 수를 올림 대신 반올림하고, 칸 너비를 글자 폭에 딱 나눠 맞춤
+      var cs = Math.max(4, Math.round(r.height / 2)), y0 = Math.round(r.top + r.height / 2 - cs), nc = Math.max(1, Math.round(r.width / cs)), cw = r.width / nc;
       for (var j = 0; j < 2; j++) for (var i = 0; i < nc; i++) {
-        var x = x0 + i * cs, q = Math.sin(x * 12.9 + j * 78.2) * 43758.5453; q -= Math.floor(q);
+        var x = Math.round(r.left + i * cw), q = Math.sin(x * 12.9 + j * 78.2) * 43758.5453; q -= Math.floor(q);
         var xf = (fw ? x : W - x) / W;
-        Cc.push({ x: x, y: y0 + j * cs, s: cs, o: z.o, n: z.n, tag: z.tag, u0: q * 70, f0: 160 + xf * 480 + q * 40, z0: 820 + xf * 300 + q * 40 });
+        Cc.push({ x: x, w: Math.round(r.left + (i + 1) * cw) - x, y: y0 + j * cs, s: cs, o: z.o, n: z.n, tag: z.tag, u0: q * 70, f0: 160 + xf * 480 + q * 40, z0: 820 + xf * 300 + q * 40 });
       }
     });
     if (!Cc.length) return;
@@ -1079,9 +1098,9 @@
         else { h = ez(up / UP); col = fp >= FL ? (fp < FL + 80 ? "#D9FFE3" : fc(o.n, o.tag, 1)) : fc(o.o, o.tag, -1); }
         if (h <= .03) continue;
         var g = o.s > 6 ? 1 : 0, ch = Math.max(1, Math.round((o.s - g) * h)), yy = o.y + Math.round((o.s - g - ch) / 2);
-        if (h > .99) { ctx.fillStyle = "#131218"; ctx.fillRect(o.x, o.y, o.s, o.s); }
-        ctx.fillStyle = col; ctx.fillRect(o.x, yy, o.s - g, ch);
-        if (h < .99) { ctx.fillStyle = "rgba(0,0,0,.35)"; var sh = Math.max(1, Math.round(ch * .25)); ctx.fillRect(o.x, yy + ch - sh, o.s - g, sh); }
+        if (h > .99) { ctx.fillStyle = "#131218"; ctx.fillRect(o.x, o.y, o.w, o.s); }
+        ctx.fillStyle = col; ctx.fillRect(o.x, yy, o.w - g, ch);
+        if (h < .99) { ctx.fillStyle = "rgba(0,0,0,.35)"; var sh = Math.max(1, Math.round(ch * .25)); ctx.fillRect(o.x, yy + ch - sh, o.w - g, sh); }
       }
       if (e < 1400) requestAnimationFrame(f); else { cv.remove(); if (ksNow === cv) ksNow = null; }
     })(t0);
@@ -1405,13 +1424,15 @@
     [].forEach.call(wr.querySelectorAll(".ck"), function (v) { v.style.width = Math.round(FH * v.getAttribute("data-u") / 12) + "px"; v.style.height = FH + "px"; });
     wr.style.gap = Math.round(FH * .16) + "px"; wr.querySelector("em").style.fontSize = Math.round(FH * .4) + "px"; var or = wr.querySelector(".or"); if (or) or.style.fontSize = Math.round(FH * .24) + "px";
   }
+  // (12/7 밤 단 쌤 "이익이라는 글자가 생기는 것에 따라 케이크 위치가 바뀌어") '이익'을 흐름에서 빼 케이크 왼쪽 바깥에 고정. 한 글자씩 생겨도 케이크는 그대로
+  function ckEm(wr) { var em = wr.querySelector("em"), w = em.dataset.w ? +em.dataset.w * parseFloat(em.style.fontSize) : em.offsetWidth; em.dataset.w = w / parseFloat(em.style.fontSize); em.style.left = -Math.round(w + parseFloat(wr.style.gap)) + "px"; }
   function cakeWrap(B) {
     var o = B.getBoundingClientRect(), wr = document.createElement("div"), ck = mkCake(CK, 16), ck2 = mkCake(CK2, 12), or = document.createElement("b"), em = document.createElement("em");
     wr.className = "ckw"; em.textContent = "이익"; or.className = "or"; or.textContent = "or";
     if (!DUO) { ck2 = or = null; }
     wr.appendChild(em); wr.appendChild(ck); if (DUO) { wr.appendChild(or); wr.appendChild(ck2); }   // (12/7 밤 단 쌤 "이익이라는 텍스트는 왼쪽에 적히고")
     var FH = Math.round(Math.min(o.height * 1.05, 120, (o.width - 10) / (DUO ? 4.4 : 2.6)));
-    ckSize(wr, FH); B.appendChild(wr);
+    ckSize(wr, FH); B.appendChild(wr); ckEm(wr);
     var fl = (o.width - wr.offsetWidth) / 2, ft = (o.height - wr.offsetHeight) / 2;
     wr.style.left = fl + "px"; wr.style.top = ft + "px";
     return { wr: wr, ck: ck, ck2: ck2, or: or, em: em, FH: FH, fl: fl, ft: ft };
@@ -1500,9 +1521,10 @@
       var nx = Math.max(1, Math.round(Wd / ac)), ny = Math.max(1, Math.round(Hd / ac)), cw = Wd / nx, chh = Hd / ny;
       for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
         var edge = i === 0 || j === 0 || i === nx - 1 || j === ny - 1, d = up ? ny - 1 - j : j;
-        A.push({ x: L + i * cw, y: Tp + j * chh, w: cw, h: chh, c: dim ? (edge ? "rgba(0,255,71,.6)" : "rgba(0,255,71,.14)") : "#00FF47", t: TL + 60 + d / ny * 720 + Math.random() * 170, up: up, done: false });
+        A.push({ x: L + i * cw, y: Tp + j * chh, w: cw, h: chh, c: dim ? (edge ? "#6E6D75" : "rgba(144,143,151,.12)") : "#00FF47", fc: dim ? "rgba(242,242,242,.5)" : "#D9FFE3", pc: dim ? "#6E6D75" : "#00FF47", t: TL + 60 + d / ny * 720 + Math.random() * 170, up: up, done: false });
       }
     }
+    // (12/7 밤 단 쌤 "비용 부분이 깨지면서 회색 -> 녹색이 돼. 회색 그대로로") 비용 칸·번쩍임·튀는 조각 모두 회색 계열
     grid(x0, y0 + land, wa, h, true, false); grid(Cx, Cy, Cw, Chh, false, true);
     // 4) 넘친 부분 → 픽셀 조각(바닥 자리)
     var px = x0 + wa, py = ground - h, nx = Math.max(1, Math.round(wb / cs)), ny = Math.max(1, Math.round(h / cs)), sw0 = wb / nx, sh0 = h / ny, Src = [];
@@ -1525,8 +1547,8 @@
       if (e >= TL) {
         A.forEach(function (a) {
           if (e < a.t) sq(a.x, a.y, a.w - 1, a.h - 1, a.c, 1);
-          else if (e < a.t + 90) sq(a.x, a.y, a.w - 1, a.h - 1, "#D9FFE3", 1);
-          else if (!a.done) { a.done = true; if (Math.random() < .3) P.push({ x: a.x, y: a.y, vx: (Math.random() - .5) * 90, vy: (a.up ? -1 : 1) * (20 + Math.random() * 80), l: .45 + Math.random() * .4, a: 0, s: ac * .55, c: "#00FF47" }); }
+          else if (e < a.t + 90) sq(a.x, a.y, a.w - 1, a.h - 1, a.fc, 1);
+          else if (!a.done) { a.done = true; if (Math.random() < .3) P.push({ x: a.x, y: a.y, vx: (Math.random() - .5) * 90, vy: (a.up ? -1 : 1) * (20 + Math.random() * 80), l: .45 + Math.random() * .4, a: 0, s: ac * .55, c: a.pc }); }
         });
         if (e < TL + 950) { var lp = 1 - (e - TL) / 950; sq(x0 - 6, yC - 1, wa + 12, 2, "#D9FFE3", lp * (.55 + .45 * hh(fz, 3))); }
       }
@@ -1564,7 +1586,7 @@
     // 5) 캔버스 케이크 → 진짜 케이크(같은 자리), or 나타남
     at(SHOW, function () { W.wr.style.opacity = 1; W.ck.classList.add("lit"); if (W.ck2) W.ck2.classList.add("lit"); });
     if (W.or) at(SHOW + 350, function () { W.or.classList.add("on"); });
-    at(SHOW + 600, function () { B.classList.add("fin"); });   // 6) 매출·고정비용 글자가 천천히 사라짐
+    at(G0 + 300, function () { B.classList.add("fin"); });   // 6) (12/7 밤 단 쌤 "케이크가 되는 장면에서, 뒤의 매출 텍스트와 점선 등은 빠르게 사라졌어야 해") 조각이 케이크로 모이기 시작할 때 매출·고정비용 글자와 빈 막대 점선이 빠르게 사라짐
     // 8) '이익' 타자: 커서 깜빡 → 한 글자씩 → 커서 사라짐
     at(SHOW + 1100, function () { W.em.style.opacity = 1; });
     [].forEach.call(W.em.querySelectorAll(".tc"), function (e, n) { at(SHOW + 1450 + n * 260, function () { e.classList.add("on"); }); });
@@ -1590,20 +1612,26 @@
     function place(Wd, Hd) {   // 한 줄 '고객 관리 = 이익': '='까지는 조각이 빠진 자리 안, '이익'은 케이크 테두리 바로 바깥
       var F = fin(Wd, Hd), fs = Math.round(F.R * .1); L.style.fontSize = fs + "px";
       var xr = F.cx + F.R * .97; L.style.left = Math.round(xr - KGs.offsetWidth) + "px"; L.style.top = Math.round(F.cy - L.offsetHeight / 2) + "px";
+      KX = L.offsetLeft + KGs.offsetLeft; KY = L.offsetTop + KGs.offsetTop;
     }
+    var KX = 0, KY = 0;
     place(s.clientWidth, s.clientHeight);
     var re = W.em.getBoundingClientRect(), rk = KI.getBoundingClientRect(); W.em.style.visibility = "hidden";
     ckAn.push(KI.animate([{ transform: "translate(" + (re.left - rk.left) + "px," + (re.top - rk.top) + "px) scale(" + (re.height / rk.height) + ")" }, { transform: "none" }], { duration: DU, easing: "cubic-bezier(.65,0,.35,1)", fill: "backwards" }));   // '이익'이 케이크와 함께 옮겨 감
-    var SL0 = DU + 300, SLD = 1100;   // 조각이 떠 가는 시각·길이
-    [].forEach.call(L.querySelectorAll(".tc"), function (e, n) { ckT.push(setTimeout(function () { if (my === ckRun) e.classList.add("on"); }, SL0 + SLD + 150 + n * 150)); });
-    ckT.push(setTimeout(function () { if (my === ckRun) L.classList.add("done"); }, SL0 + SLD + 150 + KG.length * 150 + 200));
+    // (12/7 밤 단 쌤 "확대하면서 케이크 조각을 떼고, 떼내는 것과 동시에 그 자리에는 고객관리 = 텍스트가") 확대 도중(55%)부터 조각을 떼고, 글자는 타자 없이 빈자리에서 함께 드러남(케이크 크기·자리를 따라감)
+    var SL0 = Math.round(DU * .55), SLD = 1100;   // 조각이 떠 가는 시각·길이
+    KGs.style.opacity = 0; KGs.style.transformOrigin = "0 0";
+    ckT.push(setTimeout(function () { if (my === ckRun) [].forEach.call(L.querySelectorAll(".tc"), function (e) { e.classList.add("on"); }); }, SL0));
+    ckT.push(setTimeout(function () { if (my === ckRun) L.classList.add("done"); }, SL0 + SLD + 200));
     (function f(t) {
       if (my !== ckRun || !cv.isConnected || !s.classList.contains("on")) return;
       var Wd = s.clientWidth, Hd = s.clientHeight;
       if (Wd !== cw0 || Hd !== ch0) { if (cw0) place(Wd, Hd); cw0 = Wd; ch0 = Hd; cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); cv.style.width = Wd + "px"; cv.style.height = Hd + "px"; last = ""; }
       var q = Math.min(1, (t - T1) / DU), e = E(q), et = E(Math.min(1, q * 1.15));
       var F = fin(Wd, Hd), cx = A.cx + (F.cx - A.cx) * e, cy = A.cy + (F.cy - A.cy) * e, Rr = A.R + (F.R - A.R) * e, th = et * Math.PI / 2;
-      var sl = q < 1 ? -1 : Math.max(0, Math.min(1, (t - T1 - SL0) / SLD));   // (12/7 밤 단 쌤 "presented by 회원님 <- 이건 삭제") 판 장식 대신 조각이 떠 감
+      var sl = t - T1 < SL0 ? -1 : Math.min(1, (t - T1 - SL0) / SLD), z2 = Rr / F.R;
+      KGs.style.transform = q < 1 ? "translate(" + (cx + (KX - F.cx) * z2 - KX).toFixed(1) + "px," + (cy + (KY - F.cy) * z2 - KY).toFixed(1) + "px) scale(" + z2.toFixed(4) + ")" : "";   // 빈자리를 따라 함께 커짐
+      KGs.style.opacity = sl < 0 ? 0 : Math.min(1, sl * 1.8).toFixed(3);   // (12/7 밤 단 쌤 "presented by 회원님 <- 이건 삭제") 판 장식 대신 조각이 떠 감
       var k = Math.max(k0, Math.round(Rr / 30)), fl = Math.floor(t / 230) % 2, key = [Math.round(cx), Math.round(cy), Math.round(Rr), k, Math.round(th * 100), fl, Wd, Hd, Math.round(sl * 80)].join();
       if (key !== last) { last = key; draw(c, cx, cy, Rr, th, k, fl, Wd, Hd, sl); }
       requestAnimationFrame(f);
@@ -1684,7 +1712,7 @@
   addEventListener("resize", function () {   // 창 크기가 바뀌면 다 된 케이크를 다시 가운데로
     var B = S[cur] && S[cur].querySelector(".bars.fin"), wr = B && B.querySelector(".ckw"); if (!wr) return;
     var o = B.getBoundingClientRect(), FH = Math.round(Math.min(o.height * 1.05, 120)), ck = wr.querySelector(".ck"), em = wr.querySelector("em");
-    wr.getAnimations().forEach(function (a) { a.finish(); }); FH = Math.round(Math.min(FH, (o.width - 10) / 4.4)); ckSize(wr, FH);
+    wr.getAnimations().forEach(function (a) { a.finish(); }); FH = Math.round(Math.min(FH, (o.width - 10) / 4.4)); ckSize(wr, FH); ckEm(wr);
     wr.style.transform = ""; wr.style.left = (o.width - wr.offsetWidth) / 2 + "px"; wr.style.top = (o.height - wr.offsetHeight) / 2 + "px";
   });
   // HR 장 무한궤도: 첫 원~끝 원을 감싸는 알약 모양 궤도. 초록 마디는 바퀴 테두리와 같은 빠르기로 시계 방향
@@ -1832,47 +1860,6 @@
       if (u < 1.02) requestAnimationFrame(f);   // 꼬리까지 다 들어가면 멈춤
     })(performance.now());
   }
-  // (12/7 밤 픽셀) 제품 장 연결선: 곡선 대신 짙은 칸 계단. 초록 칸 줄은 시스템→시설·콘텐츠(위로), 밝은 칸 줄은 시설·콘텐츠→시스템(아래로) 오감. 오른쪽 선은 반 박자 어긋남
-  (function () {
-    var s = document.querySelector(".sp2"), cv = s && s.querySelector("canvas.lnk"); if (!cv) return;
-    var c = cv.getContext("2d"), Z = null, run = false, T0 = 0, TL = 2800, SL = 5;
-    function bz(t, a, b, e, d) { var u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * e + t * t * t * d; }
-    function size() {
-      var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, k = Math.max(4, Math.round(w / 110)), pp = k;
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-      var cols = Math.floor(w / pp), rows = Math.floor(h / pp), ox = Math.floor((w - cols * pp) / 2), oy = Math.floor((h - rows * pp) / 2), L = [];
-      for (var i = 0; i <= 500; i++) {
-        var t = i / 500, cx = Math.min(cols - 1, Math.floor(bz(t, 74, 74, 150, 150) / 300 * cols)), cy = Math.min(rows - 1, Math.floor(bz(t, 0, 32, 28, 60) / 60 * rows)), l = L[L.length - 1];
-        if (l && l[0] === cx && l[1] === cy) continue;
-        if (l && l[0] !== cx && l[1] !== cy) L.push([cx, l[1]]);   // 대각선 대신 계단
-        L.push([cx, cy]);
-      }
-      return { w: w, h: h, k: k, dpr: dpr, ox: ox, oy: oy, P: [L, L.map(function (e) { return [cols - 1 - e[0], e[1]]; })] };
-    }
-    function cell(e, col, al) { c.fillStyle = col; c.globalAlpha = al; c.fillRect(Z.ox + e[0] * Z.k, Z.oy + e[1] * Z.k, Z.k - 1, Z.k - 1); }
-    function snake(L, ph, up, col, fa) {   // 칸 줄 하나: 머리는 col, 꼬리는 초록으로 옅어짐
-      var n = L.length, hd = Math.floor(ph * (n + SL));
-      for (var j = 0; j < SL; j++) { var ix = hd - j; if (ix < 0 || ix >= n) continue; cell(L[up ? n - 1 - ix : ix], j ? "#00FF47" : col, fa * (j ? .75 - j * .13 : 1)); }
-    }
-    function draw(t) {
-      if (!Z || cv.clientWidth !== Z.w || cv.clientHeight !== Z.h) Z = size();
-      c.setTransform(Z.dpr, 0, 0, Z.dpr, 0, 0); c.clearRect(0, 0, Z.w, Z.h);
-      var tau = RM ? -1 : (t - T0 - 1300) / TL, fz = Math.floor(t / 170);
-      Z.P.forEach(function (L, s2) {
-        L.forEach(function (e, i) { var q = Math.sin(i * 127.1 + s2 * 74.7 + fz * 311.7) * 43758.5453; q -= Math.floor(q); if (q < .012) cell(e, "#D9FFE3", .75); else cell(e, "#00FF47", .3); });   // 짙은 칸 + 드물게 깜빡이는 칸
-        if (tau < 0) return;
-        var fa = Math.min(1, tau * TL / 500), o = s2 ? .5 : 0;
-        snake(L, (tau + o) % 1, true, "#00FF47", fa);   // 위로
-        snake(L, (tau + o + .5) % 1, false, "#D9FFE3", fa);   // 아래로
-      });
-      c.globalAlpha = 1; c.globalCompositeOperation = "destination-out"; c.fillStyle = "rgba(0,0,0,.22)";
-      for (var yy = 0; yy < Z.h; yy += 3) c.fillRect(0, yy, Z.w, 1);   // 옅은 주사선(픽셀 그림에만)
-      c.globalCompositeOperation = "source-over";
-    }
-    function loop(t) { if (!s.classList.contains("on")) { run = false; return; } draw(t); if (!RM) requestAnimationFrame(loop); else run = false; }
-    function chk() { if (s.classList.contains("on") && !run) { run = true; T0 = performance.now(); requestAnimationFrame(loop); } }
-    new MutationObserver(chk).observe(s, { attributes: true, attributeFilter: ["class"] }); chk();
-  })();
   // (12/7 밤 단 쌤 "모 / 록.에 저 영어 철자가 딱 맞닿도록") 2장 영문 줄 글자 크기를 제목 폭(가장 긴 줄)에 맞춤. 끝 글자 뒤 자간만큼 왼쪽을 채워 가운데를 맞춤
   function fitEng() {
     var h = document.querySelector(".s1 h1"), e = document.querySelector(".s1 .eng"), fan = h && h.parentNode; if (!h || !e) return;

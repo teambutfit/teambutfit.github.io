@@ -23,14 +23,14 @@
   a { color: inherit; }
 
   /* 위: 위키로 돌아가기 · 아래: 진행 막대 + 장 번호 */
-  .back { position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); left: clamp(8px, 2.4vw, 24px); z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; color: var(--dim); font-size: 13px; font-weight: 500; text-decoration: none; border-radius: 999px; }
+  .back { position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); left: calc(clamp(8px, 2.4vw, 24px) + env(safe-area-inset-left, 0px)); z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; color: var(--dim); font-size: 13px; font-weight: 500; text-decoration: none; border-radius: 999px; }
   .back svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) { .back:hover { color: var(--text); } }
   .back:focus-visible, .s a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; height: 2px; background: var(--line); }
   .bar i { display: block; height: 100%; width: 100%; background: var(--text); transform-origin: 0 0; transform: scaleX(var(--p, .1)); transition: transform .4s var(--ease); }
   /* (12/7) 앞·뒤로 가기: 오른쪽 아래 ‹ 3 / 10 › */
-  .nv { position: fixed; right: clamp(6px, 2vw, 20px); bottom: calc(4px + env(safe-area-inset-bottom, 0px)); z-index: 3; display: flex; align-items: center; }
+  .nv { position: fixed; right: calc(clamp(6px, 2vw, 20px) + env(safe-area-inset-right, 0px)); bottom: calc(4px + env(safe-area-inset-bottom, 0px)); z-index: 3; display: flex; align-items: center; }
   .nv button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--dim); display: grid; place-items: center; cursor: pointer; font: inherit; }
   .nv button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) { .nv button:not(:disabled):hover { color: var(--text); } }
@@ -42,7 +42,7 @@
 
   /* 장 한 장 = 화면 가득. 지금 장만 보임. 움직임은 .on이 붙을 때마다 처음부터(마지막 모습 = 기본 모습) */
   .deck { position: fixed; inset: 0; overflow: hidden; }
-  .s { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px, 4vh, 40px); padding: 68px clamp(16px, 5vw, 64px) 64px; text-align: center; opacity: 0; visibility: hidden; }
+  .s { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px, 4vh, 40px); padding: calc(68px + env(safe-area-inset-top, 0px)) calc(clamp(16px, 5vw, 64px) + env(safe-area-inset-right, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)) calc(clamp(16px, 5vw, 64px) + env(safe-area-inset-left, 0px)); text-align: center; opacity: 0; visibility: hidden; }   /* (12/8) 아이폰 안전 영역: 메뉴줄·쪽 표시가 내려오고 올라온 만큼, 가로일 땐 노치 쪽만큼 본문도 비킴(PC는 0) */
   /* 장 전환: 넘기는 방향으로 밀려 들어옴 */
   .s.on { opacity: 1; visibility: visible; z-index: 1; animation: fade .5s ease both; }
   .deck[data-dir] .s.on { animation: fade .45s ease both, in-x .8s var(--ease-x) both; }
@@ -149,7 +149,7 @@
   @keyframes flow-in { to { opacity: 1; } }
 
   /* (12/7) 미니맵: 위쪽 줄에 흐름 전체를 늘 써 두고, 지금 칸만 초록으로 깜빡임. 장을 넘기면 초록 막대가 앞 칸 → 새 칸으로 미끄러짐 */
-  .mm { position: fixed; z-index: 3; top: calc(6px + env(safe-area-inset-top, 0px)); left: clamp(104px, 14vw, 140px); right: clamp(104px, 14vw, 140px); height: 44px; overflow: hidden; pointer-events: none; transition: opacity .4s;
+  .mm { position: fixed; z-index: 3; top: calc(6px + env(safe-area-inset-top, 0px)); left: calc(clamp(104px, 14vw, 140px) + env(safe-area-inset-left, 0px)); right: calc(clamp(104px, 14vw, 140px) + env(safe-area-inset-right, 0px)); height: 44px; overflow: hidden; pointer-events: none; transition: opacity .4s;
     -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
   .mm.off { opacity: 0; }
   .mmt { position: absolute; left: 0; top: 0; height: 100%; display: inline-flex; align-items: center; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: rgba(242,242,242,.5); transition: transform .6s var(--ease-x); }
@@ -186,7 +186,7 @@
 
   /* 대문(12/7 밤 단 쌤 "희미하게 지직··· 지직"): 흐린 흰 글자가 천천히 떠오르고, 4.6초마다 두 번 짧게 지직(가로 조각이 어긋나며 초록·밝은 초록 잔상) */
   .gate .gt { position: relative; margin: 0; font-size: clamp(24px, 4vw, 52px); font-weight: 800; letter-spacing: -.02em; line-height: 1.3; color: var(--text); opacity: .5; word-break: keep-all; }
-  .gate .by { position: absolute; left: calc(clamp(8px, 2.4vw, 24px) + 10px); right: auto; bottom: calc(19px + env(safe-area-inset-bottom, 0px)); margin: 0; line-height: 14px; text-align: left; color: var(--dim); font-size: 11px; font-weight: 600; letter-spacing: .24em; }   /* (12/7 밤 단 쌤 "1P 밑에 아주 작게 김단 이렇게 써줘", "하단 부분에", "김단 텍스트 좌하단으로": 왼쪽 아래, 오른쪽 아래 넘김 단추와 같은 높이) */
+  .gate .by { position: absolute; left: calc(clamp(8px, 2.4vw, 24px) + 10px + env(safe-area-inset-left, 0px)); right: auto; bottom: calc(19px + env(safe-area-inset-bottom, 0px)); margin: 0; line-height: 14px; text-align: left; color: var(--dim); font-size: 11px; font-weight: 600; letter-spacing: .24em; }   /* (12/7 밤 단 쌤 "1P 밑에 아주 작게 김단 이렇게 써줘", "하단 부분에", "김단 텍스트 좌하단으로": 왼쪽 아래, 오른쪽 아래 넘김 단추와 같은 높이) */
   .gate .gt::before, .gate .gt::after { content: attr(data-t); position: absolute; inset: 0; opacity: 0; pointer-events: none; }
   .gate .gt::before { color: var(--green); }
   .gate .gt::after { color: #D9FFE3; }
@@ -859,14 +859,14 @@
   }
   /* (12/7 밤) 휴대폰 가로: 높이 450px 이하. 위 메뉴줄(~50px)과 아래 쪽 표시(~48px) 사이 약 270px 안에 들어오게 여백·제목·그림을 높이 기준으로 줄임. PC(높이 640 이상)·휴대폰 세로에는 안 걸림 */
   @media (max-height: 450px) and (min-width: 560px) {
-    .s:not(.sp5) { padding-top: 54px; padding-bottom: 50px; }   /* 케이크 장(8~10)은 그대로 */
+    .s:not(.sp5) { padding-top: calc(54px + env(safe-area-inset-top, 0px)); padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px)); }   /* 케이크 장(8~10)은 그대로 */
     .s.sp2, .s.tr, .s.s2, .s.s5, .s.s6, .s.s6b, .s.s8 { gap: 12px; }   /* 넘치던 장만 간격 줄임 */
     .crumb { margin-bottom: -4px; }   /* 원래 식(-장 간격 + 8px)을 간격 12px에 맞춤 */
     .s:not(.sp5) h2 { font-size: min(clamp(26px, 5vw, 52px), 9.6vh); }   /* 812×375에서 40→36px. 케이크 장 제목은 그대로(부제보다 작아지지 않게) */
     /* 2장 미션: 글자 크기 상한을 높이 기준으로 */
     .msn { font-size: min(5.4vw, 6.8vh); line-height: 1.25; }
     /* 5장 제품 세 원: 원 지름 = 높이 기준, 삼각 배치 비율은 PC와 같게. 시스템 원은 가운데라 아래 여백을 줄여도 쪽 표시와 안 겹침 */
-    .s.sp2 { padding-bottom: 12px; }
+    .s.sp2 { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
     .pc3 { max-width: min(600px, calc((50vh - 77px) * 2.9)); }
     .pc3 .pbx, .pc3 .sys { width: clamp(100px, calc(50vh - 77px), 206px); padding: 0 10px; }
     .pc3 .pbx b { font-size: clamp(15px, 4vh, 18px); padding-bottom: 5px; margin-bottom: 5px; }
@@ -943,6 +943,38 @@
     .end { font-size: 80px; }                                                                    /* 25장 */
   }
   @media (max-width: 600px) { .mm { -webkit-mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); } }   /* (12/8 0시) 휴대폰 미니맵 양 끝: 7%(약 12px)로는 글자 조각이 남아 24px로 넓혀 부드럽게 사라지게 */
+  /* (12/8 critN 반영) 18장 수비 4영역 조명 단계 다듬기 */
+  .s.on.s5.fl .areas { animation: none; }   /* 0→1 칸이 띠 자리로 미끄러질 때 fo-in 깜빡임과 안 겹치게 */
+  /* 1. 위계: 조명 칸이 넓어지고 이름이 커짐, '안 지켜지면' 숫자는 최저선과 같은 크기로 */
+  @media (min-width: 601px) {
+    .s5.fo .areas { transition: grid-template-columns .45s var(--ease-x); }
+    .s5.fo[data-st="1"] .areas { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+    .s5.fo[data-st="2"] .areas { grid-template-columns: 1fr 1.6fr 1fr 1fr; }
+    .s5.fo[data-st="3"] .areas { grid-template-columns: 1fr 1fr 1.6fr 1fr; }
+    .s5.fo[data-st="4"] .areas { grid-template-columns: 1fr 1fr 1fr 1.6fr; }
+    .s5.fo .ar.lit b { font-size: clamp(18px, 1.9vw, 24px); }
+  }
+  .dn b { font-size: clamp(19px, 2.4vw, 26px); }
+  .dn span { color: #b4b3ba; }   /* 6. 칸 뜻을 알려 주는 글 조금 밝게 */
+  .dl { color: #b4b3ba; }
+  @media (max-width: 600px) { .s5.fo .ar.lit b { font-size: 14px; } .dn b { font-size: 22px; } .s5.fo .ar b { min-height: 35px; } }   /* 이름 칸 = 14px 두 줄 높이로 고정: 켜진 칸 글자가 커져도 띠 키가 같아 제목이 안 움직임 */
+  @media (min-width: 1600px) and (min-height: 900px) {
+    .s5.fo .areas .ar.lit b { font-size: 32px; }
+    .dn b { font-size: 35px; } .dn span { font-size: 21px; } .dl { font-size: 19px; }
+  }
+  /* 2. 네 패널을 한 칸에 겹쳐 두어 높이를 가장 큰 것에 맞춤 → 넘겨도 제목·띠가 안 출렁임(숨은 패널은 visibility:hidden) */
+  .s5.fo .dts { display: grid; }
+  .dt { display: grid; grid-area: 1 / 1; visibility: hidden; }
+  .dt.on { visibility: visible; }
+  /* 3. 조명끼리 넘길 때: 칸·라벨(틀)은 그대로, 내용만 차례로 */
+  .s5.sw .dt.on .dc { animation: none; }
+  .s5.sw .dt.on .dm, .s5.sw .dt.on .dn { animation: up .45s var(--ease-x) backwards; animation-delay: calc(.1s + var(--k) * .22s); }
+  /* 5. 하는 일 줄바꿈: 글 길이대로 칸 폭 */
+  .dj { grid-template-columns: repeat(3, auto); justify-content: start; column-gap: clamp(24px, 3.4vw, 56px); }
+  .dj li { text-wrap: balance; }
+  @media (max-width: 600px) { .dj { grid-template-columns: 1fr; } }
+  /* 7. 켜진 칸 번호는 흰색(초록은 테두리·제목 숫자·최저선 밑줄만) */
+  .s5.fo .ar.lit i { color: var(--text); }
 </style>
 </head>
 <body>
@@ -1359,7 +1391,7 @@
     hrSpin(S[i]);
     runJdg(S[i]);   /* (12/7 밤 단 쌤 "12p에도 디자인을 더해봐") 판단 순서 칸 줄 */
     mmSet(S[i]);
-    clearTimeout(arT); if (S[i].classList.contains("s5")) { if (fwd) { S[i].querySelector(".cn.ac").textContent = "4"; arSet(S[i], 0); } else arSet(S[i], 4); }   // 앞으로 들어오면 네 칸 한꺼번에, 뒤로 들어오면 4번 조명
+    clearTimeout(arT); if (S[i].classList.contains("s5")) { S[i].dataset.st = 0; if (fwd) { S[i].querySelector(".cn.ac").textContent = "4"; arSet(S[i], 0); } else arSet(S[i], 4); }   // 앞으로 들어오면 네 칸 한꺼번에, 뒤로 들어오면 4번 조명 · (12/8 critN) 다른 장에서 들어오면 지난 단계 값을 지워 틀부터 다시
   }
   // (12/7 밤) 4→5 되돌아보기: 3장 복제를 5장 바로 아래에 깔고, 5장은 운영 원이 퍼질 때까지 가려 둠
   var rcT = [], rcNow = null;
@@ -1606,11 +1638,14 @@
   }
   var arT;
   function arSet(sl, k, bk) {   // k번째 카드만 빛나고 제목 숫자 = k (k = 0이면 조명 없이 '수비 4영역')
+    var pv = +(sl.dataset.st || 0); sl.classList.toggle("sw", pv > 0 && k > 0);   // (12/8 critN) 조명끼리 넘길 때 = 틀은 그대로, 내용만
+    var fl = k === 1 && pv === 0 && !RM ? [].map.call(sl.querySelectorAll(".ar"), function (a) { return a.getBoundingClientRect(); }) : null; sl.classList.toggle("fl", !!fl || (pv > 0 && k > 0 && sl.classList.contains("fl")));   // (12/8 critN) 0→1 네 칸 자리 기억 · fl은 조명 단계 동안 유지(빼면 1→2에서 띠가 다시 깜빡임)
     sl.dataset.st = k; var nm = k || 4;
     sl.classList.toggle("bk", !!bk && k === 0);   // (12/7 밤 연결 고침) 뒤로 단계 0에 돌아옴 = 띠가 제자리에서 네 칸으로 풀림(처음 들어올 때만 날아옴)
     sl.classList.toggle("fo", k > 0);   // 1~4: 네 칸이 위 띠로 줄고 아래에 그 영역 상세
     [].forEach.call(sl.querySelectorAll(".dt"), function (d, n) { d.classList.toggle("on", n === k - 1); });
     [].forEach.call(sl.querySelectorAll(".ar"), function (a, n) { a.classList.toggle("lit", n === k - 1); });
+    if (fl) [].forEach.call(sl.querySelectorAll(".ar"), function (a, n) { var r = a.getBoundingClientRect(), o = fl[n]; a.animate([{ transform: "translate(" + (o.left - r.left) + "px," + (o.top - r.top) + "px)" }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.16,1,.3,1)" }); });   // (12/8 critN) 네 칸이 띠 자리로 미끄러져 감
     var c = sl.querySelector(".cn.ac"); if (!c) return;
     if (c.textContent !== String(nm)) { c.textContent = nm; c.classList.remove("tk"); void c.offsetWidth; c.classList.add("tk"); }
   }

@@ -609,6 +609,9 @@
   .s5.fo .ar:not(.lit) { opacity: .5; }
   .s5.fo .ar.lit { box-shadow: none; }   /* (12/7 밤 비평 반영) 띠에선 글로우 없이 초록 테두리 1px만 */
   @keyframes fo-in { from { opacity: .3; transform: scale(.98); } }
+  .s.on.s5.bk .ar, .s.on.s5.bk .ar .ph img { animation: none; }   /* (12/7 밤 연결 고침) 1번 조명에서 ←로 단계 0에 돌아올 때 네 칸이 사라졌다 다시 날아오던 것 → 띠가 제자리에서 풀림 */
+  .s.on.s5.bk .areas { animation: fo-in .45s var(--ease-x); }
+  .s.on.s5.bk .sd { animation: fade .45s ease both; }
   .dts { display: none; width: 100%; max-width: 900px; margin-top: 12px; text-align: left; }
   .s5.fo .dts { display: block; margin-top: calc(12px - clamp(18px, 4vh, 40px)); }   /* (12/7 밤 비평 반영) 띠와 패널 사이 */
   .dt { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1200,7 +1203,7 @@
     if (cur >= 0 && S[cur].classList.contains("s5") && Math.abs(i - cur) === 1) {   // (12/7 밤 단 쌤) 수비 4영역 장: 넘길 때마다 1→2→3→4 카드가 차례로 빛남, 끝난 뒤에야 다음 장
       var st = +(S[cur].dataset.st || 0);
       if (i > cur && st < 4) { clearTimeout(arT); arSet(S[cur], st + 1); return; }
-      if (i < cur && st > 0) { clearTimeout(arT); arSet(S[cur], st - 1); return; }
+      if (i < cur && st > 0) { clearTimeout(arT); arSet(S[cur], st - 1, 1); return; }   // 1: 뒤로 한 단계(단계 0으로 돌아와도 네 칸이 다시 날아오지 않게)
     }
     var fwd = i > cur;
     hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill();
@@ -1210,11 +1213,11 @@
       var zks = !RM && p.classList.contains("tr") && S[i].classList.contains("tr") && Math.abs(i - cur) === 1;   // 공격 ↔ 수비: 카드섹션
       if (p.contains(document.activeElement)) document.activeElement.blur();
       var zoom = !RM && i === cur + 1 && (p.classList.contains("sp1") && S[i].classList.contains("sp2") || p.classList.contains("sp3") && S[i].classList.contains("sp4"));   // 제품 원 → 제품 장, HR 원 → HR 장
-      var zcard = !RM && i === cur + 1 && p.classList.contains("s5") && S[i].classList.contains("s6");
+      var zcard = false;   // (12/7 밤 단 쌤 "19p를 봐. 왜 갑자기 두 번째를 조명해") 18장이 04 조명에서 끝나므로 02 칸 확대 전환은 끔(cardOpen은 남겨 둠)
       var zsop = !RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("sp1");   // (12/7 밤 단 쌤) 초록 S·O·P 글자가 다음 장이 됨
       if (zsop) zoom = true;
       var zkj = !RM && i === cur + 1 && p.classList.contains("s0") && S[i].classList.contains("s1");   // (12/7 밤 단 쌤) 꾸·준·히 → 다음 장 S·O·P
-      var zrc = !RM && i === cur + 1 && p.classList.contains("sp2") && S[i].classList.contains("sp3");   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감
+      var zrc = !RM && i === cur + 1 && (p.classList.contains("sp2") && S[i].classList.contains("sp3") || p.classList.contains("sp4") && S[i].classList.contains("ck0"));   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감 · (12/7 밤 연결 고침) 7→8도 같은 문법: HR 장이 6장 HR 원으로 접혀 돌아감 → '수익관리' 원이 켜지며 퍼져 수익관리 장
       if (zoom || zcard) deck.setAttribute("data-dir", "z");
       if (zrc) deck.setAttribute("data-dir", "r");
       if (!RM && i === cur + 1 && (p.classList.contains("ck0") && S[i].classList.contains("ck1") || p.classList.contains("ck1") && S[i].classList.contains("ck2"))) deck.setAttribute("data-dir", "k");   // (12/7 밤 단 쌤 "8P도 나누자") 케이크 앞 장 → 뒷 장은 그 자리에서 이어짐
@@ -1228,7 +1231,7 @@
       if (!RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s2")) abOpen(p, S[i]);   // (12/7 밤 단 쌤) 공격 + 수비 → 두 카드 제목   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
       if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
-      if (zrc) rcOpen(p, S[i]);
+      if (zrc) rcOpen(p, S[i], p.classList.contains("sp4") ? "sp3" : "sp1");   // 되돌아갈 장: 5→6은 제품·운영(sp1), 7→8은 HR·수익관리(sp3)
       if (zks) ksOpen(p, S[i], i > cur);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
@@ -1250,9 +1253,9 @@
   var rcT = [], rcNow = null;
   function rcKill() { rcT.forEach(clearTimeout); rcT = []; if (rcNow) { rcNow.c.remove(); rcNow.nx.style.clipPath = ""; rcNow.a.cancel(); if (rcNow.g) rcNow.g.remove(); rcNow = null; } }
   // (12/7 밤 단 쌤 "4->5p 어색해. 다시 되돌아갔다가 운영을 선택한다 이 느낌이 아니야") 3→4장 확대를 거꾸로: 4장이 '제품' 원 안으로 쏙 접혀 3장으로 돌아감 → '운영' 원이 톡 튀며 켜짐(고름) → 운영 원이 퍼지며 5장
-  function rcOpen(p, nx) {
-    var o = document.querySelector(".s.sp1"); if (!o) return;
-    var c = o.cloneNode(true); c.className = "s sp1 rc"; c.setAttribute("aria-hidden", "true"); nx.parentNode.insertBefore(c, nx);
+  function rcOpen(p, nx, sc) {   // (12/7 밤 연결 고침) sc = 되돌아갈 장(첫 원으로 접히고 둘째 원이 켜지며 퍼짐). 7→8에도 씀
+    sc = sc || "sp1"; var o = document.querySelector(".s." + sc); if (!o) return;
+    var c = o.cloneNode(true); c.className = "s " + sc + " rc"; c.setAttribute("aria-hidden", "true"); nx.parentNode.insertBefore(c, nx);
     nx.style.clipPath = "circle(0px at 50% 50%)";
     var b = c.querySelectorAll(".cir")[0].getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, r = b.width / 2;
     var R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 4, E = "cubic-bezier(.7, 0, .3, 1)", DU = 820, at = " at " + cx + "px " + cy + "px)";
@@ -1485,8 +1488,9 @@
     spNow = { G: G, B: B };
   }
   var arT;
-  function arSet(sl, k) {   // k번째 카드만 빛나고 제목 숫자 = k (k = 0이면 조명 없이 '수비 4영역')
+  function arSet(sl, k, bk) {   // k번째 카드만 빛나고 제목 숫자 = k (k = 0이면 조명 없이 '수비 4영역')
     sl.dataset.st = k; var nm = k || 4;
+    sl.classList.toggle("bk", !!bk && k === 0);   // (12/7 밤 연결 고침) 뒤로 단계 0에 돌아옴 = 띠가 제자리에서 네 칸으로 풀림(처음 들어올 때만 날아옴)
     sl.classList.toggle("fo", k > 0);   // 1~4: 네 칸이 위 띠로 줄고 아래에 그 영역 상세
     [].forEach.call(sl.querySelectorAll(".dt"), function (d, n) { d.classList.toggle("on", n === k - 1); });
     [].forEach.call(sl.querySelectorAll(".ar"), function (a, n) { a.classList.toggle("lit", n === k - 1); });

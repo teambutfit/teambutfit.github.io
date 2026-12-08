@@ -1080,7 +1080,7 @@
 
   <section class="s sp1">
     <h2><span class="jw">지점</span><span class="jr">의 성공 방정식</span></h2>   <!-- (12/8 저녁 단 쌤: 옛 제목 "팀버핏을 이루는 두 가지 큰 틀"은 가제, 어투는 ~다) -->
-    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-10.jpg" alt="" style="--op:40% 62%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-ops.jpg" alt="" style="--op:42% 0%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
+    <div class="duo"><div class="cir" style="--i:0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
   </section>
 
   <section class="s sp2 pnl">
@@ -1422,7 +1422,7 @@
     }
     if (cur >= 0 && S[cur].classList.contains("sp1") && Math.abs(i - cur) === 1) {   // (12/8 저녁 단 쌤) 4장: 한 번 넘기면 제품이 풀리고, 그다음에 제품 장으로
       var u1 = S[cur].classList.contains("un1"), c0 = S[cur].querySelector(".cir");
-      if (i > cur && !u1) { S[cur].classList.add("un1"); lkCover(c0, "open"); hashCur(); if (!RM && S[i].classList.contains("sp2")) { var fi = i, fs = S[cur]; fogT = setTimeout(function () { fs.classList.add("col"); fogT = setTimeout(function () { go(fi); }, 750); }, 700); } return; }   // 안개 걷힘 → 사진이 컬러로 → 확대되며 네모   // (12/8 밤 단 쌤) 안개가 걷히면 멈추지 않고 그 원이 네모로 펴지며 5장
+      if (i > cur && !u1) { S[cur].classList.add("un1"); lkCover(c0, "open"); hashCur(); if (!RM && S[i].classList.contains("sp2")) { var fi = i, fs = S[cur]; fogT = setTimeout(function () { go(fi); }, 900); }   /* (12/8 밤 단 쌤 "원 안의 배경 사진 ... 아예 빼는 게 낫겠어") 사진이 없어 컬러 단계는 뺌: 낱말이 켜지고 → 원이 네모로 */ return; }   // 안개 걷힘 → 사진이 컬러로 → 확대되며 네모   // (12/8 밤 단 쌤) 안개가 걷히면 멈추지 않고 그 원이 네모로 펴지며 5장
       if (i < cur && u1) { S[cur].classList.remove("un1"); S[cur].classList.remove("col"); lkCover(c0, "on"); hashCur(); return; }
     }
     var fwd = i > cur;
@@ -1515,8 +1515,7 @@
     rcNow = { c: c, nx: nx, a: an, g: g };
     rcT.push(setTimeout(function () { c.classList.add("k"); if (sc === "sp1") { c.classList.add("un2"); lkCover(c.querySelectorAll(".cir")[1], "open"); } }, 1080));   // 제품은 흐려지고 운영이 톡 튀며 켜짐
     rcT.push(setTimeout(function () { an.cancel(); }, 1200));
-    var sq = sc === "sp1" && !!nx.querySelector(".pc3 .pbx"), TR = sq ? 2450 : 1780;   // (12/8 밤 단 쌤) 운영 안개가 걷히고 → 컬러로 → 그 원이 네모로 펴지며 6장
-    if (sq) rcT.push(setTimeout(function () { c.classList.add("col2"); }, 1720));
+    var sq = sc === "sp1" && !!nx.querySelector(".pc3 .pbx"), TR = sq ? 1950 : 1780;   // (12/8 밤 단 쌤) 운영 안개가 걷히고 → 컬러로 → 그 원이 네모로 펴지며 6장
     rcT.push(setTimeout(function () {   // 운영 원이 퍼지며 다음 장(다음 장 움직임은 이때 처음부터)
       nx.style.clipPath = ""; nx.classList.remove("on"); void nx.offsetWidth; nx.classList.add("on");
       if (sq) { c.classList.add("sq"); jwOpen(c, nx, c.querySelectorAll(".cir b")[1], 200, 850); splitOpen(c, nx, 1); } else zoomOpen(c.querySelectorAll(".cir")[1], nx);

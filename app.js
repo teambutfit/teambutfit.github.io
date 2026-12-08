@@ -1982,7 +1982,7 @@
     items.forEach(function (x, i) {
       var nm = String(x.t || "").replace(/^[^가-힣A-Za-z]+/, "").replace(/\s+/g, " ").trim();
       if (x.lv === top && nm === "각주") { g = null; return; }   // (12/2 y) 문서 끝 '각주'는 뼈대 밖 맨 위 제목
-      if (x.lv === top && (SKN.test(nm) || x.gb)) { x.sk = true; g = []; gs.push(g); } else if (g) g.push(i);   // (12/3 z6) 회색 큰 제목(gb)도 뼈대: 틀 이름을 바꾸거나 새로 더한 큰 제목이 아래 단계로 밀리지 않게
+      if (x.lv === top) { x.sk = SKN.test(nm) || x.gb; g = []; gs.push(g); } else if (g) g.push(i);   // (12/8 단 쌤 "문서 수정 단계에서는 정상적으로 보이는데") 맨 위 급 제목은 이름과 상관없이 모두 같은 급: 노션 단계 그대로(주의사항·필수 준수사항이 개요 밑으로 밀리던 것 고침)   // (12/3 z6) 회색 큰 제목(gb)도 뼈대: 틀 이름을 바꾸거나 새로 더한 큰 제목이 아래 단계로 밀리지 않게
     });
     gs.forEach(function (g) {
       if (!g.length) return; var mn = Math.min.apply(null, g.map(function (i) { return out[i]; })), sh = Math.max(0, top + 1 - mn);

@@ -107,7 +107,7 @@
   .s.sp2 .pc3 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; row-gap: 0; max-width: none; width: min(1000px, 72vw, calc((100vh - 240px) * 2.2)); margin: 0 auto; }
   .s.sp2 .pc3 .pbx { width: auto; justify-self: stretch; aspect-ratio: 10 / 9; border-radius: 0; border: 1px solid var(--line-strong); padding: clamp(16px, 2.6vw, 40px); align-items: flex-start; justify-content: flex-end; text-align: left; }
   .s.sp2 .pc3 .pbx .ph { inset: 0; border-radius: 0; }
-  .s.sp2 .pc3 .pbx .ph img { -webkit-mask-image: none; mask-image: none; }
+  .s.sp2 .pc3 .pbx .ph img { -webkit-mask-image: none; mask-image: none; filter: grayscale(0) brightness(.78) contrast(1.05); }   /* (12/8 밤 단 쌤) 수업·공간 사진도 컬러 */
   .s.sp2 .pc3 .pbx .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(9,8,14,.82) 0, rgba(9,8,14,.35) 45%, rgba(9,8,14,0) 75%); }
   .s.sp2 .pc3 .pbx b { display: block; align-self: stretch; text-align: left; padding: 0 0 10px; margin-bottom: 12px; font-size: clamp(22px, 2.7vw, 38px); }
   .s.sp2 .pc3 .pbx ul { align-items: flex-start; gap: 5px; }
@@ -119,6 +119,7 @@
   @keyframes sp2r { from { transform: translateX(-5px); } }
   .sp1 .cir .ph img { transition: filter .8s ease; }
   .sp1:not(.un1) .cir:first-child .ph img, .sp1:not(.un2) .cir:last-child .ph img { filter: grayscale(1) brightness(.4) blur(max(12px, 1.3vw)); }   /* (12/8 저녁 단 쌤 "가려진 부분은 그냥 뿌옇게 처리해도 될 거 같아. 텍스트 없이") */
+  .sp1.un1.col .cir:first-child .ph img { filter: grayscale(0) brightness(.78) contrast(1.05); transition: filter .7s ease; }   /* (12/8 밤 단 쌤) 안개가 걷힌 뒤 사진이 컬러로 */
   .sp1 .cir b { position: relative; z-index: 1; transition: opacity .35s ease .3s; }
   .sp1:not(.un1) .cir:first-child b, .sp1:not(.un2) .cir:last-child b { opacity: 0; transition: none; }
   .sp1:not(.un1) .duo .cir:first-child::before, .sp1:not(.un2) .duo .cir:last-child::before { animation: none !important; opacity: 0 !important; }
@@ -1404,8 +1405,10 @@
   var deck = document.querySelector(".deck"), outT, run = 0;
   var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function hashCur() { var h = "#" + (cur + 1); if (location.hash !== h) history.replaceState(null, "", h); }   // (fix3) 18장 단계만 넘길 때도 주소를 지금 장으로(주소창에 #19를 쳐도 새로고침 때 19장으로 튀지 않게)
+  var fogT;
   function go(i) {
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
+    clearTimeout(fogT);
     if (cur >= 0 && S[cur].classList.contains("s5") && Math.abs(i - cur) === 1) {   // (12/7 밤 단 쌤) 수비 4영역 장: 넘길 때마다 1→2→3→4 카드가 차례로 빛남, 끝난 뒤에야 다음 장
       var st = +(S[cur].dataset.st || 0);
       if (i > cur && st < 3) { clearTimeout(arT); arSet(S[cur], st + 1); hashCur(); return; }
@@ -1413,8 +1416,8 @@
     }
     if (cur >= 0 && S[cur].classList.contains("sp1") && Math.abs(i - cur) === 1) {   // (12/8 저녁 단 쌤) 4장: 한 번 넘기면 제품이 풀리고, 그다음에 제품 장으로
       var u1 = S[cur].classList.contains("un1"), c0 = S[cur].querySelector(".cir");
-      if (i > cur && !u1) { S[cur].classList.add("un1"); lkCover(c0, "open"); hashCur(); return; }
-      if (i < cur && u1) { S[cur].classList.remove("un1"); lkCover(c0, "on"); hashCur(); return; }
+      if (i > cur && !u1) { S[cur].classList.add("un1"); lkCover(c0, "open"); hashCur(); if (!RM && S[i].classList.contains("sp2")) { var fi = i, fs = S[cur]; fogT = setTimeout(function () { fs.classList.add("col"); fogT = setTimeout(function () { go(fi); }, 750); }, 700); } return; }   // 안개 걷힘 → 사진이 컬러로 → 확대되며 네모   // (12/8 밤 단 쌤) 안개가 걷히면 멈추지 않고 그 원이 네모로 펴지며 5장
+      if (i < cur && u1) { S[cur].classList.remove("un1"); S[cur].classList.remove("col"); lkCover(c0, "on"); hashCur(); return; }
     }
     var fwd = i > cur;
     hideTip(); lkStop(); jwKill(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill(); zoKill();   // (fix3) zoKill: 확대 고리
@@ -1449,7 +1452,7 @@
       if (zks) ksOpen(p, S[i], i > cur);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
-    if (S[i].classList.contains("sp1")) { S[i].classList.toggle("un1", !fwd); S[i].classList.remove("un2"); lkSync(S[i]); }   // 앞에서 오면 둘 다 가림, 뒤에서 돌아오면 제품은 풀린 채
+    if (S[i].classList.contains("sp1")) { S[i].classList.toggle("un1", !fwd); S[i].classList.remove("un2"); S[i].classList.remove("col"); lkSync(S[i]); }   // 앞에서 오면 둘 다 가림, 뒤에서 돌아오면 제품은 풀린 채
     if (!RM && S[i].classList.contains("s1") && !S[i].classList.contains("lv")) lvDirect(S[i]);   // (12/8 밤) 2장을 거치지 않고 3장에 들어오면 밑줄이 왼쪽에서 부어짐
     cwSync(S[i]);   // (fix3) 케이크 장 비용 줄 흐름을 같은 시계로
     bar.style.setProperty("--p", N > 1 ? i / (N - 1) : 1);   // (12/8 단 쌤 "하단의 로딩바는 1P일때 0%로") 1장 0% → 25장 100%
@@ -1801,6 +1804,8 @@
     var L = Math.min(t0.left, t1.left), R = Math.max(t0.right, t1.right), T = Math.min(t0.top, t1.top), Bm = Math.max(t0.bottom, t1.bottom);
     var d = document.createElement("div"); d.className = "zr spr"; d.style.left = x0 + "px"; d.style.top = y0 + "px"; document.body.appendChild(d);
     B.forEach(function (x) { x.style.visibility = "hidden"; });
+    var im = cir.querySelector(".ph img");   // (12/8 밤 단 쌤) 고리만이 아니라 안개 걷힌 제품 사진째로 네모가 됨
+    if (im) { var ic = getComputedStyle(im), q = document.createElement("img"); q.src = im.getAttribute("src"); q.alt = ""; q.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;object-position:" + ic.objectPosition + ";filter:" + ic.filter + ";"; d.style.overflow = "hidden"; d.style.background = "var(--bg)"; d.appendChild(q); }
     d.animate([{ left: x0 + "px", top: y0 + "px", width: w0 + "px", height: w0 + "px", borderRadius: "50%" }, { left: (L + R) / 2 + "px", top: (T + Bm) / 2 + "px", width: (R - L) + "px", height: (Bm - T) + "px", borderRadius: "0%" }],
       { duration: 1000, easing: "cubic-bezier(.65,0,.35,1)", fill: "both" }).onfinish = function () {
         if (my !== spRun) return; B.forEach(function (x) { x.style.visibility = ""; });

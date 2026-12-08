@@ -1,4 +1,4 @@
-// TB WIKI 웹: 검색 · 문서 읽기 · 쓰기(새 문서·수정·삭제) · 구글 로그인. 설계: TB_WIKI_웹_설계.md
+// 팀버핏 SOP 위키(12/8 옛 이름 TB 위키에서 바꿈) 웹: 검색 · 문서 읽기 · 쓰기(새 문서·수정·삭제) · 구글 로그인. 설계: TB_WIKI_웹_설계.md
 (function () {
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
@@ -189,7 +189,7 @@
   document.addEventListener("click", function (e) { if (!e.target.closest(".sb, #sbtn")) dd.style.display = "none"; });
 
   function setMode(m) { document.body.className = m; window.scrollTo(0, 0); if (window.topChk) window.topChk(); }
-  function title(t) { document.title = t ? t + " · TB WIKI" : "TB WIKI"; }
+  function title(t) { document.title = t ? t + " · 팀버핏 SOP 위키" : "팀버핏 SOP 위키"; }
   function note(msg, kind) { return '<p class="state' + (kind ? " " + kind : "") + '">' + esc(msg) + "</p>"; }
   function fmtDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   // 쓰기: 문단 편집·새 문서·보관은 편집 권한(level 3)에게만(12/1 밤). 옛 원문 편집 화면(#/e/)은 없앰
@@ -231,7 +231,7 @@
     dockSearch(false);
     var hqA = Date.now() - (S.hqAt || 0) > 2000; S.hqAt = Date.now();   // (12/7) 바로 가기 떠오름은 대문에 새로 들어올 때만(로그인 확인 뒤 다시 그릴 땐 생략)
     // (12/3 n) 위계: 소개 두 줄(사이트 소개) → 검색 상자(주인공) → 낮은 단추 줄. 소개는 단추에 붙어 보이지 않게 검색 상자 위로
-    main.innerHTML = '<section class="hsrch"><h1 class="sr">TB WIKI</h1><div id="hslot"></div>' +   // (12/7 오후 단 쌤) 대문 바로 가기 단추 줄은 뺌 → SOP 설명·작성 가이드는 햄버거 메뉴로
+    main.innerHTML = '<section class="hsrch"><h1 class="sr">팀버핏 SOP 위키</h1><div id="hslot"></div>' +   // (12/7 오후 단 쌤) 대문 바로 가기 단추 줄은 뺌 → SOP 설명·작성 가이드는 햄버거 메뉴로
       (lv >= 1 ? '<div class="hbtns' + (lv >= 2 ? "" : " one") + '"' + ghost + ">" + (lv >= 2 ? '<span class="hb-v"><a class="hb-a" href="' + VOLT_ERP + '" target="_blank" rel="noopener">버핏볼트 열기' + HB_OUT + '</a><i class="hb-sep" aria-hidden="true"></i><a class="hb-a" href="' + VOLT_SLACK + '" target="_blank" rel="noopener" data-ask="1">볼트에게 물어보기' + HB_OUT + "</a></span>" : "") + '<a class="hb-w" href="#/new">' + HB_PEN + "글쓰기</a></div>" : "") + '<nav class="hq one' + (hqA ? " hq-in" : "") + '" aria-label="바로 가기"><a class="hq-b" style="--i:0" href="#/map">' + HQ_LOGO + '<span>구성원 로드맵</span></a></nav>' + "</section>";   // (12/7 밤 단 쌤) 구성원 로드맵 단추는 맨 아래, 볼트에게 물어보기 줄 밑. 로그인과 상관없이 보임   // (12/3 v) 소개 두 줄은 대문 상단바 가운데(index.html #hcnt, 단 쌤)
     dockSearch(true); drawCount();
     drawCards();

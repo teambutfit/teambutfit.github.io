@@ -1,4 +1,4 @@
-// TB WIKI: Notion 본문(Notion식 마크다운 v2)을 화면(HTML)으로 바꿈
+// 팀버핏 SOP 위키: Notion 본문(Notion식 마크다운 v2)을 화면(HTML)으로 바꿈
 // 원칙: 원문에 들어 있는 HTML은 절대 그대로 내보내지 않음. 아는 표기만 우리 태그로 바꾸고 나머지는 글자로 보여 줌(안전)
 (function (root) {
   "use strict";

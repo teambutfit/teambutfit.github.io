@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1207h";
+  var APP_VER = "1208r";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -2103,7 +2103,7 @@
   // 새 문서(12/2 단 쌤): 양식 대신 바로 틀이 보이는 편집 화면. 이름 → 종류·등급 한 줄 → 대표 이미지+목차 → 개요·목적(콜아웃)·방법·구성
   // [임시 저장] = 상태 '임시 저장'(편집하는 분만 보임) / [SOP로 올리기] = 'SOP'. 등급 기본 1
   // (12/2 단 쌤) 분류 다섯, 나누는 기준 = 어떻게 관리하나. 이름·순서·아이콘은 이 배열 한 곳에서. wide = 대문에서 가로로 긴 카드
-  var KIND_CONF = [{ k: "철학", icon: "b-k-phil.svg", wide: 1 }, { k: "제품", icon: "b-k-prod.svg", subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] }, { k: "서비스", icon: "b-k-svc.svg" }, { k: "운영", icon: "b-k-ops.svg" }, { k: "조직", icon: "b-k-org.svg", subs: [{ hub: "p" }, { hub: "b" }] }];
+  var KIND_CONF = [{ k: "제품", icon: "b-k-prod.svg", subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] }, { k: "서비스", icon: "b-k-svc.svg" }, { k: "운영", icon: "b-k-ops.svg" }, { k: "조직", icon: "b-k-org.svg", subs: [{ hub: "p" }, { hub: "b" }] }];
   var KINDS = KIND_CONF.map(function (x) { return x.k; });
   function chipRow(nm, list, val) { var st = list.length && list[0].n; return '<div class="chips sm' + (st ? " stack" : "") + '">' + list.map(function (o) { return '<label><input type="radio" name="' + nm + '" value="' + esc(o.v) + '"' + (o.v === val ? " checked" : "") + "><span>" + (o.n ? '<i class="gn">' + esc(o.n) + "</i>" : "") + esc(o.l) + "</span></label>"; }).join("") + "</div>"; }
   function plainMd(t) {
@@ -2574,6 +2574,7 @@
       return '<div class="map-top"><div>' + '<img class="map-hl" alt="TEAM BUTFIT" src="tb-logo.svg"><h1 class="rt">구성원 로드맵<span class="map-beta" aria-label="베타">beta</span></h1>' + (E ? "" : (function () { var L = phil().line; return L ? '<p class="map-hp">' + esc(L) + "</p>" : ""; })()) + (E ? '<p class="map-meta">' + meta + "</p>" : "") + "</div>" + (staff && !E ? '<button type="button" class="map-eb" data-map="edit">편집</button>' : "") + "</div>";
     }
     function philCol() {
+      return "";   // (12/8 단 쌤 "철학도 빼버리자") SOP 위키에서 철학 분류를 뺌: 지도 칸 없음, 번호 1~4 = 제품·서비스·운영·조직
       var P = phil(), ds = (P.main ? [P.main] : []).concat(P.rest);
       return '<section class="map-col" id="map-철학"><h2 class="map-h"><b class="map-st">1</b>철학 <span class="n">' + ds.length + "</span></h2>" +
         (ds.length ? '<ul class="map-l">' + ds.map(function (d) { return "<li>" + mapRow(d, false, RD) + "</li>"; }).join("") + "</ul>" : '<p class="map-none">아직 문서가 없어요</p>') + "</section>";
@@ -2587,7 +2588,7 @@
     // ── 보기
     function colView(kind) {
       var Mk = mapFit(mapBuild(kind)), n = Mk.blocks.reduce(function (s, b) { return s + b.docs.length; }, 0), hasSub = Mk.blocks.length > 1, more = n > MAP_LIM, h = "";
-      h += '<section class="map-col" id="map-' + kind + '"><h2 class="map-h"><b class="map-st">' + (MAP_KINDS.indexOf(kind) + 2) + "</b>" + esc(kind) + ' <span class="n">' + n + "</span></h2>";
+      h += '<section class="map-col" id="map-' + kind + '"><h2 class="map-h"><b class="map-st">' + (MAP_KINDS.indexOf(kind) + 1) + "</b>" + esc(kind) + ' <span class="n">' + n + "</span></h2>";
       if (kind === "조직") h += '<ul class="map-l map-hubs"><li><a href="#/p/">포지션 <span class="n">11</span></a></li><li><a href="#/b/">지점 <span class="n">11</span></a></li></ul>';
       Mk.blocks.forEach(function (b, bi) {
         var ids = b.docs, lim = more ? (bi === 0 ? (hasSub ? 5 : 15) : 3) : ids.length;
@@ -2644,7 +2645,7 @@
     function pickCards() { return RB && !RP ? brCard() : posCard(); }
     function posCard() {
       // (z22 단 쌤 "처음 페이지 진입 시, 포지션 미선택 시 팀버핏 로드맵 안내문구가 빈 칸에 뜨도록")
-      if (!RP) return '<div class="map-pc map-pg"><p class="map-pd">내 포지션·지점을 고르면 그에 맞는 문서만 보여요. 처음이라면 1 철학부터 차례로 읽어 보세요.</p></div>';
+      if (!RP) return '<div class="map-pc map-pg"><p class="map-pd">내 포지션·지점을 고르면 그에 맞는 문서만 보여요. 처음이라면 1 제품부터 차례로 읽어 보세요.</p></div>';
       var it = rposList().filter(function (x) { return x.n === RP; })[0], d = docByTitle(RP), line = d ? PDL[d.id] : null;
       var desc = pdLine(d, "아직 포지션 문서가 없어요" + (canWrite() ? ' · <a href="#/new/' + encodeURIComponent(RP) + '">글쓰기</a>' : ""));
       return '<div class="map-pc">' + (it ? '<img alt="" src="b-' + it.b + '.svg">' : "") + '<div class="map-pci"><p class="map-pnw"><a class="map-pn" href="#/p/' + encodeURIComponent(RP) + '">' + esc(rposL(RP)) + "</a>" + (RB ? '<span class="map-pdt"> · </span><a class="map-pn" href="#/b/' + encodeURIComponent(RB) + '">' + esc(brName(RB)) + "</a>" : "") + "</p>" + desc + (d ? '<a class="map-pm" href="#/p/' + encodeURIComponent(RP) + '">포지션 문서 보기 →</a>' : "") + "</div></div>";
@@ -2683,7 +2684,7 @@
       // (z23 단 쌤 "1~5까지 잘 배치해") 보기에서는 철학도 2~5와 같은 칸(단계 제목 + 문서 목록)으로 맨 앞에. PC는 한 줄 5칸
       var cols = (E ? "" : philCol()) + MAP_KINDS.map(function (k) { return E ? colEdit(k) : colView(k); }).join("");
       main.innerHTML = '<div class="map' + (E ? " editing" : "") + '">' + head(total) + (E ? "" : '<div class="map-pb">' + posPick() + pickCards() + "</div>") + (E ? philBand() : "") +
-        (E ? "" : '<nav class="map-q" aria-label="묶음 바로가기">' + ["철학"].concat(MAP_KINDS).map(function (k) { return '<a href="#" data-q="' + k + '">' + k + "</a>"; }).join("") + "</nav>") +
+        (E ? "" : '<nav class="map-q" aria-label="묶음 바로가기">' + MAP_KINDS.map(function (k) { return '<a href="#" data-q="' + k + '">' + k + "</a>"; }).join("") + "</nav>") +
         '<div class="map-grid">' + cols + "</div>" +
         (M0.at ? '<p class="map-foot">지도 마지막 수정 ' + fmtDay(M0.at) + " " + hmOf(M0.at) + (M0.by ? ' · <b class="un">' + esc(M0.by) + "</b>" : "") + (staff ? ' · <a href="#/h/map">역사</a>' : "") + "</p>" : "") + "</div>" +
         (E ? '<div class="map-bar" role="toolbar" aria-label="지도 편집"><span class="map-bn">지도 편집 중 · 바뀐 곳 <b class="nn">' + dirtyN() + '</b></span><button type="button" class="btn ghost" data-map="cancel">취소</button><button type="button" class="btn map-sv" data-map="save">저장</button></div>' : "");

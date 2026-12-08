@@ -28,7 +28,7 @@
   @media (hover: hover) { .back:hover { color: var(--text); } }
   .back:focus-visible, .s a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; height: 2px; background: var(--line); }
-  .bar i { display: block; height: 100%; width: 100%; background: var(--text); transform-origin: 0 0; transform: scaleX(var(--p, .1)); transition: transform .4s var(--ease); }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--text); transform-origin: 0 0; transform: scaleX(var(--p, 0)); transition: transform .4s var(--ease); }
   /* (12/7) 앞·뒤로 가기: 오른쪽 아래 ‹ 3 / 10 › */
   .nv { position: fixed; right: calc(clamp(6px, 2vw, 20px) + env(safe-area-inset-right, 0px)); bottom: calc(4px + env(safe-area-inset-bottom, 0px)); z-index: 3; display: flex; align-items: center; }
   .nv button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--dim); display: grid; place-items: center; cursor: pointer; font: inherit; }
@@ -1393,7 +1393,7 @@
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
     cwSync(S[i]);   // (fix3) 케이크 장 비용 줄 흐름을 같은 시계로
-    bar.style.setProperty("--p", (i + 1) / N);
+    bar.style.setProperty("--p", N > 1 ? i / (N - 1) : 1);   // (12/8 단 쌤 "하단의 로딩바는 1P일때 0%로") 1장 0% → 25장 100%
     cnt.innerHTML = "<b>" + (i + 1) + "</b> / " + N;
     var ttl = ((S[i].querySelector("h1,h2") || {}).textContent || "").replace(/\s+/g, " ").trim(), lab = (i + 1) + " / " + N + (ttl ? ", " + ttl : "");   // (접근성) 장 제목을 스크린리더에 알림(중복 낭독 없게 쪽수 칸은 aria-hidden)
     S[i].setAttribute("aria-label", lab); sr.textContent = lab;

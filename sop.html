@@ -122,6 +122,7 @@
   .s.pnl .pc3:has(.pbx.pick) .pbx:not(.pick) { opacity: .3; }
   .sp1.un2.col2 .cir:last-child .ph img { filter: grayscale(0) brightness(.78) contrast(1.05); transition: filter .7s ease; }   /* 운영 사진도 안개 걷힌 뒤 컬러로 */
   .sp1.rc.jwo .cir:first-child b { visibility: visible; } .sp1.rc.jwo .cir:last-child b { visibility: hidden; }
+  .sp3.jwo .pbx.c b { visibility: hidden; }
   .s.rc.go.sq .cir:last-child { opacity: 0; transition: opacity .15s; }
   .deck[data-dir="r"] .s.on.spl { animation: fade .5s ease both; }
   @keyframes sp2l { from { transform: translateX(5px); } }
@@ -1107,7 +1108,7 @@
 
   <section class="s sp5 ck0">
     <!-- (12/7 밤 단 쌤 "8P도 나누자. 신규 | 재등록이 있는 것에서 멈추고, 거기서 다음 페이지로 넘기면 다음 애니메이션이 진행되게") 앞 장: 막대가 신규 | 재등록으로 선 채 멈춤 -->
-    <h2>수익관리</h2>
+    <h2><span class="jw">수익관리</span></h2>
     <div class="eqn">
       <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
       <div class="bars" aria-hidden="true">
@@ -1452,7 +1453,7 @@
       if (zkj) lvOpen(p, S[i]);   // (12/8 밤) 옛 kjOpen(꾸·준·히 → S·O·P) 대신 물 → 수평선
       if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);
       if (!RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s2")) abOpen(p, S[i]);   // (12/7 밤 단 쌤) 공격 + 수비 → 두 카드 제목   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
-      if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom && p.classList.contains("sp3")) panelOpen(p.querySelectorAll(".pc3 .pbx")[1], S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
+      if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom && p.classList.contains("sp3")) { jwOpen(p, S[i], p.querySelector(".pc3 .pbx.c b"), 450, 950, 700); panelOpen(p.querySelectorAll(".pc3 .pbx")[1], S[i]); } else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
       if (zrc) rcOpen(p, S[i], "sp1");   // 되돌아갈 장: 5→6은 제품·운영(sp1)
       if (zks) ksOpen(p, S[i], i > cur);
@@ -1482,7 +1483,7 @@
   // (12/8 저녁 단 쌤 "3p의 지점이라는 키워드가 이동하며 '지점의 성공 방정식'이라고 적힌 곳으로") 3장 '지점' 글자가 떠서 4장 제목의 '지점' 자리에 앉음
   var jwNow = null;
   function jwKill() { if (jwNow) { jwNow.w.remove(); jwNow.p.classList.remove("jwo"); jwNow.nx.classList.remove("jwh"); jwNow = null; } }   // jwi(제목 나머지 써짐)는 그 장에 다시 들어올 때 go()가 뗌: 여기서 떼면 제목 등장이 다시 돎
-  function jwOpen(p, nx, a, hold, dur) {   // hold: 낱말만 남아 있는 시간, dur: 이동 시간
+  function jwOpen(p, nx, a, hold, dur, keep) {   // hold: 낱말만 남아 있는 시간, dur: 이동 시간
     var b = nx.querySelector("h2 .jw"); if (!a || !b) return;
     var ra = a.getBoundingClientRect(), ca = getComputedStyle(a); if (!ra.width) return;
     var w = document.createElement("div"); w.className = "jwf"; w.setAttribute("aria-hidden", "true"); w.textContent = a.textContent;
@@ -1495,7 +1496,7 @@
       var rb = b.getBoundingClientRect(), k = rb.height / ra.height, cb = getComputedStyle(b).color; an.forEach(function (q) { q.currentTime = q._ct; q.play(); });
       var W = ra.width * k, dx = rb.left + (rb.width - W) / 2 - ra.left, dy = rb.top - ra.top;
       w.animate([{ transform: "none", color: ca.color }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")", color: cb }],
-        { duration: dur, delay: Math.max(0, hold - 32), easing: "cubic-bezier(.65,0,.35,1)", fill: "both" }).onfinish = function () { if (jwNow === me) jwKill(); };
+        { duration: dur, delay: Math.max(0, hold - 32), easing: "cubic-bezier(.65,0,.35,1)", fill: "both" }).onfinish = function () { if (keep) setTimeout(function () { if (jwNow === me) jwKill(); }, keep); else if (jwNow === me) jwKill(); };   // keep: 다음 장이 드러날 때까지 낱말을 제자리에 둠
     }); });
   }
   var rcT = [], rcNow = null;
@@ -1616,20 +1617,25 @@
   // '제품' 원 자리에서 원을 키워 다음 장을 드러냄(원 테두리는 초록 고리로 함께 퍼짐)
   // (fix3) 확대 고리·다음 장 원 확대를 붙잡아 둠 → 넘김이 겹치면 go()가 zoKill로 바로 걷음(빠르게 되돌리면 고리가 남아 퍼지던 것)
   var zoNow = null;
-  function zoKill() { if (zoNow) { zoNow.a.cancel(); zoNow.r.remove(); if (zoNow.bx) zoNow.bx.classList.remove("pick"); zoNow = null; } }
-  function panelOpen(bx, nx) {   // (12/8 밤 단 쌤 "수익관리를 클릭하는 느낌") 칸이 눌렸다 켜지고 → 그 칸이 화면 가득 퍼지며 다음 장
+  function zoKill() { if (zoNow) { zoNow.a.cancel(); zoNow.r.remove(); if (zoNow.bx) zoNow.bx.classList.remove("pick"); clearTimeout(zoNow.t); zoNow = null; } }
+  function panelOpen(bx, nx) {   // (12/8 밤 단 쌤 "수익관리 안의 네모의 내용이 7p의 내용으로 바뀌어 보이는 게 너무 조급") 칸이 사진을 품은 채 화면 가득 열림 → 다 열린 뒤 사진이 가라앉고 다음 장 내용이 올라옴
     zoKill(); if (!bx) return;
-    var b = bx.getBoundingClientRect(), W = innerWidth, H = innerHeight, E = "cubic-bezier(.7, 0, .3, 1)", HD = 420, DU = 820, T = HD + DU, k = HD / T;
-    var i0 = "inset(" + b.top + "px " + (W - b.right) + "px " + (H - b.bottom) + "px " + b.left + "px)";
+    var b = bx.getBoundingClientRect(), W = innerWidth, H = innerHeight, E = "cubic-bezier(.65, 0, .35, 1)", HD = 450, DU = 950;
     bx.classList.add("pick");
-    bx.animate([{ transform: "scale(1)" }, { transform: "scale(.965)", offset: .4 }, { transform: "scale(1)" }], { duration: 340, easing: "ease-out" });
-    var za = nx.animate([{ clipPath: i0, opacity: 0 }, { clipPath: i0, opacity: 0, offset: k * .75 }, { clipPath: i0, opacity: 1, offset: k, easing: E }, { clipPath: "inset(0px 0px 0px 0px)", opacity: 1 }], { duration: T });
-    var ring = document.createElement("div"); ring.className = "zr"; ring.style.borderRadius = "0"; ring.style.zIndex = 3; document.body.appendChild(ring);
-    var A = { left: b.left + b.width / 2 + "px", top: b.top + b.height / 2 + "px", width: b.width + "px", height: b.height + "px" };
-    function kf(o, x) { var r = {}; for (var n in A) r[n] = A[n]; for (var m in x) r[m] = x[m]; r.opacity = o; return r; }
-    zoNow = { a: za, r: ring, bx: bx };
-    ring.animate([kf(0), kf(1, { offset: k * .3 }), kf(1, { offset: k, easing: E }), { left: W / 2 + "px", top: H / 2 + "px", width: W + "px", height: H + "px", opacity: 0 }], { duration: T, fill: "forwards" })
-      .onfinish = function () { ring.remove(); bx.classList.remove("pick"); if (zoNow && zoNow.r === ring) zoNow = null; };
+    var d = document.createElement("div"); d.className = "zr"; d.style.cssText = "border-radius:0;z-index:3;overflow:hidden;background:var(--bg);transform:none;";
+    var im = bx.querySelector(".ph img");
+    if (im) { var ic = getComputedStyle(im), q = document.createElement("img"); q.src = im.getAttribute("src"); q.alt = ""; q.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;object-position:" + ic.objectPosition + ";filter:" + ic.filter + ";"; d.appendChild(q);
+      var sh = document.createElement("i"); sh.style.cssText = "position:absolute;inset:0;background:linear-gradient(to top, rgba(9,8,14,.82) 0, rgba(9,8,14,.35) 45%, rgba(9,8,14,0) 75%);"; d.appendChild(sh); }
+    document.body.appendChild(d);
+    var A = { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px" };
+    d.animate([A, { left: "0px", top: "0px", width: W + "px", height: H + "px" }], { duration: DU, delay: HD, easing: E, fill: "both" });
+    var za = nx.animate([{ opacity: 0 }, { opacity: 0 }], { duration: HD + DU });
+    var me = zoNow = { a: za, r: d, bx: bx };
+    me.t = setTimeout(function () {   // 다 열림: 다음 장 움직임은 이때 처음부터, 사진은 가라앉음
+      if (zoNow !== me) return;
+      nx.classList.remove("on"); void nx.offsetWidth; nx.classList.add("on"); bx.classList.remove("pick");
+      d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: "ease", fill: "forwards" }).onfinish = function () { d.remove(); if (zoNow === me) zoNow = null; };
+    }, HD + DU);
   }
   function zoomOpen(cir, nx) {
     zoKill();

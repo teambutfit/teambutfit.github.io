@@ -1019,12 +1019,12 @@
 
   <section class="s s1">
     <!-- (12/8 단 쌤 "3p에 '팀버핏의 표준운영절차란?'이라는 문구를 맨 위에 배치하고, 그 아래에 '모든 지점이 같은 원칙으로 움직이도록'를 배치해") -->
-    <h2 class="q">팀버핏의 표준운영절차란?</h2>
+    <h2 class="q">팀버핏의 표준운영절차(SOP)란?</h2>
     <div class="fan">
-      <h1><span>모든 지점이 </span><span>같은 원칙으로 움직이도록</span></h1>
+      <h1><span>모든 지점이 똑같이 지키는 </span><span>운영 기준입니다</span></h1>   <!-- (12/8 저녁 단 쌤 윤문 컨펌) 옛 '모든 지점이 같은 원칙으로 움직이도록' -->
       <i class="hz" aria-hidden="true"></i>
-      <p class="eng"><b>S</b>tandard <b>O</b>perating <b>P</b>rocedure</p>
     </div>
+    <!-- (12/8 저녁 단 쌤 "하단의 영문을 삭제") Standard Operating Procedure 줄 뺌 → 제목에 (SOP) -->
   </section>
 
   <section class="s sp1">
@@ -1371,9 +1371,9 @@
       if (p.contains(document.activeElement)) document.activeElement.blur();
       var zoom = !RM && i === cur + 1 && (p.classList.contains("sp1") && S[i].classList.contains("sp2") || p.classList.contains("sp3") && S[i].classList.contains("ck0"));   // 제품 원 → 제품 장, (12/8 피드백) 수익관리 원 → 수익관리 장(HR 장은 뺌)
       var zcard = false;   // (12/7 밤 단 쌤 "19p를 봐. 왜 갑자기 두 번째를 조명해") 18장이 04 조명에서 끝나므로 02 칸 확대 전환은 끔(cardOpen은 남겨 둠)
-      var zsop = !RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("sp1");   // (12/7 밤 단 쌤) 초록 S·O·P 글자가 다음 장이 됨
+      var zsop = false && !RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("sp1");   // (12/7 밤 단 쌤) 초록 S·O·P 글자가 다음 장이 됨
       if (zsop) zoom = true;
-      var zkj = !RM && i === cur + 1 && p.classList.contains("s0") && S[i].classList.contains("s1");   // (12/7 밤 단 쌤) 꾸·준·히 → 다음 장 S·O·P
+      var zkj = false && !RM && i === cur + 1 && p.classList.contains("s0") && S[i].classList.contains("s1");   // (12/7 밤 단 쌤) 꾸·준·히 → 다음 장 S·O·P
       var zrc = !RM && i === cur + 1 && p.classList.contains("sp2") && S[i].classList.contains("sp3");   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감 · (12/7 밤 연결 고침) 7→8도 같은 문법: HR 장이 6장 HR 원으로 접혀 돌아감 → '수익관리' 원이 켜지며 퍼져 수익관리 장
       if (zoom || zcard) deck.setAttribute("data-dir", "z");
       if (zrc) deck.setAttribute("data-dir", "r");
@@ -2388,7 +2388,8 @@
   }
   // (12/7 밤 단 쌤 "모 / 록.에 저 영어 철자가 딱 맞닿도록") 2장 영문 줄 글자 크기를 제목 폭(가장 긴 줄)에 맞춤. 끝 글자 뒤 자간만큼 왼쪽을 채워 가운데를 맞춤
   function fitEng() {
-    var h = document.querySelector(".s1 h1"), e = document.querySelector(".s1 .eng"), fan = h && h.parentNode; if (!h || !e) return;
+    var h = document.querySelector(".s1 h1"), e = document.querySelector(".s1 .eng"), fan = h && h.parentNode; if (!h) return;
+    if (!e) { var hr = h.getBoundingClientRect(), fr0 = fan.getBoundingClientRect(); fan.style.setProperty("--hz", (hr.bottom - fr0.top + 6).toFixed(1) + "px"); fan.style.setProperty("--hzw", hr.width.toFixed(0) + "px"); return; }   // (12/8 저녁) 영문 줄이 없으면 수평선은 제목 밑
     var A = h.getAnimations().concat(e.getAnimations()), st = A.map(function (a) { return [a, a.currentTime, a.playState]; });   // 펼치는 중이어도 다 펼친 모양으로 잼
     A.forEach(function (a) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime; });
     e.style.fontSize = ""; e.style.paddingLeft = ""; e.style.marginTop = "0px";

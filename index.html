@@ -1190,11 +1190,16 @@
   .hq.one { justify-content: center; margin-top: var(--sp-3); } .hq.one .hq-b { flex: none; padding: 0 22px; }
   /* (12/7 밤 단 쌤) 로고 옆 beta: 로드맵 제목 beta와 같은 초록 필기체 */
   .logo-s .logo-beta { position: absolute; right: -16px; bottom: -3px; color: var(--green); font-family: "Caveat", cursive; font-style: normal; font-size: 17px; font-weight: 700; line-height: 1; letter-spacing: .01em; white-space: nowrap; transform: rotate(-8deg); transform-origin: left bottom; pointer-events: none; }
+  /* (12/8 단 쌤 "팀버핏 로고 일자 로고를 쓰고, SOP WIKI를 그 아래에 똑바로 배치하자. SOP WIKI 텍스트를 더 크게") 1줄 로고(회사 brand-resource teambutfit-one-line-basic-green.svg) 위, SOP WIKI 아래 한 덩어리. 딱지(흰 판·기울임) 뺌 */
+  .logo-s { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+  .logo-s img { height: 13px; }
+  .logo-s b { position: static; transform: none; background: none; box-shadow: none; border-radius: 0; padding: 0; color: var(--white); font-family: var(--font-title-en); font-size: 21px; font-weight: 900; line-height: .9; letter-spacing: .05em; white-space: nowrap; }   /* 글자 폭을 로고 폭에 맞춤 */
+  @media (min-width: 768px) { .logo-s img { height: 15px; } .logo-s b { font-size: 24px; } }
 </style>
 </head>
 <body class="home">
 <header class="topbar">
-  <a class="logo-s" href="#/" aria-label="팀버핏 SOP 위키 대문"><img src="tb-logo.svg" alt="TEAMBUTFIT" width="151" height="90"><b>SOP WIKI</b><i class="logo-beta" aria-label="베타">beta</i></a>
+  <a class="logo-s" href="#/" aria-label="팀버핏 SOP 위키 대문"><img src="tb-logo-1line.svg" alt="TEAMBUTFIT" width="266" height="33"><b>SOP WIKI</b><i class="logo-beta" aria-label="베타">beta</i></a>
   <div class="sb">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     <input id="q" type="search" placeholder="무엇이든 찾아보세요" aria-label="팀버핏 SOP 위키 검색" autocomplete="off" enterkeyhint="search">

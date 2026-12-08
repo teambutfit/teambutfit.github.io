@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1208r";
+  var APP_VER = "1208s";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -378,7 +378,7 @@
   function navCur() {
     var p = location.hash.replace(/^#\/?/, "").split("/"), cur = "";
     if (p[0] === "k" && p[1]) { try { cur = decodeURIComponent(p[1]); } catch (e) {} }
-    else if (p[0] === "p" || p[0] === "b") cur = "조직";
+    else if (p[0] === "p" || p[0] === "b") cur = "";   // (12/8) 조직 분류 없앰
     else if (p[0] === "d" && p[1]) { var d0 = docById(p[1]); cur = d0 && d0.kind || ""; }
     else if (p[0] === "all" || p[0] === "new" || p[0] === "archive" || p[0] === "fav" || p[0] === "my" || p[0] === "map") cur = p[0];
     else if (p[0] === "w") cur = "new";
@@ -992,7 +992,7 @@
     pgScan();
   }
   // (12/3 z10 단 쌤) '도움이 됐어요' 줄 오른쪽에 분류·등급. PC는 올리면, 모바일은 누르면 설명이 뜸
-  var KIND_DESC = { "철학": "왜 이 일을 하는지 적어요. 모든 판단의 기준이에요.", "제품": "어디서 누가 해도 같아야 하는 표준이에요. 점검표로 관리해요.", "서비스": "최저선은 지키고 지향점은 높여 가는 것이에요. 관찰과 피드백으로 관리해요.", "운영": "제품·서비스 기준을 현장에서 지키게 하는 실행 절차예요. 주기·절차·이행 기록으로 관리해요.", "조직": "포지션·담당자·지점, 평가·조치, 교육·인증을 적어요." };
+  var KIND_DESC = { "제품": "회원이 어느 지점에서든 똑같이 받는 것이에요. 수업·기구·혜택·유니폼.", "공간": "회원이 머무는 룸·위생·오픈과 마감을 기준대로 유지하는 일이에요.", "VM": "포스터·사인물·프로필 보드를 기준대로 걸고 달마다 점검하는 일이에요.", "CS": "회원이 남긴 말과 처음 온 회원을 정해진 절차로 응대하는 일이에요." };   // (12/8) 분류 넷
   function dMeta(d) {
     var g = GRADES.filter(function (x) { return x.v === String(d.grade || ""); })[0], ok = KINDS.indexOf(d.kind) >= 0;
     function b(lab, head, desc) { return '<button type="button" class="dm" aria-expanded="false">' + esc(lab) + '<span class="dm-tip" role="tooltip"><b>' + esc(head) + "</b>" + esc(desc) + "</span></button>"; }
@@ -2103,7 +2103,8 @@
   // 새 문서(12/2 단 쌤): 양식 대신 바로 틀이 보이는 편집 화면. 이름 → 종류·등급 한 줄 → 대표 이미지+목차 → 개요·목적(콜아웃)·방법·구성
   // [임시 저장] = 상태 '임시 저장'(편집하는 분만 보임) / [SOP로 올리기] = 'SOP'. 등급 기본 1
   // (12/2 단 쌤) 분류 다섯, 나누는 기준 = 어떻게 관리하나. 이름·순서·아이콘은 이 배열 한 곳에서. wide = 대문에서 가로로 긴 카드
-  var KIND_CONF = [{ k: "제품", icon: "b-k-prod.svg", subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] }, { k: "서비스", icon: "b-k-svc.svg" }, { k: "운영", icon: "b-k-ops.svg" }, { k: "조직", icon: "b-k-org.svg", subs: [{ hub: "p" }, { hub: "b" }] }];
+  // (12/8 단 쌤 "제품 공간 VM CS") 분류 넷. 옛 철학·서비스·운영·조직은 보관 문서에만 남음
+  var KIND_CONF = [{ k: "제품", icon: "b-k-prod.svg", subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] }, { k: "공간", icon: "b-k-space.svg" }, { k: "VM", icon: "b-k-vm.svg" }, { k: "CS", icon: "b-k-svc.svg" }];
   var KINDS = KIND_CONF.map(function (x) { return x.k; });
   function chipRow(nm, list, val) { var st = list.length && list[0].n; return '<div class="chips sm' + (st ? " stack" : "") + '">' + list.map(function (o) { return '<label><input type="radio" name="' + nm + '" value="' + esc(o.v) + '"' + (o.v === val ? " checked" : "") + "><span>" + (o.n ? '<i class="gn">' + esc(o.n) + "</i>" : "") + esc(o.l) + "</span></label>"; }).join("") + "</div>"; }
   function plainMd(t) {
@@ -2489,7 +2490,7 @@
   }
   // SOP 지도(12/3 a): 철학 띠 + 제품·서비스·운영·조직 네 묶음. 버핏서울 계정은 [지도 편집]으로 순서(↑↓·PC 끌기)·소제목·지도에서 빼기를 고침
   // 저장 위치 = 문서 표 '읽는 순서'(숫자) · '지도 소제목' · '지도에서 빼기'. 묶음은 다섯으로 고정, 더 나누는 것은 묶음 안 소제목만
-  var MAP_KINDS = ["제품", "서비스", "운영", "조직"], MAP_LIM = 20;
+  var MAP_KINDS = KINDS.slice(), MAP_LIM = 20;
   function fmtDay(iso) { var d = new Date(iso); return isNaN(d) ? "" : fmtDate(iso) + "(" + "일월화수목금토"[d.getDay()] + ")"; }
   function mapSort(a, b) { var x = a.order == null ? Infinity : a.order, y = b.order == null ? Infinity : b.order; return x - y || String(a.title || "").localeCompare(String(b.title || ""), "ko"); }
   function mapBuild(kind) {   // 묶음 하나의 모델: blocks[0] = 소제목 없는 문서, 이어서 소제목별. off = 지도에서 뺀 문서
@@ -2983,10 +2984,10 @@
   // ── 포지션·지점 허브(12/2, 단 쌤): 허브도 각 항목도 '위키 문서 하나'. 같은 이름의 위키 문서가 있으면 그 내용을, 없으면 빈 틀.
   // 이름·묶음·배지는 여기 한 곳(HUB)에서 고침. 세 번째 허브는 HUB에 하나 더 넣고 대문 카드가 자동으로 붙음
   var HUB = {
-    p: { title: "포지션", parent: "조직", icon: "b-hub-pos.svg", groups: [
+    p: { title: "포지션", parent: "", icon: "b-hub-pos.svg", groups: [
       { h: "코치", items: [{ n: "프리랜서", b: "fl" }, { n: "풀타임", b: "ft" }, { n: "헤드", b: "hd" }, { n: "GM", b: "gm", tags: ["총괄"] }, { n: "SGM", b: "sgm", tags: ["총괄"] }] },
       { h: "운영실", items: [{ n: "SV", b: "sv" }, { n: "SV 팀장", b: "svl" }, { n: "운영실장", b: "lead" }, { n: "운영지원 매니저", b: "os" }, { n: "영업기획 매니저", b: "sales" }, { n: "제품팀", b: "prod" }] }] },
-    b: { title: "지점", parent: "조직", icon: "b-hub-branch.svg", groups: [
+    b: { title: "지점", parent: "", icon: "b-hub-branch.svg", groups: [
       { h: "지점", items: ["가산", "신도림", "광화문", "합정", "마곡", "판교", "도곡", "삼성", "역삼GFC", "마포", "상도"].map(function (n) { return { n: n }; }) }] }
   };
   KIND_CONF.forEach(function (x) { HUB[x.k] = { title: x.k, kind: x.k, icon: x.icon, home: 1, wide: x.wide, subs: x.subs }; });

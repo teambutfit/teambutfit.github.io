@@ -1972,8 +1972,9 @@
     }
     var K0 = deck.getAttribute("data-dir") === "k" ? 1700 : 3000;   // 앞 장에서 이어 넘기면 녹고 합쳐진 뒤 바로
     if (RM) { cakeStatic(B); return; }   // 움직임 줄이기: 10장과 같은 끝난 모습
-    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) rubber(B, my); }, K0));
-    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeDrop(B, my); }, K0 + RUB + 400));
+    // (12/8 단 쌤 "9P 애니메이션을 수정하자. 매출 막대가 좌우로 늘었다 줄었다 하는 애니메이션을 생략") 고무줄(rubber) 단계를 빼고, 합쳐진 뒤 바로 케이크로. 되살리려면 아래 줄 주석을 풀고 cakeDrop 시각을 K0 + RUB + 400으로
+    // ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) rubber(B, my); }, K0));
+    ckT.push(setTimeout(function () { if (my === ckRun && s.classList.contains("on")) cakeDrop(B, my); }, K0 + 300));
   }
   // (12/7 밤 단 쌤 "케이크 쪽 애니메이션을 더 성의있게", "한 페이지가 아주 빠르게 진행될 필요는 없어") 기본 스타일 = 초록 픽셀
   // 1) 매출 막대가 비용 막대에 닿음 → 2) 닿은 선에서 위아래로 픽셀이 번쩍이며 쌍소멸 → 3) 받침이 사라진 넘친 부분이 기울다 바닥으로 떨어져 출렁

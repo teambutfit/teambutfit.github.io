@@ -131,13 +131,26 @@
   // (12/2 r) 실시간 인기 검색어: 검색창이 비어 있을 때 최근 7일 많이 찾은 말 10개. 누르면 바로 검색. 데이터가 없으면 목록 없음
   // 옛 '최근 검색어'(기기 기록)는 없앰 → 남아 있던 기록도 지움
   store("tbw_rq", null);
-  function pqList() { return (S.pq || []).filter(function (t) { return typeof t === "string" && t; }).slice(0, 10); }
+  // (12/8 단 쌤 "검색어 순위는 실제 존재하는 문서를 기준으로. 그냥 검색만 했던 단어 등은 보이지 않게") 지금 볼 수 있는 문서의 제목·다른 이름과 맞는 검색어만
+  // 검색어 → 그 말이 가리키는 문서 하나(제목·다른 이름이 같으면 그 문서, 아니면 걸리는 문서가 딱 하나일 때만). '팀버핏'처럼 여러 문서에 걸리는 말·문서가 없는 말은 버림
+  function pqDoc(t) {
+    var k = norm(t), hit = []; if (!k) return null;
+    for (var i = 0; i < (S.docs || []).length; i++) {
+      var d = S.docs[i]; if (d.status === "보관됨") continue;
+      var a = norm(d.title), b = norm(d.alias);
+      if (a === k || (b && ("," + b + ",").indexOf("," + k + ",") >= 0)) return d;
+      if ((a && (a.indexOf(k) >= 0 || k.indexOf(a) >= 0)) || (b && b.indexOf(k) >= 0)) hit.push(d);
+    }
+    return hit.length === 1 ? hit[0] : null;
+  }
+  // 순위 = 문서 단위: 같은 문서를 가리키는 검색어('셀레'·'셀레브레이션')는 한 줄로, 먼저(많이) 찾은 순서대로
+  function pqList() { var seen = {}, out = []; (S.pq || []).forEach(function (t) { var d = typeof t === "string" && t ? pqDoc(t) : null; if (d && !seen[d.id]) { seen[d.id] = 1; out.push(d); } }); return out.slice(0, 10); }
   function pqClock() { if (!S.pqAt) return ""; var d = new Date(S.pqAt); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " 기준"; }
   function pqHtml(l, enter) {   // (12/2 w) 맥박 점 + 기준 시각 + (열릴 때만) 1위부터 차례로 올라옴
     return '<div class="dd-h pq-h"><i class="pq-live" aria-hidden="true"></i><span>실시간 인기 검색어</span><time class="pq-t">' + pqClock() + "</time></div>" +
       // (12/3 z3) 한 단(묶음 div만 남김)
       '<div class="pq-g" style="--rows:' + Math.max(1, Math.ceil(l.length / 2)) + '">' +
-      l.map(function (t, i) { return '<a class="it pq' + (enter ? " pq-in" : "") + '" style="--i:' + i + '" role="option" href="#/s/' + encodeURIComponent(t) + '"><span class="pq-n">' + (i + 1) + '</span><span class="it-t">' + esc(t) + "</span></a>"; }).join("") + "</div>";
+      l.map(function (d, i) { return '<a class="it pq' + (enter ? " pq-in" : "") + '" style="--i:' + i + '" role="option" href="#/d/' + d.id + '"><span class="pq-n">' + (i + 1) + '</span><span class="it-t">' + esc(d.title) + "</span></a>"; }).join("") + "</div>";
   }
   function drawRecent() {
     var l = pqList(); sel = -1;
@@ -155,7 +168,7 @@
       S.popular = j.popular || []; S.recent = j.recent || []; S.pq = j.pq || []; S.pqAt = Date.now(); S.homeAt = Date.now();
       if (dd.style.display !== "block" || !dd.querySelector(".pq-h") || q.value.trim()) return;
       var l = pqList(), tm = dd.querySelector(".pq-t");
-      if (l.join("\n") === old.join("\n")) { if (tm) tm.textContent = pqClock(); return; }
+      if (l.map(function (d) { return d.id; }).join("\n") === old.map(function (d) { return d.id; }).join("\n")) { if (tm) tm.textContent = pqClock(); return; }
       var before = {}; [].forEach.call(dd.querySelectorAll(".pq"), function (el) { before[el.querySelector(".it-t").textContent] = el.getBoundingClientRect().top; });
       dd.innerHTML = pqHtml(l, false) + ddFoot(); sel = -1;
       if (still) return;

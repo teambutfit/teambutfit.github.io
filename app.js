@@ -3,7 +3,7 @@
   "use strict";
   // (12/3 z2) 짝 맞추기: index.html은 기기에 최대 10분(카톡 등 앱 안 브라우저는 더 오래) 남고 app.js는 매번 새로 받음.
   // 둘의 배포 번호가 다르면 화면 틀(옛 index)과 동작(새 app)이 섞여 깨짐 → 한 번만 index를 새 주소로 다시 받음. 배포 때 tb-ver와 이 값을 같이 올림
-  var APP_VER = "1208s";
+  var APP_VER = "1208t";
   try {
     var vm = document.querySelector('meta[name="tb-ver"]'), vu = new URL(location.href);
     if (!vm || vm.content !== APP_VER) {
@@ -509,7 +509,7 @@
       (staff ? row("등급", chips("g", [["", "전체"], ["1", "1"], ["2", "2"], ["3", "3"]])) : "");
     main.innerHTML = '<h1 class="rt">모든 문서</h1>' +
       '<div class="af" id="af"><input type="search" class="af-q" id="af-q" placeholder="문서 이름으로 찾기" aria-label="문서 이름으로 찾기">' +
-      row("분류", chips("k", [["", "전체"]].concat(kinds.map(function (k) { return [k, k]; }), [["-", "미분류"]]))) +
+      row("분류", chips("k", [["", "전체"]].concat(kinds.map(function (k) { return [k, k]; }), [["-", "기타"]]))) +
       (more ? '<details class="af-more"' + (F.pos || F.st || F.g ? " open" : "") + '><summary>더 좁히기<span class="af-on" id="af-on"></span></summary><div class="af-mb">' + more + "</div></details>" : "") +
       '</div><div class="ns" id="atoc"></div>';
     var box = $("atoc"), af = $("af");
@@ -900,7 +900,7 @@
   var GRADES = [{ v: "1", n: "1", l: "버핏서울 계정만 보고 고침" }, { v: "2", n: "2", l: "누구나 보고, 버핏서울 계정이 고침" }, { v: "3", n: "3", l: "누구나 보고, 일반 계정도 고침" }];   // (12/2 w) 등급 버튼 안에 번호 + 설명
   
   // (z26 단 쌤 "분류에 미분류가 없어") 분류 칩 끝에 '미분류'. 값 "-"(모든 문서 거르기와 같은 값), 서버엔 빈 값으로 보냄
-  function kindChips() { return KINDS.map(function (k) { return { v: k, l: k }; }).concat([{ v: "-", l: "미분류" }]); }
+  function kindChips() { return KINDS.map(function (k) { return { v: k, l: k }; }).concat([{ v: "-", l: "기타" }]); }
   function kOut(k) { return k === "-" ? "" : k || ""; }
   function docSet(d) {
     return '<form class="dset" hidden><div class="dset-r"><span class="nd-l">분류</span>' + chipRow("kind", kindChips(), d.kind || "-") + "</div>" +
@@ -992,11 +992,11 @@
     pgScan();
   }
   // (12/3 z10 단 쌤) '도움이 됐어요' 줄 오른쪽에 분류·등급. PC는 올리면, 모바일은 누르면 설명이 뜸
-  var KIND_DESC = { "제품": "회원이 어느 지점에서든 똑같이 받는 것이에요. 수업·기구·혜택·유니폼.", "공간": "회원이 머무는 룸·위생·오픈과 마감을 기준대로 유지하는 일이에요.", "VM": "포스터·사인물·프로필 보드를 기준대로 걸고 달마다 점검하는 일이에요.", "CS": "회원이 남긴 말과 처음 온 회원을 정해진 절차로 응대하는 일이에요." };   // (12/8) 분류 넷
+  var KIND_DESC = { "제품": "회원이 받는 수업과 머무는 공간이에요. 커리큘럼·음악·스페셜 클래스, 기구·룸·위생·오픈과 마감.", "VM": "포스터·사인물·프로필 보드를 기준대로 걸고 달마다 점검하는 일이에요.", "CS": "회원을 대하는 일이에요. VOC 응대, 셀레브레이션, 코치 유니폼·명찰." };   // (12/8 오후 단 쌤) 분류 셋: 제품(수업 + 공간) / VM / CS
   function dMeta(d) {
     var g = GRADES.filter(function (x) { return x.v === String(d.grade || ""); })[0], ok = KINDS.indexOf(d.kind) >= 0;
     function b(lab, head, desc) { return '<button type="button" class="dm" aria-expanded="false">' + esc(lab) + '<span class="dm-tip" role="tooltip"><b>' + esc(head) + "</b>" + esc(desc) + "</span></button>"; }
-    var h = (ok ? b(d.kind, "분류 · " + d.kind, KIND_DESC[d.kind] || "") : b("미분류", "분류 없음", "아직 분류가 정해지지 않은 문서예요.")) + (g ? b(g.n + "등급", g.n + "등급", g.l) : "");
+    var h = (ok ? b(d.kind, "분류 · " + d.kind, KIND_DESC[d.kind] || "") : b("기타", "분류 · 기타", "제품·VM·CS 어디에도 들지 않는 문서예요.")) + (g ? b(g.n + "등급", g.n + "등급", g.l) : "");
     return '<span class="dmeta">' + h + "</span>";
   }
   document.addEventListener("click", function (e) {
@@ -2104,7 +2104,7 @@
   // [임시 저장] = 상태 '임시 저장'(편집하는 분만 보임) / [SOP로 올리기] = 'SOP'. 등급 기본 1
   // (12/2 단 쌤) 분류 다섯, 나누는 기준 = 어떻게 관리하나. 이름·순서·아이콘은 이 배열 한 곳에서. wide = 대문에서 가로로 긴 카드
   // (12/8 단 쌤 "제품 공간 VM CS") 분류 넷. 옛 철학·서비스·운영·조직은 보관 문서에만 남음
-  var KIND_CONF = [{ k: "제품", icon: "b-k-prod.svg", subs: [{ t: "수업" }, { t: "장비" }, { t: "상품" }] }, { k: "공간", icon: "b-k-space.svg" }, { k: "VM", icon: "b-k-vm.svg" }, { k: "CS", icon: "b-k-svc.svg" }];
+  var KIND_CONF = [{ k: "제품", icon: "b-k-prod.svg" }, { k: "VM", icon: "b-k-vm.svg" }, { k: "CS", icon: "b-k-svc.svg" }];   // (12/8 오후) 공간은 제품에 합침. 제품 안 수업·공간은 지도 소제목으로 나눔
   var KINDS = KIND_CONF.map(function (x) { return x.k; });
   function chipRow(nm, list, val) { var st = list.length && list[0].n; return '<div class="chips sm' + (st ? " stack" : "") + '">' + list.map(function (o) { return '<label><input type="radio" name="' + nm + '" value="' + esc(o.v) + '"' + (o.v === val ? " checked" : "") + "><span>" + (o.n ? '<i class="gn">' + esc(o.n) + "</i>" : "") + esc(o.l) + "</span></label>"; }).join("") + "</div>"; }
   function plainMd(t) {
@@ -2299,7 +2299,7 @@
     eds.forEach(function (x) { T.bind(x); x.addEventListener("focus", function () { cur = x; }); });
     $("n-title").addEventListener("input", function () { if ($("n-title").value.trim()) $("n-terr").hidden = true; keep(); });
     // (z17) 설정 줄: '분류 고르기 · 1등급' → 고르면 '제품 · 2등급'. 누르면 올리기 층을 '확인'으로 열어 고른 값만 W에 담음(저장은 [임시 저장]·[SOP로 올리기]·[저장] 때)
-    function setLine() { var b = f.querySelector(".nd-sb"); b.textContent = (W.kind === "-" ? "미분류" : W.kind || "분류 고르기") + (co ? " · " + (W.grade || "1") + "등급" : ""); b.setAttribute("aria-label", "분류" + (co ? "·등급" : "") + " 고르기: " + b.textContent); }
+    function setLine() { var b = f.querySelector(".nd-sb"); b.textContent = (W.kind === "-" ? "기타" : W.kind || "분류 고르기") + (co ? " · " + (W.grade || "1") + "등급" : ""); b.setAttribute("aria-label", "분류" + (co ? "·등급" : "") + " 고르기: " + b.textContent); }
     function openSet() {
       if (busy) return;
       pubLayer({ set: true, co: co, name: $("n-title").value.trim() || "제목 없음", kind: W.kind, grade: W.grade,

@@ -99,10 +99,12 @@
   /* (12/8 밤 단 쌤 "녹색 선이 표준운영절차로 가면 어때?") 선의 도착지 = 3장 질문 줄의 '표준운영절차(SOP)' 밑줄. 선이 먼저 와 있고 그 위로 질문이 올라온 뒤 답이 나타남. 선은 3장에 머무는 동안 남음 */
   .s1 .q .k { position: relative; display: inline-block; }
   .s1 .q .k::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.08em; height: 2px; background: var(--green); box-shadow: 0 0 10px rgba(0,255,71,.7); transform-origin: 0 50%; }
-  .s1.on .q .k::after { animation: kl .9s var(--ease-x) .55s backwards; }   /* 2장을 거치지 않고 들어오면 밑줄이 왼쪽에서 그어짐 */
-  @keyframes kl { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  .s1.lv .q .k::after { animation: none; opacity: 0; }   /* 날아오는 선(.lvl)이 대신 보이다가 도착하면(lvd) 진짜 밑줄로 바뀜 */
-  .s1.lv.lvd .q .k::after { opacity: 1; }
+  /* (12/8 밤 단 쌤 "녹색 줄이 불안정하게 깜빡이는 모습", "계속 있는 게 아니라, 잠시 있다가 몇 번 깜빡이며 잦아드는 게") 밑줄은 잠시 머문 뒤 몇 번 깜빡이고 꺼짐. 2장에서 올 때는 날아온 선(.lvl) 하나가 끝까지 맡음: 예전엔 도착 순간 진짜 밑줄(::after)로 바꿨는데, 그 밑줄이 올라오는 중인 질문 줄에 실려 같이 흔들렸음 */
+  .s1 .q .k::after { opacity: 0; }
+  .s1.on .q .k::after { animation: kl .9s var(--ease-x) .55s both, klo 1.25s linear 3s forwards; }   /* 2장을 거치지 않고 들어오면 밑줄이 왼쪽에서 그어졌다가 같은 식으로 꺼짐 */
+  @keyframes kl { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+  @keyframes klo { 0% { opacity: 1; animation-timing-function: steps(1, end); } 7% { opacity: .2; animation-timing-function: steps(1, end); } 17% { opacity: 1; animation-timing-function: steps(1, end); } 27% { opacity: .15; animation-timing-function: steps(1, end); } 34% { opacity: .85; animation-timing-function: steps(1, end); } 50% { opacity: .1; animation-timing-function: steps(1, end); } 57% { opacity: .6; } 100% { opacity: 0; } }
+  .s1.lv .q .k::after { animation: none; opacity: 0; }
   .s1 .hz { display: none; }   /* 옛 답 밑 수평선은 끔 */
   .s1.on h1 { animation: mask .9s var(--ease-x) .75s backwards; }
   .s1.lv .q { --d: 1.5s; }
@@ -1556,7 +1558,7 @@
   // (12/7 밤 단 쌤 "누구나 꾸준히 운동할 수 있도록 -> 꾸준히 하나만 녹색이 되게 하고, 그 꾸 준 히 세 글자가 (다음 페이지의) S O P로 가게 하자")
   // 2→3: 초록 '꾸·준·히'만 남아 한 자씩 다음 장 영문 줄의 S·O·P 자리로 날아가며 줄어들고, 가는 도중 S·O·P로 바뀌어 내려앉음
   var kjRun = 0, kjNow = null;
-  function kjKill() { kjRun++; if (kjNow) { kjNow.G.forEach(function (o) { o.remove(); }); kjNow.bs.forEach(function (b) { b.style.visibility = ""; }); kjNow.p.classList.remove("kjo"); kjNow = null; } var lv0 = document.querySelector(".s1.lv"); if (lv0) lv0.classList.remove("lv", "lvd"); }
+  function kjKill() { kjRun++; if (kjNow) { kjNow.G.forEach(function (o) { o.remove(); }); kjNow.bs.forEach(function (b) { b.style.visibility = ""; }); kjNow.p.classList.remove("kjo"); kjNow = null; } var lv0 = document.querySelector(".s1.lv"); if (lv0) lv0.classList.remove("lv"); }
   function lvOpen(p, nx) {
     var u = p.querySelector(".msn .u"), k = nx.querySelector(".q .k"); if (!u || !k) return;
     var my = ++kjRun, r = u.getBoundingClientRect(), cs = getComputedStyle(u), kr = k.getBoundingClientRect(); if (!r.width || !kr.width) return;
@@ -1565,16 +1567,24 @@
     w.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;font-family:" + cs.fontFamily + ";font-size:" + cs.fontSize + ";font-weight:" + cs.fontWeight + ";letter-spacing:" + cs.letterSpacing + ";line-height:" + r.height + "px;";
     var l = document.createElement("div"); l.className = "lvl"; l.setAttribute("aria-hidden", "true"); l.style.cssText = "left:" + r.left + "px;top:" + y0 + "px;width:" + r.width + "px;";
     document.body.appendChild(w); document.body.appendChild(l);
-    p.classList.add("kjo"); nx.classList.remove("lvd"); nx.classList.add("lv");
+    p.classList.add("kjo"); nx.classList.add("lv");
     kjNow = { G: [w, l], bs: [], p: p };
     var mv = "translate(" + (kr.left - r.left).toFixed(2) + "px," + (kr.bottom - 2 + parseFloat(getComputedStyle(k).fontSize) * .08 - y0).toFixed(2) + "px) scaleX(" + (kr.width / r.width).toFixed(5) + ")";   // 도착 = 밑줄(.k::after) 자리와 같은 칸
     w.animate([{ clipPath: "inset(0 0 0 0)", offset: 0 }, { clipPath: "inset(0 0 0 0)", offset: .28 }, { clipPath: "inset(100% 0 0 0)", offset: 1 }], { duration: 900, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
     var a = l.animate([
       { opacity: 0, transform: "none", offset: 0 },
-      { opacity: 1, transform: "none", offset: .22 },
-      { opacity: 1, transform: "none", offset: .5, easing: "cubic-bezier(.65,0,.2,1)" },
-      { opacity: 1, transform: mv, offset: 1 }], { duration: 1750, fill: "forwards" });
-    a.onfinish = function () { if (my !== kjRun) return; nx.classList.add("lvd"); w.remove(); l.remove(); p.classList.remove("kjo"); kjNow = null; };
+      { opacity: 1, transform: "none", offset: .09 },
+      { opacity: 1, transform: "none", offset: .207, easing: "cubic-bezier(.65,0,.2,1)" },
+      { opacity: 1, transform: mv, offset: .402 },
+      { opacity: 1, transform: mv, offset: .713, easing: "steps(1, end)" },   // 3.1초까지 머묾(질문·답이 다 뜬 뒤), 그 뒤 몇 번 깜빡이며 꺼짐
+      { opacity: .2, transform: mv, offset: .733, easing: "steps(1, end)" },
+      { opacity: 1, transform: mv, offset: .762, easing: "steps(1, end)" },
+      { opacity: .15, transform: mv, offset: .791, easing: "steps(1, end)" },
+      { opacity: .85, transform: mv, offset: .811, easing: "steps(1, end)" },
+      { opacity: .1, transform: mv, offset: .857, easing: "steps(1, end)" },
+      { opacity: .6, transform: mv, offset: .877 },
+      { opacity: 0, transform: mv, offset: 1 }], { duration: 4350, fill: "forwards" });
+    a.onfinish = function () { if (my !== kjRun) return; w.remove(); l.remove(); p.classList.remove("kjo"); kjNow = null; };
   }
   function kjOpen(p, nx) {
     var u = p.querySelector(".msn .u"), bs = [].slice.call(nx.querySelectorAll(".eng b")), tn = u && u.firstChild; if (!tn || bs.length < 3 || tn.textContent.length < 3) return;

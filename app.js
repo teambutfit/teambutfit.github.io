@@ -1311,7 +1311,7 @@
     var s = serInline(el).replace(/^(\s|<br>)+|(\s|<br>)+$/g, "");
     var c = (/(?:^|\s)c-([a-z_]+)/.exec(el.className || "") || [])[1];
     if (s && c && tag === "P") s = '<span color="' + c + '">' + s + "</span>";
-    return s.replace(/^([#>+\-]|\d+\.)/, "\\$1");
+    return s.replace(/^(\d+)\./, "$1\\.").replace(/^([#>+\-])/, "\\$1");   // (12/8 단 쌤 셀레브레이션 '\1.' 오류) 번호 목록처럼 보이는 문단은 '1\.'로 막음. '\1.'로 쓰면 Notion이 역슬래시를 글자로 저장함
   }
   function serList(el, ind) {
     var ol = el.tagName === "OL", n = 0, lines = [];

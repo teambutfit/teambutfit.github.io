@@ -93,6 +93,16 @@
   .kjx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; display: grid; place-items: center; transform: translate(-50%, -50%); color: var(--green); font-weight: 800; line-height: normal; letter-spacing: 0; white-space: nowrap; text-shadow: 0 0 .45em rgba(0,255,71,.5); }
   .kjx > span { grid-area: 1 / 1; }
   /* (12/8 밤 단 쌤 "앞 페이지와 다음 페이지가 이어진다는 느낌을 주는 애니메이션은 살려줬으면", "창의성을 발휘해봐") 2→3: '꾸준히'에 차 있던 초록 물이 아래로 빠져 수평선 하나가 되고, 그 선이 3장 답 밑 기준선 자리로 가서 답이 선에서 펼쳐짐(lvOpen) */
+  /* (12/8 저녁 단 쌤) 4장: 3장 '지점' 글자가 제목 '지점의 성공 방정식'으로 옮겨 오고, 제품·운영 원은 뿌옇게 가려졌다가 넘길 때 하나씩 풀림(.un1 = 제품, .un2 = 운영) */
+  .s1 h1 em { font-style: normal; }
+  .jwf { position: fixed; z-index: 5; pointer-events: none; white-space: nowrap; transform-origin: 0 0; color: var(--fg, #F2F2F2); }
+  .s1.jwo h1 em.jw, .sp1.jwi h2 .jw { visibility: hidden; }
+  .sp1.jwi h2 { --d: .8s; }
+  .sp1 .cir .ph img { transition: filter .8s ease; }
+  .sp1:not(.un1) .cir:first-child .ph img, .sp1:not(.un2) .cir:last-child .ph img { filter: grayscale(1) brightness(.4) blur(max(12px, 1.3vw)); }   /* (12/8 저녁 단 쌤 "가려진 부분은 그냥 뿌옇게 처리해도 될 거 같아. 텍스트 없이") */
+  .sp1 .cir b { position: relative; z-index: 1; transition: opacity .35s ease .3s; }
+  .sp1:not(.un1) .cir:first-child b, .sp1:not(.un2) .cir:last-child b { opacity: 0; transition: none; }
+  .sp1:not(.un1) .duo .cir:first-child::before, .sp1:not(.un2) .duo .cir:last-child::before { animation: none !important; opacity: 0 !important; }
   .lvw, .lvc { position: fixed; z-index: 4; pointer-events: none; }
   .lvw { color: var(--green); white-space: nowrap; text-shadow: 0 0 .3em rgba(0,255,71,.35); }
   .lvc { image-rendering: pixelated; }   /* (12/8 밤 단 쌤 "네모 반듯한 줄이 됐는데, 그보다는 좀 더 자연스러운 느낌", "줄은 다시 만들어") 줄 = 픽셀 칸 물줄기(JS lvLine). 흐림 없는 각진 칸, 통째로 깜빡이지 않고 칸마다 따로 마름 */
@@ -1033,14 +1043,14 @@
     <!-- (12/8 단 쌤 "3p에 '팀버핏의 표준운영절차란?'이라는 문구를 맨 위에 배치하고, 그 아래에 '모든 지점이 같은 원칙으로 움직이도록'를 배치해") -->
     <h2 class="q"><span class="k">표준운영절차(SOP)</span></h2>   <!-- (12/8 저녁 단 쌤) 묻고 답하는 꼴 대신 표제어 + 뜻풀이 -->
     <div class="fan">
-      <h1><span>팀버핏의 모든 지점이 </span><span>똑같이 지키는 기준.</span></h1>   <!-- (12/8 저녁 단 쌤 윤문 컨펌) 옛 '모든 지점이 같은 원칙으로 움직이도록' -->
+      <h1><span>팀버핏의 모든 <em class="jw">지점</em>이 </span><span>똑같이 지키는 기준.</span></h1>   <!-- (12/8 저녁 단 쌤 윤문 컨펌) 옛 '모든 지점이 같은 원칙으로 움직이도록' -->
       <i class="hz" aria-hidden="true"></i>
     </div>
     <!-- (12/8 저녁 단 쌤 "하단의 영문을 삭제") Standard Operating Procedure 줄 뺌 → 제목에 (SOP) -->
   </section>
 
   <section class="s sp1">
-    <h2>지킬 것은 제품과 운영이다</h2>   <!-- (12/8 저녁 단 쌤: 옛 제목 "팀버핏을 이루는 두 가지 큰 틀"은 가제, 어투는 ~다) -->
+    <h2><span class="jw">지점</span>의 성공 방정식</h2>   <!-- (12/8 저녁 단 쌤: 옛 제목 "팀버핏을 이루는 두 가지 큰 틀"은 가제, 어투는 ~다) -->
     <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-10.jpg" alt="" style="--op:40% 62%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-ops.jpg" alt="" style="--op:42% 0%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
   </section>
 
@@ -1374,8 +1384,13 @@
       if (i > cur && st < 3) { clearTimeout(arT); arSet(S[cur], st + 1); hashCur(); return; }
       if (i < cur && st > 0) { clearTimeout(arT); arSet(S[cur], st - 1, 1); hashCur(); return; }   // 1: 뒤로 한 단계(단계 0으로 돌아와도 네 칸이 다시 날아오지 않게)
     }
+    if (cur >= 0 && S[cur].classList.contains("sp1") && Math.abs(i - cur) === 1) {   // (12/8 저녁 단 쌤) 4장: 한 번 넘기면 제품이 풀리고, 그다음에 제품 장으로
+      var u1 = S[cur].classList.contains("un1"), c0 = S[cur].querySelector(".cir");
+      if (i > cur && !u1) { S[cur].classList.add("un1"); lkCover(c0, "open"); hashCur(); return; }
+      if (i < cur && u1) { S[cur].classList.remove("un1"); lkCover(c0, "on"); hashCur(); return; }
+    }
     var fwd = i > cur;
-    hideTip(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill(); zoKill();   // (fix3) zoKill: 확대 고리
+    hideTip(); lkStop(); jwKill(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill(); zoKill();   // (fix3) zoKill: 확대 고리
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
@@ -1395,6 +1410,7 @@
       if (zcard) { var pk = p.querySelectorAll(".ar")[1]; pk.classList.add("pick"); setTimeout(function () { pk.classList.remove("pick"); }, 1100); }
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
       clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard || zrc ? 1150 : 480);
+      if (!RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("sp1")) jwOpen(p, S[i]);   // 3장 '지점' → 4장 제목
       if (zkj) lvOpen(p, S[i]);   // (12/8 밤) 옛 kjOpen(꾸·준·히 → S·O·P) 대신 물 → 수평선
       if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);
       if (!RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s2")) abOpen(p, S[i]);   // (12/7 밤 단 쌤) 공격 + 수비 → 두 카드 제목   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
@@ -1404,6 +1420,7 @@
       if (zks) ksOpen(p, S[i], i > cur);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
+    if (S[i].classList.contains("sp1")) { S[i].classList.toggle("un1", !fwd); S[i].classList.remove("un2"); lkSync(S[i]); }   // 앞에서 오면 둘 다 가림, 뒤에서 돌아오면 제품은 풀린 채
     if (!RM && S[i].classList.contains("s1") && !S[i].classList.contains("lv")) lvDirect(S[i]);   // (12/8 밤) 2장을 거치지 않고 3장에 들어오면 밑줄이 왼쪽에서 부어짐
     cwSync(S[i]);   // (fix3) 케이크 장 비용 줄 흐름을 같은 시계로
     bar.style.setProperty("--p", N > 1 ? i / (N - 1) : 1);   // (12/8 단 쌤 "하단의 로딩바는 1P일때 0%로") 1장 0% → 25장 100%
@@ -1423,12 +1440,33 @@
     clearTimeout(arT); if (S[i].classList.contains("s5")) { S[i].dataset.st = 0; if (fwd) { S[i].querySelector(".cn.ac").textContent = "3"; arSet(S[i], 0); } else arSet(S[i], 3); }   // 앞으로 들어오면 네 칸 한꺼번에, 뒤로 들어오면 4번 조명 · (12/8 critN) 다른 장에서 들어오면 지난 단계 값을 지워 틀부터 다시
   }
   // (12/7 밤) 4→5 되돌아보기: 3장 복제를 5장 바로 아래에 깔고, 5장은 운영 원이 퍼질 때까지 가려 둠
+  function lkStop() {} function lkCover() {} function lkSync() {}   // (12/8 저녁) 가림은 CSS(.un1·.un2)만으로: 픽셀 칸 덮개는 뺌
+  // (12/8 저녁 단 쌤 "3p의 지점이라는 키워드가 이동하며 '지점의 성공 방정식'이라고 적힌 곳으로") 3장 '지점' 글자가 떠서 4장 제목의 '지점' 자리에 앉음
+  var jwNow = null;
+  function jwKill() { if (jwNow) { jwNow.w.remove(); jwNow.p.classList.remove("jwo"); jwNow.nx.classList.remove("jwi"); jwNow = null; } }
+  function jwOpen(p, nx) {
+    var a = p.querySelector("h1 .jw"), b = nx.querySelector("h2 .jw"); if (!a || !b) return;
+    var ra = a.getBoundingClientRect(), ca = getComputedStyle(a); if (!ra.width) return;
+    var w = document.createElement("div"); w.className = "jwf"; w.setAttribute("aria-hidden", "true"); w.textContent = a.textContent;
+    w.style.cssText = "left:" + ra.left + "px;top:" + ra.top + "px;font-family:" + ca.fontFamily + ";font-size:" + ca.fontSize + ";font-weight:" + ca.fontWeight + ";letter-spacing:" + ca.letterSpacing + ";line-height:" + ra.height + "px;";
+    document.body.appendChild(w); p.classList.add("jwo"); nx.classList.add("jwi");
+    var me = jwNow = { w: w, p: p, nx: nx };
+    requestAnimationFrame(function () { requestAnimationFrame(function () {   // 4장이 자리를 잡은 뒤 목적지를 잼(제목은 아직 올라오기 전이라 움직임 값을 빼고 잼)
+      if (jwNow !== me) return;
+      var h2 = nx.querySelector("h2"), an = h2.getAnimations ? h2.getAnimations() : []; an.forEach(function (q) { q._ct = q.currentTime; q.finish(); });
+      var rb = b.getBoundingClientRect(), k = rb.height / ra.height; an.forEach(function (q) { q.currentTime = q._ct; q.play(); });
+      var W = ra.width * k, dx = rb.left + (rb.width - W) / 2 - ra.left, dy = rb.top - ra.top;
+      w.animate([{ transform: "none", color: "#F2F2F2" }, { transform: "translate(" + dx * .5 + "px," + (dy * .5 - 14) + "px) scale(" + (1 + k) / 2 + ")", color: "#00FF47", offset: .5 }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")", color: "#F2F2F2" }],
+        { duration: 950, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" }).onfinish = function () { if (jwNow === me) jwKill(); };
+    }); });
+  }
   var rcT = [], rcNow = null;
   function rcKill() { rcT.forEach(clearTimeout); rcT = []; if (rcNow) { rcNow.c.remove(); rcNow.nx.style.clipPath = ""; rcNow.a.cancel(); if (rcNow.g) rcNow.g.remove(); rcNow = null; } }
   // (12/7 밤 단 쌤 "4->5p 어색해. 다시 되돌아갔다가 운영을 선택한다 이 느낌이 아니야") 3→4장 확대를 거꾸로: 4장이 '제품' 원 안으로 쏙 접혀 3장으로 돌아감 → '운영' 원이 톡 튀며 켜짐(고름) → 운영 원이 퍼지며 5장
   function rcOpen(p, nx, sc) {   // (12/7 밤 연결 고침) sc = 되돌아갈 장(첫 원으로 접히고 둘째 원이 켜지며 퍼짐). 7→8에도 씀
     sc = sc || "sp1"; var o = document.querySelector(".s." + sc); if (!o) return;
     var c = o.cloneNode(true); c.className = "s " + sc + " rc"; c.setAttribute("aria-hidden", "true"); nx.parentNode.insertBefore(c, nx);
+    if (sc === "sp1") { c.classList.add("un1"); lkSync(c); }   // (12/8 저녁) 제품은 풀린 채, 운영은 아직 가림
     nx.style.clipPath = "circle(0px at 50% 50%)";
     var b = c.querySelectorAll(".cir")[0].getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, r = b.width / 2;
     var R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 4, E = "cubic-bezier(.7, 0, .3, 1)", DU = 820, at = " at " + cx + "px " + cy + "px)";
@@ -1437,7 +1475,7 @@
     g.animate([{ width: 2 * R + "px", height: 2 * R + "px", opacity: 0 }, { opacity: 1, offset: .3 }, { width: 2 * r + "px", height: 2 * r + "px", opacity: 1, offset: .9 }, { width: 2 * r + "px", height: 2 * r + "px", opacity: 0 }], { duration: DU + 260, easing: E, fill: "forwards" })
       .onfinish = function () { g.remove(); if (rcNow) rcNow.g = null; };
     rcNow = { c: c, nx: nx, a: an, g: g };
-    rcT.push(setTimeout(function () { c.classList.add("k"); }, 1080));   // 제품은 흐려지고 운영이 톡 튀며 켜짐
+    rcT.push(setTimeout(function () { c.classList.add("k"); if (sc === "sp1") { c.classList.add("un2"); lkCover(c.querySelectorAll(".cir")[1], "open"); } }, 1080));   // 제품은 흐려지고 운영이 톡 튀며 켜짐
     rcT.push(setTimeout(function () { an.cancel(); }, 1200));
     rcT.push(setTimeout(function () {   // 운영 원이 퍼지며 5장(5장 움직임은 이때 처음부터)
       nx.style.clipPath = ""; nx.classList.remove("on"); void nx.offsetWidth; nx.classList.add("on");

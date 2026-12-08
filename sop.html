@@ -103,18 +103,27 @@
   .s.on.jwi h2 .jr { animation: jr .55s var(--ease-x) var(--jd, 1.1s) backwards; }
   @keyframes jr { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
   /* (12/8 밤 단 쌤 "수업과 공간 원이 제품 x 운영 원과 비슷해서 헷갈리게") 5장: 원 = 방정식의 항, 각진 칸 = 그 안에 든 것 */
-  .s.sp2 .pd { max-width: none; }
-  .s.sp2 .pc3 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; row-gap: 0; max-width: none; width: min(1000px, 72vw, calc((100vh - 240px) * 2.2)); margin: 0 auto; }
-  .s.sp2 .pc3 .pbx { width: auto; justify-self: stretch; aspect-ratio: 10 / 9; border-radius: 0; border: 1px solid var(--line-strong); padding: clamp(16px, 2.6vw, 40px); align-items: flex-start; justify-content: flex-end; text-align: left; }
-  .s.sp2 .pc3 .pbx .ph { inset: 0; border-radius: 0; }
-  .s.sp2 .pc3 .pbx .ph img { -webkit-mask-image: none; mask-image: none; filter: grayscale(0) brightness(.78) contrast(1.05); }   /* (12/8 밤 단 쌤) 수업·공간 사진도 컬러 */
-  .s.sp2 .pc3 .pbx .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(9,8,14,.82) 0, rgba(9,8,14,.35) 45%, rgba(9,8,14,0) 75%); }
-  .s.sp2 .pc3 .pbx b { display: block; align-self: stretch; text-align: left; padding: 0 0 10px; margin-bottom: 12px; font-size: clamp(22px, 2.7vw, 38px); }
-  .s.sp2 .pc3 .pbx ul { align-items: flex-start; gap: 5px; }
-  .s.sp2 .pc3 .pbx li { font-size: clamp(14px, 1.5vw, 21px); }
-  .s.on.sp2 .pc3 .pbx.f, .s.on.sp2 .pc3 .pbx.c { animation: up .6s var(--ease-x) calc(.3s + var(--i) * .3s) backwards; }
-  .s.on.sp2.spl .pc3 .pbx.f { animation: sp2l .5s var(--ease-x) 1s backwards; }
-  .s.on.sp2.spl .pc3 .pbx.c { animation: sp2r .5s var(--ease-x) 1s backwards; }
+  .s.pnl .pd { max-width: none; }
+  .s.pnl .pc3 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; row-gap: 0; max-width: none; width: min(1000px, 72vw, calc((100vh - 240px) * 2.2)); margin: 0 auto; }
+  .s.pnl .pc3 .pbx { width: auto; justify-self: stretch; aspect-ratio: 10 / 9; border-radius: 0; border: 1px solid var(--line-strong); padding: clamp(16px, 2.6vw, 40px); align-items: flex-start; justify-content: flex-end; text-align: left; }
+  .s.pnl .pc3 .pbx .ph { inset: 0; border-radius: 0; }
+  .s.pnl .pc3 .pbx .ph img { -webkit-mask-image: none; mask-image: none; filter: grayscale(0) brightness(.78) contrast(1.05); }   /* (12/8 밤 단 쌤) 수업·공간 사진도 컬러 */
+  .s.pnl .pc3 .pbx .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(9,8,14,.82) 0, rgba(9,8,14,.35) 45%, rgba(9,8,14,0) 75%); }
+  .s.pnl .pc3 .pbx b { display: block; align-self: stretch; text-align: left; padding: 0 0 10px; margin-bottom: 12px; font-size: clamp(22px, 2.7vw, 38px); }
+  .s.pnl .pc3 .pbx ul { align-items: flex-start; gap: 5px; }
+  .s.pnl .pc3 .pbx li { font-size: clamp(14px, 1.5vw, 21px); }
+  .s.on.pnl .pc3 .pbx.f, .s.on.pnl .pc3 .pbx.c { animation: up .6s var(--ease-x) calc(.3s + var(--i) * .3s) backwards; }
+  .s.on.pnl.spl .pc3 .pbx.f { animation: sp2l .5s var(--ease-x) 1s backwards; }
+  .s.on.pnl.spl .pc3 .pbx.c { animation: sp2r .5s var(--ease-x) 1s backwards; }
+  .s.sp3 .pc3 .pbx b { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .s.pnl .pc3 .pbx { transition: border-color .2s ease, box-shadow .2s ease, opacity .25s ease; }
+  .s.pnl .pc3 .pbx.pick { border-color: var(--green); box-shadow: 0 0 26px rgba(0,255,71,.35); }   /* (12/8 밤 단 쌤 "수익관리를 클릭하는 느낌") */
+  .s.pnl .pc3 .pbx.pick b { color: var(--green); }
+  .s.pnl .pc3:has(.pbx.pick) .pbx:not(.pick) { opacity: .3; }
+  .sp1.un2.col2 .cir:last-child .ph img { filter: grayscale(0) brightness(.78) contrast(1.05); transition: filter .7s ease; }   /* 운영 사진도 안개 걷힌 뒤 컬러로 */
+  .sp1.rc.jwo .cir:first-child b { visibility: visible; } .sp1.rc.jwo .cir:last-child b { visibility: hidden; }
+  .s.rc.go.sq .cir:last-child { opacity: 0; transition: opacity .15s; }
+  .deck[data-dir="r"] .s.on.spl { animation: fade .5s ease both; }
   @keyframes sp2l { from { transform: translateX(5px); } }
   @keyframes sp2r { from { transform: translateX(-5px); } }
   .sp1 .cir .ph img { transition: filter .8s ease; }
@@ -1074,7 +1083,7 @@
     <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-10.jpg" alt="" style="--op:40% 62%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>1</i><b>제품</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-ops.jpg" alt="" style="--op:42% 0%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2</i><b>운영</b></div></div>
   </section>
 
-  <section class="s sp2">
+  <section class="s sp2 pnl">
     <h2><span class="jr">팀버핏이 정의하는 </span><span class="jw">제품</span></h2>
     <div class="pd">
       <div class="pc3">
@@ -1085,10 +1094,15 @@
     </div>
   </section>
 
-  <section class="s sp3">
-    <h2>팀버핏이 정의하는 운영</h2>
-    <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-hr.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-1</i><b>HR</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-sales.jpg" alt="" style="--op:45% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-2</i><b>수익관리</b></div></div>
-    <!-- (12/8 피드백) 옛 7장(HR이 잘된다는 것)은 빼고 여기서 넘김. 다음 장은 '수익관리' 원이 퍼지며 열림. (12/8 리허설) 말과 같은 캡션 뺌 -->
+  <section class="s sp3 pnl">
+    <h2><span class="jr">팀버핏이 정의하는 </span><span class="jw">운영</span></h2>
+    <div class="pd">
+      <div class="pc3">
+        <!-- (12/8 밤 단 쌤 "6p의 팀버핏이 정의하는 운영도 마찬가지로 네모로. 컬러로") 옛 HR × 수익관리 두 원 → 각진 칸 둘 -->
+        <div class="pbx f" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-h2.jpg" alt="" style="--op:50% 45%"></span><b>HR</b></div>
+        <div class="pbx c" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-sales.jpg" alt="" style="--op:45% 50%"></span><b>수익관리</b></div>
+      </div>
+    </div>
   </section>
 
   <section class="s sp5 ck0">
@@ -1438,7 +1452,7 @@
       if (zkj) lvOpen(p, S[i]);   // (12/8 밤) 옛 kjOpen(꾸·준·히 → S·O·P) 대신 물 → 수평선
       if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);
       if (!RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s2")) abOpen(p, S[i]);   // (12/7 밤 단 쌤) 공격 + 수비 → 두 카드 제목   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
-      if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelectorAll(".cir")[p.classList.contains("sp3") ? 1 : 0], S[i]);
+      if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom && p.classList.contains("sp3")) panelOpen(p.querySelectorAll(".pc3 .pbx")[1], S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
       if (zrc) rcOpen(p, S[i], "sp1");   // 되돌아갈 장: 5→6은 제품·운영(sp1)
       if (zks) ksOpen(p, S[i], i > cur);
@@ -1501,11 +1515,14 @@
     rcNow = { c: c, nx: nx, a: an, g: g };
     rcT.push(setTimeout(function () { c.classList.add("k"); if (sc === "sp1") { c.classList.add("un2"); lkCover(c.querySelectorAll(".cir")[1], "open"); } }, 1080));   // 제품은 흐려지고 운영이 톡 튀며 켜짐
     rcT.push(setTimeout(function () { an.cancel(); }, 1200));
-    rcT.push(setTimeout(function () {   // 운영 원이 퍼지며 5장(5장 움직임은 이때 처음부터)
+    var sq = sc === "sp1" && !!nx.querySelector(".pc3 .pbx"), TR = sq ? 2450 : 1780;   // (12/8 밤 단 쌤) 운영 안개가 걷히고 → 컬러로 → 그 원이 네모로 펴지며 6장
+    if (sq) rcT.push(setTimeout(function () { c.classList.add("col2"); }, 1720));
+    rcT.push(setTimeout(function () {   // 운영 원이 퍼지며 다음 장(다음 장 움직임은 이때 처음부터)
       nx.style.clipPath = ""; nx.classList.remove("on"); void nx.offsetWidth; nx.classList.add("on");
-      zoomOpen(c.querySelectorAll(".cir")[1], nx); c.classList.add("go");
-    }, 1780));
-    rcT.push(setTimeout(function () { c.remove(); if (rcNow && rcNow.c === c) rcNow = null; }, 2780));
+      if (sq) { c.classList.add("sq"); jwOpen(c, nx, c.querySelectorAll(".cir b")[1], 200, 850); splitOpen(c, nx, 1); } else zoomOpen(c.querySelectorAll(".cir")[1], nx);
+      c.classList.add("go");
+    }, TR));
+    rcT.push(setTimeout(function () { c.remove(); if (rcNow && rcNow.c === c) rcNow = null; }, TR + (sq ? 1250 : 1000)));
   }
   // (12/7 밤) 공격 ↔ 수비 카드섹션. 단 쌤 "전 화면을 다 채우는 거 별로야", "실제 글자가 아니어도 되고, 바뀌는 부분만 카드섹션 느낌으로 샤라락 넘어가는 느낌"
   // → 장은 그대로(나무 초록만 옮겨 감). 바뀌는 곳(꼬리표·켜지고 꺼지는 나무 항목) 위에만 작은 카드가 들렸다가, 넘기는 방향으로 파도처럼 한 장씩 뒤집혀 새 색이 되고, 접히며 새 글자가 드러남
@@ -1600,7 +1617,21 @@
   // '제품' 원 자리에서 원을 키워 다음 장을 드러냄(원 테두리는 초록 고리로 함께 퍼짐)
   // (fix3) 확대 고리·다음 장 원 확대를 붙잡아 둠 → 넘김이 겹치면 go()가 zoKill로 바로 걷음(빠르게 되돌리면 고리가 남아 퍼지던 것)
   var zoNow = null;
-  function zoKill() { if (zoNow) { zoNow.a.cancel(); zoNow.r.remove(); zoNow = null; } }
+  function zoKill() { if (zoNow) { zoNow.a.cancel(); zoNow.r.remove(); if (zoNow.bx) zoNow.bx.classList.remove("pick"); zoNow = null; } }
+  function panelOpen(bx, nx) {   // (12/8 밤 단 쌤 "수익관리를 클릭하는 느낌") 칸이 눌렸다 켜지고 → 그 칸이 화면 가득 퍼지며 다음 장
+    zoKill(); if (!bx) return;
+    var b = bx.getBoundingClientRect(), W = innerWidth, H = innerHeight, E = "cubic-bezier(.7, 0, .3, 1)", HD = 420, DU = 820, T = HD + DU, k = HD / T;
+    var i0 = "inset(" + b.top + "px " + (W - b.right) + "px " + (H - b.bottom) + "px " + b.left + "px)";
+    bx.classList.add("pick");
+    bx.animate([{ transform: "scale(1)" }, { transform: "scale(.965)", offset: .4 }, { transform: "scale(1)" }], { duration: 340, easing: "ease-out" });
+    var za = nx.animate([{ clipPath: i0, opacity: 0 }, { clipPath: i0, opacity: 0, offset: k * .75 }, { clipPath: i0, opacity: 1, offset: k, easing: E }, { clipPath: "inset(0px 0px 0px 0px)", opacity: 1 }], { duration: T });
+    var ring = document.createElement("div"); ring.className = "zr"; ring.style.borderRadius = "0"; ring.style.zIndex = 3; document.body.appendChild(ring);
+    var A = { left: b.left + b.width / 2 + "px", top: b.top + b.height / 2 + "px", width: b.width + "px", height: b.height + "px" };
+    function kf(o, x) { var r = {}; for (var n in A) r[n] = A[n]; for (var m in x) r[m] = x[m]; r.opacity = o; return r; }
+    zoNow = { a: za, r: ring, bx: bx };
+    ring.animate([kf(0), kf(1, { offset: k * .3 }), kf(1, { offset: k, easing: E }), { left: W / 2 + "px", top: H / 2 + "px", width: W + "px", height: H + "px", opacity: 0 }], { duration: T, fill: "forwards" })
+      .onfinish = function () { ring.remove(); bx.classList.remove("pick"); if (zoNow && zoNow.r === ring) zoNow = null; };
+  }
   function zoomOpen(cir, nx) {
     zoKill();
     var b = cir.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, r = b.width / 2;
@@ -1787,8 +1818,8 @@
   // (12/7 밤 단 쌤 "4P의 제품 원이 좌우로 퍼지면서 시설 콘텐츠 시스템을 이루는 다음 페이지가 나오게 하자") 제품 원 → 초록 고리 셋으로 갈라져 시설(왼쪽)·콘텐츠(오른쪽)는 좌우로, 시스템은 조금 늦게 아래로 → 자리에 닿으면 원이 드러남
   var spRun = 0, spNow = null;
   function spKill() { spRun++; [].forEach.call(document.querySelectorAll(".spl"), function (e) { e.classList.remove("spl"); }); if (spNow) { spNow.G.forEach(function (d) { d.remove(); }); spNow.B.forEach(function (b) { b.style.visibility = ""; }); spNow = null; } }
-  function splitOpen(p, nx) {   // (12/8 밤) 제품 원이 각진 칸으로 펴지고, 그 칸이 수업 | 공간 둘로 갈라짐
-    var cir = p.querySelector(".cir"), B = [].slice.call(nx.querySelectorAll(".pc3 .pbx")); if (!cir || B.length < 2) { zoomOpen(cir, nx); return; }
+  function splitOpen(p, nx, ix) {   // (12/8 밤) 제품 원이 각진 칸으로 펴지고, 그 칸이 수업 | 공간 둘로 갈라짐
+    var cir = p.querySelectorAll(".cir")[ix || 0], B = [].slice.call(nx.querySelectorAll(".pc3 .pbx")); if (!cir || B.length < 2) { zoomOpen(cir, nx); return; }
     var my = ++spRun, c = cir.getBoundingClientRect(), x0 = c.left + c.width / 2, y0 = c.top + c.height / 2, w0 = c.width;
     nx.classList.add("spl");
     var an = nx.getAnimations ? nx.getAnimations() : []; an.forEach(function (q) { q._ct = q.currentTime; q.finish(); });
@@ -1797,7 +1828,7 @@
     var d = document.createElement("div"); d.className = "zr spr"; d.style.left = x0 + "px"; d.style.top = y0 + "px"; document.body.appendChild(d);
     B.forEach(function (x) { x.style.visibility = "hidden"; });
     var im = cir.querySelector(".ph img");   // (12/8 밤 단 쌤) 고리만이 아니라 안개 걷힌 제품 사진째로 네모가 됨
-    if (im) { var ic = getComputedStyle(im), q = document.createElement("img"); q.src = im.getAttribute("src"); q.alt = ""; q.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;object-position:" + ic.objectPosition + ";filter:" + ic.filter + ";"; d.style.overflow = "hidden"; d.style.background = "var(--bg)"; d.appendChild(q); }
+    if (im) { var ic = getComputedStyle(im), q = document.createElement("img"); q.src = im.getAttribute("src"); q.alt = ""; q.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;object-position:" + ic.objectPosition + ";filter:" + ic.filter + ";"; if (ic.scale && ic.scale !== "none") { q.style.scale = ic.scale; q.style.transformOrigin = ic.objectPosition; } d.style.overflow = "hidden"; d.style.background = "var(--bg)"; d.appendChild(q); }
     d.animate([{ left: x0 + "px", top: y0 + "px", width: w0 + "px", height: w0 + "px", borderRadius: "50%" }, { left: (L + R) / 2 + "px", top: (T + Bm) / 2 + "px", width: (R - L) + "px", height: (Bm - T) + "px", borderRadius: "0%" }],
       { duration: 1000, easing: "cubic-bezier(.65,0,.35,1)", fill: "both" }).onfinish = function () {
         if (my !== spRun) return; B.forEach(function (x) { x.style.visibility = ""; });

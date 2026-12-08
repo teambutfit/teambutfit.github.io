@@ -93,18 +93,13 @@
   .kjx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; display: grid; place-items: center; transform: translate(-50%, -50%); color: var(--green); font-weight: 800; line-height: normal; letter-spacing: 0; white-space: nowrap; text-shadow: 0 0 .45em rgba(0,255,71,.5); }
   .kjx > span { grid-area: 1 / 1; }
   /* (12/8 밤 단 쌤 "앞 페이지와 다음 페이지가 이어진다는 느낌을 주는 애니메이션은 살려줬으면", "창의성을 발휘해봐") 2→3: '꾸준히'에 차 있던 초록 물이 아래로 빠져 수평선 하나가 되고, 그 선이 3장 답 밑 기준선 자리로 가서 답이 선에서 펼쳐짐(lvOpen) */
-  .lvw, .lvl { position: fixed; z-index: 4; pointer-events: none; }
+  .lvw, .lvc { position: fixed; z-index: 4; pointer-events: none; }
   .lvw { color: var(--green); white-space: nowrap; text-shadow: 0 0 .3em rgba(0,255,71,.35); }
-  .lvl { height: 2px; background: var(--green); box-shadow: 0 0 10px rgba(0,255,71,.7); transform-origin: 0 50%; opacity: 0; }
+  .lvc { image-rendering: pixelated; }   /* (12/8 밤 단 쌤 "네모 반듯한 줄이 됐는데, 그보다는 좀 더 자연스러운 느낌", "줄은 다시 만들어") 줄 = 픽셀 칸 물줄기(JS lvLine). 흐림 없는 각진 칸, 통째로 깜빡이지 않고 칸마다 따로 마름 */
   /* (12/8 밤 단 쌤 "녹색 선이 표준운영절차로 가면 어때?") 선의 도착지 = 3장 질문 줄의 '표준운영절차(SOP)' 밑줄. 선이 먼저 와 있고 그 위로 질문이 올라온 뒤 답이 나타남. 선은 3장에 머무는 동안 남음 */
   .s1 .q .k { position: relative; display: inline-block; }
-  .s1 .q .k::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.08em; height: 2px; background: var(--green); box-shadow: 0 0 10px rgba(0,255,71,.7); transform-origin: 0 50%; }
-  /* (12/8 밤 단 쌤 "녹색 줄이 불안정하게 깜빡이는 모습", "계속 있는 게 아니라, 잠시 있다가 몇 번 깜빡이며 잦아드는 게") 밑줄은 잠시 머문 뒤 몇 번 깜빡이고 꺼짐. 2장에서 올 때는 날아온 선(.lvl) 하나가 끝까지 맡음: 예전엔 도착 순간 진짜 밑줄(::after)로 바꿨는데, 그 밑줄이 올라오는 중인 질문 줄에 실려 같이 흔들렸음 */
-  .s1 .q .k::after { opacity: 0; }
-  .s1.on .q .k::after { animation: kl .9s var(--ease-x) .55s both, klo 1.25s linear 3s forwards; }   /* 2장을 거치지 않고 들어오면 밑줄이 왼쪽에서 그어졌다가 같은 식으로 꺼짐 */
-  @keyframes kl { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
-  @keyframes klo { 0% { opacity: 1; animation-timing-function: steps(1, end); } 7% { opacity: .2; animation-timing-function: steps(1, end); } 17% { opacity: 1; animation-timing-function: steps(1, end); } 27% { opacity: .15; animation-timing-function: steps(1, end); } 34% { opacity: .85; animation-timing-function: steps(1, end); } 50% { opacity: .1; animation-timing-function: steps(1, end); } 57% { opacity: .6; } 100% { opacity: 0; } }
-  .s1.lv .q .k::after { animation: none; opacity: 0; }
+  .s1 .q .k::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.08em; height: 2px; background: var(--green); opacity: 0; }   /* 움직임 줄이기에서만 보이는 멈춘 밑줄. 평소 밑줄은 lvLine이 그림 */
+  @media (prefers-reduced-motion: reduce) { .s1 .q .k::after { opacity: 1; } }
   .s1 .hz { display: none; }   /* 옛 답 밑 수평선은 끔 */
   .s1.on h1 { animation: mask .9s var(--ease-x) .75s backwards; }
   .s1.lv .q { --d: 1.5s; }
@@ -1409,6 +1404,7 @@
       if (zks) ksOpen(p, S[i], i > cur);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
+    if (!RM && S[i].classList.contains("s1") && !S[i].classList.contains("lv")) lvDirect(S[i]);   // (12/8 밤) 2장을 거치지 않고 3장에 들어오면 밑줄이 왼쪽에서 부어짐
     cwSync(S[i]);   // (fix3) 케이크 장 비용 줄 흐름을 같은 시계로
     bar.style.setProperty("--p", N > 1 ? i / (N - 1) : 1);   // (12/8 단 쌤 "하단의 로딩바는 1P일때 0%로") 1장 0% → 25장 100%
     cnt.innerHTML = "<b>" + (i + 1) + "</b> / " + N;
@@ -1561,30 +1557,80 @@
   function kjKill() { kjRun++; if (kjNow) { kjNow.G.forEach(function (o) { o.remove(); }); kjNow.bs.forEach(function (b) { b.style.visibility = ""; }); kjNow.p.classList.remove("kjo"); kjNow = null; } var lv0 = document.querySelector(".s1.lv"); if (lv0) lv0.classList.remove("lv"); }
   function lvOpen(p, nx) {
     var u = p.querySelector(".msn .u"), k = nx.querySelector(".q .k"); if (!u || !k) return;
-    var my = ++kjRun, r = u.getBoundingClientRect(), cs = getComputedStyle(u), kr = k.getBoundingClientRect(); if (!r.width || !kr.width) return;
-    var y0 = r.bottom - 1;
+    var my = ++kjRun, r = u.getBoundingClientRect(), cs = getComputedStyle(u); if (!r.width || !k.getBoundingClientRect().width) return;
     var w = document.createElement("div"); w.className = "lvw"; w.setAttribute("aria-hidden", "true"); w.textContent = u.getAttribute("data-t") || u.textContent;
     w.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;font-family:" + cs.fontFamily + ";font-size:" + cs.fontSize + ";font-weight:" + cs.fontWeight + ";letter-spacing:" + cs.letterSpacing + ";line-height:" + r.height + "px;";
-    var l = document.createElement("div"); l.className = "lvl"; l.setAttribute("aria-hidden", "true"); l.style.cssText = "left:" + r.left + "px;top:" + y0 + "px;width:" + r.width + "px;";
-    document.body.appendChild(w); document.body.appendChild(l);
+    document.body.appendChild(w);
     p.classList.add("kjo"); nx.classList.add("lv");
-    kjNow = { G: [w, l], bs: [], p: p };
-    var mv = "translate(" + (kr.left - r.left).toFixed(2) + "px," + (kr.bottom - 2 + parseFloat(getComputedStyle(k).fontSize) * .08 - y0).toFixed(2) + "px) scaleX(" + (kr.width / r.width).toFixed(5) + ")";   // 도착 = 밑줄(.k::after) 자리와 같은 칸
+    kjNow = { G: [w], bs: [], p: p };
     w.animate([{ clipPath: "inset(0 0 0 0)", offset: 0 }, { clipPath: "inset(0 0 0 0)", offset: .28 }, { clipPath: "inset(100% 0 0 0)", offset: 1 }], { duration: 900, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
-    var a = l.animate([
-      { opacity: 0, transform: "none", offset: 0 },
-      { opacity: 1, transform: "none", offset: .09 },
-      { opacity: 1, transform: "none", offset: .207, easing: "cubic-bezier(.65,0,.2,1)" },
-      { opacity: 1, transform: mv, offset: .402 },
-      { opacity: 1, transform: mv, offset: .713, easing: "steps(1, end)" },   // 3.1초까지 머묾(질문·답이 다 뜬 뒤), 그 뒤 몇 번 깜빡이며 꺼짐
-      { opacity: .2, transform: mv, offset: .733, easing: "steps(1, end)" },
-      { opacity: 1, transform: mv, offset: .762, easing: "steps(1, end)" },
-      { opacity: .15, transform: mv, offset: .791, easing: "steps(1, end)" },
-      { opacity: .85, transform: mv, offset: .811, easing: "steps(1, end)" },
-      { opacity: .1, transform: mv, offset: .857, easing: "steps(1, end)" },
-      { opacity: .6, transform: mv, offset: .877 },
-      { opacity: 0, transform: mv, offset: 1 }], { duration: 4350, fill: "forwards" });
-    a.onfinish = function () { if (my !== kjRun) return; w.remove(); l.remove(); p.classList.remove("kjo"); kjNow = null; };
+    var cv = lvLine(my, nx, { l: r.left, w: r.width, b: r.bottom }, function () { w.remove(); p.classList.remove("kjo"); kjNow = null; });   // 선 하나가 고임 → 흐름 → 머묾 → 마름까지 맡음
+    if (cv) kjNow.G.push(cv);
+  }
+  function lvDirect(nx) { var my = ++kjRun, cv = lvLine(my, nx, null, function () { kjNow = null; }); if (cv) kjNow = { G: [cv], bs: [], p: nx }; }
+  function lvHash(a, b) { var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
+  // (12/8 밤 단 쌤 "네모 반듯한 줄", "좀 더 자연스러운 느낌", "잠시 있다가 몇 번 깜빡이며 잦아드는") 줄을 칸 단위 물줄기로 그림. src가 있으면 2장 '꾸준히' 밑에 고였다가(잔물결) 앞머리부터 흘러 3장 '표준운영절차(SOP)' 밑에 닿고, 없으면 왼쪽에서 부어짐. 닿을 때 물마루 하나가 지나가고, 머문 뒤에는 한 토막이 잠깐 어긋나는 작은 깜빡임 두 번과 함께 양 끝에서 안쪽으로 칸마다 말라 사라짐
+  function lvLine(my, nx, src, done) {
+    var k = nx.querySelector(".q .k"); if (!k) return null;
+    var C = Math.max(2, Math.round(innerWidth / 480)), cv = document.createElement("canvas"), c = cv.getContext("2d"), g = null, t0 = performance.now(), TA = src ? 0 : 1000, TR = src ? 1760 : 650, TD = src ? 3100 : 2100;
+    var GR = "#00FF47", BR = "#D9FFE3", MD = "rgba(0,255,71,.6)", DK = "rgba(0,255,71,.3)";
+    cv.className = "lvc"; cv.setAttribute("aria-hidden", "true");
+    function geo() {
+      var kr = k.getBoundingClientRect(); if (!kr.width) return null;
+      var yd = kr.bottom + parseFloat(getComputedStyle(k).fontSize) * .08 - 2, ox = ((kr.left % C) + C) % C - C, oy = ((yd % C) + C) % C - C;
+      var cols = Math.ceil((innerWidth - ox) / C) + 1, rows = Math.ceil((innerHeight - oy) / C) + 1;
+      cv.style.cssText = "left:" + ox + "px;top:" + oy + "px;width:" + cols * C + "px;height:" + rows * C + "px;"; cv.width = cols; cv.height = rows;
+      var o = { d0: Math.round((kr.left - ox) / C), dy: Math.round((yd - oy) / C), n1: Math.max(4, Math.round(kr.width / C)) };
+      if (src) { o.s0 = Math.round((src.l - ox) / C); o.sy = Math.round((src.b - C - oy) / C); o.n0 = Math.max(4, Math.round(src.w / C)); o.M = Math.max(o.n0, o.n1); o.dir = o.d0 + o.n1 / 2 < o.s0 + o.n0 / 2 ? 0 : 1; }
+      return o;
+    }
+    function px(x, y, col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
+    function ez(x) { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function frame(now) {
+      if (my !== kjRun) return;
+      var t = now - t0 - TA, j, m, x, y, h, col, n;
+      if (t < 0) { requestAnimationFrame(frame); return; }
+      if (!g) { g = geo(); if (!g) { cv.remove(); done(); return; } }
+      if (t > TD + 1250) { cv.remove(); done(); return; }
+      c.clearRect(0, 0, cv.width, cv.height); c.globalAlpha = 1;
+      if (src && t < 900) {   // 고임: 칸이 제각각 켜지고, 물이 내려앉는 동안 윗줄에 잔물결
+        var am = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 300) / 600)));
+        for (j = 0; j < g.n0; j++) {
+          h = 100 + 480 * lvHash(j, 1); if (t < h) continue;
+          px(g.s0 + j, g.sy, t < h + 92 ? BR : (j === 0 || j === g.n0 - 1 ? DK : GR));
+          if (am > 0 && Math.sin(j * .8 - t * .011) + .5 * Math.sin(j * .31 + t * .006) > 1.5 - am) px(g.s0 + j, g.sy - 1, GR);
+        }
+      } else if (src && t < TR) {   // 흐름: 앞머리 칸부터 떠나고 뒤 칸이 따라옴(칸 사이는 계단으로 이음)
+        var lx = null, ly = 0, M = g.M, i2;
+        for (m = 0; m < M; m++) {
+          var o = (g.dir ? M - 1 - m : m) / (M - 1), e = ez((t - 900 - 230 * o) / 620), sx = g.s0 + Math.floor(m * g.n0 / M), ex = g.d0 + Math.floor(m * g.n1 / M);
+          x = Math.round(sx + (ex - sx) * e); y = Math.round(g.sy + (g.dy - g.sy) * e);
+          if (lx !== null) { for (i2 = Math.min(lx, x); i2 <= Math.max(lx, x); i2++) px(i2, ly, GR); for (i2 = Math.min(ly, y); i2 <= Math.max(ly, y); i2++) px(x, i2, GR); }
+          px(x, y, o < .05 && e > 0 && e < 1 ? BR : GR); lx = x; ly = y;
+        }
+      } else {   // 닿은 뒤: 머묾 → 마름
+        var q = t - TD, sh = 0, s0 = 0, s1 = 0, al = 1, tk = Math.floor(t / 138), gp; n = g.n1; gp = Math.floor((t - TR - 420) / 640 * n);
+        if (q >= 0 && q < 92) { sh = -1; s0 = .12; s1 = .46; al = q < 46 ? .62 : .9; }
+        else if (q >= 430 && q < 522) { sh = 1; s0 = .5; s1 = .85; al = q < 476 ? .7 : .55; }
+        else if (q >= 720 && q < 766) al = .6;
+        c.globalAlpha = al;
+        for (j = 0; j < n; j++) {
+          if (!src) { h = 650 * Math.pow((j + 1) / n, .85); if (t < h) continue; }
+          var uu = Math.abs(2 * (j + .5) / n - 1), dj = TD + 90 + 950 * (.62 * (1 - uu) + .38 * lvHash(j, 7));
+          if (t >= dj) continue;
+          col = t >= dj - 120 || j === 0 || j === n - 1 ? DK : lvHash(j, tk + 31) < .015 ? MD : GR;   // 머무는 동안은 한두 칸만 살짝 옅어짐(줄이 끊겨 보이지 않게)
+          if (j === gp || j === gp - 1 || (!src && t < h + 70)) col = BR;
+          px(g.d0 + j, g.dy + (sh && j >= s0 * n && j < s1 * n ? sh : 0), col);
+        }
+        var bb = (t - TR) / 560;
+        if (bb >= 0 && bb < 1) { var lead = src ? g.dir : 1, bc = Math.round(lead ? (n - 1) * (1 - bb) : (n - 1) * bb), bw = bb < .55 ? 3 : bb < .85 ? 2 : 1; for (j = 0; j < bw; j++) { x = lead ? bc + j : bc - j; if (x >= 0 && x < n) px(g.d0 + x, g.dy - 1, GR); } }
+        c.globalAlpha = 1;
+      }
+      requestAnimationFrame(frame);
+    }
+    if (src) { document.body.appendChild(cv); g = geo(); if (!g) { cv.remove(); return null; } } else document.body.appendChild(cv);   // 2장에서 올 때는 질문 줄이 올라오기 전(지금) 자리를 재 둠
+    requestAnimationFrame(frame);
+    return cv;
   }
   function kjOpen(p, nx) {
     var u = p.querySelector(".msn .u"), bs = [].slice.call(nx.querySelectorAll(".eng b")), tn = u && u.firstChild; if (!tn || bs.length < 3 || tn.textContent.length < 3) return;

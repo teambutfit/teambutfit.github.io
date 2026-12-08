@@ -1694,10 +1694,40 @@
       var ed = getEd(), r = s.getRangeAt(0), wrap = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
       var outer = wrap.closest('span[class*="c-"]');   // 이미 색 있는 글자 전체를 골랐으면 그 덩어리째 바꿈(색이 겹겹이 쌓이지 않게)
       if (outer && ed.contains(outer) && r.toString() === outer.textContent) { r = document.createRange(); r.selectNode(outer); s.removeAllRanges(); s.addRange(r); }
+      if (!c) { clearColor(s, r); return; }
       var tmp = document.createElement("div"); tmp.appendChild(r.cloneContents());
       [].forEach.call(tmp.querySelectorAll('span[class*="c-"]'), function (x) { x.className = x.className.replace(/(?:^|\s)c-[a-z]+(?=\s|$)/g, "").trim(); if (!x.className) { while (x.firstChild) x.parentNode.insertBefore(x.firstChild, x); x.remove(); } });
       if (!tmp.innerHTML) return;
       document.execCommand("insertHTML", false, c ? '<span class="c-' + c + '">' + tmp.innerHTML + "</span>" : tmp.innerHTML);
+    }
+    // (12/8 단 쌤 "텍스트를 흰 색으로 바꾸는 건 왜 동작하지 않지?") '기본'(색 빼기): insertHTML은 지운 자리의 색을 브라우저가 되살려 그대로 회색이 됨 → 색 덩어리를 직접 쪼개 고른 부분만 꺼냄
+    var TXC = /(?:^|\s)c-[a-z]+(?=\s|$)/g, TXT = /(?:^|\s)c-[a-z]+(?=\s|$)/;   // 글자색만(c-gray_bg 같은 배경은 그대로)
+    function clearColor(s, r) {
+      var ed = getEd(), mk = document.createElement("span"), frag = r.extractContents();
+      [].forEach.call(frag.querySelectorAll('span[class*="c-"]'), function (x) { x.className = x.className.replace(TXC, "").trim(); if (!x.className) { while (x.firstChild) x.parentNode.insertBefore(x.firstChild, x); x.remove(); } });
+      mk.appendChild(frag); r.insertNode(mk);
+      function cut(anc, back) {   // anc 안에서 mk 앞(또는 뒤)을 같은 껍데기째 떼어 anc 밖으로
+        var q = document.createRange(); if (back) { q.setStartAfter(mk); q.setEnd(anc, anc.childNodes.length); } else { q.setStart(anc, 0); q.setEndBefore(mk); }
+        var f = q.extractContents(); if (!f.textContent && !(f.querySelector && f.querySelector("img"))) return;
+        var w = anc.cloneNode(false); w.appendChild(f); anc.parentNode.insertBefore(w, back ? anc.nextSibling : anc);   // 떼어 낸 앞뒤는 원래 색 그대로
+      }
+      var anc;
+      while ((anc = mk.parentElement && mk.parentElement.closest('span[class*="c-"]')) && ed.contains(anc) && TXT.test(anc.className)) {
+        cut(anc, false); cut(anc, true);
+        anc.className = anc.className.replace(TXC, "").trim();   // 밑줄 같은 다른 모양은 남김
+        if (!anc.className) { while (anc.firstChild) anc.parentNode.insertBefore(anc.firstChild, anc); anc.remove(); }
+      }
+      var blk = mk.parentElement && mk.parentElement.closest("p, li, h2, h3, h4, blockquote");   // 문단 전체에 색이 걸린 경우: 문단 색을 글자 쪽으로 내리고 고른 부분만 뺌
+      var bc = blk && ed.contains(blk) && (/(?:^|\s)c-([a-z]+)(?=\s|$)/.exec(blk.className) || [])[1];
+      if (bc) {
+        [].slice.call(blk.childNodes).forEach(function (n) { if (n === mk || (n.nodeType === 1 && n.tagName === "BR") || (n.nodeType === 3 && !n.nodeValue)) return; var w = document.createElement("span"); w.className = "c-" + bc; blk.insertBefore(w, n); w.appendChild(n); });
+        blk.className = blk.className.replace(TXC, "").trim(); if (!blk.className) blk.removeAttribute("class");
+      }
+      var first = mk.firstChild, last = mk.lastChild;
+      while (mk.firstChild) mk.parentNode.insertBefore(mk.firstChild, mk); var par = mk.parentNode; mk.remove();
+      [].forEach.call(par.querySelectorAll ? par.querySelectorAll("span") : [], function (x) { if (!x.className && !x.attributes.length) { while (x.firstChild) x.parentNode.insertBefore(x.firstChild, x); x.remove(); } else if (!x.textContent && !x.querySelector("img,br")) x.remove(); });
+      if (first && first.parentNode) { var nr = document.createRange(); nr.setStartBefore(first); nr.setEndAfter(last.parentNode ? last : first); s.removeAllRanges(); s.addRange(nr); }
+      if (par.normalize) par.normalize();
     }
     // (12/3 z6 단 쌤) 콜아웃 아이콘: 아이콘을 누르면 고르는 창. 저장 때 data-icon으로 Notion 콜아웃 아이콘이 됨
     var CO_ICONS = ["💡", "📌", "✅", "⚠️", "❗", "🚫", "ℹ️", "📣", "📝", "⭐", "🔥", "👉", "💬", "🏋️", "⏰"];

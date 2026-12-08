@@ -92,6 +92,13 @@
   /* (12/7 밤 단 쌤 "꾸준히 하나만 녹색, 그 꾸 준 히 세 글자가 다음 페이지의 S O P로") 2→3 날아가는 글자 */
   .kjx { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; display: grid; place-items: center; transform: translate(-50%, -50%); color: var(--green); font-weight: 800; line-height: normal; letter-spacing: 0; white-space: nowrap; text-shadow: 0 0 .45em rgba(0,255,71,.5); }
   .kjx > span { grid-area: 1 / 1; }
+  /* (12/8 밤 단 쌤 "앞 페이지와 다음 페이지가 이어진다는 느낌을 주는 애니메이션은 살려줬으면", "창의성을 발휘해봐") 2→3: '꾸준히'에 차 있던 초록 물이 아래로 빠져 수평선 하나가 되고, 그 선이 3장 답 밑 기준선 자리로 가서 답이 선에서 펼쳐짐(lvOpen) */
+  .lvw, .lvl { position: fixed; z-index: 4; pointer-events: none; }
+  .lvw { color: var(--green); white-space: nowrap; text-shadow: 0 0 .3em rgba(0,255,71,.35); }
+  .lvl { height: 2px; background: var(--green); box-shadow: 0 0 10px rgba(0,255,71,.7); transform-origin: 0 50%; opacity: 0; }
+  .s1.lv.on .hz { animation: none; }
+  .s1.lv .q { --d: 1.05s; }
+  .s1.lv.on h1 { animation-delay: 1.8s; }
   .s0.kjo .msn .u { visibility: hidden; }
   /* (12/7 밤 단 쌤 "공격 수비 둘 다 흰색 텍스트이다가, 다음 페이지로 넘기면 수비가 녹색으로 바뀌면서 SOP로 바뀌게") */
   .s2.svo .cd b.sv { visibility: hidden; }
@@ -1374,7 +1381,7 @@
       var zcard = false;   // (12/7 밤 단 쌤 "19p를 봐. 왜 갑자기 두 번째를 조명해") 18장이 04 조명에서 끝나므로 02 칸 확대 전환은 끔(cardOpen은 남겨 둠)
       var zsop = false && !RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("sp1");   // (12/7 밤 단 쌤) 초록 S·O·P 글자가 다음 장이 됨
       if (zsop) zoom = true;
-      var zkj = false && !RM && i === cur + 1 && p.classList.contains("s0") && S[i].classList.contains("s1");   // (12/7 밤 단 쌤) 꾸·준·히 → 다음 장 S·O·P
+      var zkj = !RM && i === cur + 1 && p.classList.contains("s0") && S[i].classList.contains("s1");   // (12/7 밤 단 쌤) 꾸·준·히 → 다음 장 S·O·P
       var zrc = !RM && i === cur + 1 && p.classList.contains("sp2") && S[i].classList.contains("sp3");   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감 · (12/7 밤 연결 고침) 7→8도 같은 문법: HR 장이 6장 HR 원으로 접혀 돌아감 → '수익관리' 원이 켜지며 퍼져 수익관리 장
       if (zoom || zcard) deck.setAttribute("data-dir", "z");
       if (zrc) deck.setAttribute("data-dir", "r");
@@ -1384,7 +1391,7 @@
       if (zcard) { var pk = p.querySelectorAll(".ar")[1]; pk.classList.add("pick"); setTimeout(function () { pk.classList.remove("pick"); }, 1100); }
       p.classList.remove("on"); p.classList.add("out"); p.setAttribute("aria-hidden", "true");
       clearTimeout(outT); outT = setTimeout(function () { p.classList.remove("out"); }, zoom || zcard || zrc ? 1150 : 480);
-      if (zkj) kjOpen(p, S[i]);
+      if (zkj) lvOpen(p, S[i]);   // (12/8 밤) 옛 kjOpen(꾸·준·히 → S·O·P) 대신 물 → 수평선
       if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);
       if (!RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s2")) abOpen(p, S[i]);   // (12/7 밤 단 쌤) 공격 + 수비 → 두 카드 제목   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
       if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelectorAll(".cir")[p.classList.contains("sp3") ? 1 : 0], S[i]);
@@ -1542,7 +1549,30 @@
   // (12/7 밤 단 쌤 "누구나 꾸준히 운동할 수 있도록 -> 꾸준히 하나만 녹색이 되게 하고, 그 꾸 준 히 세 글자가 (다음 페이지의) S O P로 가게 하자")
   // 2→3: 초록 '꾸·준·히'만 남아 한 자씩 다음 장 영문 줄의 S·O·P 자리로 날아가며 줄어들고, 가는 도중 S·O·P로 바뀌어 내려앉음
   var kjRun = 0, kjNow = null;
-  function kjKill() { kjRun++; if (kjNow) { kjNow.G.forEach(function (o) { o.remove(); }); kjNow.bs.forEach(function (b) { b.style.visibility = ""; }); kjNow.p.classList.remove("kjo"); kjNow = null; } }
+  function kjKill() { kjRun++; if (kjNow) { kjNow.G.forEach(function (o) { o.remove(); }); kjNow.bs.forEach(function (b) { b.style.visibility = ""; }); kjNow.p.classList.remove("kjo"); kjNow = null; } var lv0 = document.querySelector(".s1.lv"); if (lv0) lv0.classList.remove("lv"); }
+  function lvOpen(p, nx) {
+    var u = p.querySelector(".msn .u"), fan = nx.querySelector(".fan"); if (!u || !fan) return;
+    fitEng();
+    var my = ++kjRun, r = u.getBoundingClientRect(), cs = getComputedStyle(u), fr = fan.getBoundingClientRect();
+    var tw = parseFloat(fan.style.getPropertyValue("--hzw")), ty = fr.top + parseFloat(fan.style.getPropertyValue("--hz")); if (!(tw > 0) || !r.width) return;
+    var tx = fr.left + fr.width / 2 - tw / 2, y0 = r.bottom - 1;
+    var w = document.createElement("div"); w.className = "lvw"; w.setAttribute("aria-hidden", "true"); w.textContent = u.getAttribute("data-t") || u.textContent;
+    w.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;font-family:" + cs.fontFamily + ";font-size:" + cs.fontSize + ";font-weight:" + cs.fontWeight + ";letter-spacing:" + cs.letterSpacing + ";line-height:" + r.height + "px;";
+    var l = document.createElement("div"); l.className = "lvl"; l.setAttribute("aria-hidden", "true"); l.style.cssText = "left:" + r.left + "px;top:" + y0 + "px;width:" + r.width + "px;";
+    document.body.appendChild(w); document.body.appendChild(l);
+    p.classList.add("kjo"); nx.classList.add("lv");
+    kjNow = { G: [w, l], bs: [], p: p };
+    var T = 3300, mv = "translate(" + (tx - r.left).toFixed(1) + "px," + (ty - y0).toFixed(1) + "px) scaleX(" + (tw / r.width).toFixed(4) + ")";
+    w.animate([{ clipPath: "inset(0 0 0 0)", offset: 0 }, { clipPath: "inset(0 0 0 0)", offset: .28 }, { clipPath: "inset(100% 0 0 0)", offset: 1 }], { duration: 900, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+    var a = l.animate([
+      { opacity: 0, transform: "none", offset: 0 },
+      { opacity: 1, transform: "none", offset: .12 },
+      { opacity: 1, transform: "none", offset: .27, easing: "cubic-bezier(.65,0,.2,1)" },
+      { opacity: 1, transform: mv, offset: .55 },
+      { opacity: 1, transform: mv, offset: .86 },
+      { opacity: 0, transform: mv, offset: 1 }], { duration: T, fill: "forwards" });
+    a.onfinish = function () { if (my !== kjRun) return; w.remove(); l.remove(); p.classList.remove("kjo"); kjNow = null; };
+  }
   function kjOpen(p, nx) {
     var u = p.querySelector(".msn .u"), bs = [].slice.call(nx.querySelectorAll(".eng b")), tn = u && u.firstChild; if (!tn || bs.length < 3 || tn.textContent.length < 3) return;
     var my = ++kjRun, A = [], f0 = parseFloat(getComputedStyle(u).fontSize), f1 = parseFloat(getComputedStyle(bs[0]).fontSize), ls = parseFloat(getComputedStyle(bs[0]).letterSpacing) || 0;

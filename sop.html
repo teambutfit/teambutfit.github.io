@@ -1483,7 +1483,7 @@
   function ckOut(p, nx) {
     var my = ++cxRun, Wd = innerWidth, Hd = innerHeight, L = p.querySelector(".ckl"), zc = p.querySelector(".ckz"), tcs = L.querySelectorAll(".kg .tc"), ki = L.querySelector(".ki");
     var fs = parseFloat(getComputedStyle(L).fontSize), ff = getComputedStyle(L).fontFamily, kq = Math.max(3, Math.round(Math.min(Wd, Hd) * .74 / 30)), kt = Math.max(2, Math.round(fs / 9));
-    // 부스러질 칸 모으기: 케이크 캔버스 + '=' + '이익'
+    // 부스러질 칸 모으기: 케이크 캔버스 + '가 만드는' + '이익'
     var oc = document.createElement("canvas"); oc.width = Wd; oc.height = Hd; var g = oc.getContext("2d");
     if (zc) { var zr = zc.getBoundingClientRect(); g.drawImage(zc, zr.left, zr.top, zr.width, zr.height); }
     var Pz = [];
@@ -1492,7 +1492,7 @@
       for (var y = 0; y + st <= y1 - y0; y += st) for (var x = 0; x + st <= w; x += st) { var i = ((y + (st >> 1)) * w + x + (st >> 1)) * 4; if (d[i + 3] > 14) Pz.push({ x: x0 + x, y: y0 + y, s: st, c: "rgba(" + d[i] + "," + d[i + 1] + "," + d[i + 2] + "," + (d[i + 3] / 255).toFixed(2) + ")", t: Math.random() * 380 + (x0 + x) / Wd * 260, vx: (Math.random() - .5) * 120, vy: -Math.random() * 90 }); } }
     if (zc) grab(0, 0, Wd, Hd, kq);
     g.clearRect(0, 0, Wd, Hd); g.fillStyle = "#00FF47"; g.font = "800 " + fs + "px " + ff; g.textBaseline = "middle";
-    var tx = [tcs[tcs.length - 1], ki], bx = [Wd, Hd, 0, 0];
+    var tx = [].slice.call(tcs, 5).concat([ki]), bx = [Wd, Hd, 0, 0];
     tx.forEach(function (e) { var r = e.getBoundingClientRect(); g.fillText(e.textContent, r.left, r.top + r.height / 2); bx = [Math.min(bx[0], r.left), Math.min(bx[1], r.top), Math.max(bx[2], r.right + fs * .2), Math.max(bx[3], r.bottom)]; });
     grab(bx[0], bx[1], bx[2], bx[3], kt);
     var cv = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1); cv.className = "ckq"; cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); cv.style.width = Wd + "px"; cv.style.height = Hd + "px"; document.body.appendChild(cv); cxEl.push(cv);
@@ -2127,7 +2127,8 @@
     function E(q) { return q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; }
     function fin(Wd, Hd) { var R = Math.min(Hd * .74, Wd < Hd ? Wd * .6 : Wd * .92); return { cx: Wd * .03, cy: Hd * .5, R: R }; }   // 다 커진 O: 화면 왼쪽 가운데, 한쪽 면을 차지
     s.classList.add("zm");   // 원래 글자들이 서서히 사라짐
-    var KG = "고객 관리 =", L = document.createElement("div"); L.className = "ckl"; L.setAttribute("aria-hidden", "true");
+    var KG = "고객 관리가 만드는";   // (12/8 단 쌤 "케이크가 왜 고객관리 = 일까?" → '=' 대신 '만드는': 고객 관리가 이익을 만든다)
+    var L = document.createElement("div"); L.className = "ckl"; L.setAttribute("aria-hidden", "true");
     L.innerHTML = '<span class="kg">' + KG.split("").map(function (ch) { return '<span class="tc">' + (ch === " " ? "&nbsp;" : ch) + "</span>"; }).join("") + '</span><span class="ki">이익</span>';
     s.appendChild(L);
     var KI = L.querySelector(".ki"), KGs = L.querySelector(".kg");

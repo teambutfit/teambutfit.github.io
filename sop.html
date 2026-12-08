@@ -595,7 +595,7 @@
   @keyframes drop { from { opacity: 0; transform: translateY(-48px); } }
 
   /* 5 · 수비 4영역 */
-  .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 720px; text-align: left; }
+  .areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 860px; text-align: left; }
   .ar { position: relative; overflow: hidden; isolation: isolate; padding: clamp(14px, 2.6vh, 22px) 20px; border: 1px solid var(--btn-line); border-radius: 14px; background: var(--bg); }
   .ar i { display: block; font-style: normal; color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
   .ar b { display: block; margin-top: 4px; font-size: clamp(18px, 2.4vw, 23px); font-weight: 800; }
@@ -622,7 +622,7 @@
   .s5 .sd { margin: calc(-1 * clamp(4px, 1.4vh, 12px)) 0 clamp(12px, 2.4vh, 22px); color: var(--dim); font-size: clamp(14px, 1.7vw, 17px); font-weight: 500; }
   .s.on.s5 .sd { animation: up .6s var(--ease-x) .2s backwards; }
   .s5.fo .sd { display: none; }
-  .s5.fo .areas { grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 900px; animation: fo-in .45s var(--ease-x); }
+  .s5.fo .areas { grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 900px; animation: fo-in .45s var(--ease-x); }
   .s5.fo .ar { padding: 10px 14px; border-radius: 12px; animation: none; }
   .s5.fo .ar > span:not(.ph) { display: none; }
   .s5.fo .ar b { margin-top: 2px; font-size: clamp(13px, 1.5vw, 16px); word-break: keep-all; }
@@ -655,7 +655,7 @@
   .dg em { font-style: normal; display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--dim); font-size: 14px; font-weight: 600; }
   .dg em b { color: var(--text); font-size: 18px; font-weight: 800; }
   @media (max-width: 600px) {
-    .s5.fo .areas { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .s5.fo .areas { grid-template-columns: repeat(3, 1fr); gap: 5px; }
     .s5.fo .ar { padding: 8px 6px; text-align: center; }
     .s5.fo .ar i { display: block; margin: 0; font-size: 12px; }
     .s5.fo .ar b { display: block; margin: 2px 0 0; font-size: 13px; line-height: 1.25; }
@@ -967,10 +967,9 @@
   /* 1. 위계: 조명 칸이 넓어지고 이름이 커짐, '안 지켜지면' 숫자는 최저선과 같은 크기로 */
   @media (min-width: 601px) {
     .s5.fo .areas { transition: grid-template-columns .45s var(--ease-x); }
-    .s5.fo[data-st="1"] .areas { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
-    .s5.fo[data-st="2"] .areas { grid-template-columns: 1fr 1.6fr 1fr 1fr; }
-    .s5.fo[data-st="3"] .areas { grid-template-columns: 1fr 1fr 1.6fr 1fr; }
-    .s5.fo[data-st="4"] .areas { grid-template-columns: 1fr 1fr 1fr 1.6fr; }
+    .s5.fo[data-st="1"] .areas { grid-template-columns: 1.6fr 1fr 1fr; }
+    .s5.fo[data-st="2"] .areas { grid-template-columns: 1fr 1.6fr 1fr; }
+    .s5.fo[data-st="3"] .areas { grid-template-columns: 1fr 1fr 1.6fr; }
     .s5.fo .ar.lit b { font-size: clamp(18px, 1.9vw, 24px); }
   }
   .dn b { font-size: clamp(19px, 2.4vw, 26px); }
@@ -994,6 +993,13 @@
   @media (max-width: 600px) { .dj { grid-template-columns: 1fr; } }
   /* 7. 켜진 칸 번호는 흰색(초록은 테두리·제목 숫자·최저선 밑줄만) */
   .s5.fo .ar.lit i { color: var(--text); }
+  /* (12/8 피드백) 6장 HR 넘김 한 줄 */
+  .sp3 .sd, .s4 .sd, .s8 .sd { margin: 0; color: var(--dim); font-size: clamp(14px, 1.7vw, 17px); font-weight: 500; }
+  @media (min-width: 1600px) and (min-height: 900px) { .sp3 .sd, .s4 .sd, .s8 .sd { font-size: 23px; } }
+  /* (12/8 피드백) 12장 수비: 나무 항목마다 SOP 세 영역(제품·VM·CS) 이름 */
+  .tsv .arl text { fill: var(--green); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; }
+  .deck .s.on.tr.tD .tsv .arl text { animation: fade .5s ease 1.7s backwards; }
+  .deck[data-dir="t"] .s.on .crumb { animation: none; }   /* 나무 장끼리 넘길 때 꼬리 글이 깜빡이지 않게 */
 </style>
 </head>
 <body>
@@ -1030,14 +1036,9 @@
     <h2>팀버핏이 정의하는 제품</h2>
     <div class="pd">
       <div class="pc3">
-        <div class="pbx f" style="--i:0"><span class="ph" aria-hidden="true"><img src="br-5.jpg" alt="" style="--op:50% 60%"></span><b>시설</b><ul><li>압도적 규모의 공간</li><li>다양한 기구</li><li class="lsp" aria-hidden="true">&nbsp;</li></ul></div>
-        <div class="pbx c" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-cnt.jpg" alt="" style="--op:50% 45%"></span><b>콘텐츠</b><ul><li>Curriculum</li><li>Community</li><li>특화된 Personal Care</li></ul></div>
-        <svg class="lnk" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
-          <path class="bl" d="M74 0C74 32 150 28 150 60"/><path class="bl" d="M226 0C226 32 150 28 150 60"/>
-          <path class="pu up" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu up b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
-          <path class="pu dn" pathLength="1" d="M74 0C74 32 150 28 150 60"/><path class="pu dn b" pathLength="1" d="M226 0C226 32 150 28 150 60"/>
-        </svg>
-        <div class="pbx sys" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-rev.jpg" alt="" style="--op:50% 40%"></span><b>시스템</b><ul><li>고객 케어 서비스</li><li>뛰어난 UX</li><li class="lsp" aria-hidden="true">&nbsp;</li></ul></div>
+        <!-- (12/8 피드백) SOP 분류 셋(제품·VM·CS)에 맞춰 제품 = 수업 + 공간. 옛 시설·콘텐츠·시스템 세 원과 잇는 선은 뺌 -->
+        <div class="pbx f" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-cnt.jpg" alt="" style="--op:50% 45%"></span><b>수업</b><ul><li>커리큘럼</li><li>음악</li><li>스페셜 클래스</li></ul></div>
+        <div class="pbx c" style="--i:1"><span class="ph" aria-hidden="true"><img src="br-5.jpg" alt="" style="--op:50% 60%"></span><b>공간</b><ul><li>팀버핏 룸</li><li>기구</li><li>위생·청결</li></ul></div>
       </div>
     </div>
   </section>
@@ -1045,13 +1046,7 @@
   <section class="s sp3">
     <h2>팀버핏이 정의하는 운영</h2>
     <div class="duo"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-hr.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-1</i><b>HR</b></div><span class="xx" style="--d:.9s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-sales.jpg" alt="" style="--op:45% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><i>2-2</i><b>수익관리</b></div></div>
-  </section>
-
-  <section class="s sp4">
-    <h2>HR이 잘된다는 것</h2>
-    <div class="lead2">
-      <div class="duo quad"><div class="cir" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-h1.jpg" alt="" style="--op:40% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>채용</b></div><span class="xx" style="--d:.7s">×</span><div class="cir" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-h2.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>교육</b></div><span class="xx" style="--d:1.15s">×</span><div class="cir" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-h3.jpg" alt="" style="--op:30% 40%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>목표 설정과<br>일하는 방식</b></div><span class="xx" style="--d:1.6s">×</span><div class="cir" style="--i:3"><span class="ph" aria-hidden="true"><img src="sop-h4.jpg" alt="" style="--op:50% 50%"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="1"/></svg><b>평가와<br>보상</b></div></div>
-    </div>
+    <p class="sd a-fd" style="--d:1.2s">HR은 HR 담당 영역이라, 오늘은 수익관리부터</p>   <!-- (12/8 피드백) 옛 7장(HR이 잘된다는 것)은 빼고 여기서 넘김. 다음 장은 '수익관리' 원이 퍼지며 열림 -->
   </section>
 
   <section class="s sp5 ck0">
@@ -1061,7 +1056,7 @@
       <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
       <div class="bars" aria-hidden="true">
         <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw"><span class="ml">신규</span></i><i class="sg re"><span class="ml">재등록</span></i></div></div>
-        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
+        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">기구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">기구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">기구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
       </div>
       <!-- (12/7 밤 단 쌤 "밑의 매출은 모두 회원님에게서 나옴도 삭제") -->
       <!-- (12/7 밤 단 쌤 "이 부분은 일단 빼도 좋아") = 고객 관리 줄 뺌 -->
@@ -1074,7 +1069,7 @@
       <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
       <div class="bars" aria-hidden="true">
         <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw"><span class="ml">신규</span></i><i class="sg re"><span class="ml">재등록</span></i></div></div>
-        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
+        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">기구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">기구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">기구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
       </div>
       <!-- (12/7 밤 단 쌤 "밑의 매출은 모두 회원님에게서 나옴도 삭제") -->
       <!-- (12/7 밤 단 쌤 "이 부분은 일단 빼도 좋아") = 고객 관리 줄 뺌 -->
@@ -1088,7 +1083,7 @@
       <p class="f1">버는 돈이 쓰는 돈보다 많게.</p>
       <div class="bars" aria-hidden="true">
         <div class="br"><span class="lb">매출</span><div class="bb"><i class="sg nw"><span class="ml">신규</span></i><i class="sg re"><span class="ml">재등록</span></i></div></div>
-        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">소도구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">소도구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
+        <div class="br"><span class="lb">고정비용</span><div class="bb"><i class="sg co"><span class="cw" aria-hidden="true"><span style="margin-left:-20px"><em style="opacity:0.45">교육비</em> <em style="opacity:0.6">유니폼</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">간판</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">비품</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.45">냉난방</em> <em style="opacity:0.6">인건비</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.45">감가상각</em></span><span style="margin-left:-8px"><em style="opacity:0.6">비품</em> <em style="opacity:0.75">임대료</em> <em style="opacity:0.75">기구 수리</em> <em style="opacity:0.45">음향</em> <em style="opacity:0.45">보수</em> <em style="opacity:0.6">수건 세탁</em> <em style="opacity:0.45">채용</em> <em style="opacity:0.6">기구</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">인건비</em> <em style="opacity:0.45">유니폼</em> <em style="opacity:0.6">소모품</em> <em style="opacity:0.75">배송비</em></span><span style="margin-left:-38px"><em style="opacity:0.75">수도료</em> <em style="opacity:0.45">기구 수리</em> <em style="opacity:0.6">전기료</em> <em style="opacity:0.75">채용</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.75">보험료</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">냉난방</em> <em style="opacity:0.9">세금</em> <em style="opacity:0.6">임대료</em> <em style="opacity:0.75">마케팅</em> <em style="opacity:0.75">소모품</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.75">인건비</em></span><span style="margin-left:-26px"><em style="opacity:0.6">전기료</em> <em style="opacity:0.75">간판</em> <em style="opacity:0.45">마케팅</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.45">관리비</em> <em style="opacity:0.75">통신비</em> <em style="opacity:0.9">유니폼</em> <em style="opacity:0.6">채용</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.45">가스비</em> <em style="opacity:0.45">감가상각</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">수건 세탁</em> <em style="opacity:0.6">청소 용역</em></span><span style="margin-left:-8px"><em style="opacity:0.9">청소 용역</em> <em style="opacity:0.75">앱 운영</em> <em style="opacity:0.6">정수기</em> <em style="opacity:0.6">보수</em> <em style="opacity:0.45">세금</em> <em style="opacity:0.6">관리비</em> <em style="opacity:0.45">교육비</em> <em style="opacity:0.75">인테리어</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.75">수건 세탁</em> <em style="opacity:0.6">기구</em> <em style="opacity:0.6">카드 수수료</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">인건비</em></span><span style="margin-left:-8px"><em style="opacity:0.75">인테리어</em> <em style="opacity:0.45">인건비</em> <em style="opacity:0.9">관리비</em> <em style="opacity:0.45">임대료</em> <em style="opacity:0.6">냉난방</em> <em style="opacity:0.9">비품</em> <em style="opacity:0.9">수도료</em> <em style="opacity:0.9">간판</em> <em style="opacity:0.75">음향</em> <em style="opacity:0.75">기구</em> <em style="opacity:0.6">감가상각</em> <em style="opacity:0.9">소모품</em> <em style="opacity:0.6">세금</em> <em style="opacity:0.6">유니폼</em></span></span></i><i class="gap"><em>이익</em></i></div></div>
       </div>
       <!-- (12/7 밤 단 쌤 "밑의 매출은 모두 회원님에게서 나옴도 삭제") -->
       <!-- (12/7 밤 단 쌤 "이 부분은 일단 빼도 좋아") = 고객 관리 줄 뺌 -->
@@ -1097,6 +1092,7 @@
 
   <section class="s tr tN">
     <!-- (12/7 밤 단 쌤 "8P는 아무것도 안 켜져 있게. 아무것도 안 켜진 페이지를 하나 추가하고, 다음으로 넘기면 공격, 그 다음 수비, 그 다음 다 켜짐") -->
+    <p class="crumb">수익관리 › <b>매출</b></p>   <!-- (12/8 피드백) 수익관리의 매출 쪽을 들여다본 것이 고객 관리: 나무 네 장 모두 같은 자리 -->
     <h2><span class="kk">고객 관리</span>가 잘된다는 것</h2>
     <p class="tag" aria-hidden="true" style="visibility:hidden">공격</p>
     <div class="tree">
@@ -1126,6 +1122,7 @@
   </section>
 
   <section class="s tr tA">
+    <p class="crumb">수익관리 › <b>매출</b></p>
     <h2>고객 관리가 잘된다는 것</h2>
     <p class="tag">공격</p>
     <div class="tree">
@@ -1155,10 +1152,11 @@
   </section>
 
   <section class="s tr tD">
+    <p class="crumb">수익관리 › <b>매출</b></p>
     <h2>고객 관리가 잘된다는 것</h2>
     <p class="tag">수비</p>
     <div class="tree">
-      <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text></svg>
+      <svg class="tsv" viewBox="0 0 755 430" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 110H104V110H116"/><path pathLength="1" d="M86 110H104V330H116"/><path pathLength="1" d="M190 110H228V40H240"/><path pathLength="1" d="M190 110H228V110H240"/><path pathLength="1" d="M190 110H228V180H240"/><path pathLength="1" d="M282 40H304V28H316"/><path pathLength="1" d="M282 40H304V52H316"/><path pathLength="1" d="M282 110H304V98H316"/><path pathLength="1" d="M282 110H304V122H316"/><path pathLength="1" d="M282 180H304V168H316"/><path pathLength="1" d="M282 180H304V192H316"/><path pathLength="1" d="M317 330H356V270H366"/><path pathLength="1" d="M317 330H356V330H366"/><path pathLength="1" d="M317 330H356V390H366"/><path pathLength="1" d="M440 390H478V200H494"/><path pathLength="1" d="M440 390H478V390H494"/><path pathLength="1" d="M608 200H632V182H644"/><path pathLength="1" d="M608 200H632V218H644"/><path pathLength="1" d="M614 390H632V290H644"/><path pathLength="1" d="M614 390H632V320H644"/><path pathLength="1" d="M614 390H632V350H644"/><path pathLength="1" d="M614 390H632V380H644"/><path pathLength="1" d="M614 390H632V410H644"/></g><path class="rt0" d="M0 92H68L86 110L68 128H0Z"/><text class="rtt" x="34" y="110">매출</text><text class="n" x="122" y="110">신규 매출</text><text class="n" x="122" y="330">재등록 매출</text><text class="n d" x="246" y="40">노출</text><text class="n d" x="322" y="28" font-size="13">온라인</text><text class="n d" x="322" y="52" font-size="13">오프라인</text><text class="n d" x="246" y="110">유입</text><text class="n d" x="322" y="98" font-size="13">온라인</text><text class="n d" x="322" y="122" font-size="13">오프라인</text><text class="n a" x="246" y="180">전환</text><text class="n a" x="322" y="168" font-size="13">온라인</text><text class="n a" x="322" y="192" font-size="13">오프라인</text><text class="n" x="220" y="330">=</text><text class="n" x="240" y="319" font-size="14">회원님 만족</text><text class="n" x="240" y="342" font-size="14">회원님 감동</text><text class="n d" x="372" y="270">제품 관리</text><text class="n d" x="372" y="330">공간, 환경 관리</text><text class="n a" x="372" y="390">회원 관리</text><text class="n d" x="500" y="200">기본 Attitude</text><text class="n d" x="650" y="182">VOC</text><text class="n d" x="650" y="218">CS Attitude</text><text class="n a" x="500" y="390">회원 시기별 관리</text><text class="n a" x="650" y="290">첫 방문</text><text class="n a" x="650" y="320">초기 케어</text><text class="n a" x="650" y="350">비활성화 케어</text><text class="n a" x="650" y="380">재등록 케어</text><text class="n a" x="650" y="410">휴면 케어</text><g class="arl" aria-hidden="true"><text x="246" y="19">VM</text><text x="246" y="89">CS</text><text x="372" y="249">제품</text><text x="372" y="309">제품</text><text x="500" y="179">CS</text></g></svg>
       <ul class="tls">
           <li><span class="n rt1">매출</span>
             <ul>
@@ -1184,6 +1182,7 @@
   </section>
 
   <section class="s tr tB tA tD">
+    <p class="crumb">수익관리 › <b>매출</b></p>
     <h2>고객 관리가 잘된다는 것</h2>
     <p class="tag"><span class="tw">공격</span> + <span class="tw">수비</span></p>
     <div class="tree">
@@ -1217,7 +1216,7 @@
     <div class="fig">
       <div class="two">
         <div class="cd ca"><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fl" d="M4 62H116"/><path class="ar" pathLength="1" d="M8 60C34 58 48 50 62 38S92 14 110 10"/><path class="ah" d="M100 7L111 9.5L104 18"/></svg><div class="ct"><b>공격</b><span>더 잘하기</span><small>지향점 · 우리가 먼저 회원님을 보는 것.</small><div class="tags"><em style="--i:0">시팅톡</em><em style="--i:1">케어콜</em><em style="--i:2">핵심 케어</em></div></div></div>
-        <div class="cd cdd"><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fg" d="M4 62H116"/><path class="wv2" pathLength="1" d="M4 42C16 34 24 34 34 44S52 54 62 46S80 32 92 40S108 50 116 42"/><path class="ah2" d="M107.1 43.6L116 42L114.4 50.9"/></svg><div class="ct"><b class="sv">수비</b><span>떨어지면 안 되는 선</span><small>최저선 · 회원님이 먼저 우리를 보시는 것.</small><div class="tags"><em style="--i:3">공간 환경</em><em style="--i:4">제품</em><em style="--i:5">고객 응대</em><em style="--i:6">유입</em></div></div></div>
+        <div class="cd cdd"><svg class="cg" viewBox="0 0 120 80" aria-hidden="true"><path class="fg" d="M4 62H116"/><path class="wv2" pathLength="1" d="M4 42C16 34 24 34 34 44S52 54 62 46S80 32 92 40S108 50 116 42"/><path class="ah2" d="M107.1 43.6L116 42L114.4 50.9"/></svg><div class="ct"><b class="sv">수비</b><span>떨어지면 안 되는 선</span><small>최저선 · 회원님이 먼저 우리를 보시는 것.</small><div class="tags"><em style="--i:3">제품</em><em style="--i:4">VM</em><em style="--i:5">CS</em></div></div></div>
       </div>
     </div>
   </section>
@@ -1239,6 +1238,7 @@
 
   <section class="s s4">
     <h2>판단 순서</h2>
+    <p class="sd a-fd" style="--d:.3s">기준끼리 부딪히거나 기준에 없는 상황일 때</p>
     <div class="stack">
       <div class="blk b1"><i class="g">1</i><span>회원님 안전</span></div>
       <div class="blk b2"><i>2</i><span>브랜드 경험</span></div>
@@ -1246,27 +1246,22 @@
   </section>
 
   <section class="s s5">
-    <!-- 카드 사진: 팀버핏 지점 사진 br-1(가산)·br-10·br-3·br-4(마곡)을 잘라 흑백 처리 -->
-    <!-- (12/7 밤 단 쌤 "결국 이건 '수비는 뭐고, 수비가 하는 건 뭐야'를 집중조명해야 해. 그 부분의 밸류를 많이 올려봐") 조명 단계마다 그 영역의 하는 일·최저선·숫자가 펼쳐짐. 내용은 볼트 운영표준·VOC 기록에서 옮김(scratchpad sooobi_material.md), 단 쌤 확인 전 초안 -->
-    <h2>수비 <span class="g cn ac">4</span>영역</h2>
-    <!-- (12/7 밤 비평 반영) 정의 줄 짧게, 상세 네 칸 내용 바꿈, 셋째 칸 제목은 '안 지켜지면'으로 통일 -->
-    <p class="sd">최저선을 지키는 네 곳</p>
+    <!-- (12/8 피드백) SOP 분류 셋(제품 = 수업 + 공간 / VM / CS)으로 카드 3장. 최저선은 각 SOP 문서 '필수 준수사항'(Notion 기구 42a6c4cd1aa281818a99fc7783b6d963 · VM 기준 42a6c4cd1aa281758461e0a7e0d1fd3a · VOC 처리 42f6c4cd1aa281cd95b5c4a70a1ddf6f)에서, '안 지켜지면' 칸은 모두 조치 -->
+    <h2>수비 <span class="g cn ac">3</span>영역</h2>
     <div class="areas">
-      <div class="ar" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-space.jpg" alt="" style="--op:50% 70%"></span><i>01</i><b>공간 환경 관리</b><span>위생·청결, 오픈·마감</span></div>
-      <div class="ar" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-product.jpg" alt="" style="--op:50% 55%"></span><i>02</i><b>제품 관리</b><span>기구·소도구, VM</span></div>
-      <div class="ar" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-service.jpg" alt="" style="--op:50% 45%"></span><i>03</i><b>고객 응대</b><span>VOC 처리</span></div>
-      <div class="ar" style="--i:3"><span class="ph" aria-hidden="true"><img src="sop-inflow.jpg" alt="" style="--op:50% 45%"></span><i>04</i><b>유입 관리</b><span>체험 문의·첫 방문 예약 응대</span></div>
+      <div class="ar" style="--i:0"><span class="ph" aria-hidden="true"><img src="sop-product.jpg" alt="" style="--op:50% 55%"></span><i>01</i><b>제품</b><span>수업·공간</span></div>
+      <div class="ar" style="--i:1"><span class="ph" aria-hidden="true"><img src="sop-inflow.jpg" alt="" style="--op:50% 45%"></span><i>02</i><b>VM</b><span>보이는 공간·게시물</span></div>
+      <div class="ar" style="--i:2"><span class="ph" aria-hidden="true"><img src="sop-service.jpg" alt="" style="--op:50% 45%"></span><i>03</i><b>CS</b><span>VOC·회원님 응대</span></div>
     </div>
     <div class="dts">
-      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">바닥·인포데스크 수업 전후 정리하기</li><li style="--j:1">소도구·슬레드존 주 1회 청소하기</li><li style="--j:2">탈의실·샤워실 문제는 BG에 바로 알리기</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">바닥은 수업마다, 소도구는 주 1회</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>13건</b><span>탈의실·샤워실 위생 VOC · 6개 지점 · 26년 6~11월</span></p></div></div>
-      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">기준 수량만큼 있는지 확인하기</li><li style="--j:1">고장·노후는 사진 1장으로 보고하기</li><li style="--j:2">안전 품목이 모자라면 그 랙 사용 중지하기</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">안전 품목은 1개도 모자라지 않게</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>미흡</b><span>그 랙 사용 중지 · 회원님 안전이 1순위</span></p></div></div>
-      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">VOC가 오면 담당 정하기</li><li style="--j:1">회원님께 먼저 연락드리기</li><li style="--j:2">해결 방안 2개와 근거 올리기</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">접수 다음 영업일까지 첫 연락</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>매일</b><span>첫 연락까지 점검 봇 비비가 하루 한 번 다시 알림</span></p></div></div>
-      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">체험 문의에 답하기</li><li style="--j:1">첫 방문 예약 잡기</li><li style="--j:2">첫 방문 때 안내하기</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm tbd">정하는 중</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>9~14건</b><span>첫 방문 안내 부족 VOC · 6개 지점 · 26년 6~11월</span></p></div></div>
+      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">바닥·인포데스크 수업 전후 정리하기</li><li style="--j:1">기구 주 1회 청소하기</li><li style="--j:2">파손 기구는 바로 사용 멈추기</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">안전 품목은 1개도 모자라지 않게</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>그 랙 사용 중지</b><span>채워질 때까지</span></p></div></div>
+      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">공통 포스터 정한 순서대로 붙이기</li><li style="--j:1">포스터는 템플릿에서 글자만 고치기</li><li style="--j:2">매달 구역별 사진 올리기</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">점검 구역 모두 기준과 다른 곳 없게</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>고쳐서 다시 찍기</b><span>운영실 코멘트를 받은 곳, 같은 구도로</span></p></div></div>
+      <div class="dt"><div class="dc dw" style="--k:0"><p class="dl">하는 일</p><ul class="dj"><li style="--j:0">VOC가 오면 담당 정하기</li><li style="--j:1">회원님께 먼저 연락드리기</li><li style="--j:2">해결 방안 2개와 근거 올리기</li></ul></div><div class="dc" style="--k:1"><p class="dl">최저선</p><p class="dm">접수 다음 영업일까지 첫 연락</p></div><div class="dc" style="--k:2"><p class="dl">안 지켜지면</p><p class="dn"><b>바로 첫 연락</b><span>비비가 하루 한 번 다시 알림</span></p></div></div>
     </div>
   </section>
 
   <section class="s s6">
-    <p class="crumb"><b>02</b> 제품 관리 › 기구 <span>예시</span></p>
+    <p class="crumb"><b>01</b> 제품 › 기구 <span>예시</span></p>
     <h2>기구는 모자라도 되는 개수가 정해져 있다</h2>
     <div class="rows">
       <p class="lgd a-fd" style="--d:.2s"><span><i></i>기준 수량 1개</span><span><i class="ok"></i>빠져도 되는 칸</span></p>
@@ -1277,7 +1272,7 @@
   </section>
 
   <section class="s s6b">
-    <p class="crumb"><b>02</b> 제품 관리 › 기구 <span>지점 판정 예시</span></p>
+    <p class="crumb"><b>01</b> 제품 › 기구 <span>지점 판정 예시</span></p>
     <h2>허용을 넘으면 판정</h2>
     <div class="rows">
       <!-- (12/7 밤 비평 반영) 행 지연 줄임: 1.4s→1.1s, 2.4s→1.8s -->
@@ -1289,21 +1284,23 @@
   </section>
 
   <section class="s s7">
-    <h2>어떻게 확인하나</h2>
+    <p class="crumb"><span>시범 준비 중</span></p>   <!-- (12/8 피드백) 지금 돌아가는 일이 아니라 계획임을 보이게. 비비는 시범 지점도 아직 안 정해짐 -->
+    <h2>이렇게 확인할 계획</h2>
     <div class="flw">
       <div><div class="bx" style="--i:0"><i>01</i><b>신호</b><span>VOC·현장 보고가 있으면 점검에 더 자주 뽑힘</span></div></div>
       <div class="aw" style="--i:0"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
-      <div><div class="bx" style="--i:1"><i>02</i><b>비비</b><span>점검 봇 · 지점에 사진 점검 요청<span style="white-space:nowrap">(위생·기구·VM)</span>, 사업운영실에 먼저 보고</span></div></div>
+      <div><div class="bx" style="--i:1"><i>02</i><b>비비</b><span>점검 봇 · 지점에 사진 점검 요청<span style="white-space:nowrap">(위생·기구·VM)</span></span></div></div>
       <div class="aw" style="--i:1"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
-      <div><div class="bx" style="--i:2"><i>03</i><b>사업운영실</b><span>판정</span><span class="pls"><em class="m1" style="--k:0">미흡</em><em class="m2" style="--k:1">주의</em><em class="ok" style="--k:2">적정</em></span></div>
+      <div><div class="bx" style="--i:2"><i>03</i><b>판정</b><span>사업운영실 운영지원팀</span><span class="pls"><em class="m1" style="--k:0">미흡</em><em class="m2" style="--k:1">주의</em><em class="ok" style="--k:2">적정</em></span></div>
         <p class="rt"><span style="--k:0"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 6.5A4.5 4.5 0 1 1 9.6 3"/><path d="M9.5 .8v2.4h2.4"/></svg>미흡 → 보완 뒤 다시 점검</span><span style="--k:1"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 6.5A4.5 4.5 0 1 1 9.6 3"/><path d="M9.5 .8v2.4h2.4"/></svg>적정 → 한동안 점검 쉼</span></p></div>
       <div class="aw" style="--i:2"><svg viewBox="0 0 26 14" aria-hidden="true"><path pathLength="1" d="M1 7H24M19 2l5 5-5 5"/></svg></div>
-      <div><div class="bx" style="--i:3"><i>04</i><b>운영지원팀</b><span>미흡이 쌓이거나 안전 문제면 방문 실사</span></div></div>
+      <div><div class="bx" style="--i:3"><i>04</i><b>대면 점검</b><span>정기로 방문, 미흡이 쌓이거나 안전 문제면 바로</span></div></div>
     </div>
   </section>
 
   <section class="s s8">
     <h2>표준의 점진적 상향 조정</h2>
+    <p class="sd a-fd" style="--d:.3s">회고와 상향은 운영지원팀이</p>
     <div class="spw">
       <div class="sp" aria-hidden="true">
         <svg viewBox="0 0 400 376" preserveAspectRatio="none"><path class="stp tr1" d="M0 362H115"/><path class="stp rs1" d="M115 362V332"/><path class="stp tr2" d="M115 332H285"/><path class="stp rs2" d="M285 332V302"/><path class="stp tr3" d="M285 302H400"/><path class="cv" pathLength="1" d="M30.0 295.8 L39.2 294.9 L48.4 293.7 L57.6 292.3 L66.6 290.5 L75.6 288.4 L84.4 286.0 L93.0 283.3 L101.4 280.3 L109.6 277.0 L117.5 273.5 L125.2 269.7 L132.5 265.7 L139.6 261.4 L146.3 257.0 L152.6 252.3 L158.5 247.4 L164.1 242.4 L169.2 237.2 L173.9 231.9 L178.1 226.5 L181.9 221.0 L185.3 215.4 L188.2 209.7 L190.6 204.0 L192.5 198.3 L194.0 192.6 L195.0 186.8 L195.5 181.2 L195.5 175.6 L195.1 170.1 L194.3 164.6 L193.0 159.3 L191.3 154.1 L189.1 149.1 L186.6 144.3 L183.7 139.6 L180.4 135.1 L176.7 130.9 L172.8 126.8 L168.5 123.1 L164.0 119.5 L159.2 116.3 L154.2 113.3 L149.0 110.6 L143.6 108.2 L138.0 106.1 L132.4 104.3 L126.6 102.8 L120.8 101.6 L115.0 100.8 L109.2 100.2 L103.4 100.0 L97.6 100.1 L92.0 100.5 L86.4 101.2 L81.0 102.2 L75.8 103.5 L70.8 105.1 L66.0 106.9 L61.5 109.1 L57.2 111.4 L53.3 114.1 L49.6 116.9 L46.3 120.0 L43.4 123.3 L40.9 126.7 L38.7 130.3 L37.0 134.1 L35.7 138.0 L34.9 142.1 L34.5 146.2 L34.5 150.4 L35.0 154.6 L36.0 159.0 L37.5 163.3 L39.4 167.6 L41.8 171.9 L44.7 176.2 L48.1 180.4 L51.9 184.5 L56.1 188.5 L60.8 192.4 L65.9 196.2 L71.5 199.8 L77.4 203.3 L83.7 206.6 L90.4 209.6 L97.5 212.5 L104.8 215.1 L112.5 217.5 L120.4 219.6 L128.6 221.5 L137.0 223.1 L145.6 224.4 L154.4 225.4 L163.4 226.1 L172.4 226.5 L181.6 226.5 L190.8 226.3 L200.0 225.8 L209.2 224.9 L218.4 223.7 L227.6 222.3 L236.6 220.5 L245.6 218.4 L254.4 216.0 L263.0 213.3 L271.4 210.3 L279.6 207.0 L287.5 203.5 L295.2 199.7 L302.5 195.7 L309.6 191.4 L316.3 187.0 L322.6 182.3 L328.5 177.4 L334.1 172.4 L339.2 167.2 L343.9 161.9 L348.1 156.5 L351.9 151.0 L355.3 145.4 L358.2 139.7 L360.6 134.0 L362.5 128.3 L364.0 122.6 L365.0 116.8 L365.5 111.2 L365.5 105.6 L365.1 100.1 L364.3 94.6 L363.0 89.3 L361.3 84.1 L359.1 79.1 L356.6 74.3 L353.7 69.6 L350.4 65.1 L346.7 60.9 L342.8 56.8 L338.5 53.1 L334.0 49.5 L329.2 46.3 L324.2 43.3 L319.0 40.6 L313.6 38.2 L308.0 36.1 L302.4 34.3 L296.6 32.8 L290.8 31.6 L285.0 30.8 L279.2 30.2 L273.4 30.0 L267.6 30.1 L262.0 30.5 L256.4 31.2 L251.0 32.2 L245.8 33.5 L240.8 35.1 L236.0 36.9 L231.5 39.1 L227.2 41.4 L223.3 44.1 L219.6 46.9 L216.3 50.0 L213.4 53.3 L210.9 56.7 L208.7 60.3 L207.0 64.1 L205.7 68.0 L204.9 72.1 L204.5 76.2 L204.5 80.4 L205.0 84.6 L206.0 89.0 L207.5 93.3 L209.4 97.6 L211.8 101.9 L214.7 106.2 L218.1 110.4 L221.9 114.5 L226.1 118.5 L230.8 122.4 L235.9 126.2 L241.5 129.8 L247.4 133.3 L253.7 136.6 L260.4 139.6 L267.5 142.5 L274.8 145.1 L282.5 147.5 L290.4 149.6 L298.6 151.5 L307.0 153.1 L315.6 154.4 L324.4 155.4 L333.4 156.1 L342.4 156.5 L351.6 156.5 L360.8 156.3 L370.0 155.8"/></svg>
@@ -1327,9 +1324,9 @@
   </section>
 
   <section class="s s9b">
-    <h2>지점에서 할 일</h2>
+    <h2>이 구조가 돌아가면, 지점에 요청할 것</h2>
     <ol class="todo">
-      <li style="--i:0"><i>1</i><div><b>수비 4영역의 최저선 지키기</b><span>공간 환경 · 제품 · 고객 응대 · 유입</span></div></li>
+      <li style="--i:0"><i>1</i><div><b>수비 3영역의 최저선 지키기</b><span>제품 · VM · CS</span></div></li>
       <li style="--i:1"><i>2</i><div><b>점검 요청이 오면 사진 1장 + 확인 댓글</b><span>비비가 지점 채널로 요청</span></div></li>
       <li style="--i:2"><i>3</i><div><b>기준이 안 맞으면 수정 제안으로 올리기</b><span>혼자 건너뛰지 않고 SOP를 고쳐서 다 같이</span></div></li>
     </ol>
@@ -1364,7 +1361,7 @@
     i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
     if (cur >= 0 && S[cur].classList.contains("s5") && Math.abs(i - cur) === 1) {   // (12/7 밤 단 쌤) 수비 4영역 장: 넘길 때마다 1→2→3→4 카드가 차례로 빛남, 끝난 뒤에야 다음 장
       var st = +(S[cur].dataset.st || 0);
-      if (i > cur && st < 4) { clearTimeout(arT); arSet(S[cur], st + 1); hashCur(); return; }
+      if (i > cur && st < 3) { clearTimeout(arT); arSet(S[cur], st + 1); hashCur(); return; }
       if (i < cur && st > 0) { clearTimeout(arT); arSet(S[cur], st - 1, 1); hashCur(); return; }   // 1: 뒤로 한 단계(단계 0으로 돌아와도 네 칸이 다시 날아오지 않게)
     }
     var fwd = i > cur;
@@ -1374,12 +1371,12 @@
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
       var zks = !RM && p.classList.contains("tr") && S[i].classList.contains("tr") && Math.abs(i - cur) === 1;   // 공격 ↔ 수비: 카드섹션
       if (p.contains(document.activeElement)) document.activeElement.blur();
-      var zoom = !RM && i === cur + 1 && (p.classList.contains("sp1") && S[i].classList.contains("sp2") || p.classList.contains("sp3") && S[i].classList.contains("sp4"));   // 제품 원 → 제품 장, HR 원 → HR 장
+      var zoom = !RM && i === cur + 1 && (p.classList.contains("sp1") && S[i].classList.contains("sp2") || p.classList.contains("sp3") && S[i].classList.contains("ck0"));   // 제품 원 → 제품 장, (12/8 피드백) 수익관리 원 → 수익관리 장(HR 장은 뺌)
       var zcard = false;   // (12/7 밤 단 쌤 "19p를 봐. 왜 갑자기 두 번째를 조명해") 18장이 04 조명에서 끝나므로 02 칸 확대 전환은 끔(cardOpen은 남겨 둠)
       var zsop = !RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("sp1");   // (12/7 밤 단 쌤) 초록 S·O·P 글자가 다음 장이 됨
       if (zsop) zoom = true;
       var zkj = !RM && i === cur + 1 && p.classList.contains("s0") && S[i].classList.contains("s1");   // (12/7 밤 단 쌤) 꾸·준·히 → 다음 장 S·O·P
-      var zrc = !RM && i === cur + 1 && (p.classList.contains("sp2") && S[i].classList.contains("sp3") || p.classList.contains("sp4") && S[i].classList.contains("ck0"));   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감 · (12/7 밤 연결 고침) 7→8도 같은 문법: HR 장이 6장 HR 원으로 접혀 돌아감 → '수익관리' 원이 켜지며 퍼져 수익관리 장
+      var zrc = !RM && i === cur + 1 && p.classList.contains("sp2") && S[i].classList.contains("sp3");   // (12/7 밤 단 쌤) 4→5: 3장 두 원을 잠깐 다시 보여 주고 '운영' 원으로 들어감 · (12/7 밤 연결 고침) 7→8도 같은 문법: HR 장이 6장 HR 원으로 접혀 돌아감 → '수익관리' 원이 켜지며 퍼져 수익관리 장
       if (zoom || zcard) deck.setAttribute("data-dir", "z");
       if (zrc) deck.setAttribute("data-dir", "r");
       if (!RM && i === cur + 1 && (p.classList.contains("ck0") && S[i].classList.contains("ck1") || p.classList.contains("ck1") && S[i].classList.contains("ck2"))) deck.setAttribute("data-dir", "k");   // (12/7 밤 단 쌤 "8P도 나누자") 케이크 앞 장 → 뒷 장은 그 자리에서 이어짐
@@ -1391,9 +1388,9 @@
       if (zkj) kjOpen(p, S[i]);
       if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);
       if (!RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s2")) abOpen(p, S[i]);   // (12/7 밤 단 쌤) 공격 + 수비 → 두 카드 제목   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
-      if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelector(".cir"), S[i]);
+      if (zsop) sopOpen(p, S[i]); else if (zoom && p.classList.contains("sp1")) splitOpen(p, S[i]); else if (zoom) zoomOpen(p.querySelectorAll(".cir")[p.classList.contains("sp3") ? 1 : 0], S[i]);
       if (zcard) cardOpen(p.querySelectorAll(".ar")[1], S[i]);
-      if (zrc) rcOpen(p, S[i], p.classList.contains("sp4") ? "sp3" : "sp1");   // 되돌아갈 장: 5→6은 제품·운영(sp1), 7→8은 HR·수익관리(sp3)
+      if (zrc) rcOpen(p, S[i], "sp1");   // 되돌아갈 장: 5→6은 제품·운영(sp1)
       if (zks) ksOpen(p, S[i], i > cur);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
@@ -1412,7 +1409,7 @@
     hrSpin(S[i]);
     runJdg(S[i]);   /* (12/7 밤 단 쌤 "12p에도 디자인을 더해봐") 판단 순서 칸 줄 */
     mmSet(S[i]);
-    clearTimeout(arT); if (S[i].classList.contains("s5")) { S[i].dataset.st = 0; if (fwd) { S[i].querySelector(".cn.ac").textContent = "4"; arSet(S[i], 0); } else arSet(S[i], 4); }   // 앞으로 들어오면 네 칸 한꺼번에, 뒤로 들어오면 4번 조명 · (12/8 critN) 다른 장에서 들어오면 지난 단계 값을 지워 틀부터 다시
+    clearTimeout(arT); if (S[i].classList.contains("s5")) { S[i].dataset.st = 0; if (fwd) { S[i].querySelector(".cn.ac").textContent = "3"; arSet(S[i], 0); } else arSet(S[i], 3); }   // 앞으로 들어오면 네 칸 한꺼번에, 뒤로 들어오면 4번 조명 · (12/8 critN) 다른 장에서 들어오면 지난 단계 값을 지워 틀부터 다시
   }
   // (12/7 밤) 4→5 되돌아보기: 3장 복제를 5장 바로 아래에 깔고, 5장은 운영 원이 퍼질 때까지 가려 둠
   var rcT = [], rcNow = null;
@@ -1641,7 +1638,7 @@
   var spRun = 0, spNow = null;
   function spKill() { spRun++; [].forEach.call(document.querySelectorAll(".spl"), function (e) { e.classList.remove("spl"); }); if (spNow) { spNow.G.forEach(function (d) { d.remove(); }); spNow.B.forEach(function (b) { b.style.visibility = ""; }); spNow = null; } }
   function splitOpen(p, nx) {
-    var cir = p.querySelector(".cir"), B = [].slice.call(nx.querySelectorAll(".pc3 .pbx")); if (!cir || B.length < 3) { zoomOpen(cir, nx); return; }
+    var cir = p.querySelector(".cir"), B = [].slice.call(nx.querySelectorAll(".pc3 .pbx")); if (!cir || B.length < 2) { zoomOpen(cir, nx); return; }   // (12/8 피드백) 수업·공간 두 원: 좌우로만 갈라짐
     var my = ++spRun, c = cir.getBoundingClientRect(), x0 = c.left + c.width / 2, y0 = c.top + c.height / 2, w0 = c.width, T = B.map(function (b) { return b.getBoundingClientRect(); });
     nx.classList.add("spl");
     var G = T.map(function (t, k) {
@@ -1661,7 +1658,7 @@
   function arSet(sl, k, bk) {   // k번째 카드만 빛나고 제목 숫자 = k (k = 0이면 조명 없이 '수비 4영역')
     var pv = +(sl.dataset.st || 0); sl.classList.toggle("sw", pv > 0 && k > 0);   // (12/8 critN) 조명끼리 넘길 때 = 틀은 그대로, 내용만
     var fl = k === 1 && pv === 0 && !RM ? [].map.call(sl.querySelectorAll(".ar"), function (a) { return a.getBoundingClientRect(); }) : null; sl.classList.toggle("fl", !!fl || (pv > 0 && k > 0 && sl.classList.contains("fl")));   // (12/8 critN) 0→1 네 칸 자리 기억 · fl은 조명 단계 동안 유지(빼면 1→2에서 띠가 다시 깜빡임)
-    sl.dataset.st = k; var nm = k || 4;
+    sl.dataset.st = k; var nm = k || 3;
     sl.classList.toggle("bk", !!bk && k === 0);   // (12/7 밤 연결 고침) 뒤로 단계 0에 돌아옴 = 띠가 제자리에서 네 칸으로 풀림(처음 들어올 때만 날아옴)
     sl.classList.toggle("fo", k > 0);   // 1~4: 네 칸이 위 띠로 줄고 아래에 그 영역 상세
     [].forEach.call(sl.querySelectorAll(".dt"), function (d, n) { d.classList.toggle("on", n === k - 1); });
@@ -1864,7 +1861,7 @@
     })(performance.now());
   }
   // (12/7) 미니맵: 장마다 [지금 칸들, 지나온 칸들]. k0~k6 = SOP 아래 소제목 7장(판단 순서~찾는 곳). (12/7 밤) 24장(할 일)은 점을 늘리지 않고 23장과 같은 점
-  var MMS = { sp1: ["p o", ""], sp2: ["p", ""], sp3: ["o", ""], sp4: ["h", "o"], sp5: ["r", "o"], tN: ["c", "o r c"], tB: ["a d", "o r c"], tA: ["a", "o r c"], tD: ["d", "o r c"], s2: ["a d", "o r c"], s3: ["s", "o r c d"],
+  var MMS = { sp1: ["p o", ""], sp2: ["p", ""], sp3: ["o", ""], sp5: ["r", "o"], tN: ["c", "o r c"], tB: ["a d", "o r c"], tA: ["a", "o r c"], tD: ["d", "o r c"], s2: ["a d", "o r c"], s3: ["s", "o r c d"],
     s4: ["k0", "o r c d s"], s5: ["k1", "o r c d s k0"], s6: ["k2", "o r c d s k0 k1"], s6b: ["k3", "o r c d s k0 k1 k2"], s7: ["k4", "o r c d s k0 k1 k2 k3"], s8: ["k5", "o r c d s k0 k1 k2 k3 k4"], s9: ["k6", "o r c d s k0 k1 k2 k3 k4 k5"], s9b: ["k6", "o r c d s k0 k1 k2 k3 k4 k5"] };
   var mm = document.createElement("nav"); mm.className = "mm off nt"; mm.setAttribute("aria-hidden", "true");
   var N_ = function (id, t) { return '<span class="n" data-m="' + id + '">' + t + "</span>"; }, LN = '<i class="ln"></i>', X = function (t) { return '<span class="x">' + t + "</span>"; };

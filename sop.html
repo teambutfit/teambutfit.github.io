@@ -259,7 +259,7 @@
 
   /* 1 · 표지: 로고 → 메인 문장 → Standard Operating Procedure(S·O·P만 초록) */
   .lg { display: block; height: clamp(44px, 9vh, 72px); width: auto; }
-  .s1 h1 { font-size: clamp(28px, 4.6vw, 64px); font-weight: 900; line-height: 1.3; }
+  .s1 h1 { font-size: clamp(26px, 5vw, 52px); font-weight: 800; line-height: 1.3; }   /* (12/9 단 "저 부분 텍스트만 과하게 크지 않아?") 다른 장 제목(h2)과 같은 크기·굵기 */
   .s1 .q { margin-bottom: clamp(20px, 4.4vh, 48px); color: var(--text); }   /* (12/8 밤 단 쌤 "이 작은 회색으로 표현될 필요 없다", "네가 가장 낫다고 생각하는 방향으로") 질문은 다른 장 제목(h2)과 같은 크기·흰색. 답의 핵심어 '운영 기준'만 초록 */
   .s1 h1 > span { display: block; }   /* (12/8 저녁 단 쌤 "이 텍스트 레이아웃 구성 새로 할 것") 한 줄로 화면 끝까지 차던 답을 두 줄로: 모든 지점이 똑같이 지키는 / 운영 기준입니다 */
   .eng { color: var(--dim); font-size: clamp(11px, 1.3vw, 13px); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
@@ -992,7 +992,7 @@
     .s2 .cd b { font-size: 46px; } .s2 .cd span { font-size: 23px; } .s2 .ct small { font-size: 25px; } .s2 .tags em { font-size: 18px; padding: 5px 14px; }   /* 15장 (critQ: 정의 문장 20→25) */
     .gate .sub { font-size: 24px; }
     .gate .gt { font-size: 70px; }   /* 1장: 1920에서 위계 유지(1280의 51px x 1.35) */
-    .s1 h1 { font-size: 80px; }      /* 3장: 1280의 59px x 1.35. 영문 줄은 fitEng가 따라 맞춤 */
+    .s1 h1 { font-size: 68px; }      /* 3장: (12/9) 큰 화면에서도 다른 장 제목(68px)과 같게 */
     .s3 .eng { font-size: 17px; }                                                                /* 16장(물결·선은 그대로) */
     .blk { height: 118px; } .blk i { font-size: 52px; } .blk span { font-size: 35px; }           /* 17장: 블록 폭은 그대로, 높이·글자만 */
     .areas { max-width: 970px; gap: 16px; } .areas .ar { padding: 30px 26px; } .areas .ar i { font-size: 16px; } .areas .ar b { font-size: 31px; } .areas .ar span { font-size: 20px; } .s5 .sd { font-size: 23px; }   /* 18장 단계 0 */
@@ -1073,7 +1073,7 @@
     <!-- (12/8 단 쌤 "3p에 '팀버핏의 표준운영절차란?'이라는 문구를 맨 위에 배치하고, 그 아래에 '모든 지점이 같은 원칙으로 움직이도록'를 배치해") -->
     <h2 class="q"><span class="k">표준운영절차(SOP)</span></h2>   <!-- (12/8 저녁 단 쌤) 묻고 답하는 꼴 대신 표제어 + 뜻풀이 -->
     <div class="fan">
-      <h1><span>팀버핏의 모든 <em class="jw">지점</em>이 </span><span>똑같이 지키는 기준.</span></h1>   <!-- (12/8 저녁 단 쌤 윤문 컨펌) 옛 '모든 지점이 같은 원칙으로 움직이도록' -->
+      <h1><span>팀버핏의 모든 <em class="jw">지점</em>이 </span><span>똑같이 지키고, 함께 올리는 기준.</span></h1>   <!-- (12/8 저녁 단 쌤 윤문 컨펌) 옛 '모든 지점이 같은 원칙으로 움직이도록' -->
       <i class="hz" aria-hidden="true"></i>
     </div>
     <!-- (12/8 저녁 단 쌤 "하단의 영문을 삭제") Standard Operating Procedure 줄 뺌 → 제목에 (SOP) -->
@@ -1483,6 +1483,10 @@
   // (12/8 저녁 단 쌤 "3p의 지점이라는 키워드가 이동하며 '지점의 성공 방정식'이라고 적힌 곳으로") 3장 '지점' 글자가 떠서 4장 제목의 '지점' 자리에 앉음
   var jwNow = null;
   function jwKill() { if (jwNow) { jwNow.w.remove(); jwNow.p.classList.remove("jwo"); jwNow.nx.classList.remove("jwh"); jwNow = null; } }   // jwi(제목 나머지 써짐)는 그 장에 다시 들어올 때 go()가 뗌: 여기서 떼면 제목 등장이 다시 돎
+  function jwFit(ra, ca, rb, sb) {   // 떠 있는 낱말이 도착 글자와 크기·자간·자리가 똑같이 겹치게 하는 값
+    var k = parseFloat(sb.fontSize) / parseFloat(ca.fontSize) || rb.height / ra.height;
+    return { k: k, l0: (parseFloat(ca.letterSpacing) || 0) + "px", l1: (parseFloat(sb.letterSpacing) || 0) / k + "px", dx: rb.left - ra.left, dy: rb.top + rb.height / 2 - ra.height * k / 2 - ra.top };
+  }
   function jwOpen(p, nx, a, hold, dur, keep) {   // hold: 낱말만 남아 있는 시간, dur: 이동 시간
     var b = nx.querySelector("h2 .jw"); if (!a || !b) return;
     var ra = a.getBoundingClientRect(), ca = getComputedStyle(a); if (!ra.width) return;
@@ -1494,9 +1498,9 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () {   // 다음 장이 자리를 잡은 뒤 목적지를 잼(장이 밀려 들어오는 움직임 값은 빼고 잼)
       if (jwNow !== me) return;
       var an = nx.getAnimations ? nx.getAnimations() : []; an.forEach(function (q) { q._ct = q.currentTime; q.finish(); });
-      var rb = b.getBoundingClientRect(), k = rb.height / ra.height, cb = getComputedStyle(b).color; an.forEach(function (q) { q.currentTime = q._ct; q.play(); });
-      var W = ra.width * k, dx = rb.left + (rb.width - W) / 2 - ra.left, dy = rb.top - ra.top;
-      w.animate([{ transform: "none", color: ca.color }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")", color: cb }],
+      var rb = b.getBoundingClientRect(), sb = getComputedStyle(b), cb = sb.color; an.forEach(function (q) { q.currentTime = q._ct; q.play(); });
+      var m = jwFit(ra, ca, rb, sb);   // (12/9 단 쌤 "수익관리의 자간이 조금 안 맞아") 글자 크기 비율로 키우고 자간·굵기도 도착 제목 값으로 옮겨 감
+      w.animate([{ transform: "none", color: ca.color, letterSpacing: m.l0, fontWeight: ca.fontWeight }, { transform: "translate(" + m.dx + "px," + m.dy + "px) scale(" + m.k + ")", color: cb, letterSpacing: m.l1, fontWeight: sb.fontWeight }],
         { duration: dur, delay: Math.max(0, hold - 32), easing: "cubic-bezier(.65,0,.35,1)", fill: "both" }).onfinish = function () { if (keep) setTimeout(function () { if (jwNow === me) jwKill(); }, keep); else if (jwNow === me) jwKill(); };   // keep: 다음 장이 드러날 때까지 낱말을 제자리에 둠
     }); });
   }
@@ -1505,12 +1509,12 @@
   // (12/9 단 쌤 "5 to 6p 가 될 때 제품이란 텍스트가 다시 작아지지를 않아") 5장 제목의 '제품'이 떠서 작아지며 원 안 '제품' 자리로 돌아감(4→5 jwOpen의 거꾸로)
   function jwBack(p, c, dur, ease) {
     var a = p.querySelector("h2 .jw"), b = c.querySelector(".cir b"); if (!a || !b) return null;
-    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), ca = getComputedStyle(a), cb = getComputedStyle(b).color; if (!ra.width || !rb.width) return null;
+    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), ca = getComputedStyle(a), sb = getComputedStyle(b), cb = sb.color; if (!ra.width || !rb.width) return null;
     var w = document.createElement("div"); w.className = "jwf"; w.setAttribute("aria-hidden", "true"); w.textContent = a.textContent;
     w.style.cssText = "left:" + ra.left + "px;top:" + ra.top + "px;font-family:" + ca.fontFamily + ";font-size:" + ca.fontSize + ";font-weight:" + ca.fontWeight + ";letter-spacing:" + ca.letterSpacing + ";line-height:" + ra.height + "px;color:" + ca.color + ";";
     document.body.appendChild(w); a.style.visibility = "hidden"; b.style.visibility = "hidden";
-    var k = rb.height / ra.height, dx = rb.left + (rb.width - ra.width * k) / 2 - ra.left, dy = rb.top - ra.top;
-    w.animate([{ transform: "none", color: ca.color }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")", color: cb }], { duration: dur, easing: ease, fill: "both" })
+    var m = jwFit(ra, ca, rb, sb);
+    w.animate([{ transform: "none", color: ca.color, letterSpacing: m.l0, fontWeight: ca.fontWeight }, { transform: "translate(" + m.dx + "px," + m.dy + "px) scale(" + m.k + ")", color: cb, letterSpacing: m.l1, fontWeight: sb.fontWeight }], { duration: dur, easing: ease, fill: "both" })
       .onfinish = function () { b.style.visibility = ""; w.remove(); };
     return { w: w, a: a };
   }

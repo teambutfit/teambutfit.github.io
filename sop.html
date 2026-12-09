@@ -1486,6 +1486,7 @@
   function jwOpen(p, nx, a, hold, dur, keep) {   // hold: 낱말만 남아 있는 시간, dur: 이동 시간
     var b = nx.querySelector("h2 .jw"); if (!a || !b) return;
     var ra = a.getBoundingClientRect(), ca = getComputedStyle(a); if (!ra.width) return;
+    var rg = document.createRange(); rg.selectNodeContents(a); var rr = rg.getBoundingClientRect(); if (rr.width) ra = { left: rr.left, top: ra.top, width: rr.width, height: ra.height };   // (12/9 단 쌤 "수익관리라는 텍스트가 부드럽게 안 이동해") 칸 너비가 아니라 글자 너비로 잼: 칸만큼 넓게 재면 도착 자리가 왼쪽으로 어긋나 끝에 튐
     var w = document.createElement("div"); w.className = "jwf"; w.setAttribute("aria-hidden", "true"); w.textContent = a.textContent;
     w.style.cssText = "left:" + ra.left + "px;top:" + ra.top + "px;font-family:" + ca.fontFamily + ";font-size:" + ca.fontSize + ";font-weight:" + ca.fontWeight + ";letter-spacing:" + ca.letterSpacing + ";line-height:" + ra.height + "px;color:" + ca.color + ";";
     document.body.appendChild(w); p.classList.add("jwo"); nx.classList.add("jwi"); nx.classList.add("jwh"); nx.style.setProperty("--jd", (hold + dur - 60) / 1000 + "s");
@@ -1500,7 +1501,19 @@
     }); });
   }
   var rcT = [], rcNow = null;
-  function rcKill() { rcT.forEach(clearTimeout); rcT = []; if (rcNow) { rcNow.c.remove(); rcNow.nx.style.clipPath = ""; rcNow.a.cancel(); if (rcNow.g) rcNow.g.remove(); rcNow = null; } }
+  function rcKill() { rcT.forEach(clearTimeout); rcT = []; if (rcNow) { rcNow.c.remove(); rcNow.nx.style.clipPath = ""; rcNow.a.cancel(); if (rcNow.g) rcNow.g.remove(); if (rcNow.jb) { rcNow.jb.w.remove(); rcNow.jb.a.style.visibility = ""; } rcNow = null; } }
+  // (12/9 단 쌤 "5 to 6p 가 될 때 제품이란 텍스트가 다시 작아지지를 않아") 5장 제목의 '제품'이 떠서 작아지며 원 안 '제품' 자리로 돌아감(4→5 jwOpen의 거꾸로)
+  function jwBack(p, c, dur, ease) {
+    var a = p.querySelector("h2 .jw"), b = c.querySelector(".cir b"); if (!a || !b) return null;
+    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), ca = getComputedStyle(a), cb = getComputedStyle(b).color; if (!ra.width || !rb.width) return null;
+    var w = document.createElement("div"); w.className = "jwf"; w.setAttribute("aria-hidden", "true"); w.textContent = a.textContent;
+    w.style.cssText = "left:" + ra.left + "px;top:" + ra.top + "px;font-family:" + ca.fontFamily + ";font-size:" + ca.fontSize + ";font-weight:" + ca.fontWeight + ";letter-spacing:" + ca.letterSpacing + ";line-height:" + ra.height + "px;color:" + ca.color + ";";
+    document.body.appendChild(w); a.style.visibility = "hidden"; b.style.visibility = "hidden";
+    var k = rb.height / ra.height, dx = rb.left + (rb.width - ra.width * k) / 2 - ra.left, dy = rb.top - ra.top;
+    w.animate([{ transform: "none", color: ca.color }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")", color: cb }], { duration: dur, easing: ease, fill: "both" })
+      .onfinish = function () { b.style.visibility = ""; w.remove(); };
+    return { w: w, a: a };
+  }
   // (12/7 밤 단 쌤 "4->5p 어색해. 다시 되돌아갔다가 운영을 선택한다 이 느낌이 아니야") 3→4장 확대를 거꾸로: 4장이 '제품' 원 안으로 쏙 접혀 3장으로 돌아감 → '운영' 원이 톡 튀며 켜짐(고름) → 운영 원이 퍼지며 5장
   function rcOpen(p, nx, sc) {   // (12/7 밤 연결 고침) sc = 되돌아갈 장(첫 원으로 접히고 둘째 원이 켜지며 퍼짐). 7→8에도 씀
     sc = sc || "sp1"; var o = document.querySelector(".s." + sc); if (!o) return;
@@ -1513,7 +1526,7 @@
     var g = document.createElement("div"); g.className = "zr"; g.style.left = cx + "px"; g.style.top = cy + "px"; document.body.appendChild(g);
     g.animate([{ width: 2 * R + "px", height: 2 * R + "px", opacity: 0 }, { opacity: 1, offset: .3 }, { width: 2 * r + "px", height: 2 * r + "px", opacity: 1, offset: .9 }, { width: 2 * r + "px", height: 2 * r + "px", opacity: 0 }], { duration: DU + 260, easing: E, fill: "forwards" })
       .onfinish = function () { g.remove(); if (rcNow) rcNow.g = null; };
-    rcNow = { c: c, nx: nx, a: an, g: g };
+    rcNow = { c: c, nx: nx, a: an, g: g, jb: sc === "sp1" ? jwBack(p, c, DU, E) : null };
     rcT.push(setTimeout(function () { c.classList.add("k"); if (sc === "sp1") { c.classList.add("un2"); lkCover(c.querySelectorAll(".cir")[1], "open"); } }, 1080));   // 제품은 흐려지고 운영이 톡 튀며 켜짐
     rcT.push(setTimeout(function () { an.cancel(); }, 1200));
     var sq = sc === "sp1" && !!nx.querySelector(".pc3 .pbx"), TR = sq ? 1950 : 1780;   // (12/8 밤 단 쌤) 운영 안개가 걷히고 → 컬러로 → 그 원이 네모로 펴지며 6장

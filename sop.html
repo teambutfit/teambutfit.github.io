@@ -1987,14 +1987,15 @@
     var me = tlNow = { d: d, za: za, tr: tr };
     // (12/10 단 "11 to 12p 할 때, 수비라는 텍스트가 수비 관리 중요도가 됐다가, SOP로 변하게 해줘" + "그 후에 저울 애니메이션 시작") 제목을 '수비 관리 중요도'로 바꿔 둠 → 낱말이 모이면 초록 '수비'가 뒤집히며 'SOP'로 → 그다음 저울이 나타나 상자가 떨어짐
     var h0 = nx._h0 || (nx._h0 = h.innerHTML), sc = nx.querySelector(".scl"), tok = nx._tdTok = {};   // 원래 제목은 처음 한 번만 기억(바뀐 제목을 원본으로 착각하지 않게)
-    if (h0.indexOf("SOP") >= 0) h.innerHTML = h0.replace("SOP", '<span class="tdw" style="display:inline-block;color:#00FF47;text-shadow:0 0 18px rgba(0,255,71,.7);text-align:center;white-space:nowrap;">수비</span>');
+    if (h0.indexOf("SOP") >= 0) h.innerHTML = h0.replace("SOP", '<span class="tdw" style="display:inline-block;color:#00FF47;text-shadow:0 0 18px rgba(0,255,71,.7);text-align:center;white-space:nowrap;opacity:0;">수비</span>');   // 낱말이 모여 도착할 때까지 '수비'는 숨겨 둠
     if (sc) sc.style.opacity = "0";
     function tdBack() { h.innerHTML = h0; if (sc) { sc.style.transition = ""; sc.style.opacity = ""; } }
     function tdLive() { if (nx._tdTok === tok && nx.classList.contains("on")) return true; if (nx._tdTok === tok) tdBack(); return false; }
     // 다음 장 제목 자리(들어오는 움직임을 뺀 제자리)를 잼
     var an = nx.getAnimations ? nx.getAnimations({ subtree: true }) : []; an.forEach(function (q) { q._ct = q.currentTime; q.finish(); });
     var H = h.getBoundingClientRect(); an.forEach(function (q) { q.currentTime = q._ct; q.play(); });
-    var hx = H.left + H.width / 2, hy = H.top + H.height / 2;
+    var hx = H.left + H.width / 2, hy = H.top + H.height / 2, swE = h.querySelector(".tdw"), SW = null;
+    if (swE) { an.forEach(function (q) { q.finish(); }); var r0 = swE.getBoundingClientRect(); SW = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, w: r0.width, fs: parseFloat(getComputedStyle(h).fontSize) || 40 }; an.forEach(function (q) { q.currentTime = q._ct; q.play(); }); hx = SW.x; hy = SW.y; }   // (12/10 단 "11 to 12p 연결 애니메이션이 부자연스러워") 낱말이 제목 한가운데가 아니라 '수비' 자리로 모이게
     var keep = [], gone = [];
     [].forEach.call(cl.querySelectorAll("text, path"), function (e) { (e.tagName === "text" && e.classList.contains("d") ? keep : gone).push(e); });
     keep.forEach(function (e) { e.style.fill = "#00FF47"; e.style.fontWeight = "800"; });   // (12/10 단 "수비는 파란색이 아니라 녹색 그대로", "녹색인 상태 그대로 다음 페이지로") 11장이 아직 파랑→초록으로 바뀌는 중에 넘겨도 수비 낱말은 초록으로
@@ -2003,8 +2004,13 @@
     var x0 = Math.min.apply(null, R.map(function (q) { return q.x; })), x1 = Math.max.apply(null, R.map(function (q) { return q.x; }));
     R.forEach(function (q) { var bb = q.e.getBBox(), f = x1 > x0 ? (q.x - x0) / (x1 - x0) : 0, dl = F0 + f * SP;   // 왼쪽(제목에 가까운 쪽)부터 차례로
       q.e.style.transformOrigin = (bb.x + bb.width / 2) + "px " + (bb.y + bb.height / 2) + "px";
-      var tx = (hx + (Math.random() - .5) * H.width * .5 - q.x) * k, ty = (hy - q.y) * k;
-      q.e.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + tx * .5 + "px," + (ty * .5 - 18) + "px) scale(1.1)", opacity: 1, offset: .5 }, { transform: "translate(" + tx + "px," + ty + "px) scale(.6)", opacity: 0 }], { duration: DU, delay: dl, easing: "cubic-bezier(.45,0,.35,1)", fill: "forwards" }); });
+      var jx = (Math.random() - .5) * (SW ? SW.w * .3 : H.width * .5), tx = (hx + jx - q.x) * k, ty = (hy - q.y) * k;
+      // (12/10 단 "11 to 12p 연결 애니메이션이 부자연스러워") 낱말 10개가 한데 겹쳐 글자 덩어리가 되던 것 → 낱말은 날아오르다 반쯤에서 녹아 사라지고, 그 자리에서 초록 빛 알갱이가 이어 날아가 '수비' 자리로 모임
+      q.e.animate([{ transform: "none", opacity: 1, filter: "blur(0)" }, { transform: "translate(" + tx * .3 + "px," + (ty * .3 - 10) + "px) scale(1.08)", opacity: 1, filter: "blur(0)", offset: .3 }, { transform: "translate(" + tx * .5 + "px," + (ty * .5 - 18) + "px) scale(.7)", opacity: 0, filter: "blur(2px)", offset: .5 }, { transform: "translate(" + tx * .5 + "px," + (ty * .5 - 18) + "px) scale(.7)", opacity: 0 }], { duration: DU, delay: dl, easing: "cubic-bezier(.45,0,.35,1)", fill: "forwards" });
+      var dt0 = document.createElement("div"); dt0.setAttribute("aria-hidden", "true"); dt0.style.cssText = "position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#b9ffcf;box-shadow:0 0 10px 3px rgba(0,255,71,.75);pointer-events:none;z-index:60;opacity:0;"; document.body.appendChild(dt0);
+      var mx = q.x + (hx + jx - q.x) * .42, my = q.y + (hy - q.y) * .42 - 18 / k;
+      dt0.animate([{ transform: "translate(" + mx + "px," + my + "px) scale(.4)", opacity: 0 }, { transform: "translate(" + (q.x + (hx + jx - q.x) * .55) + "px," + (q.y + (hy - q.y) * .55 - 16 / k) + "px) scale(1.2)", opacity: 1, offset: .25 }, { transform: "translate(" + (hx + jx * .3) + "px," + hy + "px) scale(.7)", opacity: 1, offset: .92 }, { transform: "translate(" + (hx + jx * .3) + "px," + hy + "px) scale(1.6)", opacity: 0 }], { duration: DU * .62, delay: dl + DU * .4, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }).onfinish = function () { dt0.remove(); }; });
+    if (swE) setTimeout(function () { if (!tdLive()) return; var se = h.querySelector(".tdw"); if (!se) return; se.style.opacity = "1"; se.animate([{ opacity: 0, transform: "scale(1.35)", filter: "blur(3px)" }, { opacity: 1, transform: "scale(.94)", filter: "blur(0)", offset: .6 }, { opacity: 1, transform: "scale(1)" }], { duration: 380, easing: "ease-out" }); }, F0 + DU * .97);   // 첫 빛 알갱이들이 닿는 순간 '수비'가 톡 맺힘(모인 낱말 → 수비)
     me.t = setTimeout(function () { if (tlNow !== me) { tdBack(); return; }   // (12/10) 예전엔 여기서 장을 다시 켜서 제목이 아래에서 또 올라옴 → 낱말이 모이는 자리와 엇갈려 어색 → 다시 켜지 않음
       var sw = h.querySelector(".tdw");
       setTimeout(function () { if (!tdLive() || !sw) return;   // 수비 → SOP: 위아래로 접혔다 펴지며 글자가 바뀌고, 폭도 함께 줄어 제목이 튀지 않게
@@ -2015,8 +2021,8 @@
           setTimeout(function () { if (!tdLive()) return;   // 그 후에 저울(뒤집힌 뒤 0.45초)
             if (sc) sc.style.opacity = "1"; runJdg(nx);   // 저울은 runJdg 안에서 바닥부터 조립되며 등장
             setTimeout(function () { if (nx._tdTok === tok) { h.innerHTML = h0; if (sc) sc.style.transition = ""; } }, 900); }, 450); };
-      }, 650);   // 제목 나머지가 흰색으로 돌아오는 즈음 초록 수비가 뒤집힘(빈 시간 줄임)
-      h.animate([{ color: "#00FF47", textShadow: "0 0 18px rgba(0,255,71,.7)" }, { color: "#00FF47", textShadow: "0 0 18px rgba(0,255,71,.7)", offset: .35 }, {}], { duration: 1100, easing: "ease-out" });   // 모인 초록이 제목이 되고 흰색으로
+      }, 520);   // 제목 나머지가 흰색으로 돌아오는 즈음 초록 수비가 뒤집힘(빈 시간 줄임)
+      // (12/10) 제목 전체를 초록으로 빛내던 것 뺌: 빛 알갱이가 만드는 건 '수비'뿐이라 '관리 중요도'는 처음부터 흰색
       setTimeout(function () { if (tlNow !== me) return; d.remove(); tr.style.visibility = ""; tlNow = null; }, 480);
     }, F0 + SP + DU - 380);
   }
